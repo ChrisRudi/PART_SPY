@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <title data-i18n="title">PART_SPY Eye</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="header-row">
+    <h1 data-i18n="title">PART_SPY Eye</h1>
+    <button id="btnOptions" class="icon-btn" data-i18n-title="options" title="Einstellungen">⚙</button>
+  </div>
+
+  <div class="camera-container" id="cameraContainer">
+    <video id="video" autoplay playsinline muted></video>
+    <div id="cropRect" class="crop-rect hidden"></div>
+    <div id="measureOverlay" class="measure-overlay hidden"></div>
+    <div id="ocrOverlay" class="ocr-overlay hidden"></div>
+    <div id="countdown" class="countdown hidden">3</div>
+    <div id="flash" class="flash hidden"></div>
+    <div id="status" class="status" data-i18n="cameraInactive">Kamera inaktiv</div>
+    <div id="cropHint" class="crop-hint hidden" data-i18n="cropHint">Ziehe ein Rechteck für Ausschnitt</div>
+    <div id="scannerBadge" class="scanner-badge hidden" data-i18n="scannerActive">Barcode-Scan aktiv…</div>
+    <div id="sharpnessIndicator" class="sharpness-indicator hidden">
+      <span class="sharpness-label" data-i18n="sharpness">Schärfe</span>
+      <div class="sharpness-bar"><div id="sharpnessFill" class="sharpness-fill"></div></div>
+      <span id="sharpnessValue" class="sharpness-value">–</span>
+    </div>
+  </div>
+
+  <div class="controls-row">
+    <button id="btnTorch" class="control-btn hidden" data-i18n="torchOn">Licht an</button>
+    <button id="btnResetCrop" class="control-btn hidden" data-i18n="resetCrop">Crop zurücksetzen</button>
+    <button id="btnLiveOcr" class="control-btn" data-i18n="liveOcrOn">Live-OCR an</button>
+    <button id="btnScanQr" class="control-btn" data-i18n="scanDistributorBarcode">Distributor-Barcode scannen</button>
+    <div id="focusControl" class="focus-control hidden">
+      <label for="focusSlider" data-i18n="focus">Fokus:</label>
+      <input id="focusSlider" type="range" min="0" max="1" step="0.01">
+    </div>
+  </div>
+
+  <div class="controls-row measure-row">
+    <button id="btnCalibrate" class="control-btn" data-i18n="calibrate">Kalibrieren</button>
+    <button id="btnMeasure" class="control-btn" data-i18n="measure">Messen</button>
+    <button id="btnPinPitch" class="control-btn" data-i18n="pinPitch">Rastermaß</button>
+    <button id="btnMultiMeasure" class="control-btn" data-i18n="multiMeasure">Geometrie sammeln</button>
+    <button id="btnClearMeasurements" class="control-btn hidden" data-i18n="clearMeasurements">Messungen löschen</button>
+    <span id="calibrationStatus" class="hint-text"></span>
+  </div>
+
+  <div class="controls-row profile-row">
+    <label for="captureProfile" data-i18n="captureProfile">Aufnahme:</label>
+    <select id="captureProfile">
+      <option value="single" data-i18n="profileSingle">Einzelbild</option>
+      <option value="sharp" data-i18n="profileSharp">Schärfste aus 5</option>
+      <option value="torch" data-i18n="profileTorch">Torch-Bracketing</option>
+      <option value="focus-stack" data-i18n="profileFocusStack">Focus-Stack</option>
+    </select>
+  </div>
+
+  <div id="previewContainer" class="preview-container hidden">
+    <h2 data-i18n="previewHeading">Vorschau:</h2>
+    <canvas id="previewCanvas"></canvas>
+    <div id="classifierHint" class="tool-result hidden"></div>
+    <div id="resistorHint" class="tool-result hidden"></div>
+
+    <div class="tools-row">
+      <button id="btnAnalyzeResistor" class="control-btn" data-i18n="analyzeResistor">Als Widerstand analysieren</button>
+      <button id="btnPinDiagram" class="control-btn" data-i18n="pinDiagram">Pin-Diagramm</button>
+    </div>
+
+    <div class="smd-row">
+      <label for="smdInput" data-i18n="smdLabel">SMD-Widerstandscode:</label>
+      <input id="smdInput" type="text" placeholder="103, 4R7, 01A">
+      <span id="smdResult" class="hint-text"></span>
+    </div>
+    <div class="hint-text smd-hint" data-i18n="smdResistorOnly">Nur fuer Widerstaende. IC-/Transistor-/Dioden-Markings koennen zufaellig wie Codes aussehen, sind aber keine.</div>
+
+    <div id="resultPanel" class="result-panel hidden">
+      <h3 data-i18n="resultHeading">Analyse-Ergebnis</h3>
+      <div class="result-row">
+        <span class="result-label" data-i18n="resultPasteLabel">Antwort vom Chat einfügen (Fallback, sonst liest das Content-Script automatisch):</span>
+      </div>
+      <textarea id="resultJsonInput" placeholder='{"part_number": "...", ...}'></textarea>
+      <div class="button-row">
+        <button id="btnParseResult" class="primary-btn" data-i18n="parseResult">Parsen</button>
+      </div>
+      <div id="resultRendered" class="hidden"></div>
+    </div>
+  </div>
+
+  <div class="button-container">
+    <select id="cameraSelect" class="hidden">
+      <option value="" data-i18n="chooseCamera">Kamera wählen...</option>
+    </select>
+    <button id="btnStartCam" class="primary-btn hidden" data-i18n="startCamera">Kamera starten</button>
+    <button id="btnScanDefault" class="action-btn" disabled>Scan</button>
+    <button id="btnScanChatGPT" class="action-btn gpt-btn" disabled data-i18n="scanChatGPT">Scan ChatGPT</button>
+    <button id="btnScanClaude" class="action-btn claude-btn" disabled data-i18n="scanClaude">Scan Claude</button>
+  </div>
+
+  <div id="notification" class="notification hidden"></div>
+
+  <!-- Pin-Diagramm-Dialog -->
+  <div id="pinDialog" class="dialog hidden">
+    <div class="dialog-content">
+      <h3 data-i18n="pinDiagram">Pin-Diagramm</h3>
+      <div class="option-row">
+        <label for="pinPackage" data-i18n="packageType">Package:</label>
+        <select id="pinPackage"></select>
+      </div>
+      <div class="option-row">
+        <label for="pinCount" data-i18n="pinCount">Pin-Anzahl:</label>
+        <input id="pinCount" type="number" min="2" max="256" value="8">
+      </div>
+      <div class="option-row">
+        <label for="pinLabels" data-i18n="pinLabelsHint">Pin-Labels (1:VCC, 2:GND, …):</label>
+        <textarea id="pinLabels" rows="4" placeholder="1: VCC&#10;2: GND&#10;3: OUT"></textarea>
+      </div>
+      <canvas id="pinCanvas" width="400" height="320"></canvas>
+      <div class="button-row">
+        <button id="btnPinApply" class="primary-btn" data-i18n="apply">Übernehmen</button>
+        <button id="btnPinClose" data-i18n="close">Schließen</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="info-text">
+    <p><strong data-i18n="infoHintLabel">Hinweis:</strong> <span data-i18n="infoHint">Die Kamera startet automatisch. Ein Ausschnitt kann durch Ziehen auf dem Video-Bild gesetzt werden.</span></p>
+    <p class="debug-info" data-i18n="infoDebug">Tastenkürzel konfigurierbar unter chrome://extensions/shortcuts</p>
+  </div>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

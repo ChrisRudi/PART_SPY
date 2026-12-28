@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <title data-i18n="optionsTitle">Einstellungen</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="options-body">
+  <h1 data-i18n="optionsTitle">Einstellungen</h1>
+
+  <form id="optionsForm">
+    <section>
+      <h2 data-i18n="sectionGeneral">Allgemein</h2>
+
+      <div class="option-row">
+        <label for="defaultTarget" data-i18n="optDefaultTarget">Standard-Ziel-KI</label>
+        <select id="defaultTarget">
+          <option value="chatgpt">ChatGPT</option>
+          <option value="claude">Claude</option>
+        </select>
+      </div>
+
+      <div class="option-row">
+        <label for="countdownSec" data-i18n="optCountdown">Countdown (Sekunden)</label>
+        <input id="countdownSec" type="number" min="0" max="10" step="1">
+      </div>
+
+      <div class="option-row">
+        <label for="promptText" data-i18n="optPrompt">Analyse-Prompt</label>
+        <textarea id="promptText" rows="18" spellcheck="false"></textarea>
+        <button type="button" id="btnResetPrompt" data-i18n="resetPrompt">Prompt zurücksetzen</button>
+      </div>
+    </section>
+
+    <div class="button-row sticky-save">
+      <button type="button" id="btnSave" class="primary-btn" data-i18n="save">Speichern</button>
+      <span id="savedIndicator" class="saved-indicator hidden" data-i18n="saved">Gespeichert</span>
+    </div>
+
+    <p class="info-text" data-i18n="optionsShortcutHint">
+      Tastenkürzel konfigurierbar unter chrome://extensions/shortcuts
+    </p>
+  </form>
+
+  <script type="module" src="options.js"></script>
+</body>
+</html>

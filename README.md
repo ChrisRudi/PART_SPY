@@ -12,9 +12,9 @@ Das Projekt fängt gerade an. **Bisher gibt es Software, aber noch keine eigene 
 
 | Baustein | Aufgabe | Stand |
 |---|---|---|
-| **live** | Kennlinien am Beamer und auf allen Handys, Beitritt per QR-Code | läuft, mit simulierten Bauteilen |
+| **[live](live/)** | Kennlinien am Beamer und auf allen Handys, Beitritt per QR-Code | läuft, mit simulierten Bauteilen |
 | **Probe** | misst Widerstand bis Transistor, später Logik-ICs und Module | geplant |
-| **Eye** | erkennt Bauteile mit einem USB-Mikroskop | Vorarbeit in [AI_Mikroskop](https://github.com/ChrisRudi/AI_Mikroskop) |
+| **[eye](eye/)** | erkennt Bauteile mit einem USB-Mikroskop | läuft als Chrome-Erweiterung, noch nicht mit allen Bauteilarten getestet |
 | **Gehäuse** | druckbar, passend zu jedem Baustein | geplant, sobald die Maße feststehen |
 | **MCP** | Verbindung zu KI-Assistenten im Heimnetz | geplant |
 
@@ -55,7 +55,7 @@ Unterrichtsblatt: [Kennlinien erraten](unterricht/kennlinien.md)
 1. Einen günstigen Bauteiltester (LCR-T4) mit einem ESP32 ins Netz bringen, nach dem Vorbild von [component-tester-esp32](https://github.com/szmidtpiotr/component-tester-esp32), und hier anzeigen
 2. Echte Kennlinien messen, angeregt durch [vi-tester](https://github.com/Vectaro/vi-tester)
 3. Gehäuse dazu, am 3D-Drucker druckbar
-4. Mikroskop anbinden
+4. Mikroskop und Messung verbinden: Die KI vermutet, der Tester prüft
 5. Prüfplatz für Logik-ICs und Module
 
 ## Eigene Messquelle anschließen
@@ -66,4 +66,4 @@ Tests: im Ordner `live` mit `python -m unittest`
 
 ## Mitmachen
 
-Ideen, Fehler und Erfahrungen aus dem Unterricht bitte als [Issue](https://github.com/ChrisRudi/PART_SPY/issues). Lizenz: [GPL-3.0](LICENSE).
+Ideen, Fehler und Erfahrungen aus dem Unterricht bitte als [Issue](https://github.com/ChrisRudi/PART_SPY/issues). Lizenz: [GPL-3.0](LICENSE), KiCad-Symbole in `eye` CC BY-SA 4.0.

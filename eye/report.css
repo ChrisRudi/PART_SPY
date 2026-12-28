@@ -1,0 +1,714 @@
+:root {
+  --bg: #0f1116;
+  --bg-2: #181c24;
+  --card: #1e222d;
+  --card-2: #252a37;
+  --border: #2e3441;
+  --fg: #e7e9ee;
+  --fg-dim: #a9afbe;
+  --muted: #6e7585;
+  --accent: #5da8ff;
+  --accent-strong: #7dbbff;
+  --ok: #3ad29f;
+  --warn: #f5b942;
+  --danger: #ff6b6b;
+
+  --type-power:  #ff5e5e;
+  --type-ground: #8792a2;
+  --type-input:  #5da8ff;
+  --type-output: #3ad29f;
+  --type-io:     #b57bff;
+  --type-analog: #ffb547;
+  --type-clock:  #5ee0d2;
+  --type-nc:     #4a4f5c;
+  --type-other:  #8792a2;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: #f1f3f8;
+    --bg-2: #e6eaf3;
+    --card: #ffffff;
+    --card-2: #f7f8fc;
+    --border: #d6dbe6;
+    --fg: #1a1d25;
+    --fg-dim: #505665;
+    --muted: #7a8191;
+    --accent: #1a6fe0;
+    --accent-strong: #0a54c2;
+  }
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.55;
+  min-height: 100vh;
+}
+
+/* =========================================================
+   Hero-Hintergrund: Aufnahme in voller Breite, unscharf und
+   abgedunkelt, damit die Info-Kacerlein lesbar bleiben.
+   ========================================================= */
+
+.hero-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background-color: var(--bg);
+  background-size: cover;
+  background-position: center;
+  filter: blur(28px) brightness(0.45) saturate(1.15);
+  transform: scale(1.15);
+  transition: background-image 400ms ease;
+}
+
+.hero-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(15,17,22,0.45) 0%,
+    rgba(15,17,22,0.85) 60%,
+    rgba(15,17,22,0.96) 100%
+  );
+}
+
+/* =========================================================
+   Haupt-Layout
+   ========================================================= */
+
+.report-main {
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 40px 32px 80px;
+}
+
+.datasheet-head {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 28px;
+  margin-bottom: 28px;
+  padding: 28px;
+  background: rgba(30, 34, 45, 0.72);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  box-shadow: 0 16px 40px rgba(0,0,0,0.3);
+}
+
+.head-left { display: flex; flex-direction: column; justify-content: center; gap: 12px; }
+
+.head-eyebrow {
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: var(--accent);
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+.head-title {
+  margin: 0;
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  line-height: 1.1;
+}
+
+.head-meta {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid var(--border);
+  color: var(--fg-dim);
+}
+.chip:empty { display: none; }
+
+.chip-cat { color: var(--accent-strong); border-color: rgba(125, 187, 255, 0.35); }
+.chip-pkg { color: #a2a9ba; }
+.chip-mfr { color: #cfd3dd; }
+.chip-conf.strong { color: var(--ok); border-color: rgba(58, 210, 159, 0.4); }
+.chip-conf.medium { color: var(--warn); border-color: rgba(245, 185, 66, 0.4); }
+.chip-conf.weak   { color: var(--danger); border-color: rgba(255, 107, 107, 0.4); }
+
+.head-right {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.head-hero {
+  width: 100%;
+  max-width: 340px;
+  aspect-ratio: 4 / 3;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: #000;
+  box-shadow: 0 12px 32px rgba(0,0,0,0.45);
+}
+.head-hero img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* =========================================================
+   Scan-Status
+   ========================================================= */
+
+.scan-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 18px;
+  background: rgba(30, 34, 45, 0.7);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  margin-bottom: 18px;
+  font-size: 13px;
+  color: var(--fg-dim);
+}
+.scan-status.done { border-color: rgba(58, 210, 159, 0.35); color: var(--ok); }
+.scan-status.done .scan-dot { background: var(--ok); animation: none; }
+.scan-status.error { display: none; }
+
+.scan-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: pulse 1.1s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 1; }
+}
+
+.scan-tools {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.scan-tools .tool-chip {
+  font-size: 11px;
+  padding: 2px 8px;
+  background: rgba(125, 187, 255, 0.12);
+  border: 1px dashed rgba(125, 187, 255, 0.35);
+  border-radius: 10px;
+  color: var(--accent-strong);
+}
+
+.scan-error {
+  margin-bottom: 18px;
+  padding: 14px 18px;
+  background: rgba(255, 107, 107, 0.1);
+  border: 1px solid rgba(255, 107, 107, 0.35);
+  border-radius: 10px;
+  color: var(--danger);
+  font-size: 13px;
+}
+
+/* =========================================================
+   Panels
+   ========================================================= */
+
+.panel {
+  background: rgba(30, 34, 45, 0.75);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 22px 26px;
+  margin-bottom: 18px;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+}
+
+.panel.hidden { display: none !important; }
+
+.panel h2 {
+  margin: 0 0 14px;
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.panel-warn { border-color: rgba(245, 185, 66, 0.35); }
+.panel-warn h2 { color: var(--warn); }
+
+.panel-body p { margin: 8px 0; }
+.panel-body p:first-child { margin-top: 0; }
+.panel-body p:last-child { margin-bottom: 0; }
+.panel-body ul {
+  margin: 8px 0;
+  padding-left: 20px;
+}
+.panel-body li { margin: 3px 0; }
+.panel-body strong { color: var(--fg); font-weight: 600; }
+.panel-body a {
+  color: var(--accent-strong);
+  text-decoration: none;
+  border-bottom: 1px dashed rgba(125, 187, 255, 0.4);
+}
+.panel-body a:hover { border-bottom-style: solid; }
+.panel-body code {
+  background: rgba(255,255,255,0.07);
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 12px;
+}
+.panel-body h1, .panel-body h2, .panel-body h3 {
+  /* Nested headers (falls das Modell sie doch einstreut) entschaerfen */
+  font-size: 15px;
+  color: var(--fg);
+  text-transform: none;
+  letter-spacing: normal;
+  margin: 12px 0 6px;
+  font-weight: 600;
+}
+.panel-body pre {
+  background: rgba(0,0,0,0.35);
+  padding: 10px 12px;
+  border-radius: 6px;
+  overflow-x: auto;
+  font-size: 12px;
+}
+.panel-body blockquote {
+  margin: 6px 0;
+  padding: 4px 12px;
+  border-left: 3px solid var(--border);
+  color: var(--fg-dim);
+}
+
+.two-column {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+.two-column .panel { margin-bottom: 0; }
+
+@media (max-width: 900px) {
+  .datasheet-head { grid-template-columns: 1fr; }
+  .two-column { grid-template-columns: 1fr; }
+  .report-main { padding: 24px 16px 60px; }
+  .head-title { font-size: 26px; }
+}
+
+/* =========================================================
+   Pinout-SVG
+   ========================================================= */
+
+.panel-pinout { padding-bottom: 30px; }
+
+.pinout-svg-host {
+  display: flex;
+  justify-content: center;
+  background: radial-gradient(circle at center, rgba(125, 187, 255, 0.05), transparent 70%);
+  padding: 18px 10px;
+  border-radius: 10px;
+  margin-bottom: 14px;
+}
+.pinout-svg-host svg.package-svg {
+  max-width: 100%;
+  height: auto;
+  max-height: 560px;
+}
+
+.pkg-body {
+  fill: #262a34;
+  stroke: #3a4152;
+  stroke-width: 1.5;
+}
+.pkg-notch {
+  fill: #1a1d25;
+  stroke: #3a4152;
+  stroke-width: 1.5;
+}
+.pkg-dot {
+  fill: #e7e9ee;
+  opacity: 0.8;
+}
+.pkg-tab {
+  fill: #4a4f5c;
+  stroke: #3a4152;
+  stroke-width: 1.5;
+}
+.pkg-tab-hole {
+  fill: var(--bg);
+  stroke: #3a4152;
+}
+.pkg-pin {
+  fill: #b8bdc9;
+}
+.pkg-lead {
+  stroke: #b8bdc9;
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.pkg-polarity {
+  fill: #cfd3dd;
+  opacity: 0.75;
+}
+.pkg-num {
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 14px;
+  font-weight: 600;
+  fill: #e7e9ee;
+}
+
+.pin-label .pin-name {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+}
+.pin-label .pin-short {
+  font-size: 11px;
+  fill: var(--fg-dim);
+  font-weight: 500;
+}
+
+.pin-type-power  .pin-name { fill: var(--type-power); }
+.pin-type-ground .pin-name { fill: var(--type-ground); }
+.pin-type-input  .pin-name { fill: var(--type-input); }
+.pin-type-output .pin-name { fill: var(--type-output); }
+.pin-type-io     .pin-name { fill: var(--type-io); }
+.pin-type-analog .pin-name { fill: var(--type-analog); }
+.pin-type-clock  .pin-name { fill: var(--type-clock); }
+.pin-type-nc     .pin-name { fill: var(--type-nc); }
+.pin-type-other  .pin-name { fill: var(--type-other); }
+
+.pin-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  font-size: 11px;
+  color: var(--fg-dim);
+}
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 10px;
+  border-radius: 10px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--border);
+}
+.legend-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.package-fallback {
+  color: var(--fg-dim);
+  font-style: italic;
+  text-align: center;
+  padding: 20px;
+}
+
+/* =========================================================
+   Schaltzeichen (KiCad-Symbol, dunkles Theme)
+   ========================================================= */
+
+.panel-schematic { padding-bottom: 22px; }
+
+.schematic-host {
+  display: flex;
+  justify-content: center;
+  background: radial-gradient(ellipse at 40% 30%, rgba(125, 187, 255, 0.07), transparent 72%);
+  padding: 28px 18px 18px;
+  border-radius: 10px;
+  margin-bottom: 12px;
+  min-height: 200px;
+}
+.schematic-host svg.schematic-svg {
+  width: 100%;
+  max-width: 560px;
+  max-height: 460px;
+  display: block;
+}
+
+.sch-shape {
+  stroke: var(--fg);
+  stroke-width: 2.4;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  fill: none;
+}
+.sch-rect { fill: none; }
+.sch-fill-background { fill: rgba(125, 187, 255, 0.05); stroke: var(--fg); }
+.sch-fill-outline    { fill: var(--fg); stroke: var(--fg); }
+.sch-fill-none       { fill: none; }
+
+.sch-pin-line {
+  stroke: var(--fg);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
+.sch-pin-num {
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  fill: var(--fg-dim);
+  font-weight: 600;
+}
+.sch-pin-name {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  fill: var(--fg);
+  font-weight: 700;
+  letter-spacing: 0.2px;
+}
+
+/* KiCad-eigene Pin-Typen — dezente Farbung als Fallback, falls der Scan
+   keine Typen mitgibt. */
+.sch-pin-line.sch-pin-type-power_in,
+.sch-pin-line.sch-pin-type-power_out   { stroke: var(--type-power); }
+.sch-pin-name.sch-pin-type-power_in,
+.sch-pin-name.sch-pin-type-power_out   { fill: var(--type-power); }
+.sch-pin-name.sch-pin-type-input       { fill: var(--type-input); }
+.sch-pin-name.sch-pin-type-output      { fill: var(--type-output); }
+
+/* Scan-Pin-Typen — kommen aus dem vom Modell gelieferten Pinout und
+   ueberschreiben die KiCad-Defaults. Kommen spaeter im Stylesheet, also
+   gewinnen sie bei gleicher Spezifitaet. */
+.sch-pin-line.sch-scan-power   { stroke: var(--type-power); }
+.sch-pin-line.sch-scan-ground  { stroke: var(--type-ground); }
+.sch-pin-line.sch-scan-input   { stroke: var(--type-input); }
+.sch-pin-line.sch-scan-output  { stroke: var(--type-output); }
+.sch-pin-line.sch-scan-io      { stroke: var(--type-io); }
+.sch-pin-line.sch-scan-analog  { stroke: var(--type-analog); }
+.sch-pin-line.sch-scan-clock   { stroke: var(--type-clock); }
+.sch-pin-line.sch-scan-nc      { stroke: var(--type-nc); }
+
+.sch-pin-name.sch-scan-power   { fill: var(--type-power); }
+.sch-pin-name.sch-scan-ground  { fill: var(--type-ground); }
+.sch-pin-name.sch-scan-input   { fill: var(--type-input); }
+.sch-pin-name.sch-scan-output  { fill: var(--type-output); }
+.sch-pin-name.sch-scan-io      { fill: var(--type-io); }
+.sch-pin-name.sch-scan-analog  { fill: var(--type-analog); }
+.sch-pin-name.sch-scan-clock   { fill: var(--type-clock); }
+.sch-pin-name.sch-scan-nc      { fill: var(--type-nc); }
+
+.sch-text {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  fill: var(--fg);
+}
+
+.panel-schematic .pin-legend {
+  margin-top: 12px;
+  margin-bottom: 2px;
+}
+
+.schematic-attribution {
+  font-size: 10px;
+  color: var(--muted);
+  text-align: right;
+  margin-top: 8px;
+}
+.schematic-attribution a {
+  color: var(--muted);
+  border-bottom: 1px dashed var(--muted);
+  text-decoration: none;
+}
+
+/* =========================================================
+   3D-Iso-Pinout
+   ========================================================= */
+
+.panel-pinout-3d { padding-bottom: 24px; }
+
+.pinout-svg-3d-host {
+  display: flex;
+  justify-content: center;
+  background: radial-gradient(ellipse at 30% 25%, rgba(125, 187, 255, 0.08), transparent 70%);
+  padding: 16px 8px;
+  border-radius: 10px;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+  overflow: hidden;
+}
+.pinout-svg-3d-host:active { cursor: grabbing; }
+
+.pinout-svg-3d-host svg.package-svg-3d {
+  width: 100%;
+  max-height: 560px;
+  display: block;
+}
+
+.iso-face {
+  stroke: #10131a;
+  stroke-width: 0.6;
+  stroke-linejoin: round;
+}
+
+.iso-body.iso-face-top   { fill: #3a4152; }
+.iso-body.iso-face-right { fill: #252a37; }
+.iso-body.iso-face-front { fill: #181c24; }
+
+.iso-pin.iso-face-top    { fill: #c2c7d3; }
+.iso-pin.iso-face-right  { fill: #8a90a0; }
+.iso-pin.iso-face-front  { fill: #6a6f7e; }
+
+.iso-notch.iso-face-top  { fill: #0b0d13; stroke: #05070b; }
+
+.iso-pin-label .pin-name {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  paint-order: stroke fill;
+  stroke: rgba(8, 10, 15, 0.78);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+.iso-pin-label .pin-short {
+  font-size: 7px;
+  font-weight: 500;
+  fill: var(--fg-dim);
+  stroke: rgba(8, 10, 15, 0.6);
+  stroke-width: 1.2;
+}
+
+.iso-zoom-hint {
+  font-size: 10px;
+  fill: var(--muted);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  pointer-events: none;
+}
+
+/* =========================================================
+   Reference-Bilder
+   ========================================================= */
+
+.reference-images {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 14px;
+  margin-top: 12px;
+}
+
+.reference-image {
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.reference-image img {
+  width: 100%;
+  max-height: 280px;
+  object-fit: contain;
+  background: #ffffff;
+}
+.reference-image figcaption {
+  padding: 10px 14px;
+  font-size: 12px;
+  color: var(--fg-dim);
+  border-top: 1px solid var(--border);
+}
+.reference-image figcaption a {
+  color: var(--accent-strong);
+  text-decoration: none;
+  float: right;
+  font-size: 11px;
+}
+
+/* =========================================================
+   Datenblatt-Link-Panel
+   ========================================================= */
+
+.panel-datasheet {
+  border-color: rgba(125, 187, 255, 0.35);
+}
+.datasheet-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--accent);
+  color: #0b1220;
+  padding: 10px 18px;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.3px;
+}
+.datasheet-link:hover { filter: brightness(1.08); border-bottom: none !important; }
+
+/* =========================================================
+   Raw-Panel (kollabierbar)
+   ========================================================= */
+
+.panel-raw { background: rgba(20, 23, 31, 0.6); }
+.panel-raw h2 { margin: 0; }
+.panel-toggle {
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  cursor: pointer;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.panel-toggle-chev {
+  display: inline-block;
+  transition: transform 160ms ease-out;
+}
+.panel-raw.collapsed .panel-body { display: none; }
+.panel-raw:not(.collapsed) .panel-toggle-chev { transform: rotate(90deg); }
+.panel-raw .panel-body {
+  margin-top: 14px;
+  max-height: 400px;
+  overflow-y: auto;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 11px;
+  white-space: pre-wrap;
+  color: var(--fg-dim);
+  background: rgba(0,0,0,0.3);
+  padding: 10px 12px;
+  border-radius: 6px;
+}
+
+/* =========================================================
+   Footer
+   ========================================================= */
+
+.report-footer {
+  text-align: center;
+  margin-top: 30px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.hidden { display: none !important; }

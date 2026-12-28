@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <title data-i18n="reportTabTitle">Bauteil-Analyse</title>
+  <link rel="stylesheet" href="report.css">
+</head>
+<body>
+  <div id="heroBg" class="hero-bg"></div>
+
+  <main class="report-main">
+    <header class="datasheet-head">
+      <div class="head-left">
+        <div class="head-eyebrow" data-i18n="reportEyebrow">Bauteil-Analyse</div>
+        <h1 id="headPart" class="head-title">Analysiere…</h1>
+        <div class="head-meta">
+          <span id="headCategory" class="chip chip-cat"></span>
+          <span id="headPackage" class="chip chip-pkg"></span>
+          <span id="headManufacturer" class="chip chip-mfr"></span>
+          <span id="headConfidence" class="chip chip-conf"></span>
+        </div>
+      </div>
+      <div class="head-right">
+        <div id="headHero" class="head-hero">
+          <img id="capturedImg" alt="Aufnahme">
+        </div>
+      </div>
+    </header>
+
+    <div id="scanStatus" class="scan-status">
+      <span class="scan-dot"></span>
+      <span id="scanStatusText" data-i18n="scanRunning">Analysiere Bauteil…</span>
+      <span id="scanToolChips" class="scan-tools"></span>
+    </div>
+
+    <div id="scanError" class="scan-error hidden"></div>
+
+    <section id="sectionSchematic" class="panel panel-schematic">
+      <h2 data-i18n="sectionSchematic">Schaltzeichen</h2>
+      <div id="schematicHost" class="schematic-host"></div>
+      <div id="pinLegend" class="pin-legend"></div>
+      <div class="schematic-attribution">
+        Schaltzeichen aus der KiCad-Symbolbibliothek,
+        lizenziert unter <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC-BY-SA 4.0</a>.
+      </div>
+    </section>
+
+    <section id="sectionPinout3d" class="panel panel-pinout-3d">
+      <h2 data-i18n="sectionPinout3d">3D-Ansicht</h2>
+      <div id="pinoutSvg3dHost" class="pinout-svg-3d-host"></div>
+    </section>
+
+    <div class="two-column">
+      <section id="sectionObservations" class="panel">
+        <h2 data-i18n="sectionObservations">Beobachtete Merkmale</h2>
+        <div id="observationsBody" class="panel-body"></div>
+      </section>
+
+      <section id="sectionFunction" class="panel">
+        <h2 data-i18n="sectionFunction">Funktion</h2>
+        <div id="functionBody" class="panel-body"></div>
+      </section>
+    </div>
+
+    <section id="sectionElectrical" class="panel">
+      <h2 data-i18n="sectionElectrical">Elektrische Eckdaten</h2>
+      <div id="electricalBody" class="panel-body"></div>
+    </section>
+
+    <section id="sectionReference" class="panel">
+      <h2 data-i18n="sectionReference">Typische Beschaltung</h2>
+      <div id="referenceBody" class="panel-body"></div>
+      <div id="referenceImages" class="reference-images"></div>
+    </section>
+
+    <div class="two-column">
+      <section id="sectionAlternatives" class="panel">
+        <h2 data-i18n="sectionAlternatives">Alternativen / pinkompatible Teile</h2>
+        <div id="alternativesBody" class="panel-body"></div>
+      </section>
+
+      <section id="sectionDistributors" class="panel">
+        <h2 data-i18n="sectionDistributors">Distributor und Verfuegbarkeit</h2>
+        <div id="distributorsBody" class="panel-body"></div>
+      </section>
+    </div>
+
+    <section id="sectionSources" class="panel">
+      <h2 data-i18n="sectionSources">Quellen</h2>
+      <div id="sourcesBody" class="panel-body"></div>
+    </section>
+
+    <section id="sectionUncertainty" class="panel panel-warn">
+      <h2 data-i18n="sectionUncertainty">Unsicherheit</h2>
+      <div id="uncertaintyBody" class="panel-body"></div>
+    </section>
+
+    <section id="sectionDatasheet" class="panel panel-datasheet">
+      <h2 data-i18n="sectionDatasheet">Datenblatt</h2>
+      <div id="datasheetBody" class="panel-body"></div>
+    </section>
+
+    <section id="sectionRaw" class="panel panel-raw collapsed">
+      <h2>
+        <button id="toggleRaw" class="panel-toggle" type="button">
+          <span data-i18n="sectionRaw">Roh-Antwort (Debug)</span>
+          <span class="panel-toggle-chev">›</span>
+        </button>
+      </h2>
+      <div id="rawBody" class="panel-body"></div>
+    </section>
+
+    <footer class="report-footer">
+      <span data-i18n="reportFooter">PART_SPY Eye — lokal erzeugt aus ChatGPT-/Claude-Antwort</span>
+    </footer>
+  </main>
+
+  <script type="module" src="report.js"></script>
+</body>
+</html>

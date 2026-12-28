@@ -1,0 +1,36 @@
+KiCad Symbol Libraries
+======================
+
+Dieses Verzeichnis (assets/kicad/symbols/) enthaelt eine Auswahl von
+Symbol-Bibliotheken aus dem Projekt KiCad (https://www.kicad.org/).
+
+Urheber / Herkunft:
+  KiCad Developers Team und Contributors
+  https://gitlab.com/kicad/libraries/kicad-symbols
+
+Lizenz:
+  Creative Commons Attribution-ShareAlike 4.0 International
+  (CC-BY-SA 4.0)
+  https://creativecommons.org/licenses/by-sa/4.0/
+
+Die Dateien liegen unveraendert vor, wie sie aus der KiCad-10-Installation
+uebernommen wurden. Die Extension "PART_SPY Eye" parst sie zur
+Laufzeit und rendert die darin enthaltenen Schaltsymbole als SVG im
+Report-Tab. Es werden keine Aenderungen an den Symbol-Dateien selbst
+vorgenommen.
+
+Bei Weitergabe dieser Extension muss diese Attribution erhalten bleiben;
+die Symbol-Dateien selbst stehen weiter unter CC-BY-SA 4.0. Der restliche
+Code der Extension ist davon nicht betroffen und steht unter einer eigenen
+Lizenz.
+
+Enthaltene Dateien:
+  - Amplifier_Operational.kicad_sym
+  - Connector.kicad_sym
+  - Device.kicad_sym
+  - MCU_Microchip_ATmega.kicad_sym
+  - Regulator_Linear.kicad_sym
+  - RF_Module.kicad_sym
+  - Timer.kicad_sym
+  - Transistor_BJT.kicad_sym
+  - Transistor_FET.kicad_sym

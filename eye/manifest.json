@@ -1,0 +1,76 @@
+{
+  "manifest_version": 3,
+  "default_locale": "de",
+  "name": "__MSG_extName__",
+  "description": "__MSG_extDescription__",
+  "version": "3.0.0",
+  "permissions": [
+    "clipboardWrite",
+    "storage",
+    "tabs"
+  ],
+  "host_permissions": [
+    "https://chat.openai.com/*",
+    "https://chatgpt.com/*",
+    "https://claude.ai/*"
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "lib/tesseract/*",
+        "lib/tesseract/lang/*",
+        "report.html",
+        "report.js",
+        "report.css",
+        "markdown.js",
+        "package_svg.js",
+        "package_svg_3d.js",
+        "schematic_svg.js",
+        "assets/kicad/symbols/*",
+        "assets/kicad/*"
+      ],
+      "matches": ["<all_urls>"]
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "images/icon16.png",
+      "48": "images/icon48.png",
+      "128": "images/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "images/icon16.png",
+    "48": "images/icon48.png",
+    "128": "images/icon128.png"
+  },
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "commands": {
+    "scan-chatgpt": {
+      "suggested_key": { "default": "Ctrl+Shift+G" },
+      "description": "__MSG_cmdScanChatGPT__"
+    },
+    "scan-claude": {
+      "suggested_key": { "default": "Ctrl+Shift+L" },
+      "description": "__MSG_cmdScanClaude__"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://chat.openai.com/*",
+        "https://chatgpt.com/*",
+        "https://claude.ai/*"
+      ],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}
