@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Begründung anschluss</title>
+<style>body{font:15px/1.5 "Segoe UI",sans-serif;max-width:1150px;margin:2rem auto;padding:0 1rem;color:#1c2430}h1{font-size:1.5rem}h2{font-size:1.1rem;margin-top:2rem}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #d5dae1;padding:.4rem .5rem;text-align:left;vertical-align:top}th{background:#f1f4f7}code{font-size:.8rem;word-break:break-all}
+.weak{background:#fff3d6}@media print{body{margin:0;font-size:11px}}</style>
+<h1>Begründung der Schaltung anschluss</h1>
+<p>Stand 2026-12-28 22:59. Zitate wurden beim Zeichnen im Dokument auf der genannten Seite gefunden, Rechnungen nachgerechnet. Das belegt die Herkunft, nicht dass die Schaltung funktioniert; Patente wurden nicht geprüft.</p>
+<h2>Referenzschaltung</h2><p>Widerstände und Neustart aus dem Plan des ESP32-S3-EYE, Pegelwandler nach dem Datenblatt des 74HCT245. Neu zusammengestellt sind die Stecker<br><a href="../quellen/esp32-s3-eye-schaltplan.pdf#page=4">Espressif ESP32-S3-EYE Schaltplan V2.2</a>, Seite 4<br>„NTC013-AT1J-A160T“</p>
+<h2>Bauteile</h2><table><tr><th>Teil<th>Wert<th>Herkunft<th>Grund<th>Beleg<th>Zitat</tr>
+<tr class=""><td><b>C8</b></td><td>0.1u</td><td>belegt</td><td>Abblockkondensator wie an den Bausteinen der Vorlage</td><td><a href="../quellen/esp32-s3-devkitc-1-schaltplan.pdf#page=2">Espressif ESP32-S3-DevKitC-1 Schaltplan V1.1</a>, Seite 2</td><td>„0.1uF/50V(10%)“</td></tr>
+<tr class=""><td><b>C9</b></td><td>1u</td><td>aus der Vorlage</td><td>Neustart des Displays beim Einschalten, wie C40 der Vorlage</td><td><a href="../quellen/esp32-s3-eye-schaltplan.pdf#page=4">Espressif ESP32-S3-EYE Schaltplan V2.2</a>, Seite 4</td><td>„1uF/10V(10%)“</td></tr>
+<tr class=""><td><b>J2</b></td><td>zum Kamerakopf</td><td>Vorgabe</td><td>Gegenstück zum Stecker J2 der Kopfplatine, gleiche Belegung</td><td>–</td><td></td></tr>
+<tr class=""><td><b>J3</b></td><td>Display 1,54 Zoll</td><td>Vorgabe</td><td>fertiges Displaymodul mit ST7789: Masse, 3,3 V, Takt, Daten, Neustart, Daten/Befehl, Auswahl, Beleuchtung. Reihenfolge am gekauften Modul prüfen</td><td>–</td><td></td></tr>
+<tr class=""><td><b>J4</b></td><td>Streiflicht 1</td><td>Vorgabe</td><td>Licht in einem der vier Zylinder: 5 V, Daten hinein, Daten weiter, Masse</td><td>–</td><td></td></tr>
+<tr class=""><td><b>J5</b></td><td>Streiflicht 2</td><td>Vorgabe</td><td>Licht in einem der vier Zylinder: 5 V, Daten hinein, Daten weiter, Masse</td><td>–</td><td></td></tr>
+<tr class=""><td><b>J6</b></td><td>Streiflicht 3</td><td>Vorgabe</td><td>Licht in einem der vier Zylinder: 5 V, Daten hinein, Daten weiter, Masse</td><td>–</td><td></td></tr>
+<tr class=""><td><b>J7</b></td><td>Streiflicht 4</td><td>Vorgabe</td><td>Licht in einem der vier Zylinder: 5 V, Daten hinein, Daten weiter, Masse</td><td>–</td><td></td></tr>
+<tr class=""><td><b>R6</b></td><td>10k</td><td>aus der Vorlage</td><td>hält den Baustein beim Start abgewählt, wie R24 bis R27 der Vorlage</td><td><a href="../quellen/esp32-s3-eye-schaltplan.pdf#page=4">Espressif ESP32-S3-EYE Schaltplan V2.2</a>, Seite 4</td><td>„10K(1%)“</td></tr>
+<tr class=""><td><b>R7</b></td><td>10k</td><td>aus der Vorlage</td><td>hält den Baustein beim Start abgewählt, wie R24 bis R27 der Vorlage</td><td><a href="../quellen/esp32-s3-eye-schaltplan.pdf#page=4">Espressif ESP32-S3-EYE Schaltplan V2.2</a>, Seite 4</td><td>„10K(1%)“</td></tr>
+<tr class=""><td><b>R8</b></td><td>10k</td><td>aus der Vorlage</td><td>hält den Baustein beim Start abgewählt, wie R24 bis R27 der Vorlage</td><td><a href="../quellen/esp32-s3-eye-schaltplan.pdf#page=4">Espressif ESP32-S3-EYE Schaltplan V2.2</a>, Seite 4</td><td>„10K(1%)“</td></tr>
+<tr class=""><td><b>R9</b></td><td>10k</td><td>aus der Vorlage</td><td>hält den Baustein beim Start abgewählt, wie R24 bis R27 der Vorlage</td><td><a href="../quellen/esp32-s3-eye-schaltplan.pdf#page=4">Espressif ESP32-S3-EYE Schaltplan V2.2</a>, Seite 4</td><td>„10K(1%)“</td></tr>
+<tr class=""><td><b>R10</b></td><td>10k</td><td>aus der Vorlage</td><td>hält die Schalter beim Start aus; fester Pegel wie R63 der Vorlage</td><td><a href="../quellen/esp32-s3-eye-schaltplan.pdf#page=4">Espressif ESP32-S3-EYE Schaltplan V2.2</a>, Seite 4</td><td>„10K(1%)“</td></tr>
+<tr class=""><td><b>R11</b></td><td>10k</td><td>aus der Vorlage</td><td>30-V-Wandler beim Start aus; fester Pegel wie R63 der Vorlage</td><td><a href="../quellen/esp32-s3-eye-schaltplan.pdf#page=4">Espressif ESP32-S3-EYE Schaltplan V2.2</a>, Seite 4</td><td>„10K(1%)“</td></tr>
+<tr class=""><td><b>R12</b></td><td>10k</td><td>aus der Vorlage</td><td>Neustart des Displays beim Einschalten, wie R58 der Vorlage</td><td><a href="../quellen/esp32-s3-eye-schaltplan.pdf#page=4">Espressif ESP32-S3-EYE Schaltplan V2.2</a>, Seite 4</td><td>„10K(1%)“</td></tr>
+<tr class=""><td><b>R13</b></td><td>10k</td><td>aus der Vorlage</td><td>Ruhepegel der Taste, wie R65 der Vorlage</td><td><a href="../quellen/esp32-s3-eye-schaltplan.pdf#page=4">Espressif ESP32-S3-EYE Schaltplan V2.2</a>, Seite 4</td><td>„10K(1%)“</td></tr>
+<tr class=""><td><b>SW1</b></td><td>START</td><td>Vorgabe</td><td>Starttaste unter der blauen Kappe</td><td>–</td><td></td></tr>
+<tr class=""><td><b>U4</b></td><td>74HCT245PW</td><td>belegt</td><td>hebt 3,3-V-Signale auf 5 V; Eingänge mit TTL-Pegel</td><td><a href="../quellen/74hct245.pdf#page=1">Nexperia 74HC245; 74HCT245 Datenblatt</a>, Seite 1</td><td>„74HCT245 is an 8-bit transceiver with 3-state outputs“</td></tr>
+</table>
+<h2>Dokumente (Kopien im Projekt)</h2><table><tr><th>Dokument<th>Bezogen von<th>Abgelegt<th>SHA-256</tr>
+<tr><td><a href="../quellen/esp32-s3-eye-schaltplan.pdf">Espressif ESP32-S3-EYE Schaltplan V2.2</a></td><td>https://dl.espressif.com/dl/schematics/SCH_ESP32-S3-EYE-MB_20211201_V2.2.pdf</td><td>2026-12-28</td><td><code>641383ee88582f4453e5a86cfbcf54d2922b9259ae2f1ca597056ce592ec81c5</code></td></tr>
+<tr><td><a href="../quellen/esp32-s3-devkitc-1-schaltplan.pdf">Espressif ESP32-S3-DevKitC-1 Schaltplan V1.1</a></td><td>https://dl.espressif.com/dl/schematics/SCH_ESP32-S3-DevKitC-1_V1.1_20220413.pdf</td><td>2026-12-28</td><td><code>5f25ae344dd67b9c1c503570ed4bcb3ffd34e99c6931210fc501a9a26683e496</code></td></tr>
+<tr><td><a href="../quellen/74hct245.pdf">Nexperia 74HC245; 74HCT245 Datenblatt</a></td><td>https://assets.nexperia.com/documents/data-sheet/74HC_HCT245.pdf</td><td>2026-12-28</td><td><code>39b9a7f987fa03e912b379b8dececd90c8bfea8e681106b618da476fcc7c12f8</code></td></tr>
+</table></html>

@@ -25,7 +25,7 @@ Die Bauteile sind Kandidaten. Ob sie passen, entscheidet sich erst mit diesen Un
 | REF3025 | Referenz | [öffnen](https://www.ti.com/product/REF3025) | `ref3025.pdf` |
 | TPS61170 | Aufwärtswandler bis 30 V | [öffnen](https://www.ti.com/product/TPS61170) | `tps61170.pdf` |
 
-Noch offen: Unterlagen für Kamera, Display und Lichter.
+Die Kameraschaltung ist mit dem Schaltplan des ESP32-S3-EYE belegt. Noch offen: Unterlagen für Kamera, Kameraregler ME6211, Display und Lichter.
 
 ## Passen die Bauteile zusammen?
 

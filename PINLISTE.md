@@ -1,8 +1,8 @@
-# Pinliste der Hauptplatine
+# Pinliste
 
-Stand: 28.12.2026. Entwurf vor dem Schaltplan, noch nicht gebaut oder getestet.
+Stand: 28.12.2026. Noch nicht gebaut oder getestet. Der ESP32 sitzt auf der [Kopfplatine](kamerakopf/README.md) bei der Kamera, alles andere auf der Hauptplatine.
 
-**Ergebnis:** Es geht sich mit einem ESP32-S3 und zwei Portbausteinen genau aus. Reserve gibt es praktisch keine.
+**Ergebnis:** Es geht sich mit einem ESP32-S3 und zwei Portbausteinen aus. Die Reserve ist klein.
 
 ## ESP32-S3-WROOM-1-N16R8
 
@@ -17,13 +17,13 @@ Stand: 28.12.2026. Entwurf vor dem Schaltplan, noch nicht gebaut oder getestet.
 | Auswahl Display | 41 |  |
 | Übernahme Schieberegister | 42 | schaltet Plus und Minus |
 | Messwandler: fertig | 1 |  |
-| Messwandler: Takt | 2 |  |
 | Licht | 48 | eine Datenleitung für alle zwölf |
 | Display: Daten oder Befehl | 43 | gibt beim Start Text aus, das stört hier nicht |
 | Starttaste | 44 |  |
 
 - **Nicht benutzbar:** 35, 36 und 37, sie gehören dem internen Speicher (Datenblatt, Tabelle 3-1).
 - **GPIO 46 stellt die Spannung des 30-V-Wandlers ein.** Er muss beim Start auf Aus liegen, genau das braucht auch der Wandler.
+- **Frei:** 2. Den Takt für den Messwandler liefert ein eigener Taktgeber auf der Hauptplatine.
 - **Bewusst frei:** 3 und 45. Sie bestimmen, wie der ESP32 startet. GPIO 0 bekommt den Taster zum Programmieren.
 
 ## Zwei Portbausteine MCP23S17, 32 Anschlüsse
@@ -31,7 +31,7 @@ Stand: 28.12.2026. Entwurf vor dem Schaltplan, noch nicht gebaut oder getestet.
 | Aufgabe | Anschlüsse |
 |---|---|
 | Analogschalter: 4 Messleitungen, je 4 Adressen und 2 Freigaben | 24 |
-| Display: Neustart und Beleuchtung | 2 |
+| frei (Display startet von selbst neu, Beleuchtung ist immer an) | 2 |
 | Strombegrenzer: einschalten | 2 |
 | Strombegrenzer: Fehlermeldung | 2 |
 | Schieberegister: Ausgänge freigeben | 1 |

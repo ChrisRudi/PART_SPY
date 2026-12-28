@@ -1,0 +1,159 @@
+{
+  "sheet": "anschluss.kicad_sch",
+  "made": "2026-12-28 22:59",
+  "circuit": {
+    "source": "eye",
+    "page": 4,
+    "quote": "NTC013-AT1J-A160T",
+    "text": "Widerstände und Neustart aus dem Plan des ESP32-S3-EYE, Pegelwandler nach dem Datenblatt des 74HCT245. Neu zusammengestellt sind die Stecker",
+    "kind": "belegt"
+  },
+  "sources": {
+    "eye": {
+      "title": "Espressif ESP32-S3-EYE Schaltplan V2.2",
+      "url": "https://dl.espressif.com/dl/schematics/SCH_ESP32-S3-EYE-MB_20211201_V2.2.pdf",
+      "kept": "2026-12-28",
+      "sha256": "641383ee88582f4453e5a86cfbcf54d2922b9259ae2f1ca597056ce592ec81c5",
+      "file": "quellen/esp32-s3-eye-schaltplan.pdf"
+    },
+    "kit": {
+      "title": "Espressif ESP32-S3-DevKitC-1 Schaltplan V1.1",
+      "url": "https://dl.espressif.com/dl/schematics/SCH_ESP32-S3-DevKitC-1_V1.1_20220413.pdf",
+      "kept": "2026-12-28",
+      "sha256": "5f25ae344dd67b9c1c503570ed4bcb3ffd34e99c6931210fc501a9a26683e496",
+      "file": "quellen/esp32-s3-devkitc-1-schaltplan.pdf"
+    },
+    "hct": {
+      "title": "Nexperia 74HC245; 74HCT245 Datenblatt",
+      "url": "https://assets.nexperia.com/documents/data-sheet/74HC_HCT245.pdf",
+      "kept": "2026-12-28",
+      "sha256": "39b9a7f987fa03e912b379b8dececd90c8bfea8e681106b618da476fcc7c12f8",
+      "file": "quellen/74hct245.pdf"
+    }
+  },
+  "parts": {
+    "J2": {
+      "text": "Gegenstück zum Stecker J2 der Kopfplatine, gleiche Belegung",
+      "kind": "Vorgabe",
+      "value": "zum Kamerakopf"
+    },
+    "U4": {
+      "source": "hct",
+      "page": 1,
+      "quote": "74HCT245 is an 8-bit transceiver with 3-state outputs",
+      "text": "hebt 3,3-V-Signale auf 5 V; Eingänge mit TTL-Pegel",
+      "kind": "belegt",
+      "value": "74HCT245PW"
+    },
+    "C8": {
+      "source": "kit",
+      "page": 2,
+      "quote": "0.1uF/50V(10%)",
+      "text": "Abblockkondensator wie an den Bausteinen der Vorlage",
+      "kind": "belegt",
+      "value": "0.1u"
+    },
+    "R6": {
+      "source": "eye",
+      "page": 4,
+      "quote": "10K(1%)",
+      "text": "hält den Baustein beim Start abgewählt, wie R24 bis R27 der Vorlage",
+      "kind": "aus der Vorlage",
+      "value": "10k"
+    },
+    "R7": {
+      "source": "eye",
+      "page": 4,
+      "quote": "10K(1%)",
+      "text": "hält den Baustein beim Start abgewählt, wie R24 bis R27 der Vorlage",
+      "kind": "aus der Vorlage",
+      "value": "10k"
+    },
+    "R8": {
+      "source": "eye",
+      "page": 4,
+      "quote": "10K(1%)",
+      "text": "hält den Baustein beim Start abgewählt, wie R24 bis R27 der Vorlage",
+      "kind": "aus der Vorlage",
+      "value": "10k"
+    },
+    "R9": {
+      "source": "eye",
+      "page": 4,
+      "quote": "10K(1%)",
+      "text": "hält den Baustein beim Start abgewählt, wie R24 bis R27 der Vorlage",
+      "kind": "aus der Vorlage",
+      "value": "10k"
+    },
+    "R10": {
+      "source": "eye",
+      "page": 4,
+      "quote": "10K(1%)",
+      "text": "hält die Schalter beim Start aus; fester Pegel wie R63 der Vorlage",
+      "kind": "aus der Vorlage",
+      "value": "10k"
+    },
+    "R11": {
+      "source": "eye",
+      "page": 4,
+      "quote": "10K(1%)",
+      "text": "30-V-Wandler beim Start aus; fester Pegel wie R63 der Vorlage",
+      "kind": "aus der Vorlage",
+      "value": "10k"
+    },
+    "J3": {
+      "text": "fertiges Displaymodul mit ST7789: Masse, 3,3 V, Takt, Daten, Neustart, Daten/Befehl, Auswahl, Beleuchtung. Reihenfolge am gekauften Modul prüfen",
+      "kind": "Vorgabe",
+      "value": "Display 1,54 Zoll"
+    },
+    "R12": {
+      "source": "eye",
+      "page": 4,
+      "quote": "10K(1%)",
+      "text": "Neustart des Displays beim Einschalten, wie R58 der Vorlage",
+      "kind": "aus der Vorlage",
+      "value": "10k"
+    },
+    "C9": {
+      "source": "eye",
+      "page": 4,
+      "quote": "1uF/10V(10%)",
+      "text": "Neustart des Displays beim Einschalten, wie C40 der Vorlage",
+      "kind": "aus der Vorlage",
+      "value": "1u"
+    },
+    "SW1": {
+      "text": "Starttaste unter der blauen Kappe",
+      "kind": "Vorgabe",
+      "value": "START"
+    },
+    "R13": {
+      "source": "eye",
+      "page": 4,
+      "quote": "10K(1%)",
+      "text": "Ruhepegel der Taste, wie R65 der Vorlage",
+      "kind": "aus der Vorlage",
+      "value": "10k"
+    },
+    "J4": {
+      "text": "Licht in einem der vier Zylinder: 5 V, Daten hinein, Daten weiter, Masse",
+      "kind": "Vorgabe",
+      "value": "Streiflicht 1"
+    },
+    "J5": {
+      "text": "Licht in einem der vier Zylinder: 5 V, Daten hinein, Daten weiter, Masse",
+      "kind": "Vorgabe",
+      "value": "Streiflicht 2"
+    },
+    "J6": {
+      "text": "Licht in einem der vier Zylinder: 5 V, Daten hinein, Daten weiter, Masse",
+      "kind": "Vorgabe",
+      "value": "Streiflicht 3"
+    },
+    "J7": {
+      "text": "Licht in einem der vier Zylinder: 5 V, Daten hinein, Daten weiter, Masse",
+      "kind": "Vorgabe",
+      "value": "Streiflicht 4"
+    }
+  }
+}
