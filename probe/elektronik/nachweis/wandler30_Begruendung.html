@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Begründung wandler30</title>
+<style>body{font:15px/1.5 "Segoe UI",sans-serif;max-width:1150px;margin:2rem auto;padding:0 1rem;color:#1c2430}h1{font-size:1.5rem}h2{font-size:1.1rem;margin-top:2rem}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #d5dae1;padding:.4rem .5rem;text-align:left;vertical-align:top}th{background:#f1f4f7}code{font-size:.8rem;word-break:break-all}
+.weak{background:#fff3d6}@media print{body{margin:0;font-size:11px}}</style>
+<h1>Begründung der Schaltung wandler30</h1>
+<p>Stand 2026-12-28 22:52. Zitate wurden beim Zeichnen im Dokument auf der genannten Seite gefunden, Rechnungen nachgerechnet. Das belegt die Herkunft, nicht dass die Schaltung funktioniert; Patente wurden nicht geprüft.</p>
+<h2>Referenzschaltung</h2><p>Bild 18 vollständig; Eingang 5 V, Ausgang bis 29,7 V statt 24 V. CTRL kommt vom ESP32 und stellt die Spannung ein (Datenblatt 8.4.2)<br><a href="../quellen/tps61170.pdf#page=21">TI TPS61170 Datenblatt SLVS789D</a>, Seite 21<br>„Figure 18. 12-V to 24-V DCDC Power Conversion“</p>
+<h2>Bauteile</h2><table><tr><th>Teil<th>Wert<th>Herkunft<th>Grund<th>Beleg<th>Zitat</tr>
+<tr class=""><td><b>C5</b></td><td>4.7u</td><td>aus der Vorlage</td><td>C1 der Vorlage</td><td><a href="../quellen/tps61170.pdf#page=19">TI TPS61170 Datenblatt SLVS789D</a>, Seite 19</td><td>„4.7 µF is recommended for input side“</td></tr>
+<tr class=""><td><b>C6</b></td><td>4.7u</td><td>aus der Vorlage</td><td>C2 der Vorlage; 50 V, weil das Datenblatt das 1,5-Fache der Spannung verlangt</td><td><a href="../quellen/tps61170.pdf#page=21">TI TPS61170 Datenblatt SLVS789D</a>, Seite 21</td><td>„4.7“</td></tr>
+<tr class=""><td><b>C7</b></td><td>680p</td><td>aus der Vorlage</td><td>C3 der Vorlage, Regelung</td><td><a href="../quellen/tps61170.pdf#page=19">TI TPS61170 Datenblatt SLVS789D</a>, Seite 19</td><td>„10k and 680pF“</td></tr>
+<tr class=""><td><b>D1</b></td><td>MBR0540</td><td>aus der Vorlage</td><td>D1 der Vorlage, 40 V</td><td><a href="../quellen/tps61170.pdf#page=21">TI TPS61170 Datenblatt SLVS789D</a>, Seite 21</td><td>„mbr0540t1“</td></tr>
+<tr class=""><td><b>L1</b></td><td>10u</td><td>aus der Vorlage</td><td>L1 der Vorlage</td><td><a href="../quellen/tps61170.pdf#page=18">TI TPS61170 Datenblatt SLVS789D</a>, Seite 18</td><td>„10 µH“</td></tr>
+<tr class=""><td><b>R3</b></td><td>232k</td><td>berechnet</td><td>R1 der Vorlage, neu gerechnet nach Gleichung 2 für höchstens 29,7 V statt 24 V<br><code>10000*(29.74/1.229-1) = 231985.4</code></td><td><a href="../quellen/tps61170.pdf#page=17">TI TPS61170 Datenblatt SLVS789D</a>, Seite 17</td><td>„optimum value for R2 is around 10k“</td></tr>
+<tr class=""><td><b>R4</b></td><td>10k</td><td>aus der Vorlage</td><td>R2 der Vorlage</td><td><a href="../quellen/tps61170.pdf#page=17">TI TPS61170 Datenblatt SLVS789D</a>, Seite 17</td><td>„10k“</td></tr>
+<tr class=""><td><b>R5</b></td><td>10k</td><td>aus der Vorlage</td><td>R3 der Vorlage, Regelung</td><td><a href="../quellen/tps61170.pdf#page=19">TI TPS61170 Datenblatt SLVS789D</a>, Seite 19</td><td>„10k and 680pF“</td></tr>
+<tr class=""><td><b>U3</b></td><td>TPS61170</td><td>aus der Vorlage</td><td>Wandler aus Bild 18, Symbol nach der Pinliste auf Seite 3</td><td><a href="../quellen/tps61170.pdf#page=21">TI TPS61170 Datenblatt SLVS789D</a>, Seite 21</td><td>„tps 61170“</td></tr>
+</table>
+<h2>Dokumente (Kopien im Projekt)</h2><table><tr><th>Dokument<th>Bezogen von<th>Abgelegt<th>SHA-256</tr>
+<tr><td><a href="../quellen/tps61170.pdf">TI TPS61170 Datenblatt SLVS789D</a></td><td>https://www.ti.com/product/TPS61170</td><td>2026-12-28</td><td><code>a6dfb2926a3cf92aeae68c9f9339a35c0d650b92cff23415a056ea7f82519106</code></td></tr>
+</table></html>

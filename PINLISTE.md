@@ -8,7 +8,7 @@ Stand: 28.12.2026. Entwurf vor dem Schaltplan, noch nicht gebaut oder getestet.
 
 | Aufgabe | GPIO | Bemerkung |
 |---|---|---|
-| Kamera (Datenleitungen, Takt, Steuerung) | 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 15, 16, 17, 18 | wie in der Vorlage ESP32-S3-EYE. Zwei davon sind I²C, daran hängen auch INA219 und HUSB238 |
+| Kamera (Datenleitungen, Takt, Steuerung) | 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 15, 16, 17, 18 | wie in der Vorlage ESP32-S3-EYE. Zwei davon sind I²C, daran hängt auch der INA219 |
 | USB | 19, 20 | Programmieren und Anschluss an den PC |
 | SPI-Bus: Takt, Daten hin, Daten zurück | 14, 21, 47 | gemeinsam für Messwandler, Spannungsgeber, Portbausteine, Schieberegister und Display |
 | Auswahl Messwandler | 38 |  |
@@ -23,7 +23,8 @@ Stand: 28.12.2026. Entwurf vor dem Schaltplan, noch nicht gebaut oder getestet.
 | Starttaste | 44 |  |
 
 - **Nicht benutzbar:** 35, 36 und 37, sie gehören dem internen Speicher (Datenblatt, Tabelle 3-1).
-- **Bewusst frei:** 0, 3, 45 und 46. Sie bestimmen, wie der ESP32 startet. GPIO 0 bekommt den Taster zum Programmieren.
+- **GPIO 46 stellt die Spannung des 30-V-Wandlers ein.** Er muss beim Start auf Aus liegen, genau das braucht auch der Wandler.
+- **Bewusst frei:** 3 und 45. Sie bestimmen, wie der ESP32 startet. GPIO 0 bekommt den Taster zum Programmieren.
 
 ## Zwei Portbausteine MCP23S17, 32 Anschlüsse
 
@@ -34,7 +35,7 @@ Stand: 28.12.2026. Entwurf vor dem Schaltplan, noch nicht gebaut oder getestet.
 | Strombegrenzer: einschalten | 2 |
 | Strombegrenzer: Fehlermeldung | 2 |
 | Schieberegister: Ausgänge freigeben | 1 |
-| höhere Spannung für Prüfspitzen: freigeben | 1 |
+| 30 V für die eigene Buchse: freigeben | 1 |
 
 ## Vor dem Zeichnen zu klären
 

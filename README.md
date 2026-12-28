@@ -13,7 +13,7 @@ Das Projekt fängt gerade an. **Bisher gibt es Software, aber noch keine eigene 
 | Baustein | Aufgabe | Stand |
 |---|---|---|
 | **[live](live/)** | Kennlinien am Beamer und auf allen Handys, Beitritt per QR-Code | läuft, mit simulierten Bauteilen |
-| **Probe** | misst vom Widerstand bis zum ESP-Modul, mit Kamera über dem Sockel, auf einer Platine | [Umfang festgelegt](UMFANG.md) |
+| **[Probe](probe/)** | misst vom Widerstand bis zum ESP-Modul, mit Kamera über dem Sockel, auf einer Platine | [Umfang festgelegt](UMFANG.md), Schaltplan begonnen |
 | **[eye](eye/)** | erkennt Bauteile mit einem USB-Mikroskop | läuft als Chrome-Erweiterung, noch nicht mit allen Bauteilarten getestet |
 | **[gehaeuse](gehaeuse/)** | im Bauhaus-Stil für den 3D-Drucker | Entwurf 3, noch nicht gedruckt |
 | **[koepfe/smd](koepfe/smd/)** | drückt SMD-Bauteile mit einem Deckel auf die Platine | Platine und Druckteile gezeichnet, noch nicht gebaut |

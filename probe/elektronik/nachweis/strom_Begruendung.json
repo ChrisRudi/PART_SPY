@@ -1,0 +1,112 @@
+{
+  "sheet": "strom.kicad_sch",
+  "made": "2026-12-28 22:51",
+  "circuit": {
+    "source": "kit",
+    "page": 2,
+    "quote": "SGM2212-3.3XKC3G/TR",
+    "text": "USB-Eingang und 3,3-V-Regler der Vorlage. Die Diode am Eingang entfällt: Es gibt nur eine USB-Buchse, und bei 4,75 V bliebe dem Regler sonst zu wenig Spannung. Leuchtdiode entfällt.",
+    "kind": "belegt"
+  },
+  "sources": {
+    "kit": {
+      "title": "Espressif ESP32-S3-DevKitC-1 Schaltplan V1.1",
+      "url": "https://dl.espressif.com/dl/schematics/SCH_ESP32-S3-DevKitC-1_V1.1_20220413.pdf",
+      "kept": "2026-12-28",
+      "sha256": "5f25ae344dd67b9c1c503570ed4bcb3ffd34e99c6931210fc501a9a26683e496",
+      "file": "quellen/esp32-s3-devkitc-1-schaltplan.pdf"
+    },
+    "ams": {
+      "title": "AMS1117 Datenblatt",
+      "url": "http://www.advanced-monolithic.com/pdf/ds1117.pdf",
+      "kept": "2026-12-28",
+      "sha256": "189a2651878a87d590b768eaa9b44217a3fdf460352ce6ecaff127221282a3f0",
+      "file": "quellen/ams1117.pdf"
+    },
+    "esd": {
+      "title": "ST USBLC6-2 Datenblatt DS4260 Rev 7",
+      "url": "https://www.st.com/resource/en/datasheet/usblc6-2.pdf",
+      "kept": "2026-12-28",
+      "sha256": "bc30154f310cd631043214ed52571daefe04270587ec55072d49a23bd18b9068",
+      "file": "quellen/usblc6-2.pdf"
+    },
+    "rd": {
+      "title": "Hynetek HUSB238 Datenblatt Rev. 2.0",
+      "url": "https://cdn.sparkfun.com/assets/9/1/7/a/4/USB_PD_Sink_HUSB238.pdf",
+      "kept": "2026-12-28",
+      "sha256": "f6fb03b7218e726583a7989c1927432e45504b8f1145bc5b8c6fbcbd285feedc",
+      "file": "quellen/husb238.pdf"
+    }
+  },
+  "parts": {
+    "J1": {
+      "text": "Strom und Daten; USB-C statt Micro-USB der Vorlage",
+      "kind": "Vorgabe",
+      "value": "USB-C"
+    },
+    "R1": {
+      "source": "rd",
+      "page": 4,
+      "quote": "5.1",
+      "text": "Widerstand Rd an CC: meldet dem Netzteil einen Verbraucher. Der Wert steht im Datenblatt des HUSB238, der Baustein selbst wird nicht verwendet",
+      "kind": "belegt",
+      "value": "5.1k"
+    },
+    "R2": {
+      "source": "rd",
+      "page": 4,
+      "quote": "5.1",
+      "text": "Widerstand Rd an CC: meldet dem Netzteil einen Verbraucher. Der Wert steht im Datenblatt des HUSB238, der Baustein selbst wird nicht verwendet",
+      "kind": "belegt",
+      "value": "5.1k"
+    },
+    "U1": {
+      "source": "esd",
+      "page": 9,
+      "quote": "USB 2.0 port application diagram using USBLC6-2",
+      "text": "Schutz der Buchse nach Bild 13, statt der drei Einzeldioden der Vorlage",
+      "kind": "belegt",
+      "value": "USBLC6-2SC6"
+    },
+    "C1": {
+      "source": "kit",
+      "page": 2,
+      "quote": "10uF/25V(20%)",
+      "text": "C7 der Vorlage am Eingang des Reglers",
+      "kind": "aus der Vorlage",
+      "value": "10u"
+    },
+    "C2": {
+      "source": "kit",
+      "page": 2,
+      "quote": "0.1uF/50V(10%)",
+      "text": "C8 der Vorlage am Eingang des Reglers",
+      "kind": "aus der Vorlage",
+      "value": "0.1u"
+    },
+    "U2": {
+      "source": "ams",
+      "page": 1,
+      "quote": "5V to 3.3V Linear Regulator",
+      "text": "statt SGM2212 der Vorlage, gleiche Anschlüsse; Anwendung laut Datenblatt",
+      "kind": "belegt",
+      "value": "AMS1117-3.3"
+    },
+    "C3": {
+      "source": "ams",
+      "page": 4,
+      "quote": "22µF solid tantalum on the output",
+      "text": "Tantal am Ausgang, vom Datenblatt für stabilen Betrieb verlangt; ersetzt 10 µF der Vorlage",
+      "kind": "belegt",
+      "value": "22u"
+    },
+    "C4": {
+      "source": "kit",
+      "page": 2,
+      "quote": "0.1uF/50V(10%)",
+      "text": "C9 der Vorlage am Ausgang",
+      "kind": "aus der Vorlage",
+      "value": "0.1u"
+    }
+  }
+}

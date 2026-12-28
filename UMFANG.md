@@ -1,6 +1,6 @@
 # Projektumfang 0.2
 
-Stand: 28.12.2026. Entwurf, noch keine Schaltung.
+Stand: 28.12.2026. Entwurf, [Schaltplan](probe/README.md) begonnen.
 
 **In einem Satz:** Bauteil einlegen, die Kamera liest den Aufdruck, die KI wählt die passende Messung, das Gerät misst, und alle sehen das Ergebnis am Handy.
 
@@ -12,7 +12,7 @@ Stand: 28.12.2026. Entwurf, noch keine Schaltung.
 | Größe | **eine** Platine, höchstens Europaformat (160 × 100 mm). Die Platine des SMD-Kopfs (54 × 44 mm) wird rechts zwischen Display und Starttaste mitgefertigt und herausgebrochen |
 | Kosten | etwa 68 € je Gerät mit Gehäuse, ab 25 Stück |
 | Aufbau | Platine kommt fertig bestückt, nur noch ins Gehäuse einbauen |
-| Strom | über USB-C mit Power Delivery (PD), Buchse hinten. Ohne PD läuft das Gerät mit 5 V. Kein Akku, kein eigenes Netzteil |
+| Strom | über USB-C mit 5 V, Buchse hinten. Kein USB-PD, kein Akku, kein eigenes Netzteil |
 | Anschluss | ein Prüfplatz für alles: Wechselköpfe mit 32 Kontakten, dazu Buchsen für Prüfspitzen |
 | Versorgung | 16 Kontakte können Plus schalten, 16 können Minus, siehe [VERSORGUNG.md](VERSORGUNG.md) |
 | Kamera | im Gerät, über dem Sockel |
@@ -82,14 +82,6 @@ Geschätzter Bedarf bei 5 V, **vor dem Schaltplan mit den Datenblättern zu prü
 - **Empfohlen ist ein USB-Netzteil mit 5 V und mindestens 2 A.**
 - An einem Rechner steht oft weniger zur Verfügung. Das Gerät soll erkennen, was die Buchse liefert, und das Licht dann schwächer stellen. Licht und Prüfling laufen nicht gleichzeitig voll.
 
-**Mehr als 5 V mit USB-PD:** Mit einem passenden Netzteil bekommt das Gerät auch 9 oder 15 V, etwa für Spannungsregler wie den 7805. 12 V bieten nicht alle Netzteile an, das Gerät verlässt sich nicht darauf.
-
-- **Die höhere Spannung liegt nur an den Buchsen für Prüfspitzen, nie an den 32 Kontakten.** Dazwischen gibt es auf der Platine keine Verbindung. So kann weder Software noch KI ein 5-V-Bauteil im Sockel damit zerstören.
-- Sie ist im Strom begrenzt, beim Einschalten immer aus und wird nur nach Bestätigung am Gerät zugeschaltet.
-- Liefert das Netzteil nur 5 V, fehlen genau diese Messungen. Alles andere geht.
-- Baustein-Kandidat: HUSB238. Der ESP32 kann damit abfragen, was das Netzteil anbietet.
-- Offen für den Schaltplan: Die internen 5 V und 3,3 V müssen bei 5 V am Eingang genauso funktionieren wie bei 15 V.
-
 ## Kennlinien bis 30 V
 
 Für Zenerdioden, LED-Ketten und Spannungsregler soll das Gerät langsam von 0 bis 30 V hochfahren können.
@@ -98,7 +90,7 @@ Für Zenerdioden, LED-Ketten und Spannungsregler soll das Gerät langsam von 0 b
 - **Höchstens etwa 20 mA**, begrenzt durch die Schaltung. Das sind 0,6 W und braucht rund 0,15 A aus der USB-Buchse, geht also auch am PC.
 - **Nur an einer eigenen, gekennzeichneten Buchse für Prüfspitzen, nie an den 32 Kontakten.** Beim Einschalten immer aus, Zuschalten nur nach Bestätigung am Gerät.
 - Eigener Messweg nötig: INA219 (bis 26 V) und Schutzdiode BAT54S (30 V ohne Reserve) sind hier ungeeignet.
-- Offen: Da der Wandler auch 9, 12 und 15 V liefert, ist USB-PD dafür nicht mehr nötig. PD bringt nur noch mehr Leistung.
+- USB-PD wurde geprüft und gestrichen: höchstens 20 V in festen Stufen, am PC meist nur 5 V. Für Kennlinien muss die Spannung stufenlos steigen.
 
 ## Feste Regeln
 

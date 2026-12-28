@@ -1,3 +1,6 @@
 __pycache__/
 *.pyc
 *.kicad_prl
+# Datenblätter gehören den Herstellern und werden nicht veröffentlicht
+**/elektronik/quellen/
+**/elektronik/**/*.pdf
