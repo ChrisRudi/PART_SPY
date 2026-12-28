@@ -1,0 +1,69 @@
+# PART_SPY
+
+**Sieht, misst und erkennt Bauteile.** Ein offenes, modulares Prüfgerät für Schule und Werkstatt.
+
+*Open, modular component tester for classrooms: a microscope recognises a part, a tester measures it, and everyone watches live on their phone. Documentation is in German for now.*
+
+![Kennlinie am Lehrerrechner mit QR-Code](bilder/live.png)
+
+## Stand
+
+Das Projekt fängt gerade an. **Bisher gibt es Software, aber noch keine eigene Hardware und kein Gehäuse.**
+
+| Baustein | Aufgabe | Stand |
+|---|---|---|
+| **live** | Kennlinien am Beamer und auf allen Handys, Beitritt per QR-Code | läuft, mit simulierten Bauteilen |
+| **Probe** | misst Widerstand bis Transistor, später Logik-ICs und Module | geplant |
+| **Eye** | erkennt Bauteile mit einem USB-Mikroskop | Vorarbeit in [AI_Mikroskop](https://github.com/ChrisRudi/AI_Mikroskop) |
+| **Gehäuse** | druckbar, passend zu jedem Baustein | geplant, sobald die Maße feststehen |
+| **MCP** | Verbindung zu KI-Assistenten im Heimnetz | geplant |
+
+Jeder Baustein soll für sich allein nützlich sein. Ein Ordner entsteht erst, wenn etwas darin funktioniert.
+
+## Ausprobieren
+
+Nötig ist nur [Python](https://www.python.org/downloads/) ab 3.9, sonst nichts.
+
+```
+git clone https://github.com/ChrisRudi/PART_SPY
+cd PART_SPY/live
+python start.py --wlan
+```
+
+1. Am Rechner öffnet sich die Seite mit der Bauteil-Auswahl.
+2. Die Klasse scannt den QR-Code. Die Handys müssen im selben WLAN sein.
+3. Bauteil wechseln: Die Kurve ändert sich auf allen Handys gleichzeitig.
+
+Ohne `--wlan` läuft alles nur auf dem eigenen Rechner. Windows fragt beim ersten Start mit `--wlan` nach der Firewall: nur für **private Netzwerke** erlauben.
+
+**Klappt es im Schul-WLAN nicht?** Viele Schulnetze trennen die Geräte voneinander. Dann hilft ein eigener Router oder der Hotspot des Rechners.
+
+Zuschauer können nichts verstellen. Es gibt keine Anmeldung, keine Namen, keine Cookies, und es wird nichts gespeichert.
+
+Unterrichtsblatt: [Kennlinien erraten](unterricht/kennlinien.md)
+
+## Regeln für die Hardware
+
+- **Günstig:** Teile, die Schulen leicht bekommen, möglichst mit großen Lötstellen.
+- **Nichts erfunden:** Jede Schaltung stützt sich auf ein Datenblatt oder eine erprobte Quelle, und die steht dabei.
+- **Sicher ohne Software:** Strom und Spannung begrenzt die Schaltung selbst. Nur Kleinspannung, niemals Netzspannung.
+- **Erst gebaut, dann empfohlen:** Eine Bauanleitung gilt als fertig, wenn das Gerät wirklich gebaut und gemessen wurde.
+- **Ehrliche Kennzeichnung:** Simulation und Messung sind immer unterscheidbar.
+
+## Nächste Schritte
+
+1. Einen günstigen Bauteiltester (LCR-T4) mit einem ESP32 ins Netz bringen, nach dem Vorbild von [component-tester-esp32](https://github.com/szmidtpiotr/component-tester-esp32), und hier anzeigen
+2. Echte Kennlinien messen, angeregt durch [vi-tester](https://github.com/Vectaro/vi-tester)
+3. Gehäuse dazu, am 3D-Drucker druckbar
+4. Mikroskop anbinden
+5. Prüfplatz für Logik-ICs und Module
+
+## Eigene Messquelle anschließen
+
+`live/quelle.py` ist die Vorlage. Eine Messquelle braucht nur `PARTS`, `RANGES` und `measure(part, range)`; zurück kommt eine Liste aus Spannung (V) und Strom (mA).
+
+Tests: im Ordner `live` mit `python -m unittest`
+
+## Mitmachen
+
+Ideen, Fehler und Erfahrungen aus dem Unterricht bitte als [Issue](https://github.com/ChrisRudi/PART_SPY/issues). Lizenz: [GPL-3.0](LICENSE).

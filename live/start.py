@@ -1,0 +1,145 @@
+"""PART_SPY live: Kennlinien am Beamer und auf allen Handys im selben WLAN.
+
+    python start.py          nur dieser Rechner, zum Ausprobieren
+    python start.py --wlan   Handys dürfen zusehen (QR-Code auf der Seite)
+
+Braucht nur Python ab 3.9. Zuschauer können nichts verstellen; bedient wird am Rechner, auf dem das Programm läuft.
+"""
+import argparse
+import json
+import socket
+import threading
+import webbrowser
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+import qr
+import quelle
+
+HERE = Path(__file__).resolve().parent
+LOCAL = {'127.0.0.1', '::1'}
+MOST = 80                                            # gleichzeitige Zuschauer
+
+
+class Live:
+    """Aktuelle Kurve; wartende Zuschauer werden nur bei einer Änderung geweckt"""
+
+    def __init__(self):
+        self.news, self.number, self.viewers = threading.Condition(), 0, 0
+        self.set('diode', '1k')
+
+    def set(self, part, area):
+        points = quelle.measure(part, area)          # wirft KeyError bei unbekannten Namen
+        with self.news:
+            self.number += 1
+            self.state = dict(nr=self.number, part=part, name=quelle.PARTS[part][0], range=area, simulated=True, points=points)
+            self.news.notify_all()
+
+    def after(self, number, patience=15):
+        with self.news:
+            self.news.wait_for(lambda: self.number != number, patience)
+            return self.state
+
+
+def own_address():
+    """Adresse im WLAN; es wird dabei nichts gesendet"""
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+        try:
+            s.connect(('192.0.2.1', 9))
+            return s.getsockname()[0]
+        except OSError:
+            return '127.0.0.1'
+
+
+def handler(live, address):
+    class Handler(BaseHTTPRequestHandler):
+        def log_message(self, *_):
+            pass
+
+        def teacher(self):                           # nur dieser Rechner, und nur über seine eigene Seite
+            host = self.headers.get('Host', '').rsplit(':', 1)[0]
+            origin = self.headers.get('Origin')
+            return self.client_address[0] in LOCAL and host in ('localhost', '127.0.0.1') and origin in (None, 'http://'+self.headers.get('Host', ''))
+
+        def reply(self, body, kind='application/json', code=200):
+            body = body.encode() if isinstance(body, str) else body
+            self.send_response(code)
+            self.send_header('Content-Type', kind+'; charset=utf-8')
+            self.send_header('Content-Length', str(len(body)))
+            self.send_header('Cache-Control', 'no-store')
+            self.end_headers()
+            self.wfile.write(body)
+
+        def do_GET(self):
+            if self.path == '/':
+                return self.reply((HERE/'seite.html').read_bytes(), 'text/html')
+            if self.path == '/qr.svg':
+                return self.reply(qr.svg(address), 'image/svg+xml')
+            if self.path == '/info':
+                return self.reply(json.dumps(dict(teacher=self.teacher(), address=address, parts={k: v[0] for k, v in quelle.PARTS.items()}, ranges=list(quelle.RANGES))))
+            if self.path == '/live':
+                return self.stream()
+            self.reply('{}', code=404)
+
+        def stream(self):
+            with live.news:
+                full = live.viewers >= MOST
+                live.viewers += not full
+            if full:
+                return self.reply('{"error": "zu viele Zuschauer"}', code=503)
+            try:
+                self.connection.settimeout(20)
+                self.send_response(200)
+                self.send_header('Content-Type', 'text/event-stream')
+                self.send_header('Cache-Control', 'no-store')
+                self.end_headers()
+                seen = 0
+                while True:
+                    state = live.after(seen)
+                    self.wfile.write((': da\n\n' if state['nr'] == seen else f'data: {json.dumps(state)}\n\n').encode())
+                    self.wfile.flush()
+                    seen = state['nr']
+            except OSError:                          # Handy ist weg
+                pass
+            finally:
+                with live.news:
+                    live.viewers -= 1
+
+        def do_POST(self):
+            try:
+                self.connection.settimeout(5)
+                body = self.rfile.read(max(0, min(int(self.headers.get('Content-Length', 0)), 500)))
+            except (ValueError, OSError):
+                body = b''
+            if self.path != '/set' or not self.teacher():
+                return self.reply('{"error": "nur am Lehrerrechner"}', code=403)
+            try:
+                wish = json.loads(body)
+                live.set(wish['part'], wish['range'])
+            except (ValueError, KeyError, TypeError):
+                return self.reply('{"error": "unbekannt"}', code=400)
+            self.reply('{"ok": true}')
+    return Handler
+
+
+def serve(wlan=False, port=8088):
+    address = f'http://{own_address() if wlan else "127.0.0.1"}:{port}/'
+    server = ThreadingHTTPServer(('0.0.0.0' if wlan else '127.0.0.1', port), handler(Live(), address))
+    server.daemon_threads = True
+    return server, address
+
+
+if __name__ == '__main__':
+    ask = argparse.ArgumentParser(description='PART_SPY live')
+    ask.add_argument('--wlan', action='store_true', help='Handys im selben WLAN dürfen zusehen')
+    ask.add_argument('--port', type=int, default=8088)
+    ask.add_argument('--still', action='store_true', help='keinen Browser öffnen')
+    wish = ask.parse_args()
+    server, address = serve(wish.wlan, wish.port)
+    print(f'PART_SPY läuft. Bedienen: http://localhost:{wish.port}/   Zusehen: {address}\nBeenden mit Strg+C')
+    if not wish.still:
+        webbrowser.open(f'http://localhost:{wish.port}/')
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass

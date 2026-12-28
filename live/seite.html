@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PART_SPY live</title>
+<style>
+:root{--tinte:#14232b;--kupfer:#b4531f;--gruen:#0b6b4f;--linie:#cfd9d6;--grund:#f3f7f5}
+*{box-sizing:border-box}
+body{margin:0;background:var(--grund);color:var(--tinte);font:17px/1.4 system-ui,sans-serif;min-height:100vh;display:flex;flex-direction:column}
+header{display:flex;align-items:baseline;gap:.8rem;flex-wrap:wrap;padding:.7rem 1rem;background:var(--gruen);color:#fff}
+header b{font:700 1.25rem ui-monospace,Consolas,monospace}
+#stand{margin-left:auto;font-size:.9rem}
+main{flex:1;display:flex;gap:1rem;padding:1rem;min-height:0}
+#bild{flex:1;min-width:0;display:flex;flex-direction:column}
+h1{font-size:clamp(1.3rem,4vw,2.2rem);margin:0;line-height:1.15}
+#mehr{margin:.2rem 0 .6rem}
+canvas{width:100%;flex:1;min-height:320px;background:#fff;border:1px solid var(--linie);border-radius:6px}
+aside{width:270px;display:flex;flex-direction:column;gap:.9rem}
+aside img{width:100%;border:1px solid var(--linie);border-radius:6px;background:#fff}
+aside p{margin:0;overflow-wrap:anywhere}
+label{display:block;font-weight:600}
+select,button{font:inherit;width:100%;min-height:46px;padding:.4rem .6rem;border:1px solid #7b8f8a;border-radius:6px;background:#fff;color:inherit}
+button{cursor:pointer}button:hover{background:#e6efec}
+:focus-visible{outline:3px solid var(--kupfer);outline-offset:2px}
+#merken{margin-top:.7rem}
+[hidden]{display:none!important}
+@media(max-width:700px){main{flex-direction:column;padding:.7rem}aside{width:100%}canvas{flex:none;height:52vh}}
+</style>
+<header><b>PART_SPY</b><span>Kennlinien live</span><span id="stand" role="status">verbinde …</span></header>
+<main>
+  <section id="bild">
+    <h1 id="name">…</h1>
+    <p id="mehr"></p>
+    <canvas id="kurve" role="img" aria-label="Kennlinie: Strom über Spannung"></canvas>
+    <button id="merken">Kurve zum Vergleich merken</button>
+  </section>
+  <aside id="lehrer" hidden>
+    <label>Bauteil<select id="part"></select></label>
+    <label>Messbereich<select id="range"></select></label>
+    <div id="code"><img src="/qr.svg" alt="QR-Code zum Zusehen"><p id="wo"></p></div>
+    <p id="allein" hidden>Handys können noch nicht zusehen. Dafür mit <code>--wlan</code> starten.</p>
+  </aside>
+</main>
+<script>
+const $ = id => document.getElementById(id), css = n => getComputedStyle(document.documentElement).getPropertyValue(n);
+let now = null, kept = null;
+
+function round(top) {                                   // glatte Achsenlänge
+  const p = 10 ** Math.floor(Math.log10(top));
+  return [1, 2, 4, 5, 10].map(f => f * p).find(v => v >= top * 0.999);
+}
+function draw() {
+  if (!now) return;
+  const c = $('kurve'), d = devicePixelRatio || 1, w = c.clientWidth, h = c.clientHeight, g = c.getContext('2d');
+  c.width = w * d; c.height = h * d; g.scale(d, d);
+  const all = now.points.concat(kept ? kept.points : []);
+  const vm = 4, im = round(Math.max(0.01, ...all.map(p => Math.abs(p[1]))));
+  const x = v => w / 2 + v / vm * (w / 2 - 14), y = i => h / 2 - i / im * (h / 2 - 22);
+  g.font = '14px system-ui'; g.lineWidth = 1;
+  for (let k = -4; k <= 4; k++) {
+    g.strokeStyle = k ? '#e3eae8' : css('--tinte');
+    g.beginPath(); g.moveTo(x(k), 0); g.lineTo(x(k), h); g.moveTo(0, y(k * im / 4)); g.lineTo(w, y(k * im / 4)); g.stroke();
+    g.fillStyle = css('--tinte');
+    if (k && k % 2 === 0) {
+      g.textAlign = 'center'; g.fillText(k + ' V', Math.min(w - 16, Math.max(16, x(k))), h / 2 + 18);
+      g.textAlign = 'right'; g.fillText((k * im / 4).toLocaleString('de') + ' mA', w / 2 - 6, y(k * im / 4) + (k > 0 ? 14 : -5));
+    }
+  }
+  const line = (points, colour, width, dash) => {
+    g.strokeStyle = colour; g.lineWidth = width; g.setLineDash(dash); g.lineJoin = 'round';
+    g.beginPath(); points.forEach((p, i) => i ? g.lineTo(x(p[0]), y(p[1])) : g.moveTo(x(p[0]), y(p[1]))); g.stroke(); g.setLineDash([]);
+  };
+  if (kept) line(kept.points, '#5d6f78', 2, [7, 6]);
+  line(now.points, css('--kupfer'), 4, []);
+}
+function show(state) {
+  now = state;
+  $('name').textContent = state.name;
+  $('mehr').textContent = `Vorwiderstand ${state.range}Ω` + (state.simulated ? ', Simulation' : ', gemessen') + (kept ? `. Gestrichelt: ${kept.name}` : '');
+  $('part').value = state.part; $('range').value = state.range;
+  draw();
+}
+$('merken').onclick = () => {
+  kept = kept ? null : now;
+  $('merken').textContent = kept ? 'Vergleich löschen' : 'Kurve zum Vergleich merken';
+  show(now);
+};
+const send = async () => {
+  const r = await fetch('/set', {method: 'POST', body: JSON.stringify({part: $('part').value, range: $('range').value})});
+  if (!r.ok) $('stand').textContent = 'Das hat nicht geklappt';
+};
+new ResizeObserver(draw).observe($('kurve'));
+(async () => {
+  const info = await (await fetch('/info')).json();
+  $('lehrer').hidden = !info.teacher;
+  for (const [k, v] of Object.entries(info.parts)) $('part').add(new Option(v, k));
+  for (const r of info.ranges) $('range').add(new Option(r + 'Ω', r));
+  $('part').onchange = $('range').onchange = send;
+  const alone = info.address.includes('127.0.0.1');
+  $('code').hidden = alone; $('allein').hidden = !alone; $('wo').textContent = info.address;
+  const live = new EventSource('/live');
+  live.onmessage = e => { $('stand').textContent = 'live'; show(JSON.parse(e.data)); };
+  live.onerror = () => { $('stand').textContent = 'Verbindung weg, neuer Versuch …'; };
+})();
+</script>
+</html>
