@@ -10,7 +10,7 @@ Stand: 28.12.2026. Entwurf, noch keine Schaltung.
 |---|---|
 | Umfang | alles vom Widerstand bis zum ESP-Modul |
 | Größe | **eine** Platine, höchstens Europaformat (160 × 100 mm) |
-| Kosten | höchstens 50 € je Gerät mit Gehäuse |
+| Kosten | höchstens 65 € je Gerät mit Gehäuse, ab 25 Stück |
 | Aufbau | Platine kommt fertig bestückt, nur noch ins Gehäuse einbauen |
 | Anschluss | Hebelsockel (ZIF) bis 24 Pins, Prüfspitzen, Steckleiste für Module samt Qwiic |
 | Kamera | im Gerät, über dem Sockel |
@@ -36,8 +36,10 @@ Der Vergleich mit dem Gutmuster zeigt Abweichungen. Er beweist nicht, dass ein B
 Das Bauteil liegt auf einem steckbaren Kopf mit 24 Kontakten. Das Grundgerät bleibt gleich:
 
 1. **Hebelsockel** für bedrahtete Teile und ICs
-2. **Federfeld** für SMD: 24 Federstifte im Raster 1,27 mm mit Andruckdeckel. Kamera und Durchgangsmessung stellen fest, welcher Stift welchen Anschluss trifft. **Erst als Versuch**, die Kontaktsicherheit ist offen
-3. **Feste Köpfe** je Gehäuse, zum Beispiel SOIC, für häufige Teile im Wareneingang
+2. **SMD-Kopf** mit Federstiften und festen Plätzen für 0603, 0805, 1206, SOT-23, SOT-223 und SOIC-8. Zuerst als [Vorversuch](VERSUCH.md)
+3. **Eigene Köpfe** für weitere Gehäuse, die im Wareneingang häufig sind
+
+Ein Federfeld für jedes beliebige Bauteil ist durchgerechnet und verworfen: Es trifft die Anschlüsse zu selten.
 
 ## Was es prüft
 
@@ -99,8 +101,8 @@ Die KI liefert nur Typ und Lage. Gezeichnet wird im Browser, damit es flüssig b
 
 | Risiko | Wie wir es klären |
 |---|---|
-| 50 € werden knapp verfehlt | gerechnet: 54 bis 64 € ab 25 Stück, siehe [KOSTEN.md](KOSTEN.md). Entscheidung offen |
-| Federfeld trifft kleine Anschlüsse nicht sicher | Versuch mit 24 Federstiften, bevor es eingeplant wird |
+| 65 € werden überschritten | gerechnet: 64 € bei 25 Stück, siehe [KOSTEN.md](KOSTEN.md). Wenig Reserve |
+| SMD-Kopf kontaktiert nicht sicher | [Vorversuch](VERSUCH.md) mit 100-mal Einlegen |
 | Die Gerätekamera liest IC-Aufdrucke nicht | Versuch mit fertigem Kameramodul, bevor es auf die Platine kommt |
 | 24 frei schaltbare Pins vertragen sich schlecht mit genauer Messung | eigener Messweg für kleine Widerstände, Versuchsaufbau |
 | Das eigene WLAN schafft keine ganze Klasse | mit echten Handys testen, sonst über Schul-WLAN oder Router |
@@ -108,7 +110,7 @@ Die KI liefert nur Typ und Lage. Gezeichnet wird im Browser, damit es flüssig b
 ## Reihenfolge
 
 1. ~~Kosten und Fläche grob rechnen~~ erledigt: [KOSTEN.md](KOSTEN.md)
-2. Kamera und Messteil mit fertigen Modulen ausprobieren
+2. [Vorversuch](VERSUCH.md) mit Kamera und SMD-Kopf, danach Messteil mit fertigen Modulen
 3. Schaltplan mit Belegen, Platine, Gehäuse
 4. Ein Gerät bauen, messen, im Unterricht testen
 5. Erst dann als Bauanleitung empfehlen

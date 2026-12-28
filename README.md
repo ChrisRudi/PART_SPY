@@ -44,7 +44,7 @@ Unterrichtsblatt: [Kennlinien erraten](unterricht/kennlinien.md)
 
 ## Regeln für die Hardware
 
-- **Leistbar:** Ziel 50 € je Gerät. Die Platine wird fertig bestückt bestellt und nur noch ins Gehäuse eingebaut.
+- **Leistbar:** höchstens 65 € je Gerät ab 25 Stück. Die Platine wird fertig bestückt bestellt und nur noch ins Gehäuse eingebaut.
 - **Nichts erfunden:** Jede Schaltung stützt sich auf ein Datenblatt oder eine erprobte Quelle, und die steht dabei.
 - **Sicher ohne Software:** Strom und Spannung begrenzt die Schaltung selbst. Nur Kleinspannung, niemals Netzspannung.
 - **Erst gebaut, dann empfohlen:** Eine Bauanleitung gilt als fertig, wenn das Gerät wirklich gebaut und gemessen wurde.
@@ -52,8 +52,8 @@ Unterrichtsblatt: [Kennlinien erraten](unterricht/kennlinien.md)
 
 ## Nächste Schritte
 
-1. [Kosten](KOSTEN.md) entscheiden: Eine Platine reicht, 50 € werden knapp verfehlt
-2. Kamera und Messteil mit fertigen Modulen ausprobieren
+1. [Vorversuch](VERSUCH.md): Kamera und SMD-Kopf ausprobieren
+2. Messteil mit fertigen Modulen ausprobieren
 3. Schaltplan, Platine und Gehäuse
 
 Der genaue Plan steht im [Projektumfang](UMFANG.md). Angeregt durch [component-tester-esp32](https://github.com/szmidtpiotr/component-tester-esp32) und [vi-tester](https://github.com/Vectaro/vi-tester).
