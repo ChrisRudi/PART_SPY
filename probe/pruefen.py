@@ -71,7 +71,13 @@ for soll,ist in ((('MESS_C','MESS_D','WAHL','DAC_A'),(N('U22',3),N('U22',5),N('U
     if soll!=ist: f.append(('Messteil',soll,ist))
 for a,b in (('U22','U22'),('U23','U23')):
     if N(a,1)!=N(a,2) or N(a,6)!=N(a,7): f.append((a,'Spannungsfolger'))
+# 30-V-Buchse: Wandler nur über den Strombegrenzer versorgt, Stromsenke mit Verstärker und Transistor
+for soll,ist in ((('+5V','HV_EN','HV_5V'),(N('U28',1),N('U28',3),N('U28',6))),(('HV_5V','HV_PWM'),(N('U3',6),N('U3',5))),(('HV','HV_MINUS'),(N('J10',1),N('J10',2))),
+                 (('HV_GATE','HV_STROM','HV_MINUS'),(N('Q55',1),N('Q55',2),N('Q55',3))),(('HV_SOLL','HV_STROM','HV_GATE'),(N('U29',3),N('U29',2),N('U29',1))),
+                 (('HV_EN','HV_SOLL','HV_SOLL','GND'),(N('R48',1),N('R48',2),N('R49',1),N('R49',2))),(('HV','HV_MESS','HV_MESS','GND'),(N('R46',1),N('R46',2),N('R47',1),N('R47',2))),(('HV_STROM','GND'),(N('R50',1),N('R50',2)))):
+    if soll!=ist: f.append(('30 V',soll,ist))
+if any(r=='J8' or r=='J9' for n in ('HV','HV_MINUS','HV_5V') for r,_ in mem[n]): f.append('30 V an falscher Buchse')
 if any(n.startswith('HV') and any(r=='J8' for r,_ in m) for n,m in mem.items()): f.append('30 V am Sockel')
-print(len(val),'Bauteile,',f'Fehler: {f}' if f else 'alle 32 Kontakte und das Messteil richtig')
+print(len(val),'Bauteile,',f'Fehler: {f}' if f else 'alle 32 Kontakte, Messteil und 30-V-Buchse richtig')
 shutil.rmtree(T)
 sys.exit(bool(f) or any(k[0]=='error' for k in c))

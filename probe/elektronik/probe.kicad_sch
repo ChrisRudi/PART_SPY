@@ -69,5 +69,12 @@
 		(property "Sheetfile" "messteil.kicad_sch" (at 25.40 165.68 0) (effects (font (size 1.27 1.27)) (justify left top)))
 		(instances (project "probe" (path "/e931a275-e0e7-5e34-9a40-8eaf59847a61" (page "10"))))
 	)
+	(sheet
+		(at 91.44 139.70) (size 55.88 25.4) (stroke (width 0.1524) (type solid)) (fill (color 0 0 0 0.0000))
+		(uuid "993f8a32-a685-5d2c-a895-062e12a48cc2")
+		(property "Sheetname" "Kennlinien bis 30 V" (at 91.44 138.99 0) (effects (font (size 1.27 1.27)) (justify left bottom)))
+		(property "Sheetfile" "kennlinie30.kicad_sch" (at 91.44 165.68 0) (effects (font (size 1.27 1.27)) (justify left top)))
+		(instances (project "probe" (path "/e931a275-e0e7-5e34-9a40-8eaf59847a61" (page "11"))))
+	)
 	(sheet_instances (path "/" (page "1")))
 )

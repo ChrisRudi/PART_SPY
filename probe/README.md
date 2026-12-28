@@ -1,11 +1,11 @@
 # Hauptplatine
 
-Schaltplan für KiCad 11, in Arbeit. **Noch keine Platine, nichts gebaut oder gemessen.**
+**Der Schaltplan für KiCad 11 ist vollständig gezeichnet. Es gibt noch keine Platine, nichts ist gebaut oder gemessen.**
 
 | Teil | Blatt | Stand |
 |---|---|---|
 | 1 Strom aus USB-C, 3,3 V | [strom.kicad_sch](elektronik/strom.kicad_sch) | gezeichnet, KiCad meldet keine Fehler |
-| 1b Spannung bis 30 V | [wandler30.kicad_sch](elektronik/wandler30.kicad_sch) | gezeichnet. Eine Meldung bleibt, bis Teil 2 das Steuersignal liefert |
+| 1b Spannung bis 30 V | [wandler30.kicad_sch](elektronik/wandler30.kicad_sch) | gezeichnet |
 | 2 ESP32 und Kamera | [Kopfplatine](../kamerakopf/README.md) | gezeichnet, KiCad meldet keine Fehler |
 | 2b Anschlüsse für Kamerakopf, Display, Taste und Licht | [anschluss.kicad_sch](elektronik/anschluss.kicad_sch) | gezeichnet, keine Fehler. Hinweise auf offene Signale bleiben, bis alle Blätter verbunden sind |
 | 3a Hebelsockel und Schutz | [sockel.kicad_sch](elektronik/sockel.kicad_sch) | gezeichnet |
@@ -14,9 +14,9 @@ Schaltplan für KiCad 11, in Arbeit. **Noch keine Platine, nichts gebaut oder ge
 | 3d vier Messleitungen auf jeden Kontakt | [messweg.kicad_sch](elektronik/messweg.kicad_sch) | gezeichnet |
 | 3e Versorgung des Prüflings | [pruefling.kicad_sch](elektronik/pruefling.kicad_sch) | gezeichnet |
 | 4a Messteil | [messteil.kicad_sch](elektronik/messteil.kicad_sch) | gezeichnet |
-| 4b Buchse für Kennlinien bis 30 V | | ausgelegt, wartet auf das Datenblatt des AO3422 |
+| 4b Buchse für Kennlinien bis 30 V | [kennlinie30.kicad_sch](elektronik/kennlinie30.kicad_sch) | gezeichnet |
 
-**Alles zusammen:** [probe.kicad_sch](elektronik/probe.kicad_sch) verbindet alle Blätter, bisher 226 Bauteile. KiCad meldet dort keine Fehler. `python pruefen.py` prüft zusätzlich jeden der 32 Kontakte und das Messteil in der Netzliste. Nach Änderungen an einem Blatt zuerst `python verbinden.py` starten. Einzelne Blätter melden offene Steuerleitungen, weil diese von anderen Blättern kommen.
+**Alles zusammen:** [probe.kicad_sch](elektronik/probe.kicad_sch) verbindet alle zehn Blätter, 239 Bauteile. KiCad meldet dort keine Fehler. `python pruefen.py` prüft zusätzlich jeden der 32 Kontakte, das Messteil und die 30-V-Buchse in der Netzliste. Nach Änderungen an einem Blatt zuerst `python verbinden.py` starten. Einzelne Blätter melden offene Steuerleitungen, weil diese von anderen Blättern kommen.
 
 ## So wird ein Kontakt geschaltet
 
@@ -78,9 +78,12 @@ Zu jedem Blatt gibt es einen Bericht mit der Herkunft jedes Bauteils im Ordner `
 
 ![Messteil](../bilder/probe-messteil.png)
 
+![Buchse für Kennlinien bis 30 V](../bilder/probe-kennlinie30.png)
+
 ## Was noch zu beachten ist
 
-- **30-V-Wandler:** Ein eigener Strombegrenzer schaltet ihm die 5 V ganz ab, sonst lägen am Ausgang immer noch knapp 5 V. Er kommt mit Teil 4b, bis dahin ist der Eingang offen.
+- **30-V-Wandler:** Ein eigener Strombegrenzer schaltet ihm die 5 V ganz ab, sonst lägen am Ausgang immer noch knapp 5 V. Im Rückweg regelt ein Transistor den Strom auf höchstens 20 mA. Beide sind beim Einschalten aus. Nach dem Abschalten braucht der Ausgang etwa eine Sekunde, bis er entladen ist.
+- **Rote 30-V-Buchse an Masse gehalten**, etwa am USB-Gehäuse: Dann wirkt die 20-mA-Grenze nicht, nur der Strombegrenzer mit rund 0,27 A bei 5 V. Im Versuch prüfen.
 - **Die 30 V brauchen zwei eigene Buchsen.** Im Gehäuse sind sie noch nicht vorgesehen.
 - Rechnerisch liefert der Wandler höchstens 29,7 V, mit Toleranzen 28,6 bis 30,9 V.
 - Der 3,3-V-Regler braucht am Eingang bis zu 1,3 V mehr als am Ausgang. Mit langen, dünnen USB-Kabeln kann das knapp werden: im Versuch messen.

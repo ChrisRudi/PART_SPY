@@ -30,7 +30,7 @@ Die Kameraschaltung ist mit dem Schaltplan des ESP32-S3-EYE belegt. Noch offen: 
 
 ## Passen die Bauteile zusammen?
 
-Geprüft am 28.12.2026 mit den Datenblättern, noch ohne Schaltplan:
+Geprüft am 28.12.2026 mit den Datenblättern, vor dem Zeichnen des Schaltplans:
 
 | Punkt | Ergebnis |
 |---|---|
