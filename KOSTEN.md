@@ -5,7 +5,7 @@ Stand: 28.12.2026. Nachrechnen mit `python kosten.py`. Die Bauteile sind Kandida
 ## Ergebnis
 
 - **Platz:** Eine Platine reicht. 160 × 100 mm ist zu etwa 60 % belegt, 100 × 100 mm zu etwa 96 % und damit zu eng.
-- **Kosten:** 50 € werden knapp verfehlt. Festgelegt sind deshalb höchstens 65 € ab 25 Stück. Mit Licht und Display schafft das nur die sparsame Variante.
+- **Kosten:** 50 € werden knapp verfehlt. Festgelegt sind deshalb höchstens 65 € ab 25 Stück. Mit Licht, Signal und Display liegt auch die sparsame Variante bei 25 Stück mit 66 € knapp darüber.
 
 | Je Gerät, mit 20 % Umsatzsteuer | 5 Stück | 10 Stück | 25 Stück | 50 Stück |
 |---|---|---|---|---|
