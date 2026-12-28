@@ -1,4 +1,4 @@
-# Projektumfang 0.1
+# Projektumfang 0.2
 
 Stand: 28.12.2026. Entwurf, noch keine Schaltung.
 
@@ -18,6 +18,26 @@ Stand: 28.12.2026. Entwurf, noch keine Schaltung.
 | WLAN | zuerst eigenes Netz mit QR-Code, danach Anmeldung im vorhandenen WLAN |
 | ESP-Modul | Lebenszeichen und alle Pins mit Testfirmware |
 | Offenheit | Software, Platine und Gehäuse offen und nachbaubar |
+
+## Zwei Einsatzgebiete, ein Gerät
+
+| | Unterricht | Wareneingang |
+|---|---|---|
+| Frage | Was ist das, und wie verhält es sich? | Ist die Lieferung das, was bestellt wurde? |
+| Ablauf | einzelnes Bauteil, Kennlinie live für alle | Stichprobe gegen ein **Gutmuster**, Ampel gut / schlecht / unklar |
+| Ergebnis | Kurve und Erklärung | Protokoll mit Artikel, Charge, Datum, Messwerten und Foto |
+
+Das Gerät und die Messungen sind gleich, nur die Oberfläche unterscheidet sich.
+
+Der Vergleich mit dem Gutmuster zeigt Abweichungen. Er beweist nicht, dass ein Bauteil echt ist, und ersetzt keine Prüfung nach Norm.
+
+## Wechselköpfe
+
+Das Bauteil liegt auf einem steckbaren Kopf mit 24 Kontakten. Das Grundgerät bleibt gleich:
+
+1. **Hebelsockel** für bedrahtete Teile und ICs
+2. **Federfeld** für SMD: 24 Federstifte im Raster 1,27 mm mit Andruckdeckel. Kamera und Durchgangsmessung stellen fest, welcher Stift welchen Anschluss trifft. **Erst als Versuch**, die Kontaktsicherheit ist offen
+3. **Feste Köpfe** je Gehäuse, zum Beispiel SOIC, für häufige Teile im Wareneingang
 
 ## Was es prüft
 
@@ -79,15 +99,15 @@ Die KI liefert nur Typ und Lage. Gezeichnet wird im Browser, damit es flüssig b
 
 | Risiko | Wie wir es klären |
 |---|---|
-| 50 € reichen nicht. Bestückte Platinen sind in kleiner Stückzahl teuer | Preis für 5, 10 und 25 Stück rechnen, **bevor** gezeichnet wird |
-| Alles auf einer Europlatine wird zu eng | Flächenplan vor dem Schaltplan |
+| 50 € werden knapp verfehlt | gerechnet: 54 bis 64 € ab 25 Stück, siehe [KOSTEN.md](KOSTEN.md). Entscheidung offen |
+| Federfeld trifft kleine Anschlüsse nicht sicher | Versuch mit 24 Federstiften, bevor es eingeplant wird |
 | Die Gerätekamera liest IC-Aufdrucke nicht | Versuch mit fertigem Kameramodul, bevor es auf die Platine kommt |
 | 24 frei schaltbare Pins vertragen sich schlecht mit genauer Messung | eigener Messweg für kleine Widerstände, Versuchsaufbau |
 | Das eigene WLAN schafft keine ganze Klasse | mit echten Handys testen, sonst über Schul-WLAN oder Router |
 
 ## Reihenfolge
 
-1. Kosten und Fläche grob rechnen: Geht das für 50 € auf eine Platine?
+1. ~~Kosten und Fläche grob rechnen~~ erledigt: [KOSTEN.md](KOSTEN.md)
 2. Kamera und Messteil mit fertigen Modulen ausprobieren
 3. Schaltplan mit Belegen, Platine, Gehäuse
 4. Ein Gerät bauen, messen, im Unterricht testen

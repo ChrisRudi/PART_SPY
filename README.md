@@ -44,7 +44,7 @@ Unterrichtsblatt: [Kennlinien erraten](unterricht/kennlinien.md)
 
 ## Regeln für die Hardware
 
-- **Leistbar:** höchstens 50 € je Gerät. Die Platine wird fertig bestückt bestellt und nur noch ins Gehäuse eingebaut.
+- **Leistbar:** Ziel 50 € je Gerät. Die Platine wird fertig bestückt bestellt und nur noch ins Gehäuse eingebaut.
 - **Nichts erfunden:** Jede Schaltung stützt sich auf ein Datenblatt oder eine erprobte Quelle, und die steht dabei.
 - **Sicher ohne Software:** Strom und Spannung begrenzt die Schaltung selbst. Nur Kleinspannung, niemals Netzspannung.
 - **Erst gebaut, dann empfohlen:** Eine Bauanleitung gilt als fertig, wenn das Gerät wirklich gebaut und gemessen wurde.
@@ -52,7 +52,7 @@ Unterrichtsblatt: [Kennlinien erraten](unterricht/kennlinien.md)
 
 ## Nächste Schritte
 
-1. Rechnen, ob alles für 50 € auf eine Platine passt
+1. [Kosten](KOSTEN.md) entscheiden: Eine Platine reicht, 50 € werden knapp verfehlt
 2. Kamera und Messteil mit fertigen Modulen ausprobieren
 3. Schaltplan, Platine und Gehäuse
 
