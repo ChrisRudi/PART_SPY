@@ -25,6 +25,8 @@ Kreis, Quadrat, Dreieck, und jede Farbe hat eine Aufgabe:
 | SMD-Kopf | 0603, 0805, 1206, SOT-23, SOT-223, SOIC-8 | selbst gebaut, im Vorversuch |
 | ESP-Kopf | ESP-Boards mit 22,86 und 25,4 mm Reihenabstand | selbst gebaut |
 
+**Verfügbarkeit, Suche am 28.12.2026:** Hebelsockel 32-polig etwa 8 bis 10 € (eBay.de), SOP-Adapter einzeln oder als Satz um 27 $, SOT-23 mit Klappsockel um 11 €, jeweils plus Versand und meist aus China. Lagerbestand und Lieferung nach Österreich sind nicht bestätigt. Nicht jeder Adapter ist 1:1 verdrahtet, das Gerät braucht je Adapter eine Zuordnung. Einfache Lötadapter ohne Klappsockel sind ungeeignet.
+
 Die 32 Kontakte sind mit denselben Bausteinen möglich wie vorher 24. ESP-Boards haben oft 38 oder 44 Pins. Mehrfache Masse- und Versorgungspins lassen sich zusammenlegen, ob 32 dann für jedes Board reichen, ist offen.
 
 ## Dieselben Lichter zeigen das Ergebnis
