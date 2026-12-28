@@ -1,6 +1,6 @@
 {
   "sheet": "kamerakopf.kicad_sch",
-  "made": "2026-12-28 23:18",
+  "made": "2026-12-29 00:08",
   "circuit": {
     "source": "eye",
     "page": 4,
@@ -12,21 +12,28 @@
     "eye": {
       "title": "Espressif ESP32-S3-EYE Schaltplan V2.2",
       "url": "https://dl.espressif.com/dl/schematics/SCH_ESP32-S3-EYE-MB_20211201_V2.2.pdf",
-      "kept": "2026-12-28",
+      "kept": "2026-12-29",
       "sha256": "641383ee88582f4453e5a86cfbcf54d2922b9259ae2f1ca597056ce592ec81c5",
       "file": "quellen/esp32-s3-eye-schaltplan.pdf"
     },
     "kit": {
       "title": "Espressif ESP32-S3-DevKitC-1 Schaltplan V1.1",
       "url": "https://dl.espressif.com/dl/schematics/SCH_ESP32-S3-DevKitC-1_V1.1_20220413.pdf",
-      "kept": "2026-12-28",
+      "kept": "2026-12-29",
       "sha256": "5f25ae344dd67b9c1c503570ed4bcb3ffd34e99c6931210fc501a9a26683e496",
       "file": "quellen/esp32-s3-devkitc-1-schaltplan.pdf"
+    },
+    "led": {
+      "title": "OPSCO SKC6812RGBW Datenblatt B/1",
+      "url": "https://jlcpcb.com/partdetail/C5378724",
+      "kept": "2026-12-29",
+      "sha256": "0149a932083ae404d9b52f5c15452e9a04b13a4bd09c1a449b6abc4d3df9fca0",
+      "file": "quellen/skc6812rgbw.pdf"
     },
     "ams": {
       "title": "AMS1117 Datenblatt",
       "url": "http://www.advanced-monolithic.com/pdf/ds1117.pdf",
-      "kept": "2026-12-28",
+      "kept": "2026-12-29",
       "sha256": "189a2651878a87d590b768eaa9b44217a3fdf460352ce6ecaff127221282a3f0",
       "file": "quellen/ams1117.pdf"
     }
@@ -303,10 +310,142 @@
       "kind": "Vorgabe",
       "value": "zur Hauptplatine"
     },
-    "J3": {
-      "text": "Lichtring im Kopf: 5 V, Daten, Masse; Daten kommen mit 5 V von der Hauptplatine",
-      "kind": "Vorgabe",
-      "value": "Lichtring"
+    "R9": {
+      "source": "led",
+      "page": 11,
+      "quote": "about 500 ohms for R1 and R2",
+      "text": "Schutzwiderstand am Dateneingang der Kette",
+      "calc": "500",
+      "kind": "berechnet",
+      "value": "510"
+    },
+    "D1": {
+      "source": "led",
+      "page": 6,
+      "quote": "DIN",
+      "text": "Licht und Signal mit eigenem Weiß, 2800 bis 3200 K",
+      "kind": "belegt",
+      "value": "SKC6812RGBW-WS"
+    },
+    "C20": {
+      "source": "eye",
+      "page": 4,
+      "quote": "0.1uF/10V(10%)",
+      "text": "Kondensator an jeder LED, verlangt vom Datenblatt der LED auf Seite 11 ohne Wert; Wert wie an den Bausteinen der Vorlage",
+      "kind": "aus der Vorlage",
+      "value": "0.1u"
+    },
+    "D2": {
+      "source": "led",
+      "page": 6,
+      "quote": "DIN",
+      "text": "Licht und Signal mit eigenem Weiß, 2800 bis 3200 K",
+      "kind": "belegt",
+      "value": "SKC6812RGBW-WS"
+    },
+    "C21": {
+      "source": "eye",
+      "page": 4,
+      "quote": "0.1uF/10V(10%)",
+      "text": "Kondensator an jeder LED, verlangt vom Datenblatt der LED auf Seite 11 ohne Wert; Wert wie an den Bausteinen der Vorlage",
+      "kind": "aus der Vorlage",
+      "value": "0.1u"
+    },
+    "D3": {
+      "source": "led",
+      "page": 6,
+      "quote": "DIN",
+      "text": "Licht und Signal mit eigenem Weiß, 2800 bis 3200 K",
+      "kind": "belegt",
+      "value": "SKC6812RGBW-WS"
+    },
+    "C22": {
+      "source": "eye",
+      "page": 4,
+      "quote": "0.1uF/10V(10%)",
+      "text": "Kondensator an jeder LED, verlangt vom Datenblatt der LED auf Seite 11 ohne Wert; Wert wie an den Bausteinen der Vorlage",
+      "kind": "aus der Vorlage",
+      "value": "0.1u"
+    },
+    "D4": {
+      "source": "led",
+      "page": 6,
+      "quote": "DIN",
+      "text": "Licht und Signal mit eigenem Weiß, 2800 bis 3200 K",
+      "kind": "belegt",
+      "value": "SKC6812RGBW-WS"
+    },
+    "C23": {
+      "source": "eye",
+      "page": 4,
+      "quote": "0.1uF/10V(10%)",
+      "text": "Kondensator an jeder LED, verlangt vom Datenblatt der LED auf Seite 11 ohne Wert; Wert wie an den Bausteinen der Vorlage",
+      "kind": "aus der Vorlage",
+      "value": "0.1u"
+    },
+    "D5": {
+      "source": "led",
+      "page": 6,
+      "quote": "DIN",
+      "text": "Licht und Signal mit eigenem Weiß, 2800 bis 3200 K",
+      "kind": "belegt",
+      "value": "SKC6812RGBW-WS"
+    },
+    "C24": {
+      "source": "eye",
+      "page": 4,
+      "quote": "0.1uF/10V(10%)",
+      "text": "Kondensator an jeder LED, verlangt vom Datenblatt der LED auf Seite 11 ohne Wert; Wert wie an den Bausteinen der Vorlage",
+      "kind": "aus der Vorlage",
+      "value": "0.1u"
+    },
+    "D6": {
+      "source": "led",
+      "page": 6,
+      "quote": "DIN",
+      "text": "Licht und Signal mit eigenem Weiß, 2800 bis 3200 K",
+      "kind": "belegt",
+      "value": "SKC6812RGBW-WS"
+    },
+    "C25": {
+      "source": "eye",
+      "page": 4,
+      "quote": "0.1uF/10V(10%)",
+      "text": "Kondensator an jeder LED, verlangt vom Datenblatt der LED auf Seite 11 ohne Wert; Wert wie an den Bausteinen der Vorlage",
+      "kind": "aus der Vorlage",
+      "value": "0.1u"
+    },
+    "D7": {
+      "source": "led",
+      "page": 6,
+      "quote": "DIN",
+      "text": "Licht und Signal mit eigenem Weiß, 2800 bis 3200 K",
+      "kind": "belegt",
+      "value": "SKC6812RGBW-WS"
+    },
+    "C26": {
+      "source": "eye",
+      "page": 4,
+      "quote": "0.1uF/10V(10%)",
+      "text": "Kondensator an jeder LED, verlangt vom Datenblatt der LED auf Seite 11 ohne Wert; Wert wie an den Bausteinen der Vorlage",
+      "kind": "aus der Vorlage",
+      "value": "0.1u"
+    },
+    "D8": {
+      "source": "led",
+      "page": 6,
+      "quote": "DIN",
+      "text": "Licht und Signal mit eigenem Weiß, 2800 bis 3200 K",
+      "kind": "belegt",
+      "value": "SKC6812RGBW-WS"
+    },
+    "C27": {
+      "source": "eye",
+      "page": 4,
+      "quote": "0.1uF/10V(10%)",
+      "text": "Kondensator an jeder LED, verlangt vom Datenblatt der LED auf Seite 11 ohne Wert; Wert wie an den Bausteinen der Vorlage",
+      "kind": "aus der Vorlage",
+      "value": "0.1u"
     }
   }
 }

@@ -12,8 +12,8 @@ Kreis, Quadrat, Dreieck, und jede Farbe hat eine Aufgabe:
 | **Blauer** Kreis | Start |
 | **Rot und schwarz** | sechs Buchsen für Prüfspitzen: links vier im Quadrat zum Messen (vorn Strom, dahinter Messen), daneben zwei für Kennlinien bis 30 V |
 | Weißer Zylinder | Kamera, 75 mm über der Oberseite (Annahme bis zum [Vorversuch](../VERSUCH.md)) |
-| Leuchtring | acht einzeln schaltbare Felder: Licht zum Fotografieren und Signal |
-| Vier schwarze Zylinder | Streiflicht knapp über dem Bauteil |
+| Leuchtring | acht einzeln schaltbare Felder: Licht zum Fotografieren und Signal. Er sitzt auf der runden [Kopfplatine](../kamerakopf/README.md) |
+| Vier schwarze Zylinder | Streiflicht knapp über dem Bauteil, innen je eine [kleine Platine](../seitenlicht/README.md) |
 | Weißes Dreieck | 1,54-Zoll-Display für QR-Code, danach Messwert und Ergebnis |
 
 ## Ein Prüfplatz, wechselbare Köpfe
@@ -70,6 +70,7 @@ Mit einer Autofokus-Kamera läuft die Schärfe im selben Durchgang mit. Zu prüf
 ## Geprüft
 
 - Grundkörper 186 × 126 mm, mit Ablage 148 mm tief, mit Kamera etwa 135 mm hoch
+- Kamerakopf 72 mm Durchmesser für die runde Platine, Seitenlichter 13 mm
 - Eine Europlatine mit 8 mm hohen Bauteilen stößt am Gehäuse nirgends an
 - Kopf und Deckel stehen in der Ablage, ohne irgendwo anzustoßen
 - Alle Teile sind geschlossene Körper
@@ -79,7 +80,7 @@ Mit einer Autofokus-Kamera läuft die Schärfe im selben Durchgang mit. Zu prüf
 
 - Halterung von Kamera, Display und Lichtern, Kabelwege
 - Der USB-Ausschnitt ist 13 × 6,8 mm groß. Dickere Stecker passen nicht: mit echtem Kabel prüfen
-- Preis und Bezug der Buchsen. Zum Boden bleiben unter dem Bolzen nur 0,4 mm, die Mutter sitzt knapp 1 mm neben dem Ausschnitt für den Wechselkopf
+- Die Buchsen kosten bei Reichelt 1,99 € je Stück (29.12.2026, Schwarz lagernd). Zum Boden bleiben unter dem Bolzen nur 0,4 mm, die Mutter sitzt knapp 1 mm neben dem Ausschnitt für den Wechselkopf
 - Das Datenblatt nennt für die Mutter am Bolzen einmal höchstens 0,3 Nm und einmal 1,0 Nm. Bis das geklärt ist, gilt 0,3 Nm
 - Probedruck. Das größte Teil braucht ein Druckbett von mindestens 186 × 126 mm
 - Displaymodul nachmessen, die Maße stammen aus einem Angebot

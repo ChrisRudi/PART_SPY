@@ -1,6 +1,6 @@
 """Erster Entwurf der Platinen: ordnet die Bauteile maßstäblich an, noch ohne Leiterbahnen.
 
-Aufruf: python platzieren.py   schreibt elektronik/probe.kicad_pcb und ../kamerakopf/elektronik/kamerakopf.kicad_pcb
+Aufruf: python platzieren.py   schreibt die Platinen von Hauptplatine, Kopfplatine und Seitenlicht
 Überschreibt eine vorhandene Datei nur, solange darin keine Leiterbahn liegt. Koordinaten wie im Gehäuse: Mitte der Europlatine, y nach hinten."""
 import os
 import re
@@ -9,6 +9,7 @@ import tempfile
 import uuid
 from pathlib import Path
 
+import cv2
 import numpy as np
 
 HIER = Path(__file__).resolve().parent
@@ -83,7 +84,7 @@ class Platine:
         self.fp = {f: grund(f) for f in {t['fp'] for t in self.teile.values()}}
         for f, k in (eigene_kaesten or {}).items():
             self.fp[f] = (self.fp[f][0], k)
-        self.lage, self.offen = {}, []
+        self.lage, self.offen, self.leisten = {}, [], set()
 
     def ij(self, x, y):   # Gehäuse-Koordinaten -> Raster (Zeile 0 = hinten)
         return (self.t/2-y)/R, (x+self.b/2)/R
@@ -138,7 +139,7 @@ class Platine:
                 z = np.mean(orte, 0)
             self.setze(ref, *(z if z is not None else (0, 0)))
 
-    def datei(self, kanten, texte=(), loecher=()):
+    def datei(self, kanten, texte=(), loecher=(), ringe=()):
         if self.ziel.exists() and '(segment' in self.ziel.read_text(encoding='utf-8'):
             raise SystemExit(f'{self.ziel.name} enthält schon Leiterbahnen und wird nicht überschrieben.')
         NS = uuid.UUID('0d2d8a0e-6a52-4c0f-8a57-6b3f1c9e7a11'); neu = lambda *a: f'"{uuid.uuid5(NS, "/".join(map(str, a)))}"'
@@ -151,6 +152,13 @@ class Platine:
             t = self.teile[ref]; f = lies(schreib(self.fp[t['fp']][0]))
             f = [g for g in f if not (isinstance(g, list) and g[0] in ('version', 'generator', 'generator_version', 'uuid'))]
             f[1] = f'"{t["fp"]}"'
+            if ref in self.leisten:   # Umriss als zwei einzelne Leisten 1 x 16
+                f = [g for g in f if not (isinstance(g, list) and (g[0] in ('fp_line', 'fp_rect', 'fp_arc', 'fp_poly', 'model')))]
+                modell = '"${KICAD11_3DMODEL_DIR}/Connector_PinSocket_2.54mm.3dshapes/PinSocket_1x16_P2.54mm_Vertical.step"'
+                for x0 in (0, 15.24):
+                    f += [lies(f'(fp_rect (start {x0-1.8} -1.8) (end {x0+1.8} 39.9) (stroke (width 0.05) (type solid)) (fill no) (layer "F.CrtYd") (uuid {neu(ref, "hof", x0)}))'),
+                          lies(f'(fp_rect (start {x0-1.33} -1.33) (end {x0+1.33} 39.43) (stroke (width 0.12) (type solid)) (fill no) (layer "F.SilkS") (uuid {neu(ref, "druck", x0)}))'),
+                          lies(f'(model {modell} (offset (xyz {x0} 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))')]
             for g in f:
                 if isinstance(g, list) and g[0] in ('property', 'fp_text', 'pad'):
                     a = kinder(g, 'at')[0]
@@ -165,6 +173,8 @@ class Platine:
             aus.append(schreib(f))
         for i, (x0, y0, x1, y1) in enumerate(kanten):
             aus.append(f'(gr_rect (start {ox+x0:.2f} {oy-y1:.2f}) (end {ox+x1:.2f} {oy-y0:.2f}) (stroke (width 0.1) (type solid)) (fill no) (layer "Edge.Cuts") (uuid {neu("kante", i)}))')
+        for i, ring in enumerate(ringe):
+            aus.append('(gr_poly (pts '+' '.join(f'(xy {ox+x:.3f} {oy-y:.3f})' for x, y in ring)+f') (stroke (width 0.1) (type solid)) (fill no) (layer "Edge.Cuts") (uuid {neu("ring", i)}))')
         for i, (x, y, d) in enumerate(loecher):
             aus.append(f'(gr_circle (center {ox+x:.2f} {oy-y:.2f}) (end {ox+x+d/2:.2f} {oy-y:.2f}) (stroke (width 0.1) (type solid)) (fill no) (layer "Edge.Cuts") (uuid {neu("loch", i)}))')
         for i, (s, x, y, g) in enumerate(texte):
@@ -173,43 +183,90 @@ class Platine:
         print(f'{self.ziel.name}: {len(self.lage)} von {len(self.teile)} Teilen untergebracht, {100*self.frei.mean():.0f} % der Fläche noch frei', self.offen or '')
 
 
-# Aussparungen in der Europlatine (ohne Trennfuge): SMD-Adapter 54 x 44, Kopfplatine 50 x 32
-ADAPTER, KOPF = (26, 6, 80, 50), (-80, -50, -30, -18)   # beide im Eck, damit der Rest eine zusammenhängende Fläche bleibt
-FUGE = 2
-LOECHER = [(-76, 46), (19, 46), (76, -1), (76, -46), (-76, -11.5)]   # neben den Ecken, die herausbrechen; (19, 46) stützt die USB-Buchse
-BUCHSEN = {'J9': (-21, -45), 'J13': (-2, -45), 'J11': (-21, -26), 'J12': (-2, -26), 'J10': (13, -45), 'J14': (32, -45)}   # Buchsen im Deckel, ihr Bolzen M4 geht durch die Platine
+# Alles aus einer Europlatine: Hauptplatine, SMD-Adapter 54 x 44, runde Kopfplatine Ø 66, vier Seitenlichter 8 x 20
+ADAPTER, KOPF, LICHT = (-80, -50, -26, -6), (47, 17, 33), [(38+10*i+4, -28) for i in range(4)]   # Kasten; Mitte und Radius; Mitten
+FUGE, STEG = 2, 4
+LOECHER = [(-76, 46), (-2, 46), (76, -46), (-76, 0), (28, -20)]   # im Gehäuse gleich; (-2, 46) stützt die USB-Buchse
+BUCHSEN = {'J9': (-18, -45), 'J13': (1, -45), 'J11': (-18, -26), 'J12': (1, -26), 'J10': (15.6, -45), 'J14': (34.6, -45)}   # Buchsen im Deckel, ihr Bolzen M4 geht durch die Platine
+
+
+FEIN = .05   # Raster der Umrisse in mm
+
+
+def flaechen():
+    """Hauptplatine allein und die ganze Tafel samt Stegen, als Bild im Raster FEIN."""
+    X, Y = np.meshgrid((np.arange(160/FEIN)+.5)*FEIN-80, 50-(np.arange(100/FEIN)+.5)*FEIN)
+    kx, ky, r = KOPF
+    kasten = lambda a, b, c, d, w=0: (X > a-w) & (X < c+w) & (Y > b-w) & (Y < d+w)
+    abstand = np.hypot(X-kx, Y-ky)
+    haupt = ~(kasten(*ADAPTER, FUGE) | (abstand < r+FUGE) | kasten(kx-.7*r, ky, 99, 99) | kasten(kx, ky-.7*r, 99, 99)   # schmale Zipfel neben dem Kreis fallen weg
+              | kasten(LICHT[0][0]-4, LICHT[0][1]-10, 99, LICHT[0][1]+10, FUGE))
+    n, marke, werte, _ = cv2.connectedComponentsWithStats(haupt.astype('uint8'), connectivity=4)
+    haupt = marke == 1+werte[1:, 4].argmax()
+    tafel = haupt | kasten(*ADAPTER) | (abstand < r)
+    s = STEG/2
+    for a, b, c, d in ((-26.1, -17-s, -26+FUGE+.1, -17+s), (-44-s, -6.1, -44+s, -6+FUGE+.1), (-70-s, -6.1, -70+s, -6+FUGE+.1)):
+        tafel |= kasten(a, b, c, d)
+    for w in np.radians((165, 205, 240)):          # Kreis an der Hauptplatine
+        laengs, quer = (X-kx)*np.cos(w)+(Y-ky)*np.sin(w), (Y-ky)*np.cos(w)-(X-kx)*np.sin(w)
+        tafel |= (laengs > r-.2) & (laengs < r+FUGE+.3) & (abs(quer) < s)
+    for x, y in LICHT:                             # Seitenlichter hängen vorn
+        tafel |= kasten(x-4, y-10, x+4, y+10) | kasten(x-1.5, y-10-FUGE-.1, x+1.5, y-9.9)
+    return haupt, tafel
+
+
+def umrisse(bild):
+    gross = cv2.copyMakeBorder(bild.astype('uint8'), 2, 2, 2, 2, cv2.BORDER_CONSTANT, value=0)
+    ringe, _ = cv2.findContours(gross, cv2.RETR_CCOMP, cv2.CHAIN_APPROX_NONE)
+    return [[((x-1.5)*FEIN-80, 50-(y-1.5)*FEIN) for x, y in cv2.approxPolyDP(k, .6, True)[:, 0]] for k in ringe if cv2.contourArea(k) > 400]
 
 
 def hauptplatine():
-    a, k = ADAPTER, KOPF
-    loch = [(x-4, y-4, x+4, y+4) for x, y in LOECHER]
-    p = Platine(HIER/'elektronik/probe.kicad_sch', 160, 100, loch+[(a[0]-FUGE-.5, a[1]-FUGE-.5, 80, 50), (k[0], -50, k[2]+FUGE+.5, k[3]+FUGE+.5)])
-    p.fest('J8', -49.05, -3.62, 90, (-66, -9, 5, 17))   # Hebelsockel, Mitte -30/4, Platz nach dem üblichen Maß 68,8 x 25,1
-    p.fest('SW1', 52, -42)
-    p.fest('J1', 6, 46.2, 180); p.fest('J3', 43.1, 0, 90); p.fest('J2', -30, 45, 180)
-    for r, x, y, w in (('J4', -76, 24, 270), ('J5', 19, 31, 90), ('J6', -76, 0, 270), ('J7', 17, -24, 0)):
+    haupt, tafel = flaechen()
+    p = Platine(HIER/'elektronik/probe.kicad_sch', 160, 100, [(x-4, y-4, x+4, y+4) for x, y in LOECHER])
+    i, j = np.indices(p.frei.shape)
+    innen = cv2.erode(haupt.astype('uint8'), np.ones((25, 25), 'uint8'), borderValue=0)
+    p.frei &= innen[(i*R/FEIN+R/FEIN/2).astype(int), (j*R/FEIN+R/FEIN/2).astype(int)] > 0
+    sx, sy = -30, 10                                   # Mitte des Wechselkopfs
+    p.fest('J8', sx-19.05, sy-7.62, 90, (sx-21, sy-9.5, sx+21, sy-5.7)); p.sperr(sx-21, sy+5.7, sx+21, sy+9.5)   # dazwischen und daneben ist unter dem Kopf Platz
+    p.fest('SW1', 54, -44.5)
+    p.leisten = {'J8'}                                 # zwei Buchsenleisten, dazwischen dürfen Teile sitzen
+    p.fest('J1', -14, 46.2, 180); p.fest('J3', 3.7, 45.5, 90); p.fest('J2', -37, 45, 180)
+    for r, x, y, w in (('J4', -76, 30, 270), ('J5', 9, 26, 90), ('J6', -76, 9, 270), ('J7', 14, -24, 0)):
         p.fest(r, x, y, w)
     for r, (x, y) in BUCHSEN.items():
         p.fest(r, x, y, 0, (x-6.5, max(y-6.5, -50), x+6.5, y+6.5))   # der Körper M12 endet 1,2 mm über der Platine
-    orte = {'Strom aus USB-C': (8, 34), 'Spannung bis 30 V': (42, -22), 'Kamerakopf, Display, Licht': (-12, 42), 'Versorgung des Prüflings': (16, 18), 'Messteil': (28, -8), 'Kennlinien bis 30 V': (26, -30),
-            'Plus schalten': (-60, 40), 'Minus schalten': (0, -28), 'Messleitungen': (-32, 25)}
+    orte = {'Strom aus USB-C': (-10, 34), 'Spannung bis 30 V': (28, -28), 'Kamerakopf, Display, Licht': (-28, 36), 'Versorgung des Prüflings': (4, 12), 'Messteil': (8, -4), 'Kennlinien bis 30 V': (24, -34),
+            'Plus schalten': (-60, 34), 'Minus schalten': (-30, 10), 'Messleitungen': (-40, 28)}
     p.rest(lambda ref, t: orte.get(t['blatt']))
-    f = FUGE
-    p.datei([(-80, -50, 80, 50), (a[0]-f, a[1]-f, a[0], 27), (a[0]-f, 31, a[0], 46), (a[0]+4, a[1]-f, 74, a[1]),
-             (k[2], -46, k[2]+f, k[3]+f), (k[0]+4, k[3], -57, k[3]+f), (-53, k[3], k[2]-4, k[3]+f)],
-            [('PART_SPY', 66, -25, 2)], [(x, y, 3.2) for x, y in LOECHER])
+    p.datei([], [('PART_SPY', 65.5, -44.5, 1.6)], [(x, y, 3.2) for x, y in LOECHER], umrisse(tafel))
     return p
 
 
 def kopfplatine():
-    esp = 'RF_Module:ESP32-S3-WROOM-1'
-    p = Platine(HIER.parent/'kamerakopf/elektronik/kamerakopf.kicad_sch', 50, 32, [(-25, -16, -18.5, -4)], {esp: (-9.75, -12.75, 9.75, 13.45)})
-    p.fest('U1', -12.1, 5.7, 90)              # Antenne links am Rand
-    p.fest('J2', 19.6, 0, 90); p.fest('J1', -5, -10.9, 0)
-    p.rest(lambda ref, t: (8, 0))
-    p.datei([(-25, -16, 25, 16)])
+    """Rund, 66 mm. Alle Teile auf der Unterseite: Die LEDs leuchten nach unten, bestückt wird nur eine Seite. Gezeichnet mit Blick auf die Teile."""
+    esp, r = 'RF_Module:ESP32-S3-WROOM-1', 33
+    loecher = [(-21.2, 21.2), (-21.2, -21.2), (0, -30)]
+    p = Platine(HIER.parent/'kamerakopf/elektronik/kamerakopf.kicad_sch', 2*r, 2*r, [(-6, -6, 6, 6)]+[(x-2.8, y-2.8, x+2.8, y+2.8) for x, y in loecher], {esp: (-9.75, -12.75, 9.75, 13.45)})   # Mitte: Kamera
+    i, j = np.indices(p.frei.shape)
+    p.frei &= np.hypot((j+.5)*R-r, (i+.5)*R-r) < r-.6
+    p.fest('U1', 18.9, 0, 270)              # Antenne rechts am Rand
+    for k, grad in enumerate((37, 62, 118, 157.5, 202.5, 247.5, 292.5, 323)):   # je eine LED hinter jedem der acht Felder
+        x, y = 27*np.cos(np.radians(grad)), 27*np.sin(np.radians(grad))
+        p.fest(f'D{k+1}', round(x, 2), round(y, 2))
+    p.fest('J2', 0, 15, 180); p.fest('J1', -14, 0, 90)
+    p.rest(lambda ref, t: (0, -14))
+    p.datei([(-5, -5, 5, 5)], loecher=[(0, 0, 2*r)]+[(x, y, 2.7) for x, y in loecher])
+    return p
+
+
+def seitenlicht():
+    p = Platine(HIER.parent/'seitenlicht/elektronik/seitenlicht.kicad_sch', 8, 20, [])
+    p.fest('D1', 0, 6.2, 90); p.fest('J1', 0, -6.6, 0)
+    p.rest(lambda ref, t: (0, 1))
+    p.datei([(-4, -10, 4, 10)])
     return p
 
 
 if __name__ == '__main__':
-    hauptplatine(); kopfplatine()
+    hauptplatine(); kopfplatine(); seitenlicht()

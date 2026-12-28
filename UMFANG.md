@@ -1,6 +1,6 @@
 # Projektumfang 0.2
 
-Stand: 28.12.2026. Entwurf, [Schaltplan](probe/README.md) begonnen.
+Stand: 29.12.2026. Entwurf, [Schaltplan](probe/README.md) begonnen.
 
 **In einem Satz:** Bauteil einlegen, die Kamera liest den Aufdruck, die KI wählt die passende Messung, das Gerät misst, und alle sehen das Ergebnis am Handy.
 
@@ -9,8 +9,8 @@ Stand: 28.12.2026. Entwurf, [Schaltplan](probe/README.md) begonnen.
 | Punkt | Entscheidung |
 |---|---|
 | Umfang | alles vom Widerstand bis zum ESP-Modul |
-| Größe | **eine** Platine, höchstens Europaformat (160 × 100 mm). Die Platine des SMD-Kopfs (54 × 44 mm) und die Kopfplatine (50 × 32 mm) werden in zwei Ecken mitgefertigt und herausgebrochen |
-| Kosten | etwa 71 € je Gerät mit Gehäuse, ab 25 Stück |
+| Größe | **eine** Platine, höchstens Europaformat (160 × 100 mm). Die Platine des SMD-Kopfs (54 × 44 mm), die runde Kopfplatine (66 mm) und vier Seitenlichter (8 × 20 mm) werden mitgefertigt und herausgebrochen |
+| Kosten | etwa 86 € je Gerät mit Gehäuse, bei 25 Stück |
 | Aufbau | Platine kommt fertig bestückt, nur noch ins Gehäuse einbauen |
 | Strom | über USB-C mit 5 V, Buchse hinten. Kein USB-PD, kein Akku, kein eigenes Netzteil |
 | Anschluss | ein Prüfplatz für alles: Wechselköpfe mit 32 Kontakten, dazu Buchsen für Prüfspitzen |
@@ -76,7 +76,7 @@ Geschätzter Bedarf bei 5 V, **vor dem Schaltplan mit den Datenblättern zu prü
 |---|---|
 | ESP32-S3 mit WLAN | 0,4 A |
 | Kamera und Display | 0,2 A |
-| zwölf Lichter, alle voll an | bis 1 A |
+| zwölf Lichter, alle voll an | 0,5 A (Datenblatt: 40 mA je LED) |
 | Prüfling, zum Beispiel ein ESP-Modul | 0,5 A |
 
 - **Empfohlen ist ein USB-Netzteil mit 5 V und mindestens 2 A.**
@@ -133,7 +133,7 @@ Die KI liefert nur Typ und Lage. Gezeichnet wird im Browser, damit es flüssig b
 
 | Risiko | Wie wir es klären |
 |---|---|
-| 68 € werden überschritten | ja: 71 € bei 25 Stück, seit jeder Plus-Kontakt zwei Transistoren hat, siehe [KOSTEN.md](KOSTEN.md). Keine Reserve |
+| 65 € werden überschritten | ja: 86 € bei 25 Stück, mit den gezeichneten Schaltplänen gerechnet. Günstigere Teile bringen etwa 5 €, siehe [KOSTEN.md](KOSTEN.md) |
 | SMD-Kopf kontaktiert nicht sicher | [Vorversuch](VERSUCH.md) mit 100-mal Einlegen |
 | Die Gerätekamera liest IC-Aufdrucke nicht | Versuch mit fertigem Kameramodul, bevor es auf die Platine kommt |
 | 32 frei schaltbare Pins vertragen sich schlecht mit genauer Messung | eigener Messweg für kleine Widerstände, Versuchsaufbau |

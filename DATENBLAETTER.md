@@ -25,9 +25,10 @@ Die Bauteile sind Kandidaten. Ob sie passen, entscheidet sich erst mit diesen Un
 | REF3025 | Referenz, im Schaltplan nicht mehr nötig | [öffnen](https://www.ti.com/product/REF3025) | `ref3025.pdf` |
 | AO3422 | Transistor bis 55 V für die 30-V-Buchse | [öffnen](https://www.aosmd.com/sites/default/files/res/datasheets/AO3422.pdf) | `ao3422.pdf` |
 | Electro-PJP 3265 | Maße der sechs Buchsen für Prüfspitzen | [öffnen](https://docs.rs-online.com/7b33/A700000011254765.pdf) | noch nicht abgelegt |
+| SKC6812RGBW-WS | LED mit eigenem Weiß für Leuchtring und Seitenlichter | [öffnen](https://www.lcsc.com/product-detail/C5378724.html) | `skc6812rgbw.pdf` |
 | TPS61170 | Aufwärtswandler bis 30 V | [öffnen](https://www.ti.com/product/TPS61170) | `tps61170.pdf` |
 
-Die Kameraschaltung ist mit dem Schaltplan des ESP32-S3-EYE belegt. Noch offen: Unterlagen für Kamera, Kameraregler ME6211, Display und Lichter.
+Die Kameraschaltung ist mit dem Schaltplan des ESP32-S3-EYE belegt. Noch offen: Unterlagen für Kamera, Kameraregler ME6211 und Display.
 
 ## Passen die Bauteile zusammen?
 

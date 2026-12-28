@@ -10,21 +10,21 @@ aussen = [186, 126];
 gurt = 14;                 // Trennhöhe der Schalen
 deck = 34;                 // Höhe der Oberseite
 sockelsprung = 5;          // schwarzer Fuß springt zurück
-kopf = [-30, 4];           // Mitte des Wechselkopfs
+kopf = [-30, 10];           // Mitte des Wechselkopfs
 kopfmass = [82, 44];
-rechts = 52;               // Mitte von Schirm und Taste
+rechts = 54;               // Mitte von Schirm und Taste
 linse = 75;                // Linse über der Oberseite, Annahme bis zum Vorversuch
 buchse_y = [-45, -26];        // vorn Strom, dahinter Messen; dieselben Plätze wie BUCHSEN in probe/platzieren.py
-messbuchsen = [[-21,1], [-2,0]];    // x, 1 = rot (Plus), 0 = schwarz (Minus)
-hochbuchsen = [[13,1], [32,0]];     // 30 V, eigene Beschriftung
-usb_x = 6;
+messbuchsen = [[-18,1], [1,0]];    // x, 1 = rot (Plus), 0 = schwarz (Minus)
+hochbuchsen = [[15.6,1], [34.6,0]];     // 30 V, eigene Beschriftung
+usb_x = -14;
 schirm_y = 33; schirm_t = 24.1; schirm_h = 44; schirm_b = 50;
 neigung = atan2(schirm_h, schirm_t);
 
 module eck(b, t, r=2) offset(r) square([b-2*r, t-2*r], center=true);
 module klotz(z0, z1, i) translate([0,0,z0]) linear_extrude(z1-z0) eck(aussen.x-2*i, aussen.y-2*i);
 // Neben den Ecken, die aus der Europlatine herausbrechen (wie LOECHER in probe/platzieren.py)
-platinenloch = [[-76,46], [19,46], [76,-1], [76,-46], [-76,-11.5]];
+platinenloch = [[-76,46], [-2,46], [76,-46], [-76,0], [28,-20]];
 module usb() translate([usb_x,60,13.1]) cube([13,20,6.8], center=true);   // Platz für das Steckergehäuse, nicht nur für die Zunge
 function buchsenplatz() = concat([for (b=messbuchsen, y=buchse_y) [b.x,y,b.y]], [for (b=hochbuchsen) [b.x,buchse_y[0],b.y]]);
 module posten(d, h, z) for (q=platinenloch) translate([q.x, q.y, z]) cylinder(d=d, h=h, $fn=32);
@@ -39,6 +39,7 @@ module oben() difference() {
     translate([kopf.x-kopfmass.x/2, kopf.y-kopfmass.y/2, 25]) cube([kopfmass.x, kopfmass.y, 20]);
     for (b = buchsenplatz()) translate([b.x,b.y,25]) cylinder(d=12.2, h=20);
     translate([rechts,-42,25]) cylinder(d=22.6, h=20);
+    for (l = leuchtort) translate([l.x,l.y,25]) cylinder(d=8.5, h=20);   // Stecker zum Seitenlicht
     translate([rechts-12,schirm_y+8,25]) cube([24,10,20]);      // Kabel zum Schirm
     translate([kopf.x-9,51.5,25]) cube([18,5,20]);              // Kabel zu Kamera und Licht
     schraublocher(3.3);                                         // Ablage hinten
@@ -61,24 +62,33 @@ module dreieck() difference() { keil(); keil(2); auf_schirm() translate([-17,3.6
 module glas() auf_schirm() translate([-16.8,3.8,-1.6]) cube([33.6,40.6,.9]);
 // Kreis: Kamerakopf, getragen von einem Winkel aus Flachprofil
 module winkel() difference() {
-    union() { translate([kopf.x-14,48,deck]) cube([28,12,linse+22]); translate([kopf.x-14,kopf.y+31,deck+linse+8]) cube([28,18,14]); }
+    union() { translate([kopf.x-14,48,deck]) cube([28,12,linse+22]); translate([kopf.x-14,kopf.y+34.5,deck+linse+8]) cube([28,14.5,14]); }
     translate([kopf.x-9,51.5,deck-1]) cube([18,5,linse+19]);
     translate([kopf.x-9,kopf.y+30,deck+linse+11]) cube([18,24,7]);
 }
+// Im Kopf liegt eine runde Platine (Ø 66) mit den Teilen nach unten: acht LEDs leuchten durch die Felder, die Kamera sitzt im Loch der Mitte
+kopfloch = [[-21.2,21.2],[-21.2,-21.2],[0,-30]];     // wie in probe/platzieren.py, dort mit Blick auf die Teile, hier von oben gespiegelt
 module kamerakopf() difference() {
-    translate([kopf.x,kopf.y,deck+linse+3.8]) cylinder(r=33, h=22.2);
-    translate([kopf.x,kopf.y,deck+linse+6]) cylinder(r=30.6, h=17.6);
+    union() {
+        difference() { translate([kopf.x,kopf.y,deck+linse+3.8]) cylinder(r=36, h=22.2); translate([kopf.x,kopf.y,deck+linse+6]) cylinder(r=33.6, h=17.6);
+            for (i=[0:7]) translate([kopf.x,kopf.y,deck+linse+3]) rotate(i*45+2) rotate_extrude(angle=41) translate([21,0]) square([11,4]); }
+        for (q=kopfloch) translate([kopf.x-q.x,kopf.y+q.y,deck+linse+3.8]) cylinder(d=5,h=5.7,$fn=32);
+    }
+    for (q=kopfloch) translate([kopf.x-q.x,kopf.y+q.y,deck+linse+4.6]) cylinder(d=2,h=9,$fn=32);
     translate([kopf.x,kopf.y,deck+linse]) cylinder(d=12, h=9);
     translate([kopf.x-9,kopf.y+20,deck+linse+11]) cube([18,20,7]);
 }
+module kopfplatine() translate([kopf.x,kopf.y,deck+linse+9.5]) difference() { cylinder(r=33,h=1.6); translate([-5,-5,-1]) cube([10,10,4]); for (q=kopfloch) translate([-q.x,q.y,-1]) cylinder(d=2.7,h=4,$fn=32); }
 module traeger() translate([kopf.x,kopf.y,deck+linse]) difference() { cylinder(r=19.8,h=3.8); translate([0,0,-.1]) cylinder(d1=22,d2=11,h=4); }
 // Auflicht: acht einzeln schaltbare Felder rund um die Linse, bis zum Rand des Kamerakopfs.
 // Zum Fotografieren weiß, danach als Signal: grün = in Ordnung, gelb = teilweise, rot = defekt
 module ring() translate([kopf.x,kopf.y,deck+linse]) for (i=[0:7]) rotate(i*45+.6) rotate_extrude(angle=43.8) translate([20,0]) square([13,3.7]);
 // Streiflicht: vier Zylinder, Licht knapp über der Oberkante des Bauteils
-module leuchten() for (x=[-1,1],y=[-1,1]) translate([kopf.x+x*48,kopf.y+y*20,deck]) rotate(atan2(-y*20,-x*48)) difference() {
-    cylinder(d=11,h=21); translate([2.6,-4,14.4]) cube([6,8,4.6]); }
-module streiflicht() for (x=[-1,1],y=[-1,1]) translate([kopf.x+x*48,kopf.y+y*20,deck]) rotate(atan2(-y*20,-x*48)) translate([2.7,-3.9,14.5]) cube([1.1,7.8,4.4]);
+module leuchten() for (l=leuchtort) translate([l.x,l.y,deck]) rotate(l.z) difference() {
+    cylinder(d=13,h=21); translate([0,0,-1]) cylinder(d=10.4,h=20.5); translate([2.6,-4,14.4]) cube([6,8,4.6]); }
+module streiflicht() for (l=leuchtort) translate([l.x,l.y,deck]) rotate(l.z) translate([4.2,-3.9,14.5]) cube([1.1,7.8,4.4]);
+// Seitenlicht-Platinchen 8 x 20 mm, LED hinter dem Fenster, Stecker unten
+module lichtplatine() for (l=leuchtort) translate([l.x,l.y,deck]) rotate(l.z) { translate([-1.6,-4,.4]) cube([1.6,8,18.9]); translate([0,-2.5,14.2]) cube([1.6,5,5]); translate([0,-3.6,.4]) cube([2.95,7.2,4.3]); }
 // Rechteck: Wechselkopf
 module kopfplatte() translate([kopf.x,kopf.y,0]) difference() {
     translate([0,0,deck-6]) linear_extrude(8) eck(kopfmass.x-.6,kopfmass.y-.6,1);
@@ -88,6 +98,7 @@ module taste() translate([rechts,-42,deck-3]) cylinder(d=22,h=6.5);
 // Ablage: SMD-Kopf und Deckel stehen hinten am Gehäuse, die gelbe Seite nach vorn. Sechs Stahlschrauben M3 halten die Ablage
 // an der Rückwand, an ihren Köpfen haften zugleich die unteren zwei Magnete jedes Deckels.
 faecher = [-62, 0, 62]; boden = 18.5;
+leuchtort = [for (x=[-1,1],y=[-1,1]) [kopf.x+x*48, kopf.y+y*20, atan2(-y*20,-x*48)]];
 schraubort = [for (f=faecher, q=[[-23.5,4.5],[23.5,4.5]]) [f+q.x, boden+q.y]];
 module schraublocher(d) for (q=schraubort) translate([q.x,55,q.y]) rotate([-90,0,0]) cylinder(d=d,h=12,$fn=32);
 module ablage() difference() {
@@ -132,7 +143,7 @@ module bolzen() for (b=buchsenplatz()) translate([b.x,b.y,deck]) { translate([0,
     translate([0,0,-wand-5.05]) cylinder(d=14.5,h=5); translate([0,0,-31.2]) cylinder(d=4,h=11); translate([0,0,-28.1]) cylinder(d=6.93,h=4,$fn=6); }
 module linie(a, b) hull() { translate(a) cylinder(d=d,h=.9,$fn=16); translate(b) cylinder(d=d,h=.9,$fn=16); }
 module zug(p) for (i=[0:len(p)-2]) linie(p[i], p[i+1]);
-module hochschrift() translate([22.5-7.4,-34,deck]) {      // "30 V" zwischen und über den beiden Buchsen
+module hochschrift() translate([25.1-7.4,-34,deck]) {      // "30 V" zwischen und über den beiden Buchsen
     zug([[0,6],[3.4,6],[1.6,3.6],[3.4,2.4],[2.8,.4],[0,0]]); zug([[5.8,1],[5.8,5],[7.4,6],[9,5],[9,1],[7.4,0],[5.8,1]]); zug([[11.6,6],[13.4,0],[15.2,6]]); }
 module passt() intersection() {   // muss leer sein: Platine samt 8 mm hoher Bauteile gegen das Gehäuse
     difference() { translate([-platine.x/2,-platine.y/2,10.1]) cube([platine.x,platine.y,9.5]); posten(8, 12, 9); usb(); } union() { oben(); unten(); } }
@@ -155,6 +166,7 @@ if (teil=="kopfplatte") kopfplatte();
 if (teil=="taste") taste();
 if (teil=="schrift") { schrift(); hochschrift(); }
 if (teil=="bolzen") bolzen();
+if (teil=="lichtpasst") intersection() { union() { lichtplatine(); kopfplatine(); } union() { leuchten(); streiflicht(); kamerakopf(); winkel(); traeger(); ring(); } }   // muss leer sein
 if (teil=="bolzenpasst") intersection() { bolzen(); union() { oben(); unten(); kopfplatte(); taste(); } }   // muss leer sein
 if (teil=="sockel") sockel();
 if (teil=="hebel") hebel();

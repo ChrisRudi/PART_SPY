@@ -1,12 +1,12 @@
 # Kopfplatine
 
-Kleine Platine im Kamerakopf mit ESP32-S3 und Kamera. **Schaltplan fertig, Bauteile angeordnet, noch keine Leiterbahnen. Nichts gebaut oder gemessen.**
+Kleine Platine im Kamerakopf mit ESP32-S3, Kamera und Leuchtring. **Schaltplan fertig, Bauteile angeordnet, noch keine Leiterbahnen. Nichts gebaut oder gemessen.**
 
 ![Kopfplatine](../bilder/kopfplatine-3d.png)
 
 ![Schaltplan](../bilder/kamerakopf.png)
 
-[Schaltplan für KiCad 11](elektronik/kamerakopf.kicad_sch), 36 Teile, KiCad meldet keine Fehler. Die Herkunft jedes Bauteils steht im Bericht im Ordner `elektronik/nachweis`.
+[Schaltplan für KiCad 11](elektronik/kamerakopf.kicad_sch), 52 Teile, KiCad meldet keine Fehler. Die Herkunft jedes Bauteils steht im Bericht im Ordner `elektronik/nachweis`.
 
 ## Warum sitzt der ESP32 oben?
 
@@ -14,11 +14,13 @@ Die Kamera überträgt schnelle Signale. Von der Hauptplatine wären es 18 bis 2
 
 ## Herkunft
 
-Kamera, Kameraversorgung und Taster folgen dem Schaltplan des ESP32-S3-EYE von Espressif. Neu sind das Kabel zur Hauptplatine und der eigene 3,3-V-Regler.
+Kamera, Kameraversorgung und Taster folgen dem Schaltplan des ESP32-S3-EYE von Espressif. Neu sind das Kabel zur Hauptplatine, der eigene 3,3-V-Regler und der Leuchtring nach dem Datenblatt der LED.
 
-## Platz
+## Form und Licht
 
-Die Platine soll aus derselben Europlatine kommen wie Hauptplatine und SMD-Adapter. Sie misst 50 × 32 mm. Alle 36 Teile passen auf eine Seite, es ist aber eng. Die Diagonale misst 59,4 mm, der Kopf ist innen 61,2 mm weit.
+Die Platine ist rund mit 66 mm Durchmesser und passt so in den runden Kopf. In der Mitte ist ein Loch von 10 × 10 mm für die Kamera, rundherum sitzen acht einzeln schaltbare LEDs mit eigenem Weiß. Sie sind der Leuchtring für Fotos und Signal. Alle Teile sitzen auf der Unterseite, also auf einer Seite. Das hält die Bestückung günstig.
+
+Die Platine kommt aus derselben [Europlatine](../probe/README.md) wie alles andere.
 
 ## Vor dem Bestellen zu prüfen
 
@@ -26,3 +28,5 @@ Die Platine soll aus derselben Europlatine kommen wie Hauptplatine und SMD-Adapt
 - **Flachkabel:** Es gibt zwei Arten. Stift 1 muss auf Stift 1 treffen. Verkehrt herum liegen 5 V und Masse trotzdem richtig, die Signale aber nicht.
 - **USB durch das Flachkabel** und den Strom für die Lichter im Versuch messen.
 - **Wärme:** Der Regler sitzt mit dem ESP32 im geschlossenen Kopf.
+- **WLAN:** Zwei LEDs sitzen in der Nähe der Antenne. Reichweite im Versuch messen.
+- **Feine Bohrungen:** Unter dem ESP32 liegen zwölf Bohrungen mit 0,2 mm. KiCad meldet sie mit den Standardregeln als zu klein. Vor der Bestellung mit den Regeln des Herstellers prüfen.

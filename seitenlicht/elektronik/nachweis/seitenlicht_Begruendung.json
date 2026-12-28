@@ -1,0 +1,59 @@
+{
+  "sheet": "seitenlicht.kicad_sch",
+  "made": "2026-12-29 00:08",
+  "circuit": {
+    "source": "led",
+    "page": 11,
+    "quote": "decoupling capacitance",
+    "text": "Anwendungsschaltung aus dem Datenblatt der LED, hier mit einer einzelnen LED und einem Stecker",
+    "kind": "belegt"
+  },
+  "sources": {
+    "led": {
+      "title": "OPSCO SKC6812RGBW Datenblatt B/1",
+      "url": "https://jlcpcb.com/partdetail/C5378724",
+      "kept": "2026-12-29",
+      "sha256": "0149a932083ae404d9b52f5c15452e9a04b13a4bd09c1a449b6abc4d3df9fca0",
+      "file": "quellen/skc6812rgbw.pdf"
+    },
+    "eye": {
+      "title": "Espressif ESP32-S3-EYE Schaltplan V2.2",
+      "url": "https://dl.espressif.com/dl/schematics/SCH_ESP32-S3-EYE-MB_20211201_V2.2.pdf",
+      "kept": "2026-12-29",
+      "sha256": "641383ee88582f4453e5a86cfbcf54d2922b9259ae2f1ca597056ce592ec81c5",
+      "file": "quellen/esp32-s3-eye-schaltplan.pdf"
+    }
+  },
+  "parts": {
+    "D1": {
+      "source": "led",
+      "page": 6,
+      "quote": "DIN",
+      "text": "dieselbe LED wie im Lichtring",
+      "kind": "aus der Vorlage",
+      "value": "SKC6812RGBW-WS"
+    },
+    "R1": {
+      "source": "led",
+      "page": 11,
+      "quote": "about 500 ohms for R1 and R2",
+      "text": "Schutzwiderstand am Dateneingang",
+      "calc": "500",
+      "kind": "berechnet",
+      "value": "510"
+    },
+    "C1": {
+      "source": "eye",
+      "page": 4,
+      "quote": "0.1uF/10V(10%)",
+      "text": "Kondensator an der LED, verlangt vom Datenblatt der LED auf Seite 11 ohne Wert; Wert wie an den Bausteinen der Vorlage",
+      "kind": "belegt",
+      "value": "0.1u"
+    },
+    "J1": {
+      "text": "Kabel 1:1 zu J4 bis J7 der Hauptplatine",
+      "kind": "Vorgabe",
+      "value": "zur Hauptplatine"
+    }
+  }
+}
