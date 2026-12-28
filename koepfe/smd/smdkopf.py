@@ -16,10 +16,13 @@ from pathlib import Path
 import numpy as np
 
 HIER = Path(__file__).resolve().parent
-B, H = 54, 40
+B, H = 54, 44
+# Hebel des Sockels 3M 232-1285 (Maße: KiCad, DIP_Socket-32 ... 3M_232-1285-00-0602J) bei Pin 1: Drehpunkt x -25,4,
+# Breite y 8,0 bis 12,6, flach liegt er nach links hinaus bis x -41,9. Aussparung mit Reserve: x rechts, y oben, y unten
+HEBEL = (-21.5, 7.0, 13.6)
 LEISTE_LOCH, LEISTE_AUGE = 1.0, 1.7
 BAHN, ABSTAND, RAND = .25, .16, .5
-SCHRAUBEN = [(-23.5, -16.5), (-23.5, 16.5), (23.5, -16.5), (23.5, 11.5)]   # eine versetzt: der Deckel passt nur richtig herum
+SCHRAUBEN = [(x, y) for x in (-23.5, 23.5) for y in (-18.5, 18.5)]
 # Kontaktflächen aus der KiCad-Bibliothek: Name, x, y, Breite, Höhe
 FLAECHEN = {
     'SOIC': [('1', -2.475, -4.445, 1.95, 0.6), ('2', -2.475, -3.175, 1.95, 0.6), ('3', -2.475, -1.905, 1.95, 0.6), ('4', -2.475, -0.635, 1.95, 0.6), ('5', -2.475, 0.635, 1.95, 0.6), ('6', -2.475, 1.905, 1.95, 0.6), ('7', -2.475, 3.175, 1.95, 0.6), ('8', -2.475, 4.445, 1.95, 0.6), ('9', 2.475, 4.445, 1.95, 0.6), ('10', 2.475, 3.175, 1.95, 0.6), ('11', 2.475, 1.905, 1.95, 0.6), ('12', 2.475, 0.635, 1.95, 0.6), ('13', 2.475, -0.635, 1.95, 0.6), ('14', 2.475, -1.905, 1.95, 0.6), ('15', 2.475, -3.175, 1.95, 0.6), ('16', 2.475, -4.445, 1.95, 0.6)],   # SOIC-16_3.9x9.9mm_P1.27mm
@@ -123,6 +126,7 @@ def verlegt(zu, k, namen, raster=.1, versuche=25):
     luft = ABSTAND+BAHN/2+.02
     recht = lambda x, y, b, h: np.hypot(np.maximum(abs(gx-x)-b/2, 0), np.maximum(abs(gy-y)-h/2, 0)) < luft
     rand = (abs(gx) > B/2-RAND-BAHN/2) | (abs(gy) > H/2-RAND-BAHN/2)
+    rand |= (gx < HEBEL[0]+RAND+BAHN/2) & (gy > HEBEL[1]-RAND-BAHN/2) & (gy < HEBEL[2]+RAND+BAHN/2)
     for x, y in SCHRAUBEN:
         rand |= np.hypot(gx-x, gy-y) < 3.2
     sperre = {}
@@ -234,8 +238,8 @@ def platine(kopf):
     teil('J1', 'DIP-32-Stiftleiste', 0, 0, [f'(pad "{i}" thru_hole {"rect" if i == 1 else "circle"} (at {x:.3f} {y:.3f}) (size {LEISTE_AUGE} {LEISTE_AUGE}) (drill {LEISTE_LOCH}) (layers "*.Cu" "*.Mask") {netz(i)} {u()})' for i, (x, y) in leiste().items()], 'through_hole')
     for i, (x, y) in enumerate(SCHRAUBEN):
         teil(f'H{i+1}', 'M3', x, y, [f'(pad "" np_thru_hole circle (at 0 0) (size 3.2 3.2) (drill 3.2) (layers "*.Cu" "*.Mask") {u()})'], 'through_hole')
-    text('part_spy '+kopf, 0, 18.4, 1.2)
-    text('1', -21.2, 7.62)
+    text('part_spy '+kopf, 0, 20.2, 1.2)
+    text('1', -21, 5.2)
     def bahn(a, b, lage, n):
         o.append(f'(segment (start {ox+a[0]:.4f} {oy+a[1]:.4f}) (end {ox+b[0]:.4f} {oy+b[1]:.4f}) (width {BAHN}) (layer "{lage}") (net {zu[n]}) {u()})')
     for lage, wege in seiten:
@@ -246,7 +250,10 @@ def platine(kopf):
     for n, (x, y, *_) in durch.items():
         bahn(k[n][:2], (x, y), 'F.Cu', n)
         o.append(f'(via (at {ox+x:.4f} {oy+y:.4f}) (size .7) (drill .3) (layers "F.Cu" "B.Cu") (net {zu[n]}) {u()})')
-    o.append(f'(gr_rect (start {ox-B/2} {oy-H/2}) (end {ox+B/2} {oy+H/2}) (stroke (width .1) (type solid)) (fill no) (layer "Edge.Cuts") {u()})')
+    hx, h0, h1 = HEBEL
+    rahmen = [(-B/2, -H/2), (B/2, -H/2), (B/2, H/2), (-B/2, H/2), (-B/2, h1), (hx, h1), (hx, h0), (-B/2, h0)]
+    for a, b in zip(rahmen, rahmen[1:]+rahmen[:1]):
+        o.append(f'(gr_line (start {ox+a[0]} {oy+a[1]}) (end {ox+b[0]} {oy+b[1]}) (stroke (width .1) (type solid)) (layer "Edge.Cuts") {u()})')
     o.append(')')
     ziel = HIER/'elektronik'
     ziel.mkdir(exist_ok=True)
@@ -268,7 +275,7 @@ def schreiben():
     mech.mkdir(exist_ok=True)
     wahl = lambda f: ' : '.join(f'kopf=="{k}" ? {json.dumps(f(k))}' for k in KOEPFE)+' : []'
     (mech/'masse.scad').write_text('// von smdkopf.py geschrieben, nicht von Hand ändern\n'
-        f'platte = [{B}, {H}]; schrauben = {json.dumps([[x, -y] for x, y in SCHRAUBEN])};\n'
+        f'platte = [{B}, {H}]; hebel = [{HEBEL[0]}, {-HEBEL[2]}, {-HEBEL[1]}]; schrauben = {json.dumps([[x, -y] for x, y in SCHRAUBEN])};\n'
         '// Name, Mitte, Körper, Umriss, Höhe, Höhe von Kondensatoren, drückt auf die Enden, Versatz des Gehäuses\n'
         f'plaetze = {wahl(lambda k: [[n, [p["mitte"][0], -p["mitte"][1]], p["koerper"], p["umriss"], p["hoch"], p.get("hoch2", p["hoch"]), p.get("auf", False), p.get("versatz", 0)] for n, p in KOEPFE[k].items()])};\n'
         f'flaechen = {wahl(lambda k: [[round(x, 3), round(-y, 3), b, h] for _, x, y, b, h in erg[k][1]])};\n'

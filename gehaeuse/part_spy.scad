@@ -76,7 +76,7 @@ module taste() translate([rechts,-42,deck-3]) cylinder(d=22,h=6.5);
 // Ablage: SMD-Köpfe stehen hinten am Gehäuse, die gelbe Seite nach vorn. Sechs Stahlschrauben M3 halten die Ablage
 // an der Rückwand, an ihren Köpfen haften zugleich die unteren zwei Magnete jedes SMD-Kopfs.
 faecher = [-62, 0, 62]; boden = 18.5;
-schraubort = [for (f=faecher, q=[[-23.5,4.5],[23.5,9.5]]) [f+q.x, boden+q.y]];
+schraubort = [for (f=faecher, q=[[-23.5,4.5],[23.5,4.5]]) [f+q.x, boden+q.y]];
 module schraublocher(d) for (q=schraubort) translate([q.x,55,q.y]) rotate([-90,0,0]) cylinder(d=d,h=12,$fn=32);
 module ablage() difference() {
     union() {
@@ -104,12 +104,13 @@ module schrift() translate([-aussen.x/2+12,-aussen.y/2+.1,21]) rotate([90,0,0]) 
     translate([32.8,0,0]) b_s(); translate([38.2,0,0]) b_p(); translate([45.6,0,0]) b_y(); }
 
 // nur zur Ansicht
+// Hebelsockel: Umriss und Hebel nach 3M 232-1285, Hebel links unten bei Pin 1, Höhe angenommen
 module sockel() translate([kopf.x,kopf.y,deck+1]) difference() {
-    translate([-34.2,-12.4,0]) cube([68.4,24.8,10]);
-    for (i=[0:15], s=[-1,1]) translate([-26+i*2.54,s*5.8-2.6,7]) cube([1.2,5.2,9]); }
-module hebel() translate([kopf.x+30,kopf.y-9,deck+10]) rotate([0,-28,0]) { cylinder(d=2.2,h=15); translate([0,0,15]) sphere(d=5); }
-module ic() translate([kopf.x-15.6,kopf.y-3.3,deck+11.4]) cube([20,6.6,3.6]);
-module icpins() translate([kopf.x-5.6,kopf.y,deck+10]) for (i=[0:7],s=[-1,1]) translate([-9.2+i*2.54,s*3.9-.3,0]) cube([.7,.6,3]);
+    translate([-29.6,-11.45,0]) cube([55.5,22.9,10]);
+    for (i=[0:15], s=[-1,1]) translate([-19.65+i*2.54,s*5.8-2.6,7]) cube([1.2,5.2,9]); }
+module hebel() translate([kopf.x-25.4,kopf.y-10.3,deck+8.5]) { translate([-1,-.8,0]) cube([2,1.6,12]); translate([-1.6,-2.3,11]) cube([3.2,4.6,5]); }
+module ic() translate([kopf.x-20.2,kopf.y-3.3,deck+11.4]) cube([20,6.6,3.6]);
+module icpins() translate([kopf.x-10.2,kopf.y,deck+10]) for (i=[0:7],s=[-1,1]) translate([-9.2+i*2.54,s*3.9-.3,0]) cube([.7,.6,3]);
 module buchse(x) translate([x,-42,deck-4]) difference() { cylinder(d=12,h=8); translate([0,0,2]) cylinder(d=4.2,h=9); }
 module rote() for (x=[buchsen[0],buchsen[1]]) buchse(x);
 module schwarze() for (x=[buchsen[2],buchsen[3]]) buchse(x);

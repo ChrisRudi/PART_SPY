@@ -47,7 +47,7 @@ Die Dateien liegen in [druck](druck/) richtig herum für den Drucker.
 
 | Datei | Material | Hinweis |
 |---|---|---|
-| `…-unten.stl` | PLA oder PETG | 0,4 mm dick, zwei Schichten zu 0,2 mm |
+| `…-unten.stl` | PLA oder PETG | 0,4 mm dick, zwei Schichten zu 0,2 mm, dazu der Zapfen |
 | `…-oben.stl` | weiches TPU | für ICs, Dioden, Widerstände |
 | `…-oben-kondensatoren.stl` | weiches TPU | Kondensatoren sind höher als Widerstände derselben Größe |
 | `…-schrift.stl` | zweite Farbe, optional | sonst bleibt die Schrift vertieft |
@@ -58,12 +58,16 @@ Die Dateien liegen in [druck](druck/) richtig herum für den Drucker.
 ## Aufbau von unten nach oben
 
 1. zwei Stiftleisten, 16-polig, Reihenabstand 15,24 mm
-2. Platine 54 × 40 mm, Kontaktflächen **vergoldet (ENIG)**, ohne Lötpaste
+2. Platine 54 × 44 mm, Kontaktflächen **vergoldet (ENIG)**, ohne Lötpaste
 3. weiße Schablone
 4. vier Schrauben M3 aus Stahl mit flachem Kopf, Muttern unten
 5. gelbe Schablone mit vier Magneten 6 × 2 mm, die an den Schraubenköpfen haften
 
-Eine Schraube sitzt versetzt, der Deckel passt deshalb nur richtig herum. Zur Aufbewahrung stehen die Köpfe hinten in der [Ablage am Gehäuse](../../gehaeuse/README.md).
+**Verdrehschutz:** Links in der Mitte hat die weiße Schablone einen Zapfen, der gelbe Deckel dort eine Kerbe. Verkehrt herum schließt er nicht. Die Magnete sitzen symmetrisch.
+
+![Links Hebel offen, rechts umgelegt mit Deckel](../../bilder/smdkopf-hebel.png)
+
+**Platz für den Hebel:** Links unten sind Platine und weiße Schablone ausgespart, damit der Verriegelungshebel des Sockels frei schwenkt. Der gelbe Deckel geht als volles Rechteck darüber. Reihenfolge: Kopf einstecken, Hebel umlegen, Bauteil einlegen, Deckel aufsetzen. Die Maße gelten für den 3M 232-1285 aus der KiCad-Bibliothek. Andere Sockel vor dem Bestellen nachmessen, der Wert `HEBEL` in `smdkopf.py` ist verstellbar. Zur Aufbewahrung stehen die Köpfe hinten in der [Ablage am Gehäuse](../../gehaeuse/README.md).
 
 ## Keine Schaltung
 
@@ -88,7 +92,7 @@ Die Toleranzen sind angenommen, nicht gemessen.
 - **Magnete:** Reicht ihre Kraft, besonders bei 28 Beinchen? Zwischen Magnet und Schraubenkopf liegt gut 1 mm. Wenn nicht: stärkere Magnete oder Rändelschrauben.
 - **Höhe:** Kondensatoren einer Größe sind verschieden hoch. Reicht ein zweiter Deckel?
 - **Fenster bei 0603:** Es ist sehr klein, vielleicht sieht die Kamera zu wenig.
-- **Hebelsockel:** Passt die Stiftleiste hinein, und bleibt der Hebel frei?
+- **Hebelsockel:** Passt die Stiftleiste hinein, und bleibt der Hebel auch beim gekauften Modell frei?
 
 ## Dateien
 
