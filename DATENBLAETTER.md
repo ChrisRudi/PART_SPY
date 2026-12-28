@@ -16,6 +16,7 @@ Die Bauteile sind Kandidaten. Ob sie passen, entscheidet sich erst mit diesen Un
 | AO3401A | Schalter für Plus | [öffnen](https://www.aosmd.com/pdfs/datasheet/AO3401A.pdf) | `ao3401a.pdf` |
 | 74HC4067 | Analogschalter | [öffnen](https://assets.nexperia.com/documents/data-sheet/74HC_HCT4067.pdf) | `74hc4067.pdf` |
 | 74HC595 | Schieberegister | [öffnen](https://assets.nexperia.com/documents/data-sheet/74HC_HCT595.pdf) | `74hc595.pdf` |
+| 74HCT245 | Pegelwandler 3,3 V auf 5 V | [öffnen](https://assets.nexperia.com/documents/data-sheet/74HC_HCT245.pdf) | `74hct245.pdf` |
 | BAT54S | Schutzdiode | [öffnen](https://www.nexperia.com/product/BAT54S) | `bat54s.pdf` |
 | ADS131M02 | Messwandler | [öffnen](https://www.ti.com/product/ADS131M02) | `ads131m02.pdf` |
 | TLV9062 | Verstärker | [öffnen](https://www.ti.com/product/TLV9062) | `tlv9062.pdf` |
@@ -27,3 +28,17 @@ Die Bauteile sind Kandidaten. Ob sie passen, entscheidet sich erst mit diesen Un
 | TPS54202 | Spannungswandler | [öffnen](https://www.ti.com/product/TPS54202) | `tps54202.pdf` |
 
 Noch offen: Unterlagen für Kamera, Display und Lichter.
+
+## Passen die Bauteile zusammen?
+
+Geprüft am 28.12.2026 mit den Datenblättern, noch ohne Schaltplan:
+
+| Punkt | Ergebnis |
+|---|---|
+| **Signalpegel** | Der ESP32 liefert 3,3 V. An 5 V brauchen MCP4822, 74HC4067 und 74HC595 aber mindestens 3,5 V, der MCP23S17 sogar 4 V. **Ein Pegelwandler 74HCT245** für alle Steuerleitungen löst das, die übrigen Bausteine bleiben |
+| **Rückleitung zum ESP32** | Der MCP23S17 gibt 5 V aus. Vor dem ESP32 muss das Signal auf 3,3 V herunter |
+| **Messwandler ADS131M02** | arbeitet mit 3,3 V, direkt am ESP32. Seine Eingänge vertragen weit weniger als 5 V, davor gehört ein Spannungsteiler |
+| **Analogschalter** | haben bei 4,5 V typisch rund 95 Ω und höchstens 160 Ω bei 25 °C. Kleine Widerstände gehen deshalb nur mit der Vierleiter-Messung |
+| **Große Widerstände** | Schutzdioden (bis 2 µA bei 25 V) und Analogschalter (bis 0,8 µA) lassen Leckstrom durch. Über etwa 1 MΩ wird die Messung ohne Abgleich ungenau |
+| **Versorgung des Prüflings** | muss zwischen 3,3 V und 5 V wählbar sein und immer mit 3,3 V beginnen. 5 V würden ein ESP-Modul zerstören |
+| **Schalter für Plus** | In jedem Transistor steckt eine Diode. Ist die Versorgung aus, kann Strom von einem Kontakt auf die anderen gelangen. Das muss der Schaltplan verhindern |
