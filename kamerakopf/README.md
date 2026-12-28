@@ -1,6 +1,8 @@
 # Kopfplatine
 
-Kleine Platine im Kamerakopf mit ESP32-S3 und Kamera. **Nur Schaltplan, noch keine Platine, nichts gebaut oder gemessen.**
+Kleine Platine im Kamerakopf mit ESP32-S3 und Kamera. **Schaltplan fertig, Bauteile angeordnet, noch keine Leiterbahnen. Nichts gebaut oder gemessen.**
+
+![Kopfplatine](../bilder/kopfplatine-3d.png)
 
 ![Schaltplan](../bilder/kamerakopf.png)
 
@@ -16,7 +18,7 @@ Kamera, Kameraversorgung und Taster folgen dem Schaltplan des ESP32-S3-EYE von E
 
 ## Platz
 
-Die Platine soll aus derselben Europlatine kommen wie Hauptplatine und SMD-Adapter. Geplant sind etwa 32 × 50 mm, davon rund 70 % belegt. Das ist eng. Die Diagonale misst 59,4 mm, der Kopf ist innen 61,2 mm weit.
+Die Platine soll aus derselben Europlatine kommen wie Hauptplatine und SMD-Adapter. Sie misst 50 × 32 mm. Alle 36 Teile passen auf eine Seite, es ist aber eng. Die Diagonale misst 59,4 mm, der Kopf ist innen 61,2 mm weit.
 
 ## Vor dem Bestellen zu prüfen
 

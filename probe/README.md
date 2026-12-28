@@ -1,6 +1,10 @@
 # Hauptplatine
 
-**Der Schaltplan für KiCad 11 ist vollständig gezeichnet. Es gibt noch keine Platine, nichts ist gebaut oder gemessen.**
+**Der Schaltplan für KiCad 11 ist vollständig gezeichnet. Die Bauteile sind auf der Platine angeordnet, Leiterbahnen fehlen noch. Nichts ist gebaut oder gemessen.**
+
+![Europlatine](../bilder/europlatine.png)
+
+Vorn links bricht die Kopfplatine heraus, rechts der SMD-Adapter. `python platzieren.py` erzeugt diesen Entwurf neu, solange noch keine Leiterbahn gezogen ist.
 
 | Teil | Blatt | Stand |
 |---|---|---|
