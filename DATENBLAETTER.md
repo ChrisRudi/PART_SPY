@@ -2,7 +2,7 @@
 
 Jede Schaltung stützt sich auf ein Datenblatt oder eine veröffentlichte Vorlage. Die PDFs gehören den Herstellern und liegen **nicht** in diesem Projekt. Bitte im Browser öffnen und selbst speichern.
 
-Die Bauteile sind Kandidaten. Ob sie passen, entscheidet sich erst mit diesen Unterlagen. Bei Texas Instruments führt der Link zur Produktseite, dort auf das Datenblatt klicken.
+Die Bauteile sind Kandidaten. Ob sie passen, entscheidet sich erst mit diesen Unterlagen. Bei Texas Instruments und der BAT54S führt der Link zur Produktseite, dort auf das Datenblatt klicken.
 
 | Unterlage | Wofür | Link | Dateiname |
 |---|---|---|---|
@@ -16,7 +16,7 @@ Die Bauteile sind Kandidaten. Ob sie passen, entscheidet sich erst mit diesen Un
 | AO3401A | Schalter für Plus | [öffnen](https://www.aosmd.com/pdfs/datasheet/AO3401A.pdf) | `ao3401a.pdf` |
 | 74HC4067 | Analogschalter | [öffnen](https://assets.nexperia.com/documents/data-sheet/74HC_HCT4067.pdf) | `74hc4067.pdf` |
 | 74HC595 | Schieberegister | [öffnen](https://assets.nexperia.com/documents/data-sheet/74HC_HCT595.pdf) | `74hc595.pdf` |
-| BAT54S | Schutzdiode | [öffnen](https://assets.nexperia.com/documents/data-sheet/BAT54_SER.pdf) | `bat54s.pdf` |
+| BAT54S | Schutzdiode | [öffnen](https://www.nexperia.com/product/BAT54S) | `bat54s.pdf` |
 | ADS131M02 | Messwandler | [öffnen](https://www.ti.com/product/ADS131M02) | `ads131m02.pdf` |
 | TLV9062 | Verstärker | [öffnen](https://www.ti.com/product/TLV9062) | `tlv9062.pdf` |
 | INA219 | Strommessung | [öffnen](https://www.ti.com/product/INA219) | `ina219.pdf` |
