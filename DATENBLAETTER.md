@@ -1,0 +1,26 @@
+# Datenblätter für den Schaltplan
+
+Jede Schaltung stützt sich auf ein Datenblatt oder eine veröffentlichte Vorlage. Die PDFs gehören den Herstellern und liegen **nicht** in diesem Projekt. Bitte im Browser öffnen und selbst speichern.
+
+Die Bauteile sind Kandidaten. Ob sie passen, entscheidet sich erst mit diesen Unterlagen. Bei Texas Instruments führt der Link zur Produktseite, dort auf das Datenblatt klicken.
+
+| Unterlage | Wofür | Link |
+|---|---|---|
+| ESP32-S3-WROOM-1 | Rechner und WLAN | [öffnen](https://www.espressif.com/sites/default/files/documentation/esp32-s3-wroom-1_wroom-1u_datasheet_en.pdf) |
+| ESP32-S3-DevKitC-1, Schaltplan | Vorlage für die Grundschaltung | [öffnen](https://dl.espressif.com/dl/schematics/SCH_ESP32-S3-DevKitC-1_V1.1_20220413.pdf) |
+| ESP32-S3-EYE, Schaltplan | Vorlage für die Kamera | [öffnen](https://dl.espressif.com/dl/schematics/SCH_ESP32-S3-EYE-MB_20211201_V2.2.pdf) |
+| USBLC6-2 | Schutz der USB-Buchse | [öffnen](https://www.st.com/resource/en/datasheet/usblc6-2.pdf) |
+| MCP23S17 | Portbaustein | [öffnen](https://ww1.microchip.com/downloads/en/DeviceDoc/20001952C.pdf) |
+| MCP4822 | Spannungsgeber | [öffnen](https://ww1.microchip.com/downloads/en/DeviceDoc/20002249B.pdf) |
+| AO3400A | Schalter für Minus | [öffnen](https://www.aosmd.com/pdfs/datasheet/AO3400A.pdf) |
+| AO3401A | Schalter für Plus | [öffnen](https://www.aosmd.com/pdfs/datasheet/AO3401A.pdf) |
+| 74HC4067 | Analogschalter | [öffnen](https://assets.nexperia.com/documents/data-sheet/74HC_HCT4067.pdf) |
+| 74HC595 | Schieberegister | [öffnen](https://assets.nexperia.com/documents/data-sheet/74HC_HCT595.pdf) |
+| BAT54S | Schutzdiode | [öffnen](https://assets.nexperia.com/documents/data-sheet/BAT54_SER.pdf) |
+| ADS131M02 | Messwandler | [öffnen](https://www.ti.com/product/ADS131M02) |
+| TLV9062 | Verstärker | [öffnen](https://www.ti.com/product/TLV9062) |
+| INA219 | Strommessung | [öffnen](https://www.ti.com/product/INA219) |
+| TPS2553 | Strombegrenzer | [öffnen](https://www.ti.com/product/TPS2553) |
+| REF3025 | Referenz | [öffnen](https://www.ti.com/product/REF3025) |
+
+Noch offen: eine Unterlage für die Beschaltung der USB-C-Buchse als reiner Verbraucher, dazu Kamera, Display und Lichter.

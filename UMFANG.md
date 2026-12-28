@@ -9,9 +9,10 @@ Stand: 28.12.2026. Entwurf, noch keine Schaltung.
 | Punkt | Entscheidung |
 |---|---|
 | Umfang | alles vom Widerstand bis zum ESP-Modul |
-| Größe | **eine** Platine, höchstens Europaformat (160 × 100 mm) |
+| Größe | **eine** Platine, höchstens Europaformat (160 × 100 mm). Die Platine des SMD-Kopfs (54 × 44 mm) wird rechts zwischen Display und Starttaste mitgefertigt und herausgebrochen |
 | Kosten | etwa 68 € je Gerät mit Gehäuse, ab 25 Stück |
 | Aufbau | Platine kommt fertig bestückt, nur noch ins Gehäuse einbauen |
+| Strom | über USB-C, 5 V, Buchse hinten. Kein Akku, kein eigenes Netzteil |
 | Anschluss | ein Prüfplatz für alles: Wechselköpfe mit 32 Kontakten, dazu Buchsen für Prüfspitzen |
 | Versorgung | 16 Kontakte können Plus schalten, 16 können Minus, siehe [VERSORGUNG.md](VERSORGUNG.md) |
 | Kamera | im Gerät, über dem Sockel |
@@ -66,6 +67,21 @@ Alle Stufen sind auf derselben Platine vorgesehen. Die Software kommt der Reihe 
 3. **Entscheiden:** Die KI liest den Aufdruck und schlägt die Messung vor.
 4. **Messen:** Das Gerät führt nur Messungen aus, die es kennt und die in seinen Grenzen liegen.
 5. **Urteilen:** passt, defekt, falsch beschriftet oder unklar, immer mit Messwerten.
+
+## Strom über USB
+
+Geschätzter Bedarf bei 5 V, **vor dem Schaltplan mit den Datenblättern zu prüfen**:
+
+| Verbraucher | Spitze, Annahme |
+|---|---|
+| ESP32-S3 mit WLAN | 0,4 A |
+| Kamera und Display | 0,2 A |
+| zwölf Lichter, alle voll an | bis 1 A |
+| Prüfling, zum Beispiel ein ESP-Modul | 0,5 A |
+
+- **Empfohlen ist ein USB-Netzteil mit 5 V und mindestens 2 A.**
+- An einem Rechner steht oft weniger zur Verfügung. Das Gerät soll erkennen, was die Buchse liefert, und das Licht dann schwächer stellen. Licht und Prüfling laufen nicht gleichzeitig voll.
+- **Grenze:** Mit 5 V lassen sich Bauteile nicht prüfen, die mehr brauchen, etwa ein 7805 oder eine Zenerdiode mit 12 V.
 
 ## Feste Regeln
 
