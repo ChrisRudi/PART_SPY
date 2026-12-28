@@ -1,6 +1,7 @@
-"""Welche ICs lassen sich versorgen, wenn nur 8 der 32 Kontakte Plus und 8 Kontakte Minus schalten können?
+"""Welche ICs lassen sich versorgen, wenn nur ein Teil der 32 Kontakte Plus und Minus schalten kann?
 
-python versorgung.py [Ordner der KiCad-Symbole]
+python versorgung.py              prüft die Vorgabe
+python versorgung.py vergleich    vergleicht verschieden viele Schalter
 Pinbelegungen kommen aus den installierten KiCad-Bibliotheken, die Lage der SMD-Teile aus koepfe/smd/belegung.json.
 """
 import json
@@ -11,7 +12,10 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 HIER = Path(__file__).resolve().parent
-SYMBOLE = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(os.environ.get('LOCALAPPDATA', ''))/'Programs/KiCad/11.0/share/kicad/symbols'
+# Vorgabe: je 16 Kontakte, gesucht mit Vorrang für die typischen ICs, richtig herum eingesteckt
+VORGABE_PLUS = frozenset({3, 4, 5, 7, 9, 10, 17, 18, 19, 21, 22, 24, 25, 26, 28, 30})
+VORGABE_MINUS = frozenset({2, 3, 6, 7, 8, 9, 10, 16, 20, 21, 22, 23, 26, 27, 28, 29})
+SYMBOLE = Path(os.environ.get('LOCALAPPDATA', ''))/'Programs/KiCad/11.0/share/kicad/symbols'
 GRUPPEN = {
     'Logik 74xx': ['74xx'], 'Logik 40xx': ['4xxx'], 'Operationsverstärker': ['Amplifier_Operational'], 'Komparatoren': ['Comparator'],
     'Timer und Uhren': ['Timer', 'Timer_RTC'], 'Speicher': ['Memory_EEPROM', 'Memory_Flash', 'Memory_RAM', 'Memory_NVRAM'],
@@ -88,7 +92,12 @@ def lagen(n, gehaeuse, smd):
         yield 'DPAK', [smd['DPAK']]
 
 
-def sammeln():
+def umgedreht(lage, n):
+    """Um 180° gedreht an derselben Stelle: Pin i sitzt dort, wo sonst der gegenüberliegende Pin i + n/2 sitzt."""
+    return {str(i): lage[str((i-1+n//2) % n+1)] for i in range(1, n+1)}
+
+
+def sammeln(drehen=False):
     smd, aus = json.loads((HIER/'koepfe/smd/belegung.json').read_text(encoding='utf-8'))['sockelpin'], []
     for gruppe, dateien in GRUPPEN.items():
         for d in dateien:
@@ -100,6 +109,8 @@ def sammeln():
                 if not minus:
                     continue
                 for bau, wo in lagen(polzahl(pins), gehaeuse, smd):
+                    if drehen and bau in ('DIP', 'SOIC', 'SOIC-W'):
+                        wo = wo+[umgedreht(w, polzahl(pins)) for w in wo]
                     if all(p in w for w in wo for p in strom):
                         aus.append((gruppe, name, bau, polzahl(pins), [(frozenset(w[p] for p in plus), frozenset(w[p] for p in minus)) for w in wo]))
     return aus
@@ -159,7 +170,7 @@ def rechnen(v):
     return v, *beste(sammeln(), *v)
 
 
-if __name__ == '__main__':
+def vergleich():
     from concurrent.futures import ProcessPoolExecutor
     ics = sammeln()
     print(len(ics), 'Kombinationen aus IC und Bauform,', len({i[1] for i in ics}), 'ICs')
@@ -180,3 +191,22 @@ if __name__ == '__main__':
             continue
         name = min((i[1] for i in treffer), key=len)
         print(f'{name:20}', ' '.join(f"{i[2]}{i[3]}:{''.join('x' if geht(i[4], a, b) else '.' for _, a, b in ergebnis)}" for i in treffer if i[1] == name))
+
+
+def vorgabe():
+    for drehen in (False, True):
+        ics = sammeln(drehen)
+        typisch = {min((i[1] for i in ics if re.match(m, i[1])), key=len) for m in TYPISCH if any(re.match(m, i[1]) for i in ics)}
+        gut = [i for i in ics if geht(i[4], VORGABE_PLUS, VORGABE_MINUS)]
+        ok = {i[1] for i in gut}
+        print(f"{'umgedreht erlaubt' if drehen else 'nur richtig herum'}: {100*len(gut)/len(ics):.0f} % aller ICs, {len(typisch & ok)} von {len(typisch)} typischen", *sorted(typisch-ok))
+        alle, je = Counter(i[2] for i in ics), Counter(i[2] for i in gut)
+        print('  '+', '.join(f'{k} {100*je[k]/m:.0f} %' for k, m in alle.items()))
+    print('\nStellen, an denen es sofort geht (alle Stellen im Sockel, beide Richtungen):')
+    for _, name, bau, n, lage in ics:
+        if name in typisch and bau == 'DIP':
+            print(f'{name:16} {sum(geht([l], VORGABE_PLUS, VORGABE_MINUS) for l in lage)} von {len(lage)}')
+
+
+if __name__ == '__main__':
+    vergleich() if 'vergleich' in sys.argv else vorgabe()

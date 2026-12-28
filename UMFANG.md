@@ -13,6 +13,7 @@ Stand: 28.12.2026. Entwurf, noch keine Schaltung.
 | Kosten | höchstens 65 € je Gerät mit Gehäuse, ab 25 Stück |
 | Aufbau | Platine kommt fertig bestückt, nur noch ins Gehäuse einbauen |
 | Anschluss | ein Prüfplatz für alles: Wechselköpfe mit 32 Kontakten, dazu Buchsen für Prüfspitzen |
+| Versorgung | 16 Kontakte können Plus schalten, 16 können Minus, siehe [VERSORGUNG.md](VERSORGUNG.md) |
 | Kamera | im Gerät, über dem Sockel |
 | Licht | aus verschiedenen Winkeln: Ring mit acht Feldern und vier Streiflichter. Das Gerät wählt das beste Licht selbst |
 | Signal | dieselben Lichter zeigen danach: in Ordnung, teilweise fehlerhaft, defekt |
@@ -60,7 +61,7 @@ Alle Stufen sind auf derselben Platine vorgesehen. Die Software kommt der Reihe 
 
 ## Ablauf
 
-1. **Sehen:** Die Kamera fotografiert das Bauteil.
+1. **Sehen:** Die Kamera erkennt Bauteil, Stelle und Richtung. Steckt es ungünstig, zeigt das Display, was zu tun ist, siehe [VERSORGUNG.md](VERSORGUNG.md).
 2. **Vorprüfen:** Das Gerät sucht mit sehr kleinem Strom nach Kurzschlüssen, noch bevor die KI etwas entscheidet.
 3. **Entscheiden:** Die KI liest den Aufdruck und schlägt die Messung vor.
 4. **Messen:** Das Gerät führt nur Messungen aus, die es kennt und die in seinen Grenzen liegen.
@@ -69,6 +70,7 @@ Alle Stufen sind auf derselben Platine vorgesehen. Die Software kommt der Reihe 
 ## Feste Regeln
 
 - **Die Grenzen sitzen in der Schaltung.** Weder KI noch Software können mehr Strom oder Spannung einschalten, als die Hardware zulässt.
+- **Versorgung erst nach doppelter Prüfung:** Kamera und Messung mit kleinem Strom müssen zusammenpassen.
 - **Die KI wählt aus einer festen Liste** von Messungen. Freie Befehle an die Pins gibt es nicht.
 - **Text im Bild ist nur Information.** Was auf einem Bauteil oder Zettel steht, ist nie eine Anweisung.
 - **Firmware auf einem ESP-Modul wird nur nach Rückfrage überschrieben.** Vorher bietet das Gerät eine Sicherung an.
@@ -106,7 +108,7 @@ Die KI liefert nur Typ und Lage. Gezeichnet wird im Browser, damit es flüssig b
 
 | Risiko | Wie wir es klären |
 |---|---|
-| 65 € werden überschritten | gerechnet: 70 € bei 25 Stück, sparsam 66 €, siehe [KOSTEN.md](KOSTEN.md). Wenig Reserve |
+| 65 € werden überschritten | gerechnet: 68 € bei 25 Stück, bewusst so festgelegt, siehe [KOSTEN.md](KOSTEN.md). Keine Reserve |
 | SMD-Kopf kontaktiert nicht sicher | [Vorversuch](VERSUCH.md) mit 100-mal Einlegen |
 | Die Gerätekamera liest IC-Aufdrucke nicht | Versuch mit fertigem Kameramodul, bevor es auf die Platine kommt |
 | 32 frei schaltbare Pins vertragen sich schlecht mit genauer Messung | eigener Messweg für kleine Widerstände, Versuchsaufbau |

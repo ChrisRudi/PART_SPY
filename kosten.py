@@ -43,9 +43,9 @@ THT = 70
 PLATINE = {'160x100': (23.33, 1.848, 16000), '100x100': (0, 1.307, 10000)}
 
 
-def sparsam():
-    """Versorgung nur an 8 statt 24 der 32 Pins schaltbar, dadurch weniger Schalter und Schieberegister."""
-    weniger = {'Schalter AO3400A (C20917)': 8, 'Schalter AO3401A (C15127)': 8, 'Schieberegister 74HC595 (C5947)': 2}
+def vorgabe():
+    """Versorgung: 16 Kontakte schalten Plus, 16 schalten Minus, siehe versorgung.py."""
+    weniger = {'Schalter AO3400A (C20917)': 16, 'Schalter AO3401A (C15127)': 16, 'Schieberegister 74HC595 (C5947)': 4}
     return [(t[0], weniger.get(t[0], t[1]), *t[2:]) for t in TEILE]
 
 
@@ -65,7 +65,7 @@ if __name__ == '__main__':
     for form in PLATINE:
         for std in (False, True):
             print(form, 'Standard ' if std else 'Economic ', ' '.join(f'{n} Stück: {geraet(n, form, std):.0f} €' for n in (5, 10, 25, 50)))
-    print('160x100 sparsam ', ' '.join(f'{n} Stück: {geraet(n, "160x100", False, sparsam()):.0f} €' for n in (5, 10, 25, 50)))
+    print('160x100 Vorgabe ', ' '.join(f'{n} Stück: {geraet(n, "160x100", False, vorgabe()):.0f} €' for n in (5, 10, 25, 50)))
     a, b = sum(t[1]*t[3] for t in TEILE), sum(f[1] for f in FEST)
     for form, (_, _, q) in PLATINE.items():
         print(f'{form}: Elektronik {a:.0f} mm² + feste Flächen {b:.0f} mm² = {100*(a+b)/q:.0f} % belegt')
