@@ -40,7 +40,7 @@ Der Vergleich mit dem Gutmuster zeigt Abweichungen. Er beweist nicht, dass ein B
 Das Bauteil liegt auf einem steckbaren Kopf mit 32 Kontakten. Das Grundgerät bleibt gleich:
 
 1. **Hebelsockel** für bedrahtete Teile und ICs, nimmt auch fertige Adapter von Programmiergeräten auf
-2. **SMD-Kopf** mit Federstiften und festen Plätzen für 0603, 0805, 1206, SOT-23, SOT-223 und SOIC-8. Zuerst als [Vorversuch](VERSUCH.md)
+2. **[SMD-Kopf](koepfe/smd/README.md)** mit Federstiften und festen Plätzen für 0603, 0805, 1206, SOD-123, SOT-23 und SOT-223. Zuerst als [Vorversuch](VERSUCH.md)
 3. **ESP-Kopf** für Boards mit breiten Stiftreihen
 4. **Eigene Köpfe** für weitere Gehäuse, die im Wareneingang häufig sind
 
