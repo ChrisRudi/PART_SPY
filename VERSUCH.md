@@ -12,10 +12,12 @@ Stand: 28.12.2026. Zwei Fragen klären, bevor ein Schaltplan entsteht.
 | ESP32-S3-Kameraboard N16R8 **mit OV2640** | 1 | 12 bis 16 $ | Objektiv drehbar (Gewinde), zwei freie Pins für I²C |
 | Federstifte **P50-B1**, 100 Stück | 1 | 6 € | Durchmesser 0,68 mm, Länge etwa 16 mm |
 | Modul **MCP23017** | 2 | 5 € je Stück | 3,3 V, Adresse einstellbar |
+| Display 1,54 Zoll, 240 × 240, ST7789, SPI | 1 | 3 bis 9 $ | Modulmaß etwa 44 × 32 mm |
+| Weiße LEDs oder zwei kleine LED-Leuchten | 12 | offen | für Licht von oben und flach von der Seite |
 | Führungsplatte (kleine Platine) | 5 | offen | **erst bestellen, wenn sie gezeichnet und geprüft ist** |
 | Testteile 0603, 0805, 1206, SOT-23, SOT-223, SOIC-8 | je 5 | offen | zuerst in der Restekiste schauen |
 
-Zusammen etwa **30 bis 35 €** ohne Führungsplatte, Testteile und Versand. Die Preise stammen aus Suchergebnissen und sind auf den Shopseiten **nicht nachgeprüft**.
+Zusammen etwa **33 bis 42 €** ohne Führungsplatte, LEDs, Testteile und Versand. Die Preise stammen aus Suchergebnissen und sind auf den Shopseiten **nicht nachgeprüft**.
 
 Wahrscheinlich vorhanden: Steckbrett, Kabel, USB-Kabel, 3D-Drucker, weiße LED.
 
@@ -39,7 +41,7 @@ Stattdessen sitzen die Stifte genau dort, wo die Anschlüsse liegen, mit einem A
 
 ## Bestanden, wenn
 
-- **Kamera:** 9 von 10 verschiedenen IC-Aufdrucken sind im Bild für einen Menschen lesbar. Danach prüfen wir die KI mit denselben Bildern.
+- **Kamera:** 9 von 10 verschiedenen IC-Aufdrucken sind im Bild für einen Menschen lesbar. Jeder Aufdruck wird mit Licht von oben und flach von der Seite aufgenommen. Danach prüfen wir die KI mit denselben Bildern.
 - **Kontakt:** Jeder Platz hat bei 100-mal Einlegen mindestens 98-mal an allen Stiften Kontakt.
 
 Fällt etwas durch, wird es geändert, bevor die große Platine gezeichnet wird.

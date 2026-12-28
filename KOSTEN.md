@@ -4,14 +4,15 @@ Stand: 28.12.2026. Nachrechnen mit `python kosten.py`. Die Bauteile sind Kandida
 
 ## Ergebnis
 
-- **Platz:** Eine Platine reicht. 160 × 100 mm ist zu etwa 58 % belegt, 100 × 100 mm zu etwa 93 % und damit zu eng.
-- **Kosten:** 50 € werden knapp verfehlt. Festgelegt sind deshalb höchstens 65 € ab 25 Stück.
+- **Platz:** Eine Platine reicht. 160 × 100 mm ist zu etwa 59 % belegt, 100 × 100 mm zu etwa 94 % und damit zu eng.
+- **Kosten:** 50 € werden knapp verfehlt. Festgelegt sind deshalb höchstens 65 € ab 25 Stück. Mit Licht und Display schafft das nur die sparsame Variante.
 
 | Je Gerät, mit 20 % Umsatzsteuer | 5 Stück | 10 Stück | 25 Stück | 50 Stück |
 |---|---|---|---|---|
-| voll ausgestattet, Autofokus-Kamera | 85 € | 72 € | 64 € | 62 € |
-| sparsam, einfache Kamera | 77 € | 64 € | 57 € | 54 € |
-| sparsam, ohne Kamera | 72 € | 59 € | 52 € | 49 € |
+| voll ausgestattet | 89 € | 76 € | 68 € | 66 € |
+| sparsam | 85 € | 72 € | 64 € | 61 € |
+
+Beide mit Kamera OV2640, Licht aus zwölf LEDs und 1,54-Zoll-Display.
 
 „Sparsam“ heißt: Die Versorgung lässt sich nur an 8 statt an 24 Pins schalten. Welche ICs dann noch gehen, ist zu prüfen.
 
@@ -24,6 +25,6 @@ Stand: 28.12.2026. Nachrechnen mit `python kosten.py`. Die Bauteile sind Kandida
 | Bestückung | [JLCPCB-Preisbeispiel](https://jlcpcb.com/blog/reduce-pcb-assembly-cost-prototype) und [FAQ](https://jlcpcb.com/help/article/pcb-assembly-faqs) |
 | Dollarkurs | EZB, 28.12.2026: 1,0677 |
 | Flächen | KiCad-Bibliothek, ESP32 mit Freiraum für die Antenne |
-| Hebelsockel 4 €, Buchsen, Licht, Gehäuse, Kamera, Versand 25 € | **Annahme** |
+| Hebelsockel 4 €, Buchsen, Licht, Gehäuse, Kamera, Display, Lichthalter, Versand 25 € | **Annahme** |
 
 Nicht enthalten: Zoll, Ausschuss, Arbeitszeit und mögliche Zulassung. Ein Marken-Hebelsockel kostet etwa 13 £ statt der angenommenen 4 €.

@@ -15,7 +15,7 @@ Das Projekt fängt gerade an. **Bisher gibt es Software, aber noch keine eigene 
 | **[live](live/)** | Kennlinien am Beamer und auf allen Handys, Beitritt per QR-Code | läuft, mit simulierten Bauteilen |
 | **Probe** | misst vom Widerstand bis zum ESP-Modul, mit Kamera über dem Sockel, auf einer Platine | [Umfang festgelegt](UMFANG.md) |
 | **[eye](eye/)** | erkennt Bauteile mit einem USB-Mikroskop | läuft als Chrome-Erweiterung, noch nicht mit allen Bauteilarten getestet |
-| **Gehäuse** | druckbar, passend zu jedem Baustein | geplant, sobald die Maße feststehen |
+| **[gehaeuse](gehaeuse/)** | „Raumstation“ für den 3D-Drucker | Entwurf 1, noch nicht gedruckt |
 | **MCP** | Verbindung zu KI-Assistenten im Heimnetz | geplant |
 
 Jeder Baustein soll für sich allein nützlich sein. Ein Ordner entsteht erst, wenn etwas darin funktioniert.
@@ -49,6 +49,8 @@ Unterrichtsblatt: [Kennlinien erraten](unterricht/kennlinien.md)
 - **Sicher ohne Software:** Strom und Spannung begrenzt die Schaltung selbst. Nur Kleinspannung, niemals Netzspannung.
 - **Erst gebaut, dann empfohlen:** Eine Bauanleitung gilt als fertig, wenn das Gerät wirklich gebaut und gemessen wurde.
 - **Ehrliche Kennzeichnung:** Simulation und Messung sind immer unterscheidbar.
+
+![Gehäuse-Entwurf](bilder/gehaeuse.png)
 
 ## Nächste Schritte
 

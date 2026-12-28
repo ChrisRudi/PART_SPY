@@ -14,6 +14,9 @@ Stand: 28.12.2026. Entwurf, noch keine Schaltung.
 | Aufbau | Platine kommt fertig bestückt, nur noch ins Gehäuse einbauen |
 | Anschluss | Hebelsockel (ZIF) bis 24 Pins, Prüfspitzen, Steckleiste für Module samt Qwiic |
 | Kamera | im Gerät, über dem Sockel |
+| Licht | aus verschiedenen Winkeln: Ring mit acht Feldern und vier Streiflichter |
+| Display | klein, für den QR-Code, danach Messwert und Ampel |
+| Gehäuse | [Entwurf „Raumstation“](gehaeuse/README.md), gibt die Lage der Teile auf der Platine vor |
 | KI | liest das Kamerabild und entscheidet den nächsten Schritt |
 | WLAN | zuerst eigenes Netz mit QR-Code, danach Anmeldung im vorhandenen WLAN |
 | ESP-Modul | Lebenszeichen und alle Pins mit Testfirmware |
@@ -101,7 +104,7 @@ Die KI liefert nur Typ und Lage. Gezeichnet wird im Browser, damit es flüssig b
 
 | Risiko | Wie wir es klären |
 |---|---|
-| 65 € werden überschritten | gerechnet: 64 € bei 25 Stück, siehe [KOSTEN.md](KOSTEN.md). Wenig Reserve |
+| 65 € werden überschritten | gerechnet: 68 € bei 25 Stück, sparsam 64 €, siehe [KOSTEN.md](KOSTEN.md). Wenig Reserve |
 | SMD-Kopf kontaktiert nicht sicher | [Vorversuch](VERSUCH.md) mit 100-mal Einlegen |
 | Die Gerätekamera liest IC-Aufdrucke nicht | Versuch mit fertigem Kameramodul, bevor es auf die Platine kommt |
 | 24 frei schaltbare Pins vertragen sich schlecht mit genauer Messung | eigener Messweg für kleine Widerstände, Versuchsaufbau |
@@ -111,7 +114,7 @@ Die KI liefert nur Typ und Lage. Gezeichnet wird im Browser, damit es flüssig b
 
 1. ~~Kosten und Fläche grob rechnen~~ erledigt: [KOSTEN.md](KOSTEN.md)
 2. [Vorversuch](VERSUCH.md) mit Kamera und SMD-Kopf, danach Messteil mit fertigen Modulen
-3. Schaltplan mit Belegen, Platine, Gehäuse
+3. Gehäuse festlegen, dann Schaltplan mit Belegen und Platine
 4. Ein Gerät bauen, messen, im Unterricht testen
 5. Erst dann als Bauanleitung empfehlen
 
