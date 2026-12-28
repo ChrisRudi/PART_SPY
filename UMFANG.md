@@ -10,7 +10,7 @@ Stand: 28.12.2026. Entwurf, noch keine Schaltung.
 |---|---|
 | Umfang | alles vom Widerstand bis zum ESP-Modul |
 | Größe | **eine** Platine, höchstens Europaformat (160 × 100 mm) |
-| Kosten | höchstens 65 € je Gerät mit Gehäuse, ab 25 Stück |
+| Kosten | etwa 68 € je Gerät mit Gehäuse, ab 25 Stück |
 | Aufbau | Platine kommt fertig bestückt, nur noch ins Gehäuse einbauen |
 | Anschluss | ein Prüfplatz für alles: Wechselköpfe mit 32 Kontakten, dazu Buchsen für Prüfspitzen |
 | Versorgung | 16 Kontakte können Plus schalten, 16 können Minus, siehe [VERSORGUNG.md](VERSORGUNG.md) |
@@ -108,7 +108,7 @@ Die KI liefert nur Typ und Lage. Gezeichnet wird im Browser, damit es flüssig b
 
 | Risiko | Wie wir es klären |
 |---|---|
-| 65 € werden überschritten | gerechnet: 68 € bei 25 Stück, bewusst so festgelegt, siehe [KOSTEN.md](KOSTEN.md). Keine Reserve |
+| 68 € werden überschritten | gerechnet: 68 € bei 25 Stück, bewusst so festgelegt, siehe [KOSTEN.md](KOSTEN.md). Keine Reserve |
 | SMD-Kopf kontaktiert nicht sicher | [Vorversuch](VERSUCH.md) mit 100-mal Einlegen |
 | Die Gerätekamera liest IC-Aufdrucke nicht | Versuch mit fertigem Kameramodul, bevor es auf die Platine kommt |
 | 32 frei schaltbare Pins vertragen sich schlecht mit genauer Messung | eigener Messweg für kleine Widerstände, Versuchsaufbau |
