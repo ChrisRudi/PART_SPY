@@ -50,6 +50,19 @@ Alle Stufen sind auf derselben Platine vorgesehen. Die Software kommt der Reihe 
 - **Nur Kleinspannung.** Prüfspitzen nie an eingeschaltete Geräte.
 - **Jede Schaltung ist belegt**, mit Datenblatt oder erprobter Quelle.
 
+## Später: Overlay über dem Kamerabild
+
+Die Anzeige liegt direkt auf dem Livebild, am Rechner und am Handy:
+
+- Name und Pinbelegung am Bauteil, Pin 1 markiert
+- Messwert am jeweiligen Pin
+- Farbe und Zeichen zeigen, wie sicher es ist: **?** vermutet (KI), **✓** gemessen, **✗** defekt
+- der nächste Schritt, zum Beispiel „Bauteil um 180° drehen“
+
+Die KI liefert nur Typ und Lage. Gezeichnet wird im Browser, damit es flüssig bleibt und auch ohne KI geht, wenn der Typ von Hand gewählt ist.
+
+**Schon jetzt zu beachten:** Die Kamera sitzt fest und genau über dem Sockel. Dann ist die Lage jedes Kontakts im Bild bekannt, und das Overlay braucht keine aufwendige Verfolgung.
+
 ## Gehört nicht dazu
 
 - Netzspannung und Bauteile im eingeschalteten Gerät
