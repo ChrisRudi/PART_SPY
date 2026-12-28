@@ -12,12 +12,12 @@ Stand: 28.12.2026. Entwurf, noch keine Schaltung.
 | Größe | **eine** Platine, höchstens Europaformat (160 × 100 mm) |
 | Kosten | höchstens 65 € je Gerät mit Gehäuse, ab 25 Stück |
 | Aufbau | Platine kommt fertig bestückt, nur noch ins Gehäuse einbauen |
-| Anschluss | Hebelsockel (ZIF) bis 24 Pins, Prüfspitzen, Steckleiste für Module samt Qwiic |
+| Anschluss | ein Prüfplatz für alles: Wechselköpfe mit 32 Kontakten, dazu Buchsen für Prüfspitzen |
 | Kamera | im Gerät, über dem Sockel |
 | Licht | aus verschiedenen Winkeln: Ring mit acht Feldern und vier Streiflichter. Das Gerät wählt das beste Licht selbst |
 | Signal | dieselben Lichter zeigen danach: in Ordnung, teilweise fehlerhaft, defekt |
 | Display | klein, für den QR-Code, danach Messwert und Ergebnis |
-| Gehäuse | [Entwurf 2 „Laborgerät“](gehaeuse/README.md), gibt die Lage der Teile auf der Platine vor |
+| Gehäuse | [Entwurf 3 „Bauhaus“](gehaeuse/README.md), gibt die Lage der Teile auf der Platine vor |
 | KI | liest das Kamerabild und entscheidet den nächsten Schritt |
 | WLAN | zuerst eigenes Netz mit QR-Code, danach Anmeldung im vorhandenen WLAN |
 | ESP-Modul | Lebenszeichen und alle Pins mit Testfirmware |
@@ -37,11 +37,12 @@ Der Vergleich mit dem Gutmuster zeigt Abweichungen. Er beweist nicht, dass ein B
 
 ## Wechselköpfe
 
-Das Bauteil liegt auf einem steckbaren Kopf mit 24 Kontakten. Das Grundgerät bleibt gleich:
+Das Bauteil liegt auf einem steckbaren Kopf mit 32 Kontakten. Das Grundgerät bleibt gleich:
 
-1. **Hebelsockel** für bedrahtete Teile und ICs
+1. **Hebelsockel** für bedrahtete Teile und ICs, nimmt auch fertige Adapter von Programmiergeräten auf
 2. **SMD-Kopf** mit Federstiften und festen Plätzen für 0603, 0805, 1206, SOT-23, SOT-223 und SOIC-8. Zuerst als [Vorversuch](VERSUCH.md)
-3. **Eigene Köpfe** für weitere Gehäuse, die im Wareneingang häufig sind
+3. **ESP-Kopf** für Boards mit breiten Stiftreihen
+4. **Eigene Köpfe** für weitere Gehäuse, die im Wareneingang häufig sind
 
 Ein Federfeld für jedes beliebige Bauteil ist durchgerechnet und verworfen: Es trifft die Anschlüsse zu selten.
 
@@ -108,7 +109,7 @@ Die KI liefert nur Typ und Lage. Gezeichnet wird im Browser, damit es flüssig b
 | 65 € werden überschritten | gerechnet: 70 € bei 25 Stück, sparsam 66 €, siehe [KOSTEN.md](KOSTEN.md). Wenig Reserve |
 | SMD-Kopf kontaktiert nicht sicher | [Vorversuch](VERSUCH.md) mit 100-mal Einlegen |
 | Die Gerätekamera liest IC-Aufdrucke nicht | Versuch mit fertigem Kameramodul, bevor es auf die Platine kommt |
-| 24 frei schaltbare Pins vertragen sich schlecht mit genauer Messung | eigener Messweg für kleine Widerstände, Versuchsaufbau |
+| 32 frei schaltbare Pins vertragen sich schlecht mit genauer Messung | eigener Messweg für kleine Widerstände, Versuchsaufbau |
 | Das eigene WLAN schafft keine ganze Klasse | mit echten Handys testen, sonst über Schul-WLAN oder Router |
 
 ## Reihenfolge

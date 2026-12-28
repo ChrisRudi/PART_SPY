@@ -4,17 +4,17 @@ Stand: 28.12.2026. Nachrechnen mit `python kosten.py`. Die Bauteile sind Kandida
 
 ## Ergebnis
 
-- **Platz:** Eine Platine reicht. 160 × 100 mm ist zu etwa 60 % belegt, 100 × 100 mm zu etwa 96 % und damit zu eng.
+- **Platz:** Eine Platine reicht. 160 × 100 mm ist zu etwa 53 % belegt, 100 × 100 mm zu etwa 85 % und damit noch eng.
 - **Kosten:** 50 € werden knapp verfehlt. Festgelegt sind deshalb höchstens 65 € ab 25 Stück. Mit Licht, Signal und Display liegt auch die sparsame Variante bei 25 Stück mit 66 € knapp darüber.
 
 | Je Gerät, mit 20 % Umsatzsteuer | 5 Stück | 10 Stück | 25 Stück | 50 Stück |
 |---|---|---|---|---|
-| voll ausgestattet | 91 € | 78 € | 70 € | 67 € |
+| voll ausgestattet | 91 € | 78 € | 70 € | 68 € |
 | sparsam | 87 € | 74 € | 66 € | 63 € |
 
 Beide mit Kamera OV2640, zwölf LEDs für Licht und Signal und 1,54-Zoll-Display.
 
-„Sparsam“ heißt: Die Versorgung lässt sich nur an 8 statt an 24 Pins schalten. Welche ICs dann noch gehen, ist zu prüfen.
+„Sparsam“ heißt: Die Versorgung lässt sich nur an 8 statt an 24 der 32 Pins schalten. Welche ICs dann noch gehen, ist zu prüfen.
 
 ## Was belegt ist und was nicht
 
@@ -27,4 +27,4 @@ Beide mit Kamera OV2640, zwölf LEDs für Licht und Signal und 1,54-Zoll-Display
 | Flächen | KiCad-Bibliothek, ESP32 mit Freiraum für die Antenne |
 | Hebelsockel 4 €, Buchsen, Licht, Gehäuse, Kamera, Display, Lichthalter, Versand 25 € | **Annahme** |
 
-Nicht enthalten: Zoll, Ausschuss, Arbeitszeit und mögliche Zulassung. Ein Marken-Hebelsockel kostet etwa 13 £ statt der angenommenen 4 €.
+Enthalten ist nur der Kopf mit Hebelsockel. Nicht enthalten: weitere Köpfe und Adapter, Zoll, Ausschuss, Arbeitszeit und mögliche Zulassung. Ein Marken-Hebelsockel kostet etwa 13 £ statt der angenommenen 4 €.

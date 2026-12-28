@@ -40,7 +40,7 @@ Stattdessen sitzen die Stifte genau dort, wo die Anschlüsse liegen, mit einem A
 
 | Platz | 0603 | 0805 | 1206 | SOT-23 | SOT-223 | SOIC-8 | Summe |
 |---|---|---|---|---|---|---|---|
-| Stifte | 2 | 2 | 2 | 3 | 4 | 8 | **21 von 24** |
+| Stifte | 2 | 2 | 2 | 3 | 4 | 8 | **21 von 32** |
 
 ## Bestanden, wenn
 

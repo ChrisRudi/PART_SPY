@@ -1,18 +1,31 @@
-# Gehäuse, Entwurf 2 „Laborgerät“
+# Gehäuse, Entwurf 3 „Bauhaus“
 
 ![Entwurf von vorne](../bilder/gehaeuse.png)
 
 **Berechnetes Bild, noch nicht gedruckt.** Das Modell `part_spy.scad` ist für [OpenSCAD](https://openscad.org) und in den Maßen verstellbar.
 
-| Teil | Aufgabe |
+Kreis, Quadrat, Dreieck, und jede Farbe hat eine Aufgabe:
+
+| Form und Farbe | Aufgabe |
 |---|---|
-| Säule und Kamerakopf | Kamera 75 mm über der Oberseite (Annahme bis zum [Vorversuch](../VERSUCH.md)) |
+| **Gelbes** Rechteck | Hier kommt das Bauteil hin: Platz für den Wechselkopf |
+| **Blauer** Kreis | Start |
+| **Rot und schwarz** | vier Buchsen für Prüfspitzen, Vierleiter-Messung |
+| Weißer Zylinder | Kamera, 75 mm über der Oberseite (Annahme bis zum [Vorversuch](../VERSUCH.md)) |
 | Leuchtring | acht einzeln schaltbare Felder: Licht zum Fotografieren und Signal |
-| Vier Leuchten am Sockel | Streiflicht knapp über dem Bauteil |
-| Mitte | steckbarer Wechselkopf, hier mit Hebelsockel |
-| Schirm | 1,54-Zoll-Display für QR-Code, danach Messwert und Ergebnis |
-| Schacht rechts | ESP- und Sensormodule |
-| Rote und schwarze Buchsen | Prüfspitzen, vier Stück für die Vierleiter-Messung |
+| Vier schwarze Zylinder | Streiflicht knapp über dem Bauteil |
+| Weißes Dreieck | 1,54-Zoll-Display für QR-Code, danach Messwert und Ergebnis |
+
+## Ein Prüfplatz, wechselbare Köpfe
+
+| Kopf | Für | Herkunft |
+|---|---|---|
+| Hebelsockel 32-polig | bedrahtete Teile, ICs, fertige Adapter | Kaufteil |
+| fertige Adapter im Hebelsockel | SOP, SSOP, SOT-23, einige QFN | Kaufteil, wie bei Programmiergeräten |
+| SMD-Kopf | 0603, 0805, 1206, SOT-23, SOT-223, SOIC-8 | selbst gebaut, im Vorversuch |
+| ESP-Kopf | ESP-Boards mit 22,86 und 25,4 mm Reihenabstand | selbst gebaut |
+
+Die 32 Kontakte sind mit denselben Bausteinen möglich wie vorher 24. ESP-Boards haben oft 38 oder 44 Pins. Mehrfache Masse- und Versorgungspins lassen sich zusammenlegen, ob 32 dann für jedes Board reichen, ist offen.
 
 ## Dieselben Lichter zeigen das Ergebnis
 
@@ -39,7 +52,7 @@ Mit einer Autofokus-Kamera läuft die Schärfe im selben Durchgang mit. Zu prüf
 
 ## Geprüft
 
-- Grundkörper 186 × 126 mm, mit Kamera etwa 130 mm hoch
+- Grundkörper 186 × 126 mm, mit Kamera etwa 135 mm hoch
 - Eine Europlatine mit 8 mm hohen Bauteilen stößt am Gehäuse nirgends an
 - Alle Teile sind geschlossene Körper
 - Der Beispiel-QR-Code lässt sich im berechneten Bild lesen
@@ -49,4 +62,5 @@ Mit einer Autofokus-Kamera läuft die Schärfe im selben Durchgang mit. Zu prüf
 - Verschraubung der Schalen, Halterung von Kamera, Display und Lichtern, Kabelwege
 - Probedruck. Das größte Teil braucht ein Druckbett von mindestens 186 × 126 mm
 - Displaymodul nachmessen, die Maße stammen aus einem Angebot
-- Die Positionen von Sockel, Schacht, Buchsen und Taste sind die Vorgabe für die Platine
+- Wie die Köpfe einrasten und wie das Gerät sie erkennt
+- Die Positionen von Sockel, Buchsen und Taste sind die Vorgabe für die Platine

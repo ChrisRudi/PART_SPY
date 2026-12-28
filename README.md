@@ -15,7 +15,7 @@ Das Projekt fängt gerade an. **Bisher gibt es Software, aber noch keine eigene 
 | **[live](live/)** | Kennlinien am Beamer und auf allen Handys, Beitritt per QR-Code | läuft, mit simulierten Bauteilen |
 | **Probe** | misst vom Widerstand bis zum ESP-Modul, mit Kamera über dem Sockel, auf einer Platine | [Umfang festgelegt](UMFANG.md) |
 | **[eye](eye/)** | erkennt Bauteile mit einem USB-Mikroskop | läuft als Chrome-Erweiterung, noch nicht mit allen Bauteilarten getestet |
-| **[gehaeuse](gehaeuse/)** | Laborgerät für den 3D-Drucker | Entwurf 2, noch nicht gedruckt |
+| **[gehaeuse](gehaeuse/)** | im Bauhaus-Stil für den 3D-Drucker | Entwurf 3, noch nicht gedruckt |
 | **MCP** | Verbindung zu KI-Assistenten im Heimnetz | geplant |
 
 Jeder Baustein soll für sich allein nützlich sein. Ein Ordner entsteht erst, wenn etwas darin funktioniert.
