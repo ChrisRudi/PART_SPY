@@ -9,9 +9,18 @@ Stand: 28.12.2026. Nachrechnen mit `python versorgung.py`.
 | Plus schaltbar | 3, 4, 5, 7, 9, 10, 17, 18, 19, 21, 22, 24, 25, 26, 28, 30 |
 | Minus schaltbar | 2, 3, 6, 7, 8, 9, 10, 16, 20, 21, 22, 23, 26, 27, 28, 29 |
 
-Damit lassen sich **alle 62 typischen ICs** unserer Liste richtig herum versorgen, bedrahtet und als SMD. Über alle 2860 ICs der KiCad-Bibliotheken sind es 88 %, mit umgedrehtem Einstecken 90 %.
+Damit lassen sich **alle 62 typischen ICs** unserer Liste richtig herum versorgen, bedrahtet und als SMD. Über alle 2860 ICs der KiCad-Bibliotheken sind es 94 %, mit umgedrehtem Einstecken 96 %.
 
-**Schwach sind Spannungsregler im SOT-223 und DPAK** mit je 48 %. Ihre Kontakte am SMD-Kopf lassen sich noch günstiger legen, solange die Platine nicht bestellt ist.
+| Bauform | richtig herum versorgbar |
+|---|---|
+| DIP | 97 % |
+| SOIC schmal | 91 % |
+| SOIC breit | 84 % |
+| SOT-23 | 96 % |
+| SOT-89, DPAK | 100 % |
+| SOT-223 | 97 % |
+
+Für die kleinen Regler sind die Anschlüsse am [SMD-Kopf](koepfe/smd/README.md) passend zu den schaltbaren Kontakten gelegt (`FEST` in `smdkopf.py`).
 
 Widerstände, Kondensatoren, Dioden, LEDs und Transistoren brauchen keine Versorgung.
 
@@ -28,17 +37,17 @@ Viele ICs lassen sich nur an ein oder zwei Stellen im Sockel versorgen, ein 74HC
 
 ## Vergleich der Varianten
 
-Hier sind die Kontakte nur nach der Gesamtzahl aller ICs gesucht, noch ohne Vorrang für die typischen. Deshalb steht bei 16 + 16 noch 58 von 62. Nachrechnen mit `python versorgung.py vergleich`.
+Hier sind die Kontakte nur nach der Gesamtzahl aller ICs gesucht, noch ohne Vorrang für die typischen. Deshalb steht bei 16 + 16 nur 60 von 62. Nachrechnen mit `python versorgung.py vergleich`.
 
 | Schaltbar Plus + Minus | alle ICs | typische ICs | je Gerät bei 25 Stück |
 |---|---|---|---|
-| 8 + 8, dieselben Kontakte (bisher „sparsam“) | 58 % | 35 von 62 | 65,9 € |
-| 8 + 8, verschiedene Kontakte | 65 % | 42 von 62 | 65,9 € |
-| 10 + 10, verschiedene | 74 % | 47 von 62 | 66,5 € |
-| 12 + 12, verschiedene | 79 % | 51 von 62 | 66,9 € |
-| 16 + 16, verschiedene | 89 % | 58 von 62 | 68,0 € |
-| 20 + 20, verschiedene | 96 % | 60 von 62 | 69,1 € |
-| 24 + 24, dieselben („voll“) | 99 % | 60 von 62 | 70,1 € |
+| 8 + 8, dieselben Kontakte (bisher „sparsam“) | 64 % | 45 von 62 | 65,9 € |
+| 8 + 8, verschiedene Kontakte | 73 % | 49 von 62 | 65,9 € |
+| 10 + 10, verschiedene | 74 % | 52 von 62 | 66,5 € |
+| 12 + 12, verschiedene | 85 % | 56 von 62 | 66,9 € |
+| 16 + 16, verschiedene | 94 % | 60 von 62 | 68,0 € |
+| 20 + 20, verschiedene | 98 % | 61 von 62 | 69,1 € |
+| 24 + 24, dieselben („voll“) | 99 % | 61 von 62 | 70,1 € |
 
 Plus und Minus an verschiedene Kontakte zu legen kostet nichts und bringt mehr.
 

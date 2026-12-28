@@ -5,7 +5,7 @@ Preise: JLCPCB-Katalog und Angebotsrechner, abgerufen am 28.12.2026. "Annahme" i
 """
 import sys
 
-KURS = float(sys.argv[1]) if len(sys.argv) > 1 else 1.0677  # EZB, 28.12.2026
+KURS = float(sys.argv[1]) if __name__ == '__main__' and len(sys.argv) > 1 else 1.0677  # EZB, 28.12.2026
 
 # Name, Stück, Dollar je Stück, Fläche mm² (KiCad-Courtyard), Lötstellen, Ladegebühr (1 = ja)
 TEILE = [

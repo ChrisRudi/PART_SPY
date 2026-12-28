@@ -80,6 +80,11 @@ FELDER = {'SO': ('SOIC-W', 'SOIC', 'SOP4'), 'TO': ('DPAK', 'SOT-223'), 'SOT89': 
           'P1': ('1210', '0603'), 'P2': ('3528', '0805'), 'P3': ('2512', '1206'), 'P4': ('SMC', 'MELF'), 'P5': ('SMA', 'SOD-123'), 'P6': ('SMB', 'MINI')}
 
 
+# Fest zugeordnete Sockelpins: so liegen Plus und Minus der Regler und kleinen ICs auf schaltbaren Kontakten (versorgung.py)
+FEST = {'DPAK': {'1': 3, '2': 28, '3': 7}, 'SOT-223': {'2': 6}, 'SOT89': {'1': 7, '2': 9, '3': 10},
+        'SOT-23': {'1': 22, '2': 20, '3': 21, '4': 19, '5': 26, '6': 18}}
+
+
 def leiste():
     """32 Pins wie ein IC im DIP-32-Gehäuse, Reihenabstand 15,24: Nummer -> Ort. Pin 1 links unten."""
     return {**{i+1: (-19.05+2.54*i, 7.62) for i in range(16)}, **{32-i: (-19.05+2.54*i, -7.62) for i in range(16)}}
@@ -135,14 +140,18 @@ def treffer(platz, spiel, n=100000):
     return ((quer < (breite+p['bein'])/2-.15) & (quer < p['teilung']-(breite+p['bein'])/2)).mean()
 
 
-def zuordnung(k):
+def zuordnung(k, wer):
     """Jede Fläche geht zur nächsten Stiftreihe. IC-Feld, innere und äußere Plätze werden getrennt verteilt."""
     from scipy.optimize import linear_sum_assignment
-    l, zu, gruppen = leiste(), {}, {}
+    l, gruppen = leiste(), {}
+    zu = {wer[n][s]: i for n, w in FEST.items() for s, i in w.items()}
+    fest = {i for n, i in zu.items() if abs(k[n][1]) > 7.62}
     for n, (x, y, *_) in k.items():
+        if n in zu:
+            continue
         gruppen.setdefault((7.62 if y > 0 else -7.62, abs(y) > 7.62, n.startswith('SO-')), []).append((n, x))
-    for (reihe, *_), g in gruppen.items():
-        pins = [i for i in sorted(l) if l[i][1] == reihe]
+    for (reihe, aussen, _), g in gruppen.items():
+        pins = [i for i in sorted(l) if l[i][1] == reihe and not (aussen and i in fest)]
         assert len(g) <= len(pins)
         kosten = np.array([[abs(x-l[i][0])**1.6 for i in pins] for _, x in g])
         zu.update({g[a][0]: pins[b] for a, b in zip(*linear_sum_assignment(kosten))})
@@ -234,7 +243,7 @@ def suche(a, b, s, raster):
 
 def platine():
     k, wer = kontakte()
-    zu = zuordnung(k)
+    zu = zuordnung(k, wer)
     # IC-Feld: Durchkontaktierung unter dem Gehäuse, Bahn auf der Unterseite. Alles andere bleibt oben.
     durch = {n: (x, math.copysign(.85, y), .7, .7) for n, (x, y, *_) in k.items() if n.startswith('SO-')}
     vorn = {**k, **{n+'*': v for n, v in durch.items()}}
