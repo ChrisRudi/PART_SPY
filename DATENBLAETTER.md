@@ -22,5 +22,8 @@ Die Bauteile sind Kandidaten. Ob sie passen, entscheidet sich erst mit diesen Un
 | INA219 | Strommessung | [öffnen](https://www.ti.com/product/INA219) |
 | TPS2553 | Strombegrenzer | [öffnen](https://www.ti.com/product/TPS2553) |
 | REF3025 | Referenz | [öffnen](https://www.ti.com/product/REF3025) |
+| HUSB238 | höhere Spannung über USB-PD | [öffnen](https://cdn.sparkfun.com/assets/9/1/7/a/4/USB_PD_Sink_HUSB238.pdf) |
+| HUSB238, Register | Abfrage des Netzteils | [öffnen](https://cdn.sparkfun.com/assets/0/9/8/a/a/USB_PD_Sink_HUSB238_Registers.pdf) |
+| TPS54202 | Spannungswandler | [öffnen](https://www.ti.com/product/TPS54202) |
 
-Noch offen: eine Unterlage für die Beschaltung der USB-C-Buchse als reiner Verbraucher, dazu Kamera, Display und Lichter.
+Noch offen: Unterlagen für Kamera, Display und Lichter.

@@ -29,4 +29,4 @@ Beide mit Kamera OV2640, zwölf LEDs für Licht und Signal und 1,54-Zoll-Display
 
 Enthalten ist nur der Kopf mit Hebelsockel. Nicht enthalten: weitere Köpfe und Adapter, Zoll, Ausschuss, Arbeitszeit und mögliche Zulassung. Ein Marken-Hebelsockel kostet etwa 13 £ statt der angenommenen 4 €.
 
-**Noch nicht eingerechnet:** Die Platine des SMD-Kopfs kommt aus derselben Europlatine. Dafür muss sie ganz vergoldet werden, und manche Hersteller verlangen für zwei Platinen in einer einen Aufpreis. Die Hauptplatine wäre dann zu etwa 61 % belegt.
+**Noch nicht eingerechnet:** USB-PD mit Spannungswandler, geschätzt etwa 2 € je Gerät bei 25 Stück. Die Platine des SMD-Kopfs kommt aus derselben Europlatine. Dafür muss sie ganz vergoldet werden, und manche Hersteller verlangen für zwei Platinen in einer einen Aufpreis. Die Hauptplatine wäre dann zu etwa 61 % belegt.

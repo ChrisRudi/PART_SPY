@@ -12,7 +12,7 @@ Stand: 28.12.2026. Entwurf, noch keine Schaltung.
 | Größe | **eine** Platine, höchstens Europaformat (160 × 100 mm). Die Platine des SMD-Kopfs (54 × 44 mm) wird rechts zwischen Display und Starttaste mitgefertigt und herausgebrochen |
 | Kosten | etwa 68 € je Gerät mit Gehäuse, ab 25 Stück |
 | Aufbau | Platine kommt fertig bestückt, nur noch ins Gehäuse einbauen |
-| Strom | über USB-C, 5 V, Buchse hinten. Kein Akku, kein eigenes Netzteil |
+| Strom | über USB-C mit Power Delivery (PD), Buchse hinten. Ohne PD läuft das Gerät mit 5 V. Kein Akku, kein eigenes Netzteil |
 | Anschluss | ein Prüfplatz für alles: Wechselköpfe mit 32 Kontakten, dazu Buchsen für Prüfspitzen |
 | Versorgung | 16 Kontakte können Plus schalten, 16 können Minus, siehe [VERSORGUNG.md](VERSORGUNG.md) |
 | Kamera | im Gerät, über dem Sockel |
@@ -81,7 +81,14 @@ Geschätzter Bedarf bei 5 V, **vor dem Schaltplan mit den Datenblättern zu prü
 
 - **Empfohlen ist ein USB-Netzteil mit 5 V und mindestens 2 A.**
 - An einem Rechner steht oft weniger zur Verfügung. Das Gerät soll erkennen, was die Buchse liefert, und das Licht dann schwächer stellen. Licht und Prüfling laufen nicht gleichzeitig voll.
-- **Grenze:** Mit 5 V lassen sich Bauteile nicht prüfen, die mehr brauchen, etwa ein 7805 oder eine Zenerdiode mit 12 V.
+
+**Mehr als 5 V mit USB-PD:** Mit einem passenden Netzteil bekommt das Gerät auch 9 oder 15 V, etwa für Spannungsregler wie den 7805. 12 V bieten nicht alle Netzteile an, das Gerät verlässt sich nicht darauf.
+
+- **Die höhere Spannung liegt nur an den Buchsen für Prüfspitzen, nie an den 32 Kontakten.** Dazwischen gibt es auf der Platine keine Verbindung. So kann weder Software noch KI ein 5-V-Bauteil im Sockel damit zerstören.
+- Sie ist im Strom begrenzt, beim Einschalten immer aus und wird nur nach Bestätigung am Gerät zugeschaltet.
+- Liefert das Netzteil nur 5 V, fehlen genau diese Messungen. Alles andere geht.
+- Baustein-Kandidat: HUSB238. Der ESP32 kann damit abfragen, was das Netzteil anbietet.
+- Offen für den Schaltplan: Die internen 5 V und 3,3 V müssen bei 5 V am Eingang genauso funktionieren wie bei 15 V.
 
 ## Feste Regeln
 
