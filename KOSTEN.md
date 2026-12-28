@@ -14,7 +14,7 @@ Stand: 28.12.2026. Nachrechnen mit `python kosten.py`. Die Bauteile sind Kandida
 
 Beide mit Kamera OV2640, zwölf LEDs für Licht und Signal und 1,54-Zoll-Display.
 
-„Sparsam“ heißt: Die Versorgung lässt sich nur an 8 statt an 24 der 32 Pins schalten. Welche ICs dann noch gehen, ist zu prüfen.
+„Sparsam“ heißt: Die Versorgung lässt sich nur an 8 statt an 24 der 32 Pins schalten. Welche ICs dann noch gehen, steht in [VERSORGUNG.md](VERSORGUNG.md).
 
 ## Was belegt ist und was nicht
 
