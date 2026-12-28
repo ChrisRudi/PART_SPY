@@ -14,9 +14,8 @@ kopf = [-30, 10];           // Mitte des Wechselkopfs
 kopfmass = [82, 44];
 rechts = 54;               // Mitte von Schirm und Taste
 linse = 75;                // Linse über der Oberseite, Annahme bis zum Vorversuch
-buchse_y = [-45, -26];        // vorn Strom, dahinter Messen; dieselben Plätze wie BUCHSEN in probe/platzieren.py
-messbuchsen = [[-18,1], [1,0]];    // x, 1 = rot (Plus), 0 = schwarz (Minus)
-hochbuchsen = [[15.6,1], [34.6,0]];     // 30 V, eigene Beschriftung
+// Vier Buchsen im Abstand 19 mm wie bei Laborgeräten: links Messen, rechts 30 V. Dieselben Plätze wie BUCHSEN in probe/platzieren.py
+buchsen = [[-18,-25.5,1], [-18,-44.5,0], [16,-25.5,1], [16,-44.5,0]];    // x, y, 1 = rot (Plus), 0 = schwarz (Minus)
 usb_x = -14;
 schirm_y = 33; schirm_t = 24.1; schirm_h = 44; schirm_b = 50;
 neigung = atan2(schirm_h, schirm_t);
@@ -26,7 +25,7 @@ module klotz(z0, z1, i) translate([0,0,z0]) linear_extrude(z1-z0) eck(aussen.x-2
 // Neben den Ecken, die aus der Europlatine herausbrechen (wie LOECHER in probe/platzieren.py)
 platinenloch = [[-76,46], [-2,46], [76,-46], [-76,0], [28,-20]];
 module usb() translate([usb_x,60,13.1]) cube([13,20,6.8], center=true);   // Platz für das Steckergehäuse, nicht nur für die Zunge
-function buchsenplatz() = concat([for (b=messbuchsen, y=buchse_y) [b.x,y,b.y]], [for (b=hochbuchsen) [b.x,buchse_y[0],b.y]]);
+function buchsenplatz() = buchsen;
 module posten(d, h, z) for (q=platinenloch) translate([q.x, q.y, z]) cylinder(d=d, h=h, $fn=32);
 
 module oben() difference() {
@@ -143,10 +142,10 @@ module bolzen() for (b=buchsenplatz()) translate([b.x,b.y,deck]) { translate([0,
     translate([0,0,-wand-5.05]) cylinder(d=14.5,h=5); translate([0,0,-31.2]) cylinder(d=4,h=11); translate([0,0,-28.1]) cylinder(d=6.93,h=4,$fn=6); }
 module linie(a, b) hull() { translate(a) cylinder(d=d,h=.9,$fn=16); translate(b) cylinder(d=d,h=.9,$fn=16); }
 module zug(p) for (i=[0:len(p)-2]) linie(p[i], p[i+1]);
-module hochschrift() translate([25.1-7.4,-34,deck]) {      // "30 V" zwischen und über den beiden Buchsen
+module hochschrift() translate([25.5,-38.5,deck]) {      // "30 V" rechts neben den beiden Buchsen
     zug([[0,6],[3.4,6],[1.6,3.6],[3.4,2.4],[2.8,.4],[0,0]]); zug([[5.8,1],[5.8,5],[7.4,6],[9,5],[9,1],[7.4,0],[5.8,1]]); zug([[11.6,6],[13.4,0],[15.2,6]]); }
-module passt() intersection() {   // muss leer sein: Platine samt 8 mm hoher Bauteile gegen das Gehäuse
-    difference() { translate([-platine.x/2,-platine.y/2,10.1]) cube([platine.x,platine.y,9.5]); posten(8, 12, 9); usb(); } union() { oben(); unten(); } }
+module passt() intersection() {   // muss leer sein: Platine samt Bauteilen, oben 8 mm und unten 3,5 mm hoch, gegen das Gehäuse
+    difference() { translate([-platine.x/2,-platine.y/2,6.6]) cube([platine.x,platine.y,13]); posten(8, 16, 5); usb(); } union() { oben(); unten(); } }
 
 if (teil=="alles") { color("#ece6d8") { oben(); dreieck(); kamerakopf(); } color("#1c1c1c") { unten(); winkel(); leuchten(); traeger(); glas(); schwarze(); schrift(); hochschrift(); ablage(); }
     color("#e8b10a") kopfplatte(); color("#c8261c") rote(); color("#1f4e9c") { taste(); sockel(); } ring(); streiflicht(); hebel(); ic(); icpins(); }

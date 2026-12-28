@@ -10,7 +10,7 @@ Kreis, Quadrat, Dreieck, und jede Farbe hat eine Aufgabe:
 |---|---|
 | **Gelbes** Rechteck | Hier kommt das Bauteil hin: Platz für den Wechselkopf |
 | **Blauer** Kreis | Start |
-| **Rot und schwarz** | sechs Buchsen für Prüfspitzen: links vier im Quadrat zum Messen (vorn Strom, dahinter Messen), daneben zwei für Kennlinien bis 30 V |
+| **Rot und schwarz** | vier Buchsen für Prüfspitzen: links zwei zum Messen, rechts zwei für Kennlinien bis 30 V |
 | Weißer Zylinder | Kamera, 75 mm über der Oberseite (Annahme bis zum [Vorversuch](../VERSUCH.md)) |
 | Leuchtring | acht einzeln schaltbare Felder: Licht zum Fotografieren und Signal. Er sitzt auf der runden [Kopfplatine](../kamerakopf/README.md) |
 | Vier schwarze Zylinder | Streiflicht knapp über dem Bauteil, innen je eine [kleine Platine](../seitenlicht/README.md) |
@@ -39,6 +39,7 @@ Hinten stehen in drei Fächern der SMD-Kopf mit dem kleinen Deckel und der groß
 
 - Die Buchsen haben hinten einen Gewindebolzen M4. Er geht durch einen Kupferring der Platine und wird von unten verschraubt. Das spart Kabel und Stecker.
 - Vorlage sind die Maße der Electro-PJP 3265: Körper M12 × 0,75, berührungsgeschützt, Bolzen 10 mm lang. Zwischen Körper und Platine kommen 1,2 mm Beilagscheiben. Übliche Buchsen mit M6 und Lötfahne passen nicht.
+- Der Abstand beträgt 19 mm wie bei Laborgeräten. So passen auch Doppelstecker, und um jede Mutter ist Platz für den Schlüssel. Die Löcher in der Platine sind 4,5 mm groß, damit kleine Druckfehler im Deckel nicht stören.
 - Die Buchse hat am Deckel ihre eigene Mutter. So trägt der Deckel die Kraft beim Stecken.
 - Fünf Schrauben M3 kommen von unten durch Boden und Platine in Säulen des Oberteils. Sie halten Platine und beide Schalen zusammen.
 
@@ -71,7 +72,7 @@ Mit einer Autofokus-Kamera läuft die Schärfe im selben Durchgang mit. Zu prüf
 
 - Grundkörper 186 × 126 mm, mit Ablage 148 mm tief, mit Kamera etwa 135 mm hoch
 - Kamerakopf 72 mm Durchmesser für die runde Platine, Seitenlichter 13 mm
-- Eine Europlatine mit 8 mm hohen Bauteilen stößt am Gehäuse nirgends an
+- Eine Europlatine mit Bauteilen, oben 8 mm und unten 3,5 mm hoch, stößt am Gehäuse nirgends an
 - Kopf und Deckel stehen in der Ablage, ohne irgendwo anzustoßen
 - Alle Teile sind geschlossene Körper
 - Der Beispiel-QR-Code lässt sich im berechneten Bild lesen
@@ -80,7 +81,7 @@ Mit einer Autofokus-Kamera läuft die Schärfe im selben Durchgang mit. Zu prüf
 
 - Halterung von Kamera, Display und Lichtern, Kabelwege
 - Der USB-Ausschnitt ist 13 × 6,8 mm groß. Dickere Stecker passen nicht: mit echtem Kabel prüfen
-- Die Buchsen kosten bei Reichelt 1,99 € je Stück (29.12.2026, Schwarz lagernd). Zum Boden bleiben unter dem Bolzen nur 0,4 mm, die Mutter sitzt knapp 1 mm neben dem Ausschnitt für den Wechselkopf
+- Die Buchsen kosten bei Reichelt 1,99 € je Stück (29.12.2026, Schwarz lagernd). Zum Boden bleiben unter dem Bolzen nur 0,4 mm
 - Das Datenblatt nennt für die Mutter am Bolzen einmal höchstens 0,3 Nm und einmal 1,0 Nm. Bis das geklärt ist, gilt 0,3 Nm
 - Probedruck. Das größte Teil braucht ein Druckbett von mindestens 186 × 126 mm
 - Displaymodul nachmessen, die Maße stammen aus einem Angebot

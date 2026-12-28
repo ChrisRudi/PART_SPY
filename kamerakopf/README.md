@@ -29,4 +29,4 @@ Die Platine kommt aus derselben [Europlatine](../probe/README.md) wie alles ande
 - **USB durch das Flachkabel** und den Strom für die Lichter im Versuch messen.
 - **Wärme:** Der Regler sitzt mit dem ESP32 im geschlossenen Kopf.
 - **WLAN:** Zwei LEDs sitzen in der Nähe der Antenne. Reichweite im Versuch messen.
-- **Feine Bohrungen:** Unter dem ESP32 liegen zwölf Bohrungen mit 0,2 mm. KiCad meldet sie mit den Standardregeln als zu klein. Vor der Bestellung mit den Regeln des Herstellers prüfen.
+- **Bohrungen unter dem ESP32:** 0,3 mm statt 0,2 mm wie in der KiCad-Bibliothek, das ist leichter zu fertigen. Beim Löten kann etwas mehr Zinn hineinfließen.

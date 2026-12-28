@@ -37,7 +37,7 @@ FEST = [('Hebelsockel 32-polig (hochgerechnet)', 25.1*68.8),
         ('Buchsen für Prüfspitzen', 400), ('4 Befestigungslöcher', 200)]
 # Euro je Gerät ohne Umsatzsteuer, alles Annahme (Display: Angebote von 2,41 bis 17,50 Dollar)
 ZUKAUF = [('Hebelsockel ohne Marke', 4), ('Kamera OV2640', 4), ('Display 1,54 Zoll', 4), ('Halter und Kabel für die Lichter', 2),
-          ('Buchsenleisten', 1), ('sechs Buchsen Electro-PJP 3265, Reichelt 1,99 € mit Steuer', 10), ('Gehäusematerial', 3)]
+          ('Buchsenleisten', 1), ('vier Buchsen Electro-PJP 3265, Reichelt 1,99 € mit Steuer', 6.7), ('Gehäusematerial', 3)]
 VERSAND, STEUER = 25, 1.20
 THT = 70
 # Leiterplatte 4 Lagen, 10 Stück: Festbetrag und Betrag je Stück in Euro (5 und 25 daraus hochgerechnet)
@@ -52,26 +52,31 @@ def vorgabe():
     return [t for t in neu if t[1]]
 
 
-# Aus den Schaltplänen: Hauptplatine 243 Teile, Kopfplatine 52, vier Seitenlichter zu je 4 (Fläche hier nicht gerechnet)
+# Aus den Schaltplänen: Hauptplatine 237 Teile, Kopfplatine 52, vier Seitenlichter zu je 4 (Fläche hier nicht gerechnet)
 STUECKLISTE = [(n, s, d, 0, l, g) for n, s, d, l, g in [
     ('ESP32-S3-WROOM-1-N16R8 (C2913202)', 1, 5.358, 41, 1), ('74HC4067PW (C179326)', 9, .482, 24, 1), ('MCP23S17 (C128577)', 2, 1.724, 28, 1),
     ('ADS131M02 (C2922448)', 1, 3.293, 20, 1), ('MCP4822 (C16040)', 1, 2.544, 8, 1), ('TLV9062 (C398355)', 3, .120, 8, 1), ('INA219 (C138706)', 1, .956, 8, 1),
     ('TPS2553 (C55266)', 3, .543, 6, 1), ('74HC595PW (C5948)', 5, .1113, 16, 1), ('74HCT245PW (C5980)', 1, .4869, 20, 1), ('TPS61170 (C15163)', 1, .9376, 7, 1),
     ('AMS1117-3.3 (C6186)', 2, .209, 4, 0), ('ME6211C28 (C53099)', 1, .0663, 5, 1), ('ME6211C15 (C53100)', 1, .0663, 5, 1),
-    ('AO3400A (C20917)', 22, .0895, 3, 0), ('AO3401A (C15127)', 32, .1025, 3, 0), ('AO3422, Annahme', 1, .10, 3, 1), ('BAT54S (C7420333)', 36, .014, 3, 0),
+    ('AO3400A (C20917)', 22, .0895, 3, 0), ('AO3401A (C15127)', 32, .1025, 3, 0), ('AO3422, Annahme', 1, .10, 3, 1), ('BAT54S (C7420333)', 34, .014, 3, 0),
     ('USB-C (C2765186)', 1, .075, 16, 1), ('USBLC6 (C2827654)', 1, .045, 6, 1), ('Kamerastecker 24-polig (C262669)', 1, .121, 26, 1),
     ('Kabelstecker 30-polig (C262671)', 2, .117, 32, 1), ('Stecker Seitenlicht (C51940130)', 8, .0394, 6, 1), ('LED SKC6812RGBW-WS (C5378724)', 12, .1315, 4, 1),
-    ('Taster (C318884)', 3, .021, 4, 0), ('Widerstände, Kondensatoren, Annahme', 131, .005, 2, 0), ('Widerstandsnetze, Annahme', 16, .01, 8, 0),
+    ('Taster (C318884)', 3, .021, 4, 0), ('Widerstände, Kondensatoren, Annahme', 129, .005, 2, 0), ('Widerstandsnetze, Annahme', 16, .01, 8, 0),
     ('Spule, Tantal, Diode, Messwiderstand, 1210, Sonderwerte, Annahme', 6, .10, 2, 6)]]
 
 
-def geraet(n, form, standard=False, TEILE=TEILE, entwuerfe=1):
-    """entwuerfe: Zahl verschiedener Platinen in der Tafel, jede weitere kostet bei der Bestückung 8,18 Dollar."""
+def geraet(n, form, standard=False, TEILE=TEILE, entwuerfe=1, beidseitig=False):
+    """entwuerfe: Zahl verschiedener Platinen in der Tafel, jede weitere kostet bei der Bestückung einen Aufschlag.
+    beidseitig: gibt es nur bei "Standard", mit doppelter Grundgebühr, zwei Schablonen, Handhabung (14,93) und zwei Aufnahmen (je 8,21)."""
     fest, je, _ = PLATINE[form]
     arten = sum(t[5] for t in TEILE)
     loet = sum(t[1]*t[4] for t in TEILE)
     teile = sum(t[1]*t[2] for t in TEILE)/KURS
     einmal = ((25.56+8.21+1.53*len(TEILE)) if standard else (8.18+1.53+3.07*arten)) + 3.58 + 8.18*(entwuerfe-1)
+    if standard:
+        einmal += 25.56*(entwuerfe-1)-8.18*(entwuerfe-1)
+    if beidseitig:
+        einmal += 25.56*entwuerfe + 8.21 + 14.93 + 2*8.21
     summe = fest + max(je*n, 13.07 if not fest else 0) + einmal/KURS + VERSAND
     return (summe/n + teile + (loet*.0017 + THT*.0164)/KURS + sum(z[1] for z in ZUKAUF))*STEUER
 
@@ -82,7 +87,8 @@ if __name__ == '__main__':
     for form in PLATINE:
         for std in (False, True):
             print(form, 'Standard ' if std else 'Economic ', ' '.join(f'{n} Stück: {geraet(n, form, std):.0f} €' for n in (5, 10, 25, 50)))
-    print('160x100 Schaltpläne, alle Platinen ', ' '.join(f'{n} Stück: {geraet(n, "160x100", False, STUECKLISTE, 4):.1f} €' for n in (5, 10, 25, 50)))
+    print('160x100 Schaltpläne, einseitig  ', ' '.join(f'{n} Stück: {geraet(n, "160x100", False, STUECKLISTE, 4):.1f} €' for n in (5, 10, 25, 50)))
+    print('160x100 Schaltpläne, beidseitig ', ' '.join(f'{n} Stück: {geraet(n, "160x100", True, STUECKLISTE, 4, True):.1f} €' for n in (5, 10, 25, 50)))
     print('160x100 Vorgabe ', ' '.join(f'{n} Stück: {geraet(n, "160x100", False, vorgabe()):.0f} €' for n in (5, 10, 25, 50)))
     a, b = sum(t[1]*t[3] for t in TEILE), sum(f[1] for f in FEST)
     for form, (_, _, q) in PLATINE.items():

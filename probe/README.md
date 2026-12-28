@@ -4,7 +4,11 @@
 
 ![Europlatine](../bilder/europlatine.png)
 
-**Alles kommt aus einer Europlatine:** Hauptplatine, SMD-Adapter (vorn links), die runde [Kopfplatine](../kamerakopf/README.md) mit dem Leuchtring und vier [Seitenlichter](../seitenlicht/README.md). Die weißen Schlitze sind Trennfugen, an den Stegen wird gebrochen. Die Hauptplatine ist dicht belegt, etwa 15 % der nutzbaren Fläche sind noch frei. Ob alle Leiterbahnen Platz finden, zeigt erst das Verlegen. Ein Teil der Bausteine sitzt unter dem Wechselkopf. `python platzieren.py` erzeugt diesen Entwurf neu, solange noch keine Leiterbahn gezogen ist.
+**Alles kommt aus einer Europlatine:** Hauptplatine, SMD-Adapter (vorn links), die runde [Kopfplatine](../kamerakopf/README.md) mit dem Leuchtring und vier [Seitenlichter](../seitenlicht/README.md). Die weißen Schlitze sind Trennfugen, an den Stegen wird gebrochen. Die Hauptplatine ist auf beiden Seiten bestückt: unten 97 Teile, vor allem die Schalter direkt am Wechselkopf, oben der Rest. Ob alle Leiterbahnen Platz finden, zeigt erst das Verlegen.
+
+![Unterseite](../bilder/europlatine-unten.png)
+
+`python platzieren.py` erzeugt diesen Entwurf neu, solange noch keine Leiterbahn gezogen ist.
 
 | Teil | Blatt | Stand |
 |---|---|---|
@@ -20,7 +24,7 @@
 | 4a Messteil | [messteil.kicad_sch](elektronik/messteil.kicad_sch) | gezeichnet |
 | 4b Buchse für Kennlinien bis 30 V | [kennlinie30.kicad_sch](elektronik/kennlinie30.kicad_sch) | gezeichnet |
 
-**Alles zusammen:** [probe.kicad_sch](elektronik/probe.kicad_sch) verbindet alle zehn Blätter, 243 Bauteile. KiCad meldet dort keine Fehler. `python pruefen.py` prüft zusätzlich jeden der 32 Kontakte, das Messteil und die 30-V-Buchse in der Netzliste. Nach Änderungen an einem Blatt zuerst `python verbinden.py` starten. Einzelne Blätter melden offene Steuerleitungen, weil diese von anderen Blättern kommen.
+**Alles zusammen:** [probe.kicad_sch](elektronik/probe.kicad_sch) verbindet alle zehn Blätter, 237 Bauteile. KiCad meldet dort keine Fehler. `python pruefen.py` prüft zusätzlich jeden der 32 Kontakte, das Messteil und die 30-V-Buchse in der Netzliste. Nach Änderungen an einem Blatt zuerst `python verbinden.py` starten. Einzelne Blätter melden offene Steuerleitungen, weil diese von anderen Blättern kommen.
 
 ## So wird ein Kontakt geschaltet
 
@@ -54,7 +58,7 @@ Minus:
 | Strom | im Rückweg über 100 Ω, 3,3 kΩ oder 100 kΩ, je nach Bereich |
 | Strom über etwa 4 mA | auf der Hinseite über die 200 Ω. Im Rückweg verfälscht der Analogschalter dann den Wert (Hinweis im Datenblatt) |
 | Stromaufnahme eines ICs | INA219 über 0,1 Ω |
-| Prüfspitzen | die vier Messbuchsen im Gehäuse, eine je Messleitung, direkt auf die Platine geschraubt |
+| Prüfspitzen | zwei Buchsen an den Messleitungen A und B, direkt auf die Platine geschraubt. Die Kabel werden dabei mitgemessen. Kleine Widerstände und Transistoren deshalb in den Sockel |
 
 Messstelle für den zweiten Kanal (Bit 32 = niedrigste Stelle): 0 Rückweg B, 1 Hinweg A, 2 Leitung C, 3 Leitung D, 4 Spannung der 30-V-Buchse, 5 Strom der 30-V-Buchse, 6 Versorgung des Prüflings, 7 die 3,3 V, 8 Nullpunkt, 9 Prüfsignal vor den 200 Ω, 10 zweite Prüfspannung.
 
@@ -88,7 +92,7 @@ Zu jedem Blatt gibt es einen Bericht mit der Herkunft jedes Bauteils im Ordner `
 
 - **30-V-Wandler:** Ein eigener Strombegrenzer schaltet ihm die 5 V ganz ab, sonst lägen am Ausgang immer noch knapp 5 V. Im Rückweg regelt ein Transistor den Strom auf höchstens 20 mA. Beide sind beim Einschalten aus. Nach dem Abschalten braucht der Ausgang etwa eine Sekunde, bis er entladen ist.
 - **Rote 30-V-Buchse an Masse gehalten**, etwa am USB-Gehäuse: Dann wirkt die 20-mA-Grenze nicht, nur der Strombegrenzer mit rund 0,27 A bei 5 V. Im Versuch prüfen.
-- **Die sechs Buchsen** sind mit ihrem Gewindebolzen M4 auf die Platine geschraubt. Gezeichnet nach den Maßen der Electro-PJP 3265, berührungsgeschützt. Bei Reichelt 1,99 € je Stück (29.12.2026).
+- **Die vier Buchsen** sind mit ihrem Gewindebolzen M4 auf die Platine geschraubt. Gezeichnet nach den Maßen der Electro-PJP 3265, berührungsgeschützt. Bei Reichelt 1,99 € je Stück (29.12.2026).
 - Rechnerisch liefert der Wandler höchstens 29,7 V, mit Toleranzen 28,6 bis 30,9 V.
 - Der 3,3-V-Regler braucht am Eingang bis zu 1,3 V mehr als am Ausgang. Mit langen, dünnen USB-Kabeln kann das knapp werden: im Versuch messen.
 - **Takt für den Messwandler:** kommt mit 8 MHz vom ESP32 durch das Flachkabel, im Datenblatt so vorgesehen. Im Versuch prüfen, ob er sauber ankommt. Während einer Messung das Licht nicht umschalten.

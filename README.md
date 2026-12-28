@@ -47,7 +47,7 @@ Unterrichtsblatt: [Kennlinien erraten](unterricht/kennlinien.md)
 
 ## Regeln für die Hardware
 
-- **Leistbar:** etwa 86 € je Gerät bei 25 Stück, grob gerechnet. Die Platine wird fertig bestückt bestellt und nur noch ins Gehäuse eingebaut.
+- **Leistbar:** etwa 90 € je Gerät bei 25 Stück, grob gerechnet. Die Platine wird fertig bestückt bestellt und nur noch ins Gehäuse eingebaut.
 - **Nichts erfunden:** Jede Schaltung stützt sich auf ein Datenblatt oder eine erprobte Quelle, und die steht dabei.
 - **Sicher ohne Software:** Strom und Spannung begrenzt die Schaltung selbst. Nur Kleinspannung, niemals Netzspannung.
 - **Erst gebaut, dann empfohlen:** Eine Bauanleitung gilt als fertig, wenn das Gerät wirklich gebaut und gemessen wurde.

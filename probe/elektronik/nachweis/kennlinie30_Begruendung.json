@@ -1,6 +1,6 @@
 {
   "sheet": "kennlinie30.kicad_sch",
-  "made": "2026-12-28 23:57",
+  "made": "2026-12-29 00:27",
   "circuit": {
     "source": "tps",
     "page": 16,
@@ -9,47 +9,47 @@
     "kind": "belegt"
   },
   "sources": {
+    "opa": {
+      "title": "TI TLV9062 Datenblatt",
+      "url": "https://www.ti.com/product/TLV9062",
+      "kept": "2026-12-29",
+      "sha256": "886beb416b9396aeda7b289a677503edd80c3d566795d460e68df46f0251bda7",
+      "file": "quellen/tlv9062.pdf"
+    },
     "eye": {
       "title": "Espressif ESP32-S3-EYE Schaltplan V2.2",
       "url": "https://dl.espressif.com/dl/schematics/SCH_ESP32-S3-EYE-MB_20211201_V2.2.pdf",
-      "kept": "2026-12-28",
+      "kept": "2026-12-29",
       "sha256": "641383ee88582f4453e5a86cfbcf54d2922b9259ae2f1ca597056ce592ec81c5",
       "file": "quellen/esp32-s3-eye-schaltplan.pdf"
     },
     "mux": {
       "title": "Nexperia 74HC4067; 74HCT4067 Datenblatt",
       "url": "https://assets.nexperia.com/documents/data-sheet/74HC_HCT4067.pdf",
-      "kept": "2026-12-28",
+      "kept": "2026-12-29",
       "sha256": "950dc4e038a4848dd27f1a544e7209cbf717f7a58526fe87a916f95781cc6f20",
       "file": "quellen/74hc4067.pdf"
-    },
-    "hvn": {
-      "title": "AOS AO3422 Datenblatt",
-      "url": "https://www.aosmd.com/products/mosfets/ao3422",
-      "kept": "2026-12-28",
-      "sha256": "45ff485d6bbe3b8cf1e94fd9814e9aa7b0631a0315b3388059f187c2516ee94c",
-      "file": "quellen/ao3422.pdf"
-    },
-    "kit": {
-      "title": "Espressif ESP32-S3-DevKitC-1 Schaltplan V1.1",
-      "url": "https://dl.espressif.com/dl/schematics/SCH_ESP32-S3-DevKitC-1_V1.1_20220413.pdf",
-      "kept": "2026-12-28",
-      "sha256": "5f25ae344dd67b9c1c503570ed4bcb3ffd34e99c6931210fc501a9a26683e496",
-      "file": "quellen/esp32-s3-devkitc-1-schaltplan.pdf"
-    },
-    "opa": {
-      "title": "TI TLV9062 Datenblatt",
-      "url": "https://www.ti.com/product/TLV9062",
-      "kept": "2026-12-28",
-      "sha256": "886beb416b9396aeda7b289a677503edd80c3d566795d460e68df46f0251bda7",
-      "file": "quellen/tlv9062.pdf"
     },
     "tps": {
       "title": "TI TPS2553 Datenblatt SLVS841G",
       "url": "https://www.ti.com/product/TPS2553",
-      "kept": "2026-12-28",
+      "kept": "2026-12-29",
       "sha256": "b6a2d18ce02fb21eafcc7e1f1d8c4d69074cac38fad44d496682f3393f26445e",
       "file": "quellen/tps2553.pdf"
+    },
+    "kit": {
+      "title": "Espressif ESP32-S3-DevKitC-1 Schaltplan V1.1",
+      "url": "https://dl.espressif.com/dl/schematics/SCH_ESP32-S3-DevKitC-1_V1.1_20220413.pdf",
+      "kept": "2026-12-29",
+      "sha256": "5f25ae344dd67b9c1c503570ed4bcb3ffd34e99c6931210fc501a9a26683e496",
+      "file": "quellen/esp32-s3-devkitc-1-schaltplan.pdf"
+    },
+    "hvn": {
+      "title": "AOS AO3422 Datenblatt",
+      "url": "https://www.aosmd.com/products/mosfets/ao3422",
+      "kept": "2026-12-29",
+      "sha256": "45ff485d6bbe3b8cf1e94fd9814e9aa7b0631a0315b3388059f187c2516ee94c",
+      "file": "quellen/ao3422.pdf"
     }
   },
   "parts": {

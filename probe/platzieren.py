@@ -68,6 +68,23 @@ def dreh(x, y, w):
     return {0: (x, y), 90: (y, -x), 180: (-x, -y), 270: (-y, x)}[w]
 
 
+def wende(x):
+    """Footprint auf die Unterseite: y gespiegelt, Winkel umgekehrt, Lagen getauscht, wie KiCad es speichert."""
+    if not isinstance(x, list):
+        return re.sub(r'^"([FB])\.', lambda m: '"B.' if m[1] == 'F' else '"F.', x)
+    y = [wende(i) for i in x]
+    if y[0] in ('at', 'start', 'end', 'mid', 'center', 'xy', 'offset') and len(y) > 2 and not isinstance(y[1], list):
+        y[2] = f'{-float(y[2]):g}'
+        if len(y) > 3 and y[0] == 'at':
+            y[3] = f'{-float(y[3]):g}'
+    if y[0] == 'effects':
+        j = kinder(y, 'justify')
+        j[0].append('mirror') if j else y.append(['justify', 'mirror'])
+    if y[0] == 'model':
+        return x
+    return y
+
+
 def kasten(k, w):
     p = [dreh(k[i], k[j], w) for i in (0, 2) for j in (1, 3)]
     return min(a for a, _ in p), min(b for _, b in p), max(a for a, _ in p), max(b for _, b in p)
@@ -79,6 +96,7 @@ class Platine:
         self.b, self.t, self.ziel = breite, tiefe, plan.with_suffix('.kicad_pcb')
         self.frei = np.ones((round(tiefe/R), round(breite/R)), bool)
         self.frei[:2] = self.frei[-2:] = False; self.frei[:, :2] = self.frei[:, -2:] = False
+        self.frei_unten, self.unten = self.frei.copy(), set()      # Belegung der Unterseite, Teile dort
         for s in sperren:
             self.sperr(*s)
         self.fp = {f: grund(f) for f in {t['fp'] for t in self.teile.values()}}
@@ -89,27 +107,34 @@ class Platine:
     def ij(self, x, y):   # Gehäuse-Koordinaten -> Raster (Zeile 0 = hinten)
         return (self.t/2-y)/R, (x+self.b/2)/R
 
-    def sperr(self, x0, y0, x1, y1):
+    def sperr(self, x0, y0, x1, y1, seiten=2):
         i1, j0 = self.ij(x0, y0); i0, j1 = self.ij(x1, y1)
-        self.frei[max(0, int(np.floor(i0+1e-6))):max(0, int(np.ceil(i1-1e-6))), max(0, int(np.floor(j0+1e-6))):max(0, int(np.ceil(j1-1e-6)))] = False
+        for f in (self.frei, self.frei_unten)[:seiten]:
+            f[max(0, int(np.floor(i0+1e-6))):max(0, int(np.ceil(i1-1e-6))), max(0, int(np.floor(j0+1e-6))):max(0, int(np.ceil(j1-1e-6)))] = False
+
+    def kontur(self, ref):
+        k = self.fp[self.teile[ref]['fp']][1]
+        return (k[0], -k[3], k[2], -k[1]) if ref in self.unten else k
 
     def fest(self, ref, x, y, w=0, belegt=None):
         k = kasten(self.fp[self.teile[ref]['fp']][1], w)
         self.lage[ref] = (x, y, w)
-        self.sperr(*(belegt or (x+k[0], y-k[3], x+k[2], y-k[1])))
+        durch = any(p[2] == 'thru_hole' for p in kinder(self.fp[self.teile[ref]['fp']][0], 'pad'))
+        self.sperr(*(belegt or (x+k[0], y-k[3], x+k[2], y-k[1])), seiten=2 if durch else 1)
 
     def pin(self, ref, nr):
         f = self.fp[self.teile[ref]['fp']][0]; x, y, w = self.lage[ref]
         p = next(p for p in kinder(f, 'pad') if p[1].strip('"') == nr); a = kinder(p, 'at')[0]
-        dx, dy = dreh(float(a[1]), float(a[2]), w)
+        dx, dy = dreh(float(a[1]), float(a[2])*(-1 if ref in self.unten else 1), w)
         return x+dx, y-dy
 
     def setze(self, ref, zx, zy):
         """An den freien Platz, der dem Wunschort am nächsten liegt."""
-        summe = np.pad(np.cumsum(np.cumsum(~self.frei, 0), 1), ((1, 0), (1, 0)))
+        frei = self.frei_unten if ref in self.unten else self.frei
+        summe = np.pad(np.cumsum(np.cumsum(~frei, 0), 1), ((1, 0), (1, 0)))
         best = None
         for w in (0, 90):
-            k = kasten(self.fp[self.teile[ref]['fp']][1], w)
+            k = kasten(self.kontur(ref), w)
             h, b = int(np.ceil((k[3]-k[1])/R)), int(np.ceil((k[2]-k[0])/R))
             voll = summe[h:, b:]-summe[:-h, b:]-summe[h:, :-b]+summe[:-h, :-b]
             i, j = np.nonzero(voll == 0)
@@ -122,7 +147,7 @@ class Platine:
         if best is None:
             self.offen.append(ref); return
         _, x, y, w, (i0, i1, j0, j1) = best
-        self.lage[ref] = (x, y, w); self.frei[i0:i1, j0:j1] = False
+        self.lage[ref] = (x, y, w); frei[i0:i1, j0:j1] = False
 
     def rest(self, anker):
         """Große Teile zum Ort ihres Blattes, kleine zu den Teilen, mit denen sie verbunden sind."""
@@ -151,6 +176,8 @@ class Platine:
         for ref, (x, y, w) in sorted(self.lage.items()):
             t = self.teile[ref]; f = lies(schreib(self.fp[t['fp']][0]))
             f = [g for g in f if not (isinstance(g, list) and g[0] in ('version', 'generator', 'generator_version', 'uuid'))]
+            if ref in self.unten:
+                f = wende(f)
             f[1] = f'"{t["fp"]}"'
             if ref in self.leisten:   # Umriss als zwei einzelne Leisten 1 x 16
                 f = [g for g in f if not (isinstance(g, list) and (g[0] in ('fp_line', 'fp_rect', 'fp_arc', 'fp_poly', 'model')))]
@@ -166,7 +193,9 @@ class Platine:
                         a[3:4] = [str((float(a[3]) if len(a) > 3 else 0)+w)]
                     if g[0] == 'property' and g[1] in ('"Reference"', '"Value"'):
                         g[2] = f'"{ref}"' if g[1] == '"Reference"' else t['wert']
-                        kinder(g, 'layer')[0][1] = '"F.Fab"'
+                        kinder(g, 'layer')[0][1] = '"B.Fab"' if ref in self.unten else '"F.Fab"'
+                    if g[0] == 'pad' and kinder(g, 'drill') and kinder(g, 'drill')[0][1] == '0.2':
+                        kinder(g, 'drill')[0][1] = '0.3'       # Wärmebohrungen unter dem ESP32: 0,3 mm fertigt jeder Hersteller ohne Aufpreis
                     if g[0] == 'pad' and (ref, g[1].strip('"')) in self.netze:
                         n = self.netze[ref, g[1].strip('"')]; g.append(['net', str(nr[n]), n])
             f[3:3] = [['uuid', neu(ref)], ['at', f'{ox+x:.3f}', f'{oy-y:.3f}', str(w)], ['path', f'"{t["pfad"]}"']]
@@ -180,14 +209,16 @@ class Platine:
         for i, (s, x, y, g) in enumerate(texte):
             aus.append(f'(gr_text "{s}" (at {ox+x:.2f} {oy-y:.2f} 0) (layer "F.SilkS") (uuid {neu("text", i)}) (effects (font (size {g} {g}) (thickness {g*.15:.2f}))))')
         self.ziel.write_text('\n'.join(aus)+'\n)\n', encoding='utf-8', newline='\n')
-        print(f'{self.ziel.name}: {len(self.lage)} von {len(self.teile)} Teilen untergebracht, {100*self.frei.mean():.0f} % der Fläche noch frei', self.offen or '')
+        print(f'{self.ziel.name}: {len(self.lage)} von {len(self.teile)} Teilen untergebracht, {100*self.frei.mean():.0f} % der Fläche oben noch frei'
+              + (f', unten {100*self.frei_unten.mean():.0f} %, {len(self.unten)} Teile unten' if self.unten else ''), self.offen or '')
 
 
 # Alles aus einer Europlatine: Hauptplatine, SMD-Adapter 54 x 44, runde Kopfplatine Ø 66, vier Seitenlichter 8 x 20
 ADAPTER, KOPF, LICHT = (-80, -50, -26, -6), (47, 17, 33), [(38+10*i+4, -28) for i in range(4)]   # Kasten; Mitte und Radius; Mitten
 FUGE, STEG = 2, 4
 LOECHER = [(-76, 46), (-2, 46), (76, -46), (-76, 0), (28, -20)]   # im Gehäuse gleich; (-2, 46) stützt die USB-Buchse
-BUCHSEN = {'J9': (-18, -45), 'J13': (1, -45), 'J11': (-18, -26), 'J12': (1, -26), 'J10': (15.6, -45), 'J14': (34.6, -45)}   # Buchsen im Deckel, ihr Bolzen M4 geht durch die Platine
+BUCHSEN = {'J9': (-18, -25.5), 'J13': (-18, -44.5), 'J10': (16, -25.5), 'J14': (16, -44.5)}   # links Messen, rechts 30 V, je 19 mm Abstand. Buchsen im Deckel, ihr Bolzen M4 geht durch die Platine
+UNTEN = ('Plus schalten', 'Minus schalten', 'Hebelsockel und Schutz')       # diese Blätter kommen auf die Unterseite, unter den Wechselkopf
 
 
 FEIN = .05   # Raster der Umrisse in mm
@@ -227,17 +258,19 @@ def hauptplatine():
     i, j = np.indices(p.frei.shape)
     innen = cv2.erode(haupt.astype('uint8'), np.ones((25, 25), 'uint8'), borderValue=0)
     p.frei &= innen[(i*R/FEIN+R/FEIN/2).astype(int), (j*R/FEIN+R/FEIN/2).astype(int)] > 0
+    p.frei_unten &= p.frei
+    p.unten = {r for r, t in p.teile.items() if t['blatt'] in UNTEN and r != 'J8'}
     sx, sy = -30, 10                                   # Mitte des Wechselkopfs
     p.fest('J8', sx-19.05, sy-7.62, 90, (sx-21, sy-9.5, sx+21, sy-5.7)); p.sperr(sx-21, sy+5.7, sx+21, sy+9.5)   # dazwischen und daneben ist unter dem Kopf Platz
     p.fest('SW1', 54, -44.5)
     p.leisten = {'J8'}                                 # zwei Buchsenleisten, dazwischen dürfen Teile sitzen
     p.fest('J1', -14, 46.2, 180); p.fest('J3', 3.7, 45.5, 90); p.fest('J2', -37, 45, 180)
-    for r, x, y, w in (('J4', -76, 30, 270), ('J5', 9, 26, 90), ('J6', -76, 9, 270), ('J7', 14, -24, 0)):
+    for r, x, y, w in (('J4', -76, 30, 270), ('J5', 9, 26, 90), ('J6', -76, 9, 270), ('J7', 8, -12, 0)):
         p.fest(r, x, y, w)
     for r, (x, y) in BUCHSEN.items():
         p.fest(r, x, y, 0, (x-6.5, max(y-6.5, -50), x+6.5, y+6.5))   # der Körper M12 endet 1,2 mm über der Platine
-    orte = {'Strom aus USB-C': (-10, 34), 'Spannung bis 30 V': (28, -28), 'Kamerakopf, Display, Licht': (-28, 36), 'Versorgung des Prüflings': (4, 12), 'Messteil': (8, -4), 'Kennlinien bis 30 V': (24, -34),
-            'Plus schalten': (-60, 34), 'Minus schalten': (-30, 10), 'Messleitungen': (-40, 28)}
+    orte = {'Strom aus USB-C': (-10, 34), 'Spannung bis 30 V': (28, -28), 'Kamerakopf, Display, Licht': (-28, 36), 'Versorgung des Prüflings': (4, 12), 'Messteil': (6, -2), 'Kennlinien bis 30 V': (24, -34),
+            'Plus schalten': (-34, 32), 'Minus schalten': (-30, 9), 'Hebelsockel und Schutz': (-30, 9), 'Messleitungen': (-42, 16)}
     p.rest(lambda ref, t: orte.get(t['blatt']))
     p.datei([], [('PART_SPY', 65.5, -44.5, 1.6)], [(x, y, 3.2) for x, y in LOECHER], umrisse(tafel))
     return p
