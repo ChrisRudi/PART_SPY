@@ -10,20 +10,23 @@ Stand: 28.12.2026. Zwei Fragen klären, bevor ein Schaltplan entsteht.
 | Teil | Menge | Preis etwa | Darauf achten |
 |---|---|---|---|
 | ESP32-S3-Kameraboard N16R8 **mit OV2640** | 1 | 12 bis 16 $ | Objektiv drehbar (Gewinde), zwei freie Pins für I²C |
+| Kameramodul **OV5640 mit Autofokus**, 24-polig, zum Vergleich | 1 | 6 bis 10 $ | muss ausdrücklich „Autofokus“ heißen, Stecker muss zum Board passen |
 | Federstifte **P50-B1**, 100 Stück | 1 | 6 € | Durchmesser 0,68 mm, Länge etwa 16 mm |
 | Modul **MCP23017** | 2 | 5 € je Stück | 3,3 V, Adresse einstellbar |
 | Display 1,54 Zoll, 240 × 240, ST7789, SPI | 1 | 3 bis 9 $ | Modulmaß etwa 44 × 32 mm |
-| Weiße LEDs oder zwei kleine LED-Leuchten | 12 | offen | für Licht von oben und flach von der Seite |
+| LED-Streifen oder Module **SK6812 RGBW** | 12 LEDs | offen | mit eigenem Weißkanal, für Licht und Signal |
 | Führungsplatte (kleine Platine) | 5 | offen | **erst bestellen, wenn sie gezeichnet und geprüft ist** |
 | Testteile 0603, 0805, 1206, SOT-23, SOT-223, SOIC-8 | je 5 | offen | zuerst in der Restekiste schauen |
 
-Zusammen etwa **33 bis 42 €** ohne Führungsplatte, LEDs, Testteile und Versand. Die Preise stammen aus Suchergebnissen und sind auf den Shopseiten **nicht nachgeprüft**.
+Zusammen etwa **39 bis 51 €** ohne Führungsplatte, LEDs, Testteile und Versand. Die Preise stammen aus Suchergebnissen und sind auf den Shopseiten **nicht nachgeprüft**.
 
 Wahrscheinlich vorhanden: Steckbrett, Kabel, USB-Kabel, 3D-Drucker, weiße LED.
 
-## Warum kein Autofokus
+## Autofokus oder nicht? Beide testen
 
-Autofokus-Module stellen oft erst ab [8 oder 15 cm](https://wiki.camthink.ai/docs/hardware-dev-resources/camera-module-ov5640/) scharf. Das Gerät würde zu hoch. Beim OV2640 lässt sich das Objektiv von Hand auf Nähe drehen, der Kleber muss dazu gelöst werden. Weil der Abstand im Gerät immer gleich ist, reicht einmal Einstellen.
+Autofokus-Module stellen oft erst ab [8 oder 15 cm](https://wiki.camthink.ai/docs/hardware-dev-resources/camera-module-ov5640/) scharf. Das Gerät würde zu hoch. Beim OV2640 lässt sich das Objektiv von Hand auf Nähe drehen, der Kleber muss dazu gelöst werden. Dann stimmt aber nur eine Höhe. Deshalb müssen alle Wechselköpfe das Bauteil auf dieselbe Höhe bringen.
+
+Ein Autofokus gleicht verschiedene Höhen aus, etwa zwischen SMD-Teil und ESP-Modul. Seine Nahgrenze hängt vom Modul ab. Im Gerät sind nur etwa 6 bis 7 cm Platz. Ob ein OV5640 dort scharf wird, entscheidet der Versuch.
 
 ## Warum kein Feld für jedes Bauteil
 

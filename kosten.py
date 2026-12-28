@@ -19,7 +19,7 @@ TEILE = [
     ('Strombegrenzer TPS2553 (C55266)', 2, .543, 14, 6, 1),
     ('Referenz REF3025 (C11334)', 1, .529, 13, 3, 1),
     ('Regler AMS1117-3.3 (C6186)', 1, .209, 63, 4, 0),
-    ('Schieberegister 74HC595 (C5947)', 7, .114, 80, 16, 0),
+    ('Schieberegister 74HC595 (C5947)', 6, .114, 80, 16, 0),
     ('Schalter AO3400A (C20917)', 24, .089, 13, 3, 0),
     ('Schalter AO3401A (C15127)', 24, .102, 13, 3, 0),
     ('Schutzdiode BAT54S (C7420333)', 24, .014, 13, 3, 0),
@@ -27,7 +27,7 @@ TEILE = [
     ('USB-Schutz USBLC6 (C2827654)', 1, .045, 14, 6, 1),
     ('Kamerastecker 24-polig (C262669)', 1, .121, 143, 26, 1),
     ('Qwiic-Stecker (C160404)', 1, .215, 51, 6, 1),
-    ('LED weiß für Auflicht und Streiflicht (C965808)', 12, .005, 4.5, 2, 1),
+    ('Licht und Signal: LED SK6812 RGBW (C5378724)', 12, .1315, 30, 4, 1),
     ('Taster (C318884)', 2, .021, 40, 4, 0),
     ('Widerstände/Kondensatoren, Annahme', 150, .005, 4.5, 2, 0),
     ('Kleinteile, Annahme', 1, 1.0, 100, 20, 3),
@@ -45,7 +45,7 @@ PLATINE = {'160x100': (23.33, 1.848, 16000), '100x100': (0, 1.307, 10000)}
 
 def sparsam():
     """Versorgung nur an 8 statt 24 Pins schaltbar, dadurch weniger Schalter und Schieberegister."""
-    weniger = {'Schalter AO3400A (C20917)': 8, 'Schalter AO3401A (C15127)': 8, 'Schieberegister 74HC595 (C5947)': 3}
+    weniger = {'Schalter AO3400A (C20917)': 8, 'Schalter AO3401A (C15127)': 8, 'Schieberegister 74HC595 (C5947)': 2}
     return [(t[0], weniger.get(t[0], t[1]), *t[2:]) for t in TEILE]
 
 

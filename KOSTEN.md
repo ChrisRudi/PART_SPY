@@ -4,15 +4,15 @@ Stand: 28.12.2026. Nachrechnen mit `python kosten.py`. Die Bauteile sind Kandida
 
 ## Ergebnis
 
-- **Platz:** Eine Platine reicht. 160 × 100 mm ist zu etwa 59 % belegt, 100 × 100 mm zu etwa 94 % und damit zu eng.
+- **Platz:** Eine Platine reicht. 160 × 100 mm ist zu etwa 60 % belegt, 100 × 100 mm zu etwa 96 % und damit zu eng.
 - **Kosten:** 50 € werden knapp verfehlt. Festgelegt sind deshalb höchstens 65 € ab 25 Stück. Mit Licht und Display schafft das nur die sparsame Variante.
 
 | Je Gerät, mit 20 % Umsatzsteuer | 5 Stück | 10 Stück | 25 Stück | 50 Stück |
 |---|---|---|---|---|
-| voll ausgestattet | 89 € | 76 € | 68 € | 66 € |
-| sparsam | 85 € | 72 € | 64 € | 61 € |
+| voll ausgestattet | 91 € | 78 € | 70 € | 67 € |
+| sparsam | 87 € | 74 € | 66 € | 63 € |
 
-Beide mit Kamera OV2640, Licht aus zwölf LEDs und 1,54-Zoll-Display.
+Beide mit Kamera OV2640, zwölf LEDs für Licht und Signal und 1,54-Zoll-Display.
 
 „Sparsam“ heißt: Die Versorgung lässt sich nur an 8 statt an 24 Pins schalten. Welche ICs dann noch gehen, ist zu prüfen.
 
