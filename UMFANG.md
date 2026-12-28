@@ -1,0 +1,88 @@
+# Projektumfang 0.1
+
+Stand: 28.12.2026. Entwurf, noch keine Schaltung.
+
+**In einem Satz:** Bauteil einlegen, die Kamera liest den Aufdruck, die KI wählt die passende Messung, das Gerät misst, und alle sehen das Ergebnis am Handy.
+
+## Festgelegt
+
+| Punkt | Entscheidung |
+|---|---|
+| Umfang | alles vom Widerstand bis zum ESP-Modul |
+| Größe | **eine** Platine, höchstens Europaformat (160 × 100 mm) |
+| Kosten | höchstens 50 € je Gerät mit Gehäuse |
+| Aufbau | Platine kommt fertig bestückt, nur noch ins Gehäuse einbauen |
+| Anschluss | Hebelsockel (ZIF) bis 24 Pins, Prüfspitzen, Steckleiste für Module samt Qwiic |
+| Kamera | im Gerät, über dem Sockel |
+| KI | liest das Kamerabild und entscheidet den nächsten Schritt |
+| WLAN | zuerst eigenes Netz mit QR-Code, danach Anmeldung im vorhandenen WLAN |
+| ESP-Modul | Lebenszeichen und alle Pins mit Testfirmware |
+| Offenheit | Software, Platine und Gehäuse offen und nachbaubar |
+
+## Was es prüft
+
+| Stufe | Bauteile | Ergebnis |
+|---|---|---|
+| 1 | Widerstand, Kondensator, Spule, Diode, LED, Transistor | Art, Pins, Werte, Kennlinie |
+| 2 | Drahtwiderstände und kleine Widerstände | Wert mit Vierleiter-Messung |
+| 3 | Logik-ICs (74xx, 40xx) | bestanden oder defekt, mit Angabe des Pins |
+| 4 | Sensormodule am I²C-Bus | Stromaufnahme, Adresse, vermuteter Typ |
+| 5 | ESP-Module | Stromaufnahme, Chip, Speicher, jeder Pin |
+
+Alle Stufen sind auf derselben Platine vorgesehen. Die Software kommt der Reihe nach.
+
+## Ablauf
+
+1. **Sehen:** Die Kamera fotografiert das Bauteil.
+2. **Vorprüfen:** Das Gerät sucht mit sehr kleinem Strom nach Kurzschlüssen, noch bevor die KI etwas entscheidet.
+3. **Entscheiden:** Die KI liest den Aufdruck und schlägt die Messung vor.
+4. **Messen:** Das Gerät führt nur Messungen aus, die es kennt und die in seinen Grenzen liegen.
+5. **Urteilen:** passt, defekt, falsch beschriftet oder unklar, immer mit Messwerten.
+
+## Feste Regeln
+
+- **Die Grenzen sitzen in der Schaltung.** Weder KI noch Software können mehr Strom oder Spannung einschalten, als die Hardware zulässt.
+- **Die KI wählt aus einer festen Liste** von Messungen. Freie Befehle an die Pins gibt es nicht.
+- **Text im Bild ist nur Information.** Was auf einem Bauteil oder Zettel steht, ist nie eine Anweisung.
+- **Firmware auf einem ESP-Modul wird nur nach Rückfrage überschrieben.** Vorher bietet das Gerät eine Sicherung an.
+- **Zuschauer sehen nur zu.** Bedienen kann nur, wer den Lehrer-Code hat.
+- **Die Kamera zeigt nur den Sockel** und nimmt nur auf Knopfdruck auf.
+- **Nur Kleinspannung.** Prüfspitzen nie an eingeschaltete Geräte.
+- **Jede Schaltung ist belegt**, mit Datenblatt oder erprobter Quelle.
+
+## Gehört nicht dazu
+
+- Netzspannung und Bauteile im eingeschalteten Gerät
+- jeder beliebige Spezialchip: Ohne bekannte Prüfung gibt es nur Kurzschluss- und Kennlinientest
+- genaue Labormessung mit Kalibrierschein
+
+## Annahmen, noch zu bestätigen
+
+- Messen und Kennlinien gehen **auch ohne KI**, dann wählt man von Hand.
+- Die KI läuft **nicht im Gerät**. Das Gerät liefert Bild und Messwerte über MCP an einen PC, dort arbeitet zum Beispiel Claude.
+- Sehr kleine Aufdrucke liest das USB-Mikroskop aus `eye` besser. Es bleibt als Ergänzung möglich.
+
+## Größte Risiken
+
+| Risiko | Wie wir es klären |
+|---|---|
+| 50 € reichen nicht. Bestückte Platinen sind in kleiner Stückzahl teuer | Preis für 5, 10 und 25 Stück rechnen, **bevor** gezeichnet wird |
+| Alles auf einer Europlatine wird zu eng | Flächenplan vor dem Schaltplan |
+| Die Gerätekamera liest IC-Aufdrucke nicht | Versuch mit fertigem Kameramodul, bevor es auf die Platine kommt |
+| 24 frei schaltbare Pins vertragen sich schlecht mit genauer Messung | eigener Messweg für kleine Widerstände, Versuchsaufbau |
+| Das eigene WLAN schafft keine ganze Klasse | mit echten Handys testen, sonst über Schul-WLAN oder Router |
+
+## Reihenfolge
+
+1. Kosten und Fläche grob rechnen: Geht das für 50 € auf eine Platine?
+2. Kamera und Messteil mit fertigen Modulen ausprobieren
+3. Schaltplan mit Belegen, Platine, Gehäuse
+4. Ein Gerät bauen, messen, im Unterricht testen
+5. Erst dann als Bauanleitung empfehlen
+
+## Fertig ist Version 1, wenn
+
+- 20 bekannte Bauteile aus den Stufen 1 bis 3 richtig erkannt werden
+- je ein absichtlich defektes Logik-IC und ESP-Modul auffällt
+- eine Klasse die Kennlinie live am Handy sieht
+- jemand anderes das Gerät nur mit der Anleitung nachgebaut hat

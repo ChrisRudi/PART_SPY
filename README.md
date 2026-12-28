@@ -13,7 +13,7 @@ Das Projekt fängt gerade an. **Bisher gibt es Software, aber noch keine eigene 
 | Baustein | Aufgabe | Stand |
 |---|---|---|
 | **[live](live/)** | Kennlinien am Beamer und auf allen Handys, Beitritt per QR-Code | läuft, mit simulierten Bauteilen |
-| **Probe** | misst Widerstand bis Transistor, später Logik-ICs und Module | geplant |
+| **Probe** | misst vom Widerstand bis zum ESP-Modul, mit Kamera über dem Sockel, auf einer Platine | [Umfang festgelegt](UMFANG.md) |
 | **[eye](eye/)** | erkennt Bauteile mit einem USB-Mikroskop | läuft als Chrome-Erweiterung, noch nicht mit allen Bauteilarten getestet |
 | **Gehäuse** | druckbar, passend zu jedem Baustein | geplant, sobald die Maße feststehen |
 | **MCP** | Verbindung zu KI-Assistenten im Heimnetz | geplant |
@@ -44,7 +44,7 @@ Unterrichtsblatt: [Kennlinien erraten](unterricht/kennlinien.md)
 
 ## Regeln für die Hardware
 
-- **Günstig:** Teile, die Schulen leicht bekommen, möglichst mit großen Lötstellen.
+- **Leistbar:** höchstens 50 € je Gerät. Die Platine wird fertig bestückt bestellt und nur noch ins Gehäuse eingebaut.
 - **Nichts erfunden:** Jede Schaltung stützt sich auf ein Datenblatt oder eine erprobte Quelle, und die steht dabei.
 - **Sicher ohne Software:** Strom und Spannung begrenzt die Schaltung selbst. Nur Kleinspannung, niemals Netzspannung.
 - **Erst gebaut, dann empfohlen:** Eine Bauanleitung gilt als fertig, wenn das Gerät wirklich gebaut und gemessen wurde.
@@ -52,11 +52,11 @@ Unterrichtsblatt: [Kennlinien erraten](unterricht/kennlinien.md)
 
 ## Nächste Schritte
 
-1. Einen günstigen Bauteiltester (LCR-T4) mit einem ESP32 ins Netz bringen, nach dem Vorbild von [component-tester-esp32](https://github.com/szmidtpiotr/component-tester-esp32), und hier anzeigen
-2. Echte Kennlinien messen, angeregt durch [vi-tester](https://github.com/Vectaro/vi-tester)
-3. Gehäuse dazu, am 3D-Drucker druckbar
-4. Mikroskop und Messung verbinden: Die KI vermutet, der Tester prüft
-5. Prüfplatz für Logik-ICs und Module
+1. Rechnen, ob alles für 50 € auf eine Platine passt
+2. Kamera und Messteil mit fertigen Modulen ausprobieren
+3. Schaltplan, Platine und Gehäuse
+
+Der genaue Plan steht im [Projektumfang](UMFANG.md). Angeregt durch [component-tester-esp32](https://github.com/szmidtpiotr/component-tester-esp32) und [vi-tester](https://github.com/Vectaro/vi-tester).
 
 ## Eigene Messquelle anschließen
 
