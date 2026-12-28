@@ -19,7 +19,7 @@ Stand: 28.12.2026. Zwei Fragen klären, bevor ein Schaltplan entsteht.
 | **Hebelsockel 32-polig**, für Reihenabstand 7,62 bis 15,24 mm | 1 | 8 bis 10 € | „universal“, nimmt auch 0,64-mm-Stiftleisten auf |
 | **SOT-23-Klappsockel** auf DIP | 1 | 11 € + 5 € Versand | zum Vergleich mit dem eigenen Kopf, kein Lötadapter |
 | Stiftleisten 2,54 mm, 16-polig | 2 | Restekiste | |
-| Platine für den [SMD-Kopf](koepfe/smd/README.md) | 1 | offen | vergoldet (ENIG) bestellen, vorher Papierausdruck 1:1 mit echten Bauteilen vergleichen |
+| Platine für den [kleinen SMD-Kopf](koepfe/smd/README.md) | 1 | offen | zuerst nur die [Schablonen drucken](koepfe/smd/README.md) und Bauteile einlegen. Danach vergoldet (ENIG) bestellen |
 | Testteile 0603, 0805, 1206, SOD-123, MiniMELF, MELF, SOT-23, SOT-223, SOIC-8 und SOIC-16 | je 5 | offen | zuerst in der Restekiste schauen |
 
 Zusammen etwa **52 bis 66 €** ohne die Zeilen mit „offen“ und ohne den übrigen Versand. Die Preise stammen aus Suchergebnissen und sind auf den Shopseiten **nicht nachgeprüft**.

@@ -30,6 +30,7 @@ module oben() difference() {
     translate([rechts,-42,25]) cylinder(d=22.6, h=20);
     translate([rechts-12,schirm_y+8,25]) cube([24,10,20]);      // Kabel zum Schirm
     translate([kopf.x-9,51.5,25]) cube([18,5,20]);              // Kabel zu Kamera und Licht
+    schraublocher(3.3);                                         // Ablage hinten
 }
 module unten() difference() {
     union() {
@@ -72,6 +73,22 @@ module kopfplatte() translate([kopf.x,kopf.y,0]) difference() {
     translate([-35.2,-13,deck+1]) cube([70.4,26,10]); }
 module taste() translate([rechts,-42,deck-3]) cylinder(d=22,h=6.5);
 
+// Ablage: SMD-Köpfe stehen hinten am Gehäuse, die gelbe Seite nach vorn. Sechs Stahlschrauben M3 halten die Ablage
+// an der Rückwand, an ihren Köpfen haften zugleich die unteren zwei Magnete jedes SMD-Kopfs.
+faecher = [-62, 0, 62]; boden = 18.5;
+schraubort = [for (f=faecher, q=[[-23.5,4.5],[23.5,9.5]]) [f+q.x, boden+q.y]];
+module schraublocher(d) for (q=schraubort) translate([q.x,55,q.y]) rotate([-90,0,0]) cylinder(d=d,h=12,$fn=32);
+module ablage() difference() {
+    union() {
+        translate([-aussen.x/2,aussen.y/2,boden-2]) cube([aussen.x,2,deck-boden+2]);       // liegt an der Rückwand
+        translate([-aussen.x/2,aussen.y/2,boden-2]) cube([aussen.x,22,2]);
+        translate([-aussen.x/2,aussen.y/2+20,boden-2]) cube([aussen.x,2,14]);               // schützt die Stifte
+        for (x=[-92,-31,31,92]) translate([x-1,aussen.y/2,boden-2]) cube([2,22,14]);
+    }
+    schraublocher(3.3);
+}
+module ablageschrauben() for (q=schraubort) translate([q.x,aussen.y/2+2,q.y]) rotate([-90,0,0]) cylinder(d=5.5,h=1.65,$fn=32);
+
 // Schriftzug aus Kreisen und Strichen, ohne Schriftart
 d = 1.3;
 module bogen(r, a, b) rotate(a) rotate_extrude(angle=b-a) translate([r-d,0]) square([d,.9]);
@@ -99,11 +116,13 @@ module schwarze() for (x=[buchsen[2],buchsen[3]]) buchse(x);
 module passt() intersection() {   // muss leer sein: Platine samt 8 mm hoher Bauteile gegen das Gehäuse
     translate([-platine.x/2,-platine.y/2,10.1]) cube([platine.x,platine.y,9.5]); union() { oben(); unten(); } }
 
-if (teil=="alles") { color("#ece6d8") { oben(); dreieck(); kamerakopf(); } color("#1c1c1c") { unten(); winkel(); leuchten(); traeger(); glas(); schwarze(); schrift(); }
+if (teil=="alles") { color("#ece6d8") { oben(); dreieck(); kamerakopf(); } color("#1c1c1c") { unten(); winkel(); leuchten(); traeger(); glas(); schwarze(); schrift(); ablage(); }
     color("#e8b10a") kopfplatte(); color("#c8261c") rote(); color("#1f4e9c") { taste(); sockel(); } ring(); streiflicht(); hebel(); ic(); icpins(); }
 if (teil=="oben") oben();
 if (teil=="unten") unten();
 if (teil=="dreieck") dreieck();
+if (teil=="ablage") ablage();
+if (teil=="ablageschrauben") ablageschrauben();
 if (teil=="glas") glas();
 if (teil=="winkel") winkel();
 if (teil=="kamerakopf") kamerakopf();

@@ -21,13 +21,19 @@ Kreis, Quadrat, Dreieck, und jede Farbe hat eine Aufgabe:
 | Kopf | Für | Herkunft |
 |---|---|---|
 | Hebelsockel 32-polig | bedrahtete Teile, ICs, fertige Adapter | Kaufteil |
-| fertige Adapter im Hebelsockel | breite SOP, SSOP, einige QFN | Kaufteil, wie bei Programmiergeräten |
-| SMD-Kopf | 0603, 0805, 1206, SOD-123, MELF, SOT-23, SOT-223, SOIC bis 16 Beine | [selbst gebaut](../koepfe/smd/README.md), im Vorversuch |
+| fertige Adapter im Hebelsockel | SSOP, TSSOP, einige QFN | Kaufteil, wie bei Programmiergeräten |
+| SMD-Kopf klein und groß | von 0603 bis zu breiten SOIC mit 28 Beinen | [selbst gebaut](../koepfe/smd/README.md), im Vorversuch |
 | ESP-Kopf | ESP-Boards mit 22,86 und 25,4 mm Reihenabstand | selbst gebaut |
 
 **Verfügbarkeit, Suche am 28.12.2026:** Hebelsockel 32-polig etwa 8 bis 10 € (eBay.de), SOP-Adapter einzeln oder als Satz um 27 $, SOT-23 mit Klappsockel um 11 €, jeweils plus Versand und meist aus China. Lagerbestand und Lieferung nach Österreich sind nicht bestätigt. Nicht jeder Adapter ist 1:1 verdrahtet, das Gerät braucht je Adapter eine Zuordnung. Einfache Lötadapter ohne Klappsockel sind ungeeignet.
 
 Die 32 Kontakte sind mit denselben Bausteinen möglich wie vorher 24. ESP-Boards haben oft 38 oder 44 Pins. Mehrfache Masse- und Versorgungspins lassen sich zusammenlegen, ob 32 dann für jedes Board reichen, ist offen.
+
+## Ablage für die Köpfe
+
+![Ablage hinten am Gerät, von vorne und von hinten](../bilder/gehaeuse-ablage.png)
+
+Die SMD-Köpfe stehen hinten in drei Fächern, die gelbe Seite nach vorn. Das dritte Fach ist frei. Sechs Stahlschrauben M3 halten die Ablage am Gehäuse. An denselben Schraubenköpfen haften die Magnete der Köpfe. Ein Rand schützt die Stifte. Auf dem Bild stehen die Köpfe zum Teil hinter Säule und Display, die Hand greift sie von oben.
 
 ## Dieselben Lichter zeigen das Ergebnis
 
@@ -54,14 +60,16 @@ Mit einer Autofokus-Kamera läuft die Schärfe im selben Durchgang mit. Zu prüf
 
 ## Geprüft
 
-- Grundkörper 186 × 126 mm, mit Kamera etwa 135 mm hoch
+- Grundkörper 186 × 126 mm, mit Ablage 148 mm tief, mit Kamera etwa 135 mm hoch
 - Eine Europlatine mit 8 mm hohen Bauteilen stößt am Gehäuse nirgends an
+- Beide SMD-Köpfe stehen in der Ablage, ohne irgendwo anzustoßen
 - Alle Teile sind geschlossene Körper
 - Der Beispiel-QR-Code lässt sich im berechneten Bild lesen
 
 ## Noch offen
 
 - Verschraubung der Schalen, Halterung von Kamera, Display und Lichtern, Kabelwege
+- Zur USB-Buchse unter der Ablage bleiben 3 mm Luft nach oben: mit echtem Stecker prüfen
 - Probedruck. Das größte Teil braucht ein Druckbett von mindestens 186 × 126 mm
 - Displaymodul nachmessen, die Maße stammen aus einem Angebot
 - Wie die Köpfe einrasten und wie das Gerät sie erkennt
