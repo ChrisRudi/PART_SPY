@@ -21,8 +21,8 @@ Kreis, Quadrat, Dreieck, und jede Farbe hat eine Aufgabe:
 | Kopf | Für | Herkunft |
 |---|---|---|
 | Hebelsockel 32-polig | bedrahtete Teile, ICs, fertige Adapter | Kaufteil |
-| fertige Adapter im Hebelsockel | SOP mit SOIC-8, SSOP, SOT-23, einige QFN | Kaufteil, wie bei Programmiergeräten |
-| SMD-Kopf | 0603, 0805, 1206, SOD-123, SOT-23, SOT-223 | [selbst gebaut](../koepfe/smd/README.md), im Vorversuch |
+| fertige Adapter im Hebelsockel | breite SOP, SSOP, einige QFN | Kaufteil, wie bei Programmiergeräten |
+| SMD-Kopf | 0603, 0805, 1206, SOD-123, MELF, SOT-23, SOT-223, SOIC bis 16 Beine | [selbst gebaut](../koepfe/smd/README.md), im Vorversuch |
 | ESP-Kopf | ESP-Boards mit 22,86 und 25,4 mm Reihenabstand | selbst gebaut |
 
 **Verfügbarkeit, Suche am 28.12.2026:** Hebelsockel 32-polig etwa 8 bis 10 € (eBay.de), SOP-Adapter einzeln oder als Satz um 27 $, SOT-23 mit Klappsockel um 11 €, jeweils plus Versand und meist aus China. Lagerbestand und Lieferung nach Österreich sind nicht bestätigt. Nicht jeder Adapter ist 1:1 verdrahtet, das Gerät braucht je Adapter eine Zuordnung. Einfache Lötadapter ohne Klappsockel sind ungeeignet.
