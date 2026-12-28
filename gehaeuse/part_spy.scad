@@ -14,21 +14,30 @@ kopf = [-30, 4];           // Mitte des Wechselkopfs
 kopfmass = [82, 44];
 rechts = 52;               // Mitte von Schirm und Taste
 linse = 75;                // Linse über der Oberseite, Annahme bis zum Vorversuch
-buchsen = [-58, -39, -20, -1];
+buchse_y = [-45, -26];        // vorn Strom, dahinter Messen; dieselben Plätze wie BUCHSEN in probe/platzieren.py
+messbuchsen = [[-21,1], [-2,0]];    // x, 1 = rot (Plus), 0 = schwarz (Minus)
+hochbuchsen = [[13,1], [32,0]];     // 30 V, eigene Beschriftung
+usb_x = 6;
 schirm_y = 33; schirm_t = 24.1; schirm_h = 44; schirm_b = 50;
 neigung = atan2(schirm_h, schirm_t);
 
 module eck(b, t, r=2) offset(r) square([b-2*r, t-2*r], center=true);
 module klotz(z0, z1, i) translate([0,0,z0]) linear_extrude(z1-z0) eck(aussen.x-2*i, aussen.y-2*i);
-// Vorn links bricht die Kopfplatine aus der Europlatine, dort sitzt die Säule weiter hinten (wie LOECHER in probe/platzieren.py)
-platinenloch = [[76,46], [-76,46], [76,-46], [-76,-11.5]];
+// Neben den Ecken, die aus der Europlatine herausbrechen (wie LOECHER in probe/platzieren.py)
+platinenloch = [[-76,46], [19,46], [76,-1], [76,-46], [-76,-11.5]];
+module usb() translate([usb_x,60,13.1]) cube([13,20,6.8], center=true);   // Platz für das Steckergehäuse, nicht nur für die Zunge
+function buchsenplatz() = concat([for (b=messbuchsen, y=buchse_y) [b.x,y,b.y]], [for (b=hochbuchsen) [b.x,buchse_y[0],b.y]]);
 module posten(d, h, z) for (q=platinenloch) translate([q.x, q.y, z]) cylinder(d=d, h=h, $fn=32);
 
 module oben() difference() {
-    klotz(gurt, deck, 0);
-    klotz(gurt-1, deck-wand, wand);
+    union() {
+        difference() { klotz(gurt, deck, 0); klotz(gurt-1, deck-wand, wand); }
+        posten(6.5, deck-wand-11.6+.5, 11.7);                   // Platine sitzt darunter, Schrauben kommen durch den Boden
+    }
+    posten(2.5, 14, 11.6);
+    usb();
     translate([kopf.x-kopfmass.x/2, kopf.y-kopfmass.y/2, 25]) cube([kopfmass.x, kopfmass.y, 20]);
-    for (x = buchsen) translate([x,-42,25]) cylinder(d=12.2, h=20);
+    for (b = buchsenplatz()) translate([b.x,b.y,25]) cylinder(d=12.2, h=20);
     translate([rechts,-42,25]) cylinder(d=22.6, h=20);
     translate([rechts-12,schirm_y+8,25]) cube([24,10,20]);      // Kabel zum Schirm
     translate([kopf.x-9,51.5,25]) cube([18,5,20]);              // Kabel zu Kamera und Licht
@@ -40,8 +49,9 @@ module unten() difference() {
         posten(6.5, 8, 2);
         difference() { klotz(gurt-1.6, gurt, 0); klotz(gurt-3, gurt+1, sockelsprung+wand); }   // Auflage der oberen Schale
     }
-    posten(2.5, 10, 4);
-    translate([30,50,10.2]) cube([10,12,3.5]);   // USB-C hinten
+    posten(3.4, 12, -1);
+    posten(6.2, 4, -.1);      // Kopf der Schraube M3, versenkt
+    usb();
 }
 // Dreieck: Schirm
 module keil(i=0) translate([rechts-schirm_b/2+i,schirm_y,0]) rotate([90,0,90]) linear_extrude(schirm_b-2*i) offset(delta=-i)
@@ -113,13 +123,21 @@ module sockel() translate([kopf.x,kopf.y,deck+1]) difference() {
 module hebel() translate([kopf.x-25.4,kopf.y-10.3,deck+8.5]) { translate([-1,-.8,0]) cube([2,1.6,12]); translate([-1.6,-2.3,11]) cube([3.2,4.6,5]); }
 module ic() translate([kopf.x-20.2,kopf.y-3.3,deck+11.4]) cube([20,6.6,3.6]);
 module icpins() translate([kopf.x-10.2,kopf.y,deck+10]) for (i=[0:7],s=[-1,1]) translate([-9.2+i*2.54,s*3.9-.3,0]) cube([.7,.6,3]);
-module buchse(x) translate([x,-42,deck-4]) difference() { cylinder(d=12,h=8); translate([0,0,2]) cylinder(d=4.2,h=9); }
-module rote() for (x=[buchsen[0],buchsen[1]]) buchse(x);
-module schwarze() for (x=[buchsen[2],buchsen[3]]) buchse(x);
+// Buchse nach Datenblatt Electro-PJP 3265: Kragen 14,2 x 2,8, Körper M12 x 0,75 mit 21,2, runde Mutter 14,5 x 5, Bolzen M4 mit 10 mm
+module buchse(b) translate([b.x,b.y,deck]) { difference() { cylinder(d=14.2,h=2.8); translate([0,0,-1]) cylinder(d=8,h=9); }
+    difference() { cylinder(d=6,h=2.6); translate([0,0,-1]) cylinder(d=4.1,h=9); } }
+module rote() for (b=buchsenplatz()) if (b.z==1) buchse(b);
+module schwarze() for (b=buchsenplatz()) if (b.z==0) buchse(b);
+module bolzen() for (b=buchsenplatz()) translate([b.x,b.y,deck]) { translate([0,0,-21.2]) cylinder(d=12,h=21.2);
+    translate([0,0,-wand-5.05]) cylinder(d=14.5,h=5); translate([0,0,-31.2]) cylinder(d=4,h=11); translate([0,0,-28.1]) cylinder(d=6.93,h=4,$fn=6); }
+module linie(a, b) hull() { translate(a) cylinder(d=d,h=.9,$fn=16); translate(b) cylinder(d=d,h=.9,$fn=16); }
+module zug(p) for (i=[0:len(p)-2]) linie(p[i], p[i+1]);
+module hochschrift() translate([22.5-7.4,-34,deck]) {      // "30 V" zwischen und über den beiden Buchsen
+    zug([[0,6],[3.4,6],[1.6,3.6],[3.4,2.4],[2.8,.4],[0,0]]); zug([[5.8,1],[5.8,5],[7.4,6],[9,5],[9,1],[7.4,0],[5.8,1]]); zug([[11.6,6],[13.4,0],[15.2,6]]); }
 module passt() intersection() {   // muss leer sein: Platine samt 8 mm hoher Bauteile gegen das Gehäuse
-    translate([-platine.x/2,-platine.y/2,10.1]) cube([platine.x,platine.y,9.5]); union() { oben(); unten(); } }
+    difference() { translate([-platine.x/2,-platine.y/2,10.1]) cube([platine.x,platine.y,9.5]); posten(8, 12, 9); usb(); } union() { oben(); unten(); } }
 
-if (teil=="alles") { color("#ece6d8") { oben(); dreieck(); kamerakopf(); } color("#1c1c1c") { unten(); winkel(); leuchten(); traeger(); glas(); schwarze(); schrift(); ablage(); }
+if (teil=="alles") { color("#ece6d8") { oben(); dreieck(); kamerakopf(); } color("#1c1c1c") { unten(); winkel(); leuchten(); traeger(); glas(); schwarze(); schrift(); hochschrift(); ablage(); }
     color("#e8b10a") kopfplatte(); color("#c8261c") rote(); color("#1f4e9c") { taste(); sockel(); } ring(); streiflicht(); hebel(); ic(); icpins(); }
 if (teil=="oben") oben();
 if (teil=="unten") unten();
@@ -135,7 +153,9 @@ if (teil=="leuchten") leuchten();
 if (teil=="streiflicht") streiflicht();
 if (teil=="kopfplatte") kopfplatte();
 if (teil=="taste") taste();
-if (teil=="schrift") schrift();
+if (teil=="schrift") { schrift(); hochschrift(); }
+if (teil=="bolzen") bolzen();
+if (teil=="bolzenpasst") intersection() { bolzen(); union() { oben(); unten(); kopfplatte(); taste(); } }   // muss leer sein
 if (teil=="sockel") sockel();
 if (teil=="hebel") hebel();
 if (teil=="ic") ic();

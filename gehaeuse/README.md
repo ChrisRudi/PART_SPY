@@ -10,7 +10,7 @@ Kreis, Quadrat, Dreieck, und jede Farbe hat eine Aufgabe:
 |---|---|
 | **Gelbes** Rechteck | Hier kommt das Bauteil hin: Platz für den Wechselkopf |
 | **Blauer** Kreis | Start |
-| **Rot und schwarz** | vier Buchsen für Prüfspitzen, Vierleiter-Messung |
+| **Rot und schwarz** | sechs Buchsen für Prüfspitzen: links vier im Quadrat zum Messen (vorn Strom, dahinter Messen), daneben zwei für Kennlinien bis 30 V |
 | Weißer Zylinder | Kamera, 75 mm über der Oberseite (Annahme bis zum [Vorversuch](../VERSUCH.md)) |
 | Leuchtring | acht einzeln schaltbare Felder: Licht zum Fotografieren und Signal |
 | Vier schwarze Zylinder | Streiflicht knapp über dem Bauteil |
@@ -34,6 +34,15 @@ Die 32 Kontakte sind mit denselben Bausteinen möglich wie vorher 24. ESP-Boards
 ![Ablage hinten am Gerät, von vorne und von hinten](../bilder/gehaeuse-ablage.png)
 
 Hinten stehen in drei Fächern der SMD-Kopf mit dem kleinen Deckel und der große Deckel, die gelbe Seite nach vorn. Das dritte Fach ist frei. Sechs Stahlschrauben M3 halten die Ablage am Gehäuse. An denselben Schraubenköpfen haften die Magnete der Deckel. Ein Rand schützt die Stifte. Auf dem Bild stehen sie zum Teil hinter Säule und Display, die Hand greift sie von oben.
+
+## Buchsen, Platine und Schrauben
+
+- Die Buchsen haben hinten einen Gewindebolzen M4. Er geht durch einen Kupferring der Platine und wird von unten verschraubt. Das spart Kabel und Stecker.
+- Vorlage sind die Maße der Electro-PJP 3265: Körper M12 × 0,75, berührungsgeschützt, Bolzen 10 mm lang. Zwischen Körper und Platine kommen 1,2 mm Beilagscheiben. Übliche Buchsen mit M6 und Lötfahne passen nicht.
+- Die Buchse hat am Deckel ihre eigene Mutter. So trägt der Deckel die Kraft beim Stecken.
+- Fünf Schrauben M3 kommen von unten durch Boden und Platine in Säulen des Oberteils. Sie halten Platine und beide Schalen zusammen.
+
+Reihenfolge: Buchsen in den Deckel, Beilagscheiben auf die Bolzen, Platine von unten anschrauben, Boden aufsetzen, fünf Schrauben hinein.
 
 ## Dieselben Lichter zeigen das Ergebnis
 
@@ -68,8 +77,10 @@ Mit einer Autofokus-Kamera läuft die Schärfe im selben Durchgang mit. Zu prüf
 
 ## Noch offen
 
-- Verschraubung der Schalen, Halterung von Kamera, Display und Lichtern, Kabelwege
-- Zur USB-Buchse unter der Ablage bleiben 3 mm Luft nach oben: mit echtem Stecker prüfen
+- Halterung von Kamera, Display und Lichtern, Kabelwege
+- Der USB-Ausschnitt ist 13 × 6,8 mm groß. Dickere Stecker passen nicht: mit echtem Kabel prüfen
+- Preis und Bezug der Buchsen. Zum Boden bleiben unter dem Bolzen nur 0,4 mm, die Mutter sitzt knapp 1 mm neben dem Ausschnitt für den Wechselkopf
+- Das Datenblatt nennt für die Mutter am Bolzen einmal höchstens 0,3 Nm und einmal 1,0 Nm. Bis das geklärt ist, gilt 0,3 Nm
 - Probedruck. Das größte Teil braucht ein Druckbett von mindestens 186 × 126 mm
 - Displaymodul nachmessen, die Maße stammen aus einem Angebot
 - Wie die Köpfe einrasten und wie das Gerät sie erkennt

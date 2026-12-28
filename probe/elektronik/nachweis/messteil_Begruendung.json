@@ -1,6 +1,6 @@
 {
   "sheet": "messteil.kicad_sch",
-  "made": "2026-12-28 23:17",
+  "made": "2026-12-28 23:57",
   "circuit": {
     "source": "ads",
     "page": 65,
@@ -9,54 +9,12 @@
     "kind": "belegt"
   },
   "sources": {
-    "dac": {
-      "title": "Microchip MCP4822 Datenblatt",
-      "url": "https://www.microchip.com/en-us/product/MCP4822",
-      "kept": "2026-12-28",
-      "sha256": "1f0b231636222ea5bf4147dde3e54a7c1a2f39b0eac14e2e4320ff8d2a4dc765",
-      "file": "quellen/mcp4822.pdf"
-    },
     "eye": {
       "title": "Espressif ESP32-S3-EYE Schaltplan V2.2",
       "url": "https://dl.espressif.com/dl/schematics/SCH_ESP32-S3-EYE-MB_20211201_V2.2.pdf",
       "kept": "2026-12-28",
       "sha256": "641383ee88582f4453e5a86cfbcf54d2922b9259ae2f1ca597056ce592ec81c5",
       "file": "quellen/esp32-s3-eye-schaltplan.pdf"
-    },
-    "kit": {
-      "title": "Espressif ESP32-S3-DevKitC-1 Schaltplan V1.1",
-      "url": "https://dl.espressif.com/dl/schematics/SCH_ESP32-S3-DevKitC-1_V1.1_20220413.pdf",
-      "kept": "2026-12-28",
-      "sha256": "5f25ae344dd67b9c1c503570ed4bcb3ffd34e99c6931210fc501a9a26683e496",
-      "file": "quellen/esp32-s3-devkitc-1-schaltplan.pdf"
-    },
-    "n": {
-      "title": "AOS AO3400A Datenblatt",
-      "url": "https://www.aosmd.com/products/mosfets/ao3400a",
-      "kept": "2026-12-28",
-      "sha256": "9c60d0b6c1ddc7609a4b788a91181468d8ffe6c3e9ba425c3d8ffc5ba88c5033",
-      "file": "quellen/ao3400a.pdf"
-    },
-    "sr": {
-      "title": "Nexperia 74HC595; 74HCT595 Datenblatt",
-      "url": "https://assets.nexperia.com/documents/data-sheet/74HC_HCT595.pdf",
-      "kept": "2026-12-28",
-      "sha256": "fa24207e780cd8c4cdb9018d67eb83e53ee75578fc126bda6f59f0d84ceb211a",
-      "file": "quellen/74hc595.pdf"
-    },
-    "mux": {
-      "title": "Nexperia 74HC4067; 74HCT4067 Datenblatt",
-      "url": "https://assets.nexperia.com/documents/data-sheet/74HC_HCT4067.pdf",
-      "kept": "2026-12-28",
-      "sha256": "950dc4e038a4848dd27f1a544e7209cbf717f7a58526fe87a916f95781cc6f20",
-      "file": "quellen/74hc4067.pdf"
-    },
-    "opa": {
-      "title": "TI TLV9062 Datenblatt",
-      "url": "https://www.ti.com/product/TLV9062",
-      "kept": "2026-12-28",
-      "sha256": "886beb416b9396aeda7b289a677503edd80c3d566795d460e68df46f0251bda7",
-      "file": "quellen/tlv9062.pdf"
     },
     "bat": {
       "title": "Nexperia BAT54S Datenblatt",
@@ -65,12 +23,12 @@
       "sha256": "0baaac4f52b05b5d41932c445eb8dddc636e464b1f717d11ee41b27ba1202fe7",
       "file": "quellen/bat54s.pdf"
     },
-    "ads": {
-      "title": "TI ADS131M02 Datenblatt SBAS853A",
-      "url": "https://www.ti.com/product/ADS131M02",
+    "n": {
+      "title": "AOS AO3400A Datenblatt",
+      "url": "https://www.aosmd.com/products/mosfets/ao3400a",
       "kept": "2026-12-28",
-      "sha256": "e07ab926af54085ed5b2f853979819602c429b214c4da4905077275016537251",
-      "file": "quellen/ads131m02.pdf"
+      "sha256": "9c60d0b6c1ddc7609a4b788a91181468d8ffe6c3e9ba425c3d8ffc5ba88c5033",
+      "file": "quellen/ao3400a.pdf"
     },
     "ina": {
       "title": "TI INA219 Datenblatt",
@@ -78,6 +36,48 @@
       "kept": "2026-12-28",
       "sha256": "58004eda854d07478e6fc6f4398c114f60a3bcf18d4877471c7c1a306d1fa1cb",
       "file": "quellen/ina219.pdf"
+    },
+    "sr": {
+      "title": "Nexperia 74HC595; 74HCT595 Datenblatt",
+      "url": "https://assets.nexperia.com/documents/data-sheet/74HC_HCT595.pdf",
+      "kept": "2026-12-28",
+      "sha256": "fa24207e780cd8c4cdb9018d67eb83e53ee75578fc126bda6f59f0d84ceb211a",
+      "file": "quellen/74hc595.pdf"
+    },
+    "dac": {
+      "title": "Microchip MCP4822 Datenblatt",
+      "url": "https://www.microchip.com/en-us/product/MCP4822",
+      "kept": "2026-12-28",
+      "sha256": "1f0b231636222ea5bf4147dde3e54a7c1a2f39b0eac14e2e4320ff8d2a4dc765",
+      "file": "quellen/mcp4822.pdf"
+    },
+    "ads": {
+      "title": "TI ADS131M02 Datenblatt SBAS853A",
+      "url": "https://www.ti.com/product/ADS131M02",
+      "kept": "2026-12-28",
+      "sha256": "e07ab926af54085ed5b2f853979819602c429b214c4da4905077275016537251",
+      "file": "quellen/ads131m02.pdf"
+    },
+    "opa": {
+      "title": "TI TLV9062 Datenblatt",
+      "url": "https://www.ti.com/product/TLV9062",
+      "kept": "2026-12-28",
+      "sha256": "886beb416b9396aeda7b289a677503edd80c3d566795d460e68df46f0251bda7",
+      "file": "quellen/tlv9062.pdf"
+    },
+    "mux": {
+      "title": "Nexperia 74HC4067; 74HCT4067 Datenblatt",
+      "url": "https://assets.nexperia.com/documents/data-sheet/74HC_HCT4067.pdf",
+      "kept": "2026-12-28",
+      "sha256": "950dc4e038a4848dd27f1a544e7209cbf717f7a58526fe87a916f95781cc6f20",
+      "file": "quellen/74hc4067.pdf"
+    },
+    "kit": {
+      "title": "Espressif ESP32-S3-DevKitC-1 Schaltplan V1.1",
+      "url": "https://dl.espressif.com/dl/schematics/SCH_ESP32-S3-DevKitC-1_V1.1_20220413.pdf",
+      "kept": "2026-12-28",
+      "sha256": "5f25ae344dd67b9c1c503570ed4bcb3ffd34e99c6931210fc501a9a26683e496",
+      "file": "quellen/esp32-s3-devkitc-1-schaltplan.pdf"
     }
   },
   "parts": {
@@ -335,9 +335,24 @@
       "value": "0.1"
     },
     "J9": {
-      "text": "zu den vier Buchsen im Gehäuse: Strom +, Messen +, Messen -, Strom -",
+      "text": "4-mm-Buchse im Deckel, ihr Gewindebolzen M4 geht durch die Platine (Maße: Electro-PJP 3265)",
       "kind": "Vorgabe",
-      "value": "Buchsen Vierleiter"
+      "value": "Buchse Strom +"
+    },
+    "J11": {
+      "text": "4-mm-Buchse im Deckel, ihr Gewindebolzen M4 geht durch die Platine (Maße: Electro-PJP 3265)",
+      "kind": "Vorgabe",
+      "value": "Buchse Messen +"
+    },
+    "J12": {
+      "text": "4-mm-Buchse im Deckel, ihr Gewindebolzen M4 geht durch die Platine (Maße: Electro-PJP 3265)",
+      "kind": "Vorgabe",
+      "value": "Buchse Messen -"
+    },
+    "J13": {
+      "text": "4-mm-Buchse im Deckel, ihr Gewindebolzen M4 geht durch die Platine (Maße: Electro-PJP 3265)",
+      "kind": "Vorgabe",
+      "value": "Buchse Strom -"
     },
     "R42": {
       "source": "mux",

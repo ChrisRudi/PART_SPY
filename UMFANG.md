@@ -9,7 +9,7 @@ Stand: 28.12.2026. Entwurf, [Schaltplan](probe/README.md) begonnen.
 | Punkt | Entscheidung |
 |---|---|
 | Umfang | alles vom Widerstand bis zum ESP-Modul |
-| Größe | **eine** Platine, höchstens Europaformat (160 × 100 mm). Die Platine des SMD-Kopfs (54 × 44 mm) wird rechts zwischen Display und Starttaste mitgefertigt und herausgebrochen |
+| Größe | **eine** Platine, höchstens Europaformat (160 × 100 mm). Die Platine des SMD-Kopfs (54 × 44 mm) und die Kopfplatine (50 × 32 mm) werden in zwei Ecken mitgefertigt und herausgebrochen |
 | Kosten | etwa 71 € je Gerät mit Gehäuse, ab 25 Stück |
 | Aufbau | Platine kommt fertig bestückt, nur noch ins Gehäuse einbauen |
 | Strom | über USB-C mit 5 V, Buchse hinten. Kein USB-PD, kein Akku, kein eigenes Netzteil |

@@ -14,4 +14,5 @@
   (lib (name "Connector_PinSocket_2.54mm")(type "KiCad")(uri "${KICAD11_FOOTPRINT_DIR}/Connector_PinSocket_2.54mm.pretty")(options "")(descr ""))
   (lib (name "Package_SO")(type "KiCad")(uri "${KICAD11_FOOTPRINT_DIR}/Package_SO.pretty")(options "")(descr ""))
   (lib (name "Package_DIP")(type "KiCad")(uri "${KICAD11_FOOTPRINT_DIR}/Package_DIP.pretty")(options "")(descr ""))
+  (lib (name "MountingHole")(type "KiCad")(uri "${KICAD11_FOOTPRINT_DIR}/MountingHole.pretty")(options "")(descr ""))
 )
