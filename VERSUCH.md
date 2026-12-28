@@ -3,7 +3,7 @@
 Stand: 28.12.2026. Zwei Fragen klären, bevor ein Schaltplan entsteht.
 
 1. Liest eine günstige Kamera im Gerät die Aufdrucke?
-2. Drückt eine Schablone kleine SMD-Teile zuverlässig auf die Platine?
+2. Drückt ein Deckel kleine SMD-Teile zuverlässig auf die Platine?
 
 ## Einkaufsliste
 
@@ -11,15 +11,16 @@ Stand: 28.12.2026. Zwei Fragen klären, bevor ein Schaltplan entsteht.
 |---|---|---|---|
 | ESP32-S3-Kameraboard N16R8 **mit OV2640** | 1 | 12 bis 16 $ | Objektiv drehbar (Gewinde), zwei freie Pins für I²C |
 | Kameramodul **OV5640 mit Autofokus**, 24-polig, zum Vergleich | 1 | 6 bis 10 $ | muss ausdrücklich „Autofokus“ heißen, Stecker muss zum Board passen |
-| Magnete 6 × 2 mm, Schrauben M3 aus Stahl mit flachem Kopf | je 4 | offen | Kopf höchstens 5,5 mm breit |
-| weiches Filament **TPU** | kleine Rolle | offen | für die obere Schablone |
+| Magnete 6 × 2 mm | 8 | offen | vier je Deckel |
+| Schrauben M3 aus Stahl mit flachem Kopf | 5 | offen | Kopf höchstens 5,5 mm breit |
+| weiches Filament **TPU** | kleine Rolle | offen | für die Deckel |
 | Modul **MCP23017** | 2 | 5 € je Stück | 3,3 V, Adresse einstellbar |
 | Display 1,54 Zoll, 240 × 240, ST7789, SPI | 1 | 3 bis 9 $ | Modulmaß etwa 44 × 32 mm |
 | LED-Streifen oder Module **SK6812 RGBW** | 12 LEDs | offen | mit eigenem Weißkanal, für Licht und Signal |
 | **Hebelsockel 32-polig**, für Reihenabstand 7,62 bis 15,24 mm | 1 | 8 bis 10 € | „universal“, nimmt auch 0,64-mm-Stiftleisten auf |
 | **SOT-23-Klappsockel** auf DIP | 1 | 11 € + 5 € Versand | zum Vergleich mit dem eigenen Kopf, kein Lötadapter |
 | Stiftleisten 2,54 mm, 16-polig | 2 | Restekiste | |
-| Platine für den [kleinen SMD-Kopf](koepfe/smd/README.md) | 1 | offen | zuerst nur die [Schablonen drucken](koepfe/smd/README.md) und Bauteile einlegen. Danach vergoldet (ENIG) bestellen |
+| Platine für den [SMD-Kopf](koepfe/smd/README.md) | 1 | offen | zuerst nur die Deckel drucken und Bauteile einlegen. Danach vergoldet (ENIG) bestellen |
 | Testteile 0603, 0805, 1206, SOD-123, MiniMELF, MELF, SOT-23, SOT-223, SOIC-8 und SOIC-16 | je 5 | offen | zuerst in der Restekiste schauen |
 
 Zusammen etwa **52 bis 66 €** ohne die Zeilen mit „offen“ und ohne den übrigen Versand. Die Preise stammen aus Suchergebnissen und sind auf den Shopseiten **nicht nachgeprüft**.
@@ -40,7 +41,7 @@ Im SMD-Kopf liegen die Bauteile fast so hoch wie ein IC im Hebelsockel. Dafür k
 |---|---|---|---|---|
 | 23 % | 9 % | 3 % | 0 % | 0 % |
 
-Auch Federstifte an festen Plätzen waren bei 0603 und SOT-23 zu ungenau. Stattdessen drückt eine [Schablone](koepfe/smd/README.md) die Beinchen direkt auf die Platine.
+Auch Federstifte an festen Plätzen waren bei 0603 und SOT-23 zu ungenau. Stattdessen drückt ein [Deckel](koepfe/smd/README.md) die Beinchen direkt auf die Platine.
 
 ## Bestanden, wenn
 

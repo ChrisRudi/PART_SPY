@@ -40,7 +40,7 @@ Der Vergleich mit dem Gutmuster zeigt Abweichungen. Er beweist nicht, dass ein B
 Das Bauteil liegt auf einem steckbaren Kopf mit 32 Kontakten. Das Grundgerät bleibt gleich:
 
 1. **Hebelsockel** für bedrahtete Teile und ICs, nimmt auch fertige Adapter von Programmiergeräten auf
-2. **[SMD-Kopf klein und groß](koepfe/smd/README.md)** mit Schablonen, die das Bauteil auf die Platine drücken: von 0603 über SOT, MELF und Dioden bis zu breiten SOIC mit 28 Beinen. Zuerst als [Vorversuch](VERSUCH.md)
+2. **[SMD-Kopf](koepfe/smd/README.md)** mit einer Platine und zwei tauschbaren Deckeln, die das Bauteil andrücken: von 0603 über SOT, MELF und Dioden bis zu breiten SOIC mit 28 Beinen. Zuerst als [Vorversuch](VERSUCH.md)
 3. **ESP-Kopf** für Boards mit breiten Stiftreihen
 4. **Eigene Köpfe** für weitere Gehäuse, die im Wareneingang häufig sind
 

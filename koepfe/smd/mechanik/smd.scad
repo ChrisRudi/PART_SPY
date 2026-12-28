@@ -1,64 +1,70 @@
-// SMD-Kopf mit zwei Schablonen. Idee: Die untere legt das Bauteil richtig hin, die obere drückt die Beinchen
-// auf die Platine und lässt das Gehäuse durchschauen. Maße in mm.
-// openscad -D 'kopf="klein"' -D 'teil="druck_oben"' -o oben.stl smd.scad
-// Druckteile, liegen richtig für den Drucker: druck_unten, druck_oben, druck_schrift (zweite Farbe, optional), druck_ringe
+// SMD-Kopf: eine Platine, zwei gelbe Deckel. Maße in mm.
+// Der Deckel zentriert das Bauteil mit schrägen Kanten, drückt die Füße auf die Platine und lässt das Gehäuse durchschauen.
+// openscad -D 'kopf="klein"' -D 'teil="druck_deckel"' -o deckel.stl smd.scad
+// Druckteile, liegen richtig für den Drucker: druck_deckel, druck_schrift (zweite Farbe, optional), druck_ringe
 kopf = "klein";        // klein oder gross
 hoch = false;          // Deckel für Kondensatoren, die höher sind als Widerstände
 include <masse.scad>
 teil = "alles";
-umgelegt = false;      // Ansicht: Hebel des Sockels flach nach außen
 offen = 0;             // Ansicht: Deckel so weit abgehoben
+umgelegt = false;      // Ansicht: Hebel des Sockels flach nach außen
 $fn = 40;
 leiterplatte = 1.6;
-unten_dicke = .4;      // zwei Schichten, dünner als das flachste Bauteil
-oben_dicke = 2.8;
-luft = .1;             // Spiel je Seite in der unteren Schablone, beim ersten Druck anpassen
-vorspannung = .15;     // so weit drückt sich die elastische Lippe zusammen
+dicke = 3;             // Deckel
+luft = .1;             // Spiel je Seite um das Bauteil, beim ersten Druck anpassen
+vorspannung = .15;     // so weit drückt sich der weiche Deckel zusammen
+schraege = .25;        // Einführschräge an flachen Bauteilen
 
-function chip(q) = q[6];
+function auf(q) = q[6];
 function hoehe(q) = hoch ? q[5] : q[4];
-// voll: Deckel. plan: Platine und untere Schablone, mit Platz für den Hebel. Den Deckel legt man erst bei umgelegtem Hebel auf
+// Rechnet immer mit den Beinchen in y-Richtung, dreht bei Bedarf
+function b(q) = q[8] ? q[3].x : q[3].y;              // Breite quer zu den Beinchen
+function l(q) = q[8] ? q[3].y : q[3].x;              // Länge über die Beinchen
+module platz(q) translate([q[1].x,q[1].y,0]) rotate(q[8] ? 0 : 90) children();
+module quader(x, y, z0, z1) translate([-x/2,-y/2,z0]) cube([x,y,z1-z0]);
+module trichter(x0, y0, z0, x1, y1, z1) hull() { quader(x0,y0,z0,z0+.01); quader(x1,y1,z1-.01,z1); }
+
+// voll: Deckel. plan: Platine mit Platz für den Hebel. Den Deckel legt man erst bei umgelegtem Hebel auf
 module voll() offset(1.5) square([platte.x-3, platte.y-3], center=true);
 module plan() difference() {
     voll();
-    translate([-40,hebel[1]]) square([40+hebel[0],hebel[2]-hebel[1]]);   // hier schwenkt der Hebel des Sockels
+    translate([-40,hebel[1]]) square([40+hebel[0],hebel[2]-hebel[1]]);
 }
-module schrauben(d) for (s=schrauben) translate(s) circle(d=d);
-module leisten(b) for (y=[-7.62,7.62]) translate([0,y]) square([41, b], center=true);
+module loch(d) for (s=concat(schrauben,[drehschutz])) translate(s) circle(d=d);
 
-// Verdrehschutz: Zapfen links an der unteren Schablone, Kerbe nur links im Deckel. Verkehrt herum schließt der Deckel nicht
-zapfen = [-25, 0];
-module kerbe() translate([0,0,-1]) linear_extrude(9) hull() for (x=[0,-6]) translate(zapfen+[x,0]) circle(d=4.6);
-module unten() { translate([zapfen.x,zapfen.y,leiterplatte]) cylinder(d=4, h=unten_dicke+oben_dicke); schablone(); }
-module schablone() translate([0,0,leiterplatte]) linear_extrude(unten_dicke) difference() {
-    plan(); schrauben(3.2); leisten(2.4);
-    for (q=plaetze) translate(q[1]) square([q[3].x+2*luft, q[3].y+2*luft], center=true);
+// Bauteile mit Beinchen: flache Mulde über den Füßen, dahinter Freiraum für die Knie der Beinchen,
+// darüber führt das Fenster das Gehäuse
+module tasche_beine(q) {
+    k = q[8] ? q[2] : [q[2].y,q[2].x]; f = [k.x+2*luft, k.y+2*luft]; frei = l(q)-2*q[9]; h = q[4];
+    quader(b(q)+.6, l(q)+.6, -1, max(.02,q[10]-vorspannung));
+    quader(b(q)+.6, frei, -1, .6*h);
+    translate([0,q[7],0]) {
+        intersection() { trichter(f.x+.4, f.y+.8, .6*h-.01, f.x, f.y, .75*h); quader(99, frei+2*abs(q[7]), -1, 9); }
+        quader(f.x, f.y, 0, 9);
+        trichter(f.x, f.y, max(.8*h,.9), f.x+2.4, f.y+2.4, max(.8*h,.9)+2.4);
+    }
 }
-// Fenster: so groß wie das Gehäuse, nach oben 45° offen für Kamera und Streiflicht. Über gedrückten Enden bleiben 0,6 stehen
-module fenster(q) translate([q[1].x,q[1].y+q[7],0]) {
-    b = [q[2].x+(chip(q)?-.1:.3), q[2].y+(chip(q)?.4:.3)];
-    translate([0,0,-1]) linear_extrude(9) square(b, center=true);
-    translate([0,0,min(2.4,chip(q) ? hoehe(q)-unten_dicke-vorspannung+.6 : max(.6,q[4]-.6))]) hull() { linear_extrude(.01) square(b, center=true); translate([0,0,3]) linear_extrude(.01) square([b.x+(chip(q)?3:4), b.y+(chip(q)?3:4)], center=true); }
+// Bauteile, auf deren Enden der Deckel drückt: Tasche in Bauteilgröße, Fenster nur über der Mitte
+module tasche_enden(q) {
+    k = [q[2].y,q[2].x]; h = hoehe(q)-vorspannung;
+    quader(b(q)+2*luft, l(q)+2*luft, -1, h);
+    trichter(b(q)+2*luft+2*schraege, l(q)+2*luft+2*schraege, -.01, b(q)+2*luft, l(q)+2*luft, min(schraege,h*.7));
+    quader(k.x+2*luft, k.y-.1, 0, 9);
+    trichter(k.x+2*luft, k.y-.1, min(h+.6,2.7), k.x+2*luft+2.4, k.y+2.3, min(h+.6,2.7)+2.4);
 }
 // Vier Magnete 6 x 2 mm ziehen an Schraubenköpfen aus Stahl, die Köpfe führen den Deckel zugleich.
-// Die Oberseite ist eben, damit man sie flach auf dem Druckbett druckt. Die Ringe für die Magnete werden aufgeklebt.
-module klappen() translate([0,0,leiterplatte+unten_dicke+offen]) children();
+// Verdrehschutz: fünfter Schraubenkopf oben in der Mitte, nur dort hat der Deckel eine Kerbe.
+module klappen() translate([0,0,leiterplatte+offen]) children();
 module deckel() difference() {
-    union() {
-        linear_extrude(oben_dicke) voll();
-        // Lippen greifen durch die untere Schablone bis auf die Beinchen
-        for (q=plaetze) if (!chip(q)) translate([q[1].x,q[1].y,-unten_dicke+.2-vorspannung]) linear_extrude(1) square([q[3].x-.2, q[3].y-.2], center=true);
-    }
-    for (q=plaetze) fenster(q);
-    // Chips, MELF und Dioden mit Kontakten unter dem Gehäuse: Tasche mit Druck auf die Enden
-    for (q=plaetze) if (chip(q)) translate([q[1].x,q[1].y,-1]) linear_extrude(1+hoehe(q)-unten_dicke-vorspannung) square([q[3].x+.4, q[3].y+.4], center=true);
-    translate([0,0,-1]) linear_extrude(2.6) leisten(2.8);   // Platz für die Lötstellen
-    for (s=schrauben) translate(s) { translate([0,0,-1]) cylinder(d=5.8, h=3.2); translate([0,0,2.7]) cylinder(d=6.1, h=9); }
-    kerbe();
+    linear_extrude(dicke) voll();
+    for (q=plaetze) platz(q) if (auf(q)) tasche_enden(q); else tasche_beine(q);
+    for (y=[-7.62,7.62]) translate([-20.5,y-1.4,-1]) cube([41,2.8,2.6]);   // Platz für die Lötstellen
+    for (s=schrauben) translate(s) { translate([0,0,-1]) cylinder(d=5.7, h=3.1); translate([0,0,2.5]) cylinder(d=6.1, h=9); }
+    translate([0,0,-1]) linear_extrude(9) hull() for (y=[0,6]) translate(drehschutz+[0,y]) circle(d=6.1);
     schriftzug();
 }
-module ring() difference() { cylinder(d=9, h=2); translate([0,0,-1]) cylinder(d=6.1, h=9); }
-module oben() klappen() { deckel(); for (s=schrauben) translate([s[0],s[1],oben_dicke]) ring(); }
+module ring() difference() { cylinder(d=9, h=1.5); translate([0,0,-1]) cylinder(d=6.1, h=9); }
+module oben() klappen() { deckel(); for (s=schrauben) translate([s[0],s[1],dicke]) ring(); }
 
 // Beschriftung aus Strichen (Feld 1 x 2), ohne Schriftart. Zum Drucken in zweiter Farbe
 zeichen = [["0",[[0,0],[1,0],[1,2],[0,2],[0,0]]], ["1",[[.2,1.6],[.6,2],[.6,0]]], ["2",[[0,2],[1,2],[1,1],[0,1],[0,0],[1,0]]], ["3",[[0,2],[1,2],[1,1],[.2,1],[1,1],[1,0],[0,0]]],
@@ -67,34 +73,33 @@ zeichen = [["0",[[0,0],[1,0],[1,2],[0,2],[0,0]]], ["1",[[.2,1.6],[.6,2],[.6,0]]]
     ["I",[[.5,0],[.5,2]]], ["C",[[1,2],[0,2],[0,0],[1,0]]], ["M",[[0,0],[0,2],[.5,1],[1,2],[1,0]]], ["E",[[1,2],[0,2],[0,1],[.7,1],[0,1],[0,0],[1,0]]], ["L",[[0,2],[0,0],[1,0]]], ["F",[[1,2],[0,2],[0,1],[.7,1],[0,1],[0,0]]],
     ["P",[[0,0],[0,2],[1,2],[1,1],[0,1]]], ["A",[[0,0],[0,2],[1,2],[1,0],[1,1],[0,1]]], ["K",[[0,0],[0,2],[0,1],[1,2],[0,1],[1,0]]], ["W",[[0,2],[0,0],[.5,1],[1,0],[1,2]]], ["B",[[0,0],[0,2],[.8,2],[.8,1],[0,1],[1,1],[1,0],[0,0]]], ["9",[[1,1],[0,1],[0,2],[1,2],[1,0],[0,0]]], ["4",[[0,2],[0,1],[1,1],[1,2],[1,0]]], ["N",[[0,0],[0,2],[1,0],[1,2]]], ["i",[[.5,0],[.5,1.2]]], ["n",[[.1,0],[.1,1.2],[.9,1.2],[.9,0]]]];
 module wort(w, g=.95) for (i=[0:len(w)-1]) for (z=zeichen) if (z[0]==w[i]) translate([(i-len(w)/2)*g*1.55+.25*g,0]) for (k=[0:len(z[1])-2]) hull() for (q=[z[1][k],z[1][k+1]]) translate(q*g) circle(d=.45,$fn=12);
-function name(q) = q[0]=="MiniMELF" ? "MINI" : q[0];
-function ort(q) = kopf=="gross" ? (q[0]=="SOIC-W" || q[0]=="DPAK" ? [0,-7.6] : [0,q[1].y>0 ? -6 : -6.4]) : q[0]=="SOIC" ? [0,-5.6-1.4] : q[0]=="SOT-23" ? [-8.2,-1] : q[0]=="SOT-223" ? [-10,-4.6] : [0,-5];
-module schriftzug() translate([0,0,oben_dicke-.4]) linear_extrude(.5) for (q=plaetze) translate(q[1]+ort(q)) wort(name(q), .88);
-module schrift() klappen() intersection() { schriftzug(); linear_extrude(oben_dicke) voll(); }
+function ort(q) = [0, q[1].y>5 ? -6 : q[1].y<-5 ? -6.4 : -7.6];
+module schriftzug() translate([0,0,dicke-.4]) linear_extrude(.5) for (q=plaetze) translate(q[1]+ort(q)) wort(q[0], .88);
+module schrift() klappen() intersection() { schriftzug(); linear_extrude(dicke) voll(); }
 
 // nur zur Ansicht. Sockelmaße in der Ebene nach 3M 232-1285, Höhe angenommen
 module sockel() translate([-29.6,-11.45,-12.5]) cube([55.5,22.9,10]);
 module sockelhebel() translate([-25.4,-10.3,-5]) rotate([0,umgelegt?-90:0,0]) { translate([-1,-.8,0]) cube([2,1.6,12]); translate([-1.6,-2.3,11]) cube([3.2,4.6,5]); }
 module hebelraum() translate([-41.9,-12.6,-20]) cube([19.4,4.6,50]);   // ganzer Schwenkbereich, zum Prüfen
-module platine() linear_extrude(leiterplatte) difference() { plan(); schrauben(3.2); }
+module platine() linear_extrude(leiterplatte) difference() { plan(); loch(3.2); }
 module gold() translate([0,0,leiterplatte]) { for (f=flaechen) translate([f[0]-f[2]/2,f[1]-f[3]/2,0]) cube([f[2],f[3],.05]); for (p=leiste) translate(p) cylinder(d1=1.7,d2=.8,h=1.1,$fn=20); }
-module bolzen() { for (s=schrauben) translate([s[0],s[1],-3]) { cylinder(d=2.9,h=6); translate([0,0,3+leiterplatte+unten_dicke]) cylinder(d=5.5,h=1.8); }
-    klappen() for (s=schrauben) translate([s[0],s[1],2.85]) cylinder(d=6,h=2); }
-module muttern() for (s=schrauben) translate([s[0],s[1],-2.4]) difference() { cylinder(d=6.3,h=2.4,$fn=6); translate([0,0,-1]) cylinder(d=2.9,h=9); }
+module bolzen() { for (s=concat(schrauben,[drehschutz])) translate([s[0],s[1],-3]) { cylinder(d=2.9,h=6); translate([0,0,3+leiterplatte]) cylinder(d=5.5,h=1.8); }
+    klappen() for (s=schrauben) translate([s[0],s[1],2.5]) cylinder(d=6,h=2); }
+module muttern() for (s=concat(schrauben,[drehschutz])) translate([s[0],s[1],-2.4]) difference() { cylinder(d=6.3,h=2.4,$fn=6); translate([0,0,-1]) cylinder(d=2.9,h=9); }
 module steckerpins() for (p=leiste) translate([p.x-.32,p.y-.32,-8]) cube([.64,.64,9]);
 module kunststoff() for (y=[-7.62,7.62]) translate([-20.32,y-1.27,-2.5]) cube([40.64,2.54,2.5]);
-m = plaetze[0];
-module muster() translate([m[1].x,m[1].y,leiterplatte+.15]) translate([-m[2].x/2,-m[2].y/2,0]) cube([m[2].x,m[2].y,m[4]-.15]);
-module musterpins() translate([m[1].x,m[1].y,leiterplatte]) { n = kopf=="klein" ? 8 : 14; for (i=[0:n-1],s=[-1,1]) translate([(i-(n-1)/2)*1.27-.21,s*(m[3].y+m[2].y)/4-(m[3].y-m[2].y)/4,.05]) cube([.42,(m[3].y-m[2].y)/2,.17]); }
 
-if (teil=="alles") { color("#1f4e9c") platine(); gold(); color("#ece6d8") unten(); color("#e8b10a") oben(); color("#1c1c1c") { schrift(); muttern(); kunststoff(); } bolzen(); steckerpins(); muster(); musterpins(); }
-if (teil=="unten") unten();
+// Bauteile als einfache Körper: gehaeuse mit den Knien der Beinchen darf der Deckel nicht berühren, fuesse muss er drücken
+module gehaeuse(q) { k = q[8] ? q[2] : [q[2].y,q[2].x]; translate([0,q[7],0]) quader(k.x,k.y,.1,q[4]); quader(b(q)-.2,l(q)-2*q[9]-.1,.1,.55*q[4]); }
+module fuesse(q) for (s=[-1,1]) translate([0,s*(l(q)-q[9]-.02)/2,0]) quader(b(q)-.2,q[9]-.02,0,q[10]);
+module chip(q) quader(b(q),l(q),0,hoehe(q));
+module muster() translate([0,0,leiterplatte]) platz(plaetze[0]) translate([0,plaetze[0][7],0]) quader(plaetze[0][2].x,plaetze[0][2].y,.1,plaetze[0][4]);
+module musterpins() translate([0,0,leiterplatte+.05]) platz(plaetze[0]) { q = plaetze[0]; n = round((q[2].x-1)/1.27)+1; for (i=[0:n-1],s=[-1,1]) translate([(i-(n-1)/2)*1.27-.21,s*(l(q)-1.4)/2-.7,0]) cube([.42,1.4,.17]); }
+
+if (teil=="alles") { color("#1f4e9c") platine(); gold(); color("#e8b10a") oben(); color("#1c1c1c") { schrift(); kunststoff(); } bolzen(); muttern(); steckerpins(); muster(); musterpins(); }
 if (teil=="oben") oben();
 if (teil=="schrift") schrift();
 if (teil=="platine") platine();
-if (teil=="sockel") sockel();
-if (teil=="sockelhebel") sockelhebel();
-if (teil=="hebelraum") hebelraum();
 if (teil=="gold") gold();
 if (teil=="bolzen") bolzen();
 if (teil=="muttern") muttern();
@@ -102,7 +107,13 @@ if (teil=="steckerpins") steckerpins();
 if (teil=="kunststoff") kunststoff();
 if (teil=="muster") muster();
 if (teil=="musterpins") musterpins();
-if (teil=="druck_unten") translate([0,0,-leiterplatte]) unten();
-if (teil=="druck_oben") translate([0,0,oben_dicke]) rotate([180,0,0]) deckel();
-if (teil=="druck_schrift") translate([0,0,oben_dicke]) rotate([180,0,0]) intersection() { schriftzug(); linear_extrude(oben_dicke) voll(); }
+if (teil=="sockel") sockel();
+if (teil=="sockelhebel") sockelhebel();
+if (teil=="hebelraum") hebelraum();
+if (teil=="pruef_frei") intersection() { deckel(); for (q=plaetze) if (!auf(q)) platz(q) gehaeuse(q); }   // muss leer sein
+if (teil=="pruef_druck") intersection() { deckel(); for (q=plaetze) platz(q) if (auf(q)) chip(q); else fuesse(q); }   // zwei Druckstellen je Bauteil
+if (teil=="pruef_dreh") intersection() { translate([0,0,leiterplatte]) rotate(180) deckel(); bolzen(); }   // darf nicht leer sein
+if (teil=="pruef_zu") intersection() { translate([0,0,leiterplatte+.01]) deckel(); bolzen(); }   // muss leer sein
+if (teil=="druck_deckel") translate([0,0,dicke]) rotate([180,0,0]) deckel();
+if (teil=="druck_schrift") translate([0,0,dicke]) rotate([180,0,0]) intersection() { schriftzug(); linear_extrude(dicke) voll(); }
 if (teil=="druck_ringe") for (i=[0:3]) translate([i*11,0,0]) ring();

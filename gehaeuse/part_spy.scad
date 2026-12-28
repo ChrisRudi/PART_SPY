@@ -73,8 +73,8 @@ module kopfplatte() translate([kopf.x,kopf.y,0]) difference() {
     translate([-35.2,-13,deck+1]) cube([70.4,26,10]); }
 module taste() translate([rechts,-42,deck-3]) cylinder(d=22,h=6.5);
 
-// Ablage: SMD-Köpfe stehen hinten am Gehäuse, die gelbe Seite nach vorn. Sechs Stahlschrauben M3 halten die Ablage
-// an der Rückwand, an ihren Köpfen haften zugleich die unteren zwei Magnete jedes SMD-Kopfs.
+// Ablage: SMD-Kopf und Deckel stehen hinten am Gehäuse, die gelbe Seite nach vorn. Sechs Stahlschrauben M3 halten die Ablage
+// an der Rückwand, an ihren Köpfen haften zugleich die unteren zwei Magnete jedes Deckels.
 faecher = [-62, 0, 62]; boden = 18.5;
 schraubort = [for (f=faecher, q=[[-23.5,4.5],[23.5,4.5]]) [f+q.x, boden+q.y]];
 module schraublocher(d) for (q=schraubort) translate([q.x,55,q.y]) rotate([-90,0,0]) cylinder(d=d,h=12,$fn=32);
