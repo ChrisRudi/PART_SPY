@@ -1,0 +1,63 @@
+"""Prüft die ganze Hauptplatine: KiCad-Regeln und jeden der 32 Kontakte in der Netzliste.
+
+Aufruf: python pruefen.py   (vorher verbinden.py, braucht KiCad 11)"""
+import collections
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+E = Path(__file__).resolve().parent / 'elektronik'
+K = shutil.which('kicad-cli') or str(Path(os.environ.get('LOCALAPPDATA', '')) / 'Programs/KiCad/11.0/bin/kicad-cli.exe')
+T = tempfile.mkdtemp()
+for was in (['erc', '--severity-all', '--format', 'json', '-o', T + '/erc.json'], ['export', 'netlist', '--format', 'kicadsexpr', '-o', T + '/probe.net']):
+    subprocess.run([K, 'sch', *was, str(E / 'probe.kicad_sch')], check=True, capture_output=True, timeout=60)
+d=json.load(open(T+'/erc.json',encoding='utf-8'));c=collections.Counter((v['severity'],v['type']) for s in d['sheets'] for v in s['violations']);print('ERC',dict(c))
+for s in d['sheets']:
+    for v in s['violations']:
+        if v['severity']=='error' or v['type']=='isolated_pin_label': print('  ',v['severity'],[i['description'][:60] for i in v['items']])
+t=open(T+'/probe.net',encoding='utf-8').read();net={};mem=collections.defaultdict(set)
+for blk in re.split(r'\n\s*\(net\s',t.split('(nets',1)[1])[1:]:
+    n=re.search(r'\(name "([^"]*)"',blk)[1]
+    for r,p in re.findall(r'\(node\s*\(ref "([^"]+)"\)\s*\(pin "([^"]+)"',blk): net[r,p]=n;mem[n].add((r,p))
+val=dict(re.findall(r'\(comp\s*\(ref "([^"]+)"\)\s*\(value "([^"]+)"',t))
+N=lambda r,p:net.get((r,str(p)))
+PLUS={3,4,5,7,9,10,17,18,19,21,22,24,25,26,28,30};MINUS={2,3,6,7,8,9,10,16,20,21,22,23,26,27,28,29}
+f=[];pl={};mi={};mx=collections.defaultdict(set)
+qbit={15:0,1:1,2:2,3:3,4:4,5:5,6:6,7:7};G={}
+for i,u in enumerate(('U5','U6','U7','U8')):
+    for p,b in qbit.items(): G[N(u,p)]=i*8+b
+    if [N(u,x) for x in (10,16,8,13,11,12)]!=['+5V','+5V','GND','SR_OE','SCK_5V','LATCH_5V']: f.append((u,'Grundbeschaltung'))
+    if N(u,14)!=('MOSI_5V' if i==0 else N(('U5','U6','U7')[i-1],9)): f.append((u,'Kette'))
+pull={}
+for r,v in val.items():
+    if v=='10k' and r.startswith('RN'):
+        for k in range(1,5):
+            for a,b in ((k,9-k),(9-k,k)):
+                if N(r,b) in('+5V','GND') and N(r,a): pull[N(r,a)]=N(r,b)
+for k in range(1,33):
+    n=N('J8',k); m=mem[n]
+    if len([1 for r,p in m if val[r]=='BAT54S' and p=='3' and N(r,1)=='GND' and N(r,2)=='+5V'])!=1: f.append((k,'Schutz'))
+    for r,p in m:
+        if val[r]=='74HC4067PW':
+            ch=9-int(p) if int(p)<10 else 31-int(p); mx[k].add((N(r,1),N(r,15)[-1],ch))
+        if val[r]=='AO3400A':
+            g=N(r,1)
+            if (p,N(r,2),pull.get(g))!=('3','GND','GND'): f.append((k,r,'Minus'))
+            mi[k]=G[g]
+        if val[r]=='AO3401A':
+            g=N(r,1);o=[q for q,x in mem[N(r,2)] if q!=r]
+            if p!='3' or len(o)!=1 or N(o[0],1)!=g or N(o[0],2)!=N(r,2) or N(o[0],3)!='DUT_V' or pull.get(g)!='+5V': f.append((k,r,'Plus'))
+            pl[k]=G[g]
+    if mx[k]!={(f'MESS_{B}','1' if k<17 else '2',(k-1)%16) for B in 'ABCD'}: f.append((k,'Messweg',mx[k]))
+if set(pl)!=PLUS or set(mi)!=MINUS: f.append('Kontaktliste')
+if len(set(pl.values())|set(mi.values()))!=32: f.append('Bits doppelt')
+en=[N(f'U{9+i}',15) for i in range(8)]
+if any(pull.get(e)!='+5V' for e in en) or any(pull.get(f'{B}_S{i}')!='GND' for B in 'ABCD' for i in range(4)): f.append('Messschalter Start')
+print(len(val),'Bauteile,',f'Fehler: {f}' if f else 'alle 32 Kontakte richtig')
+shutil.rmtree(T)
+sys.exit(bool(f) or any(k[0]=='error' for k in c))

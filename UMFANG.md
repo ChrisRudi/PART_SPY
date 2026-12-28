@@ -10,7 +10,7 @@ Stand: 28.12.2026. Entwurf, [Schaltplan](probe/README.md) begonnen.
 |---|---|
 | Umfang | alles vom Widerstand bis zum ESP-Modul |
 | Größe | **eine** Platine, höchstens Europaformat (160 × 100 mm). Die Platine des SMD-Kopfs (54 × 44 mm) wird rechts zwischen Display und Starttaste mitgefertigt und herausgebrochen |
-| Kosten | etwa 68 € je Gerät mit Gehäuse, ab 25 Stück |
+| Kosten | etwa 70 € je Gerät mit Gehäuse, ab 25 Stück |
 | Aufbau | Platine kommt fertig bestückt, nur noch ins Gehäuse einbauen |
 | Strom | über USB-C mit 5 V, Buchse hinten. Kein USB-PD, kein Akku, kein eigenes Netzteil |
 | Anschluss | ein Prüfplatz für alles: Wechselköpfe mit 32 Kontakten, dazu Buchsen für Prüfspitzen |
@@ -133,7 +133,7 @@ Die KI liefert nur Typ und Lage. Gezeichnet wird im Browser, damit es flüssig b
 
 | Risiko | Wie wir es klären |
 |---|---|
-| 68 € werden überschritten | gerechnet: 68 € bei 25 Stück, bewusst so festgelegt, siehe [KOSTEN.md](KOSTEN.md). Keine Reserve |
+| 68 € werden überschritten | ja: 70 € bei 25 Stück, seit jeder Plus-Kontakt zwei Transistoren hat, siehe [KOSTEN.md](KOSTEN.md). Keine Reserve |
 | SMD-Kopf kontaktiert nicht sicher | [Vorversuch](VERSUCH.md) mit 100-mal Einlegen |
 | Die Gerätekamera liest IC-Aufdrucke nicht | Versuch mit fertigem Kameramodul, bevor es auf die Platine kommt |
 | 32 frei schaltbare Pins vertragen sich schlecht mit genauer Messung | eigener Messweg für kleine Widerstände, Versuchsaufbau |

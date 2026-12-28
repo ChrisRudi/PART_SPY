@@ -3029,7 +3029,7 @@
 				)
 			)
 			(symbol "PWR_FLAG_0_0"
-				(pin power_out line
+				(pin passive line
 					(at 0 0 90)
 					(length 0)
 					(name ""
@@ -5282,6 +5282,12 @@
 					(unit 1)
 				)
 			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/a9a92dfa-9b81-5f13-b00c-b081773aa0ee"
+					(reference "#PWR3032")
+					(unit 1)
+				)
+			)
 		)
 	)
 	(symbol
@@ -5356,6 +5362,12 @@
 			(project "anschluss"
 				(path "/0d705d1f-a3eb-4def-8720-aa512826412b"
 					(reference "#PWR046")
+					(unit 1)
+				)
+			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/a9a92dfa-9b81-5f13-b00c-b081773aa0ee"
+					(reference "#PWR3046")
 					(unit 1)
 				)
 			)
@@ -5435,6 +5447,12 @@
 			(project "anschluss"
 				(path "/0d705d1f-a3eb-4def-8720-aa512826412b"
 					(reference "#PWR005")
+					(unit 1)
+				)
+			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/a9a92dfa-9b81-5f13-b00c-b081773aa0ee"
+					(reference "#PWR3005")
 					(unit 1)
 				)
 			)
@@ -5537,6 +5555,12 @@
 					(unit 1)
 				)
 			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/a9a92dfa-9b81-5f13-b00c-b081773aa0ee"
+					(reference "J5")
+					(unit 1)
+				)
+			)
 		)
 	)
 	(symbol
@@ -5611,6 +5635,12 @@
 			(project "anschluss"
 				(path "/0d705d1f-a3eb-4def-8720-aa512826412b"
 					(reference "#PWR042")
+					(unit 1)
+				)
+			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/a9a92dfa-9b81-5f13-b00c-b081773aa0ee"
+					(reference "#PWR3042")
 					(unit 1)
 				)
 			)
@@ -5720,6 +5750,12 @@
 					(unit 1)
 				)
 			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/a9a92dfa-9b81-5f13-b00c-b081773aa0ee"
+					(reference "J3")
+					(unit 1)
+				)
+			)
 		)
 	)
 	(symbol
@@ -5795,6 +5831,12 @@
 			(project "anschluss"
 				(path "/0d705d1f-a3eb-4def-8720-aa512826412b"
 					(reference "#PWR003")
+					(unit 1)
+				)
+			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/a9a92dfa-9b81-5f13-b00c-b081773aa0ee"
+					(reference "#PWR3003")
 					(unit 1)
 				)
 			)
@@ -5875,6 +5917,12 @@
 					(unit 1)
 				)
 			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/a9a92dfa-9b81-5f13-b00c-b081773aa0ee"
+					(reference "#FLG3001")
+					(unit 1)
+				)
+			)
 		)
 	)
 	(symbol
@@ -5952,6 +6000,12 @@
 					(unit 1)
 				)
 			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/a9a92dfa-9b81-5f13-b00c-b081773aa0ee"
+					(reference "#PWR3037")
+					(unit 1)
+				)
+			)
 		)
 	)
 	(symbol
@@ -6026,6 +6080,12 @@
 			(project "anschluss"
 				(path "/0d705d1f-a3eb-4def-8720-aa512826412b"
 					(reference "#PWR044")
+					(unit 1)
+				)
+			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/a9a92dfa-9b81-5f13-b00c-b081773aa0ee"
+					(reference "#PWR3044")
 					(unit 1)
 				)
 			)
@@ -6108,6 +6168,12 @@
 					(unit 1)
 				)
 			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/a9a92dfa-9b81-5f13-b00c-b081773aa0ee"
+					(reference "#PWR3016")
+					(unit 1)
+				)
+			)
 		)
 	)
 	(symbol
@@ -6182,6 +6248,12 @@
 			(project "anschluss"
 				(path "/0d705d1f-a3eb-4def-8720-aa512826412b"
 					(reference "#PWR033")
+					(unit 1)
+				)
+			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/a9a92dfa-9b81-5f13-b00c-b081773aa0ee"
+					(reference "#PWR3033")
 					(unit 1)
 				)
 			)
@@ -6264,6 +6336,12 @@
 					(unit 1)
 				)
 			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/a9a92dfa-9b81-5f13-b00c-b081773aa0ee"
+					(reference "#PWR3015")
+					(unit 1)
+				)
+			)
 		)
 	)
 	(symbol
@@ -6338,6 +6416,12 @@
 			(project "anschluss"
 				(path "/0d705d1f-a3eb-4def-8720-aa512826412b"
 					(reference "#PWR021")
+					(unit 1)
+				)
+			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/a9a92dfa-9b81-5f13-b00c-b081773aa0ee"
+					(reference "#PWR3021")
 					(unit 1)
 				)
 			)
@@ -6419,6 +6503,12 @@
 					(unit 1)
 				)
 			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/a9a92dfa-9b81-5f13-b00c-b081773aa0ee"
+					(reference "#PWR3030")
+					(unit 1)
+				)
+			)
 		)
 	)
 	(symbol
@@ -6493,6 +6583,12 @@
 			(project "anschluss"
 				(path "/0d705d1f-a3eb-4def-8720-aa512826412b"
 					(reference "#PWR017")
+					(unit 1)
+				)
+			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/a9a92dfa-9b81-5f13-b00c-b081773aa0ee"
+					(reference "#PWR3017")
 					(unit 1)
 				)
 			)
@@ -6573,6 +6669,12 @@
 					(unit 1)
 				)
 			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/a9a92dfa-9b81-5f13-b00c-b081773aa0ee"
+					(reference "#PWR3048")
+					(unit 1)
+				)
+			)
 		)
 	)
 	(symbol
@@ -6649,6 +6751,12 @@
 			(project "anschluss"
 				(path "/0d705d1f-a3eb-4def-8720-aa512826412b"
 					(reference "#PWR007")
+					(unit 1)
+				)
+			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/a9a92dfa-9b81-5f13-b00c-b081773aa0ee"
+					(reference "#PWR3007")
 					(unit 1)
 				)
 			)
@@ -6747,6 +6855,12 @@
 		(instances
 			(project "anschluss"
 				(path "/0d705d1f-a3eb-4def-8720-aa512826412b"
+					(reference "J4")
+					(unit 1)
+				)
+			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/a9a92dfa-9b81-5f13-b00c-b081773aa0ee"
 					(reference "J4")
 					(unit 1)
 				)
@@ -6850,6 +6964,12 @@
 					(unit 1)
 				)
 			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/a9a92dfa-9b81-5f13-b00c-b081773aa0ee"
+					(reference "J7")
+					(unit 1)
+				)
+			)
 		)
 	)
 	(symbol
@@ -6924,6 +7044,12 @@
 			(project "anschluss"
 				(path "/0d705d1f-a3eb-4def-8720-aa512826412b"
 					(reference "#PWR020")
+					(unit 1)
+				)
+			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/a9a92dfa-9b81-5f13-b00c-b081773aa0ee"
+					(reference "#PWR3020")
 					(unit 1)
 				)
 			)
@@ -7016,6 +7142,12 @@
 					(unit 1)
 				)
 			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/a9a92dfa-9b81-5f13-b00c-b081773aa0ee"
+					(reference "R12")
+					(unit 1)
+				)
+			)
 		)
 	)
 	(symbol
@@ -7090,6 +7222,12 @@
 			(project "anschluss"
 				(path "/0d705d1f-a3eb-4def-8720-aa512826412b"
 					(reference "#PWR024")
+					(unit 1)
+				)
+			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/a9a92dfa-9b81-5f13-b00c-b081773aa0ee"
+					(reference "#PWR3024")
 					(unit 1)
 				)
 			)
@@ -7183,6 +7321,12 @@
 					(unit 1)
 				)
 			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/a9a92dfa-9b81-5f13-b00c-b081773aa0ee"
+					(reference "SW1")
+					(unit 1)
+				)
+			)
 		)
 	)
 	(symbol
@@ -7272,6 +7416,12 @@
 					(unit 1)
 				)
 			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/a9a92dfa-9b81-5f13-b00c-b081773aa0ee"
+					(reference "R6")
+					(unit 1)
+				)
+			)
 		)
 	)
 	(symbol
@@ -7347,6 +7497,12 @@
 			(project "anschluss"
 				(path "/0d705d1f-a3eb-4def-8720-aa512826412b"
 					(reference "#PWR011")
+					(unit 1)
+				)
+			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/a9a92dfa-9b81-5f13-b00c-b081773aa0ee"
+					(reference "#PWR3011")
 					(unit 1)
 				)
 			)
@@ -7439,6 +7595,12 @@
 					(unit 1)
 				)
 			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/a9a92dfa-9b81-5f13-b00c-b081773aa0ee"
+					(reference "R10")
+					(unit 1)
+				)
+			)
 		)
 	)
 	(symbol
@@ -7513,6 +7675,12 @@
 			(project "anschluss"
 				(path "/0d705d1f-a3eb-4def-8720-aa512826412b"
 					(reference "#FLG002")
+					(unit 1)
+				)
+			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/a9a92dfa-9b81-5f13-b00c-b081773aa0ee"
+					(reference "#FLG3002")
 					(unit 1)
 				)
 			)
@@ -7615,6 +7783,12 @@
 					(unit 1)
 				)
 			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/a9a92dfa-9b81-5f13-b00c-b081773aa0ee"
+					(reference "J6")
+					(unit 1)
+				)
+			)
 		)
 	)
 	(symbol
@@ -7704,6 +7878,12 @@
 					(unit 1)
 				)
 			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/a9a92dfa-9b81-5f13-b00c-b081773aa0ee"
+					(reference "R8")
+					(unit 1)
+				)
+			)
 		)
 	)
 	(symbol
@@ -7781,6 +7961,12 @@
 					(unit 1)
 				)
 			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/a9a92dfa-9b81-5f13-b00c-b081773aa0ee"
+					(reference "#PWR3026")
+					(unit 1)
+				)
+			)
 		)
 	)
 	(symbol
@@ -7855,6 +8041,12 @@
 			(project "anschluss"
 				(path "/0d705d1f-a3eb-4def-8720-aa512826412b"
 					(reference "#PWR038")
+					(unit 1)
+				)
+			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/a9a92dfa-9b81-5f13-b00c-b081773aa0ee"
+					(reference "#PWR3038")
 					(unit 1)
 				)
 			)
@@ -7947,6 +8139,12 @@
 					(unit 1)
 				)
 			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/a9a92dfa-9b81-5f13-b00c-b081773aa0ee"
+					(reference "R7")
+					(unit 1)
+				)
+			)
 		)
 	)
 	(symbol
@@ -8024,6 +8222,12 @@
 					(unit 1)
 				)
 			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/a9a92dfa-9b81-5f13-b00c-b081773aa0ee"
+					(reference "#PWR3027")
+					(unit 1)
+				)
+			)
 		)
 	)
 	(symbol
@@ -8098,6 +8302,12 @@
 			(project "anschluss"
 				(path "/0d705d1f-a3eb-4def-8720-aa512826412b"
 					(reference "#PWR043")
+					(unit 1)
+				)
+			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/a9a92dfa-9b81-5f13-b00c-b081773aa0ee"
+					(reference "#PWR3043")
 					(unit 1)
 				)
 			)
@@ -8191,6 +8401,12 @@
 					(unit 1)
 				)
 			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/a9a92dfa-9b81-5f13-b00c-b081773aa0ee"
+					(reference "C8")
+					(unit 1)
+				)
+			)
 		)
 	)
 	(symbol
@@ -8265,6 +8481,12 @@
 			(project "anschluss"
 				(path "/0d705d1f-a3eb-4def-8720-aa512826412b"
 					(reference "#FLG003")
+					(unit 1)
+				)
+			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/a9a92dfa-9b81-5f13-b00c-b081773aa0ee"
+					(reference "#FLG3003")
 					(unit 1)
 				)
 			)
@@ -8445,6 +8667,12 @@
 					(unit 1)
 				)
 			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/a9a92dfa-9b81-5f13-b00c-b081773aa0ee"
+					(reference "J2")
+					(unit 1)
+				)
+			)
 		)
 	)
 	(symbol
@@ -8521,6 +8749,12 @@
 			(project "anschluss"
 				(path "/0d705d1f-a3eb-4def-8720-aa512826412b"
 					(reference "#PWR004")
+					(unit 1)
+				)
+			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/a9a92dfa-9b81-5f13-b00c-b081773aa0ee"
+					(reference "#PWR3004")
 					(unit 1)
 				)
 			)
@@ -8601,6 +8835,12 @@
 					(unit 1)
 				)
 			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/a9a92dfa-9b81-5f13-b00c-b081773aa0ee"
+					(reference "#PWR3034")
+					(unit 1)
+				)
+			)
 		)
 	)
 	(symbol
@@ -8675,6 +8915,12 @@
 			(project "anschluss"
 				(path "/0d705d1f-a3eb-4def-8720-aa512826412b"
 					(reference "#PWR023")
+					(unit 1)
+				)
+			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/a9a92dfa-9b81-5f13-b00c-b081773aa0ee"
+					(reference "#PWR3023")
 					(unit 1)
 				)
 			)
@@ -8767,6 +9013,12 @@
 					(unit 1)
 				)
 			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/a9a92dfa-9b81-5f13-b00c-b081773aa0ee"
+					(reference "R9")
+					(unit 1)
+				)
+			)
 		)
 	)
 	(symbol
@@ -8841,6 +9093,12 @@
 			(project "anschluss"
 				(path "/0d705d1f-a3eb-4def-8720-aa512826412b"
 					(reference "#PWR045")
+					(unit 1)
+				)
+			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/a9a92dfa-9b81-5f13-b00c-b081773aa0ee"
+					(reference "#PWR3045")
 					(unit 1)
 				)
 			)
@@ -8922,6 +9180,12 @@
 					(unit 1)
 				)
 			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/a9a92dfa-9b81-5f13-b00c-b081773aa0ee"
+					(reference "#PWR3012")
+					(unit 1)
+				)
+			)
 		)
 	)
 	(symbol
@@ -8996,6 +9260,12 @@
 			(project "anschluss"
 				(path "/0d705d1f-a3eb-4def-8720-aa512826412b"
 					(reference "#PWR041")
+					(unit 1)
+				)
+			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/a9a92dfa-9b81-5f13-b00c-b081773aa0ee"
+					(reference "#PWR3041")
 					(unit 1)
 				)
 			)
@@ -9076,6 +9346,12 @@
 					(unit 1)
 				)
 			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/a9a92dfa-9b81-5f13-b00c-b081773aa0ee"
+					(reference "#PWR3031")
+					(unit 1)
+				)
+			)
 		)
 	)
 	(symbol
@@ -9150,6 +9426,12 @@
 			(project "anschluss"
 				(path "/0d705d1f-a3eb-4def-8720-aa512826412b"
 					(reference "#PWR002")
+					(unit 1)
+				)
+			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/a9a92dfa-9b81-5f13-b00c-b081773aa0ee"
+					(reference "#PWR3002")
 					(unit 1)
 				)
 			)
@@ -9230,6 +9512,12 @@
 					(unit 1)
 				)
 			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/a9a92dfa-9b81-5f13-b00c-b081773aa0ee"
+					(reference "#PWR3022")
+					(unit 1)
+				)
+			)
 		)
 	)
 	(symbol
@@ -9304,6 +9592,12 @@
 			(project "anschluss"
 				(path "/0d705d1f-a3eb-4def-8720-aa512826412b"
 					(reference "#PWR047")
+					(unit 1)
+				)
+			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/a9a92dfa-9b81-5f13-b00c-b081773aa0ee"
+					(reference "#PWR3047")
 					(unit 1)
 				)
 			)
@@ -9384,6 +9678,12 @@
 					(unit 1)
 				)
 			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/a9a92dfa-9b81-5f13-b00c-b081773aa0ee"
+					(reference "#PWR3025")
+					(unit 1)
+				)
+			)
 		)
 	)
 	(symbol
@@ -9458,6 +9758,12 @@
 			(project "anschluss"
 				(path "/0d705d1f-a3eb-4def-8720-aa512826412b"
 					(reference "#PWR013")
+					(unit 1)
+				)
+			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/a9a92dfa-9b81-5f13-b00c-b081773aa0ee"
+					(reference "#PWR3013")
 					(unit 1)
 				)
 			)
@@ -9550,6 +9856,12 @@
 					(unit 1)
 				)
 			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/a9a92dfa-9b81-5f13-b00c-b081773aa0ee"
+					(reference "R11")
+					(unit 1)
+				)
+			)
 		)
 	)
 	(symbol
@@ -9625,6 +9937,12 @@
 			(project "anschluss"
 				(path "/0d705d1f-a3eb-4def-8720-aa512826412b"
 					(reference "#PWR010")
+					(unit 1)
+				)
+			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/a9a92dfa-9b81-5f13-b00c-b081773aa0ee"
+					(reference "#PWR3010")
 					(unit 1)
 				)
 			)
@@ -9718,6 +10036,12 @@
 					(unit 1)
 				)
 			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/a9a92dfa-9b81-5f13-b00c-b081773aa0ee"
+					(reference "C9")
+					(unit 1)
+				)
+			)
 		)
 	)
 	(symbol
@@ -9793,6 +10117,12 @@
 			(project "anschluss"
 				(path "/0d705d1f-a3eb-4def-8720-aa512826412b"
 					(reference "#PWR029")
+					(unit 1)
+				)
+			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/a9a92dfa-9b81-5f13-b00c-b081773aa0ee"
+					(reference "#PWR3029")
 					(unit 1)
 				)
 			)
@@ -9873,6 +10203,12 @@
 					(unit 1)
 				)
 			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/a9a92dfa-9b81-5f13-b00c-b081773aa0ee"
+					(reference "#PWR3040")
+					(unit 1)
+				)
+			)
 		)
 	)
 	(symbol
@@ -9949,6 +10285,12 @@
 			(project "anschluss"
 				(path "/0d705d1f-a3eb-4def-8720-aa512826412b"
 					(reference "#PWR008")
+					(unit 1)
+				)
+			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/a9a92dfa-9b81-5f13-b00c-b081773aa0ee"
+					(reference "#PWR3008")
 					(unit 1)
 				)
 			)
@@ -10096,6 +10438,12 @@
 					(unit 1)
 				)
 			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/a9a92dfa-9b81-5f13-b00c-b081773aa0ee"
+					(reference "U4")
+					(unit 1)
+				)
+			)
 		)
 	)
 	(symbol
@@ -10172,6 +10520,12 @@
 			(project "anschluss"
 				(path "/0d705d1f-a3eb-4def-8720-aa512826412b"
 					(reference "#PWR006")
+					(unit 1)
+				)
+			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/a9a92dfa-9b81-5f13-b00c-b081773aa0ee"
+					(reference "#PWR3006")
 					(unit 1)
 				)
 			)
@@ -10264,6 +10618,12 @@
 					(unit 1)
 				)
 			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/a9a92dfa-9b81-5f13-b00c-b081773aa0ee"
+					(reference "R13")
+					(unit 1)
+				)
+			)
 		)
 	)
 	(symbol
@@ -10343,6 +10703,12 @@
 					(unit 1)
 				)
 			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/a9a92dfa-9b81-5f13-b00c-b081773aa0ee"
+					(reference "#PWR3028")
+					(unit 1)
+				)
+			)
 		)
 	)
 	(symbol
@@ -10417,6 +10783,12 @@
 			(project "anschluss"
 				(path "/0d705d1f-a3eb-4def-8720-aa512826412b"
 					(reference "#PWR018")
+					(unit 1)
+				)
+			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/a9a92dfa-9b81-5f13-b00c-b081773aa0ee"
+					(reference "#PWR3018")
 					(unit 1)
 				)
 			)
@@ -10498,6 +10870,12 @@
 					(unit 1)
 				)
 			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/a9a92dfa-9b81-5f13-b00c-b081773aa0ee"
+					(reference "#PWR3014")
+					(unit 1)
+				)
+			)
 		)
 	)
 	(symbol
@@ -10575,6 +10953,12 @@
 					(unit 1)
 				)
 			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/a9a92dfa-9b81-5f13-b00c-b081773aa0ee"
+					(reference "#PWR3036")
+					(unit 1)
+				)
+			)
 		)
 	)
 	(symbol
@@ -10649,6 +11033,12 @@
 			(project "anschluss"
 				(path "/0d705d1f-a3eb-4def-8720-aa512826412b"
 					(reference "#PWR001")
+					(unit 1)
+				)
+			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/a9a92dfa-9b81-5f13-b00c-b081773aa0ee"
+					(reference "#PWR3001")
 					(unit 1)
 				)
 			)
@@ -10731,6 +11121,12 @@
 					(unit 1)
 				)
 			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/a9a92dfa-9b81-5f13-b00c-b081773aa0ee"
+					(reference "#PWR3009")
+					(unit 1)
+				)
+			)
 		)
 	)
 	(symbol
@@ -10805,6 +11201,12 @@
 			(project "anschluss"
 				(path "/0d705d1f-a3eb-4def-8720-aa512826412b"
 					(reference "#PWR039")
+					(unit 1)
+				)
+			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/a9a92dfa-9b81-5f13-b00c-b081773aa0ee"
+					(reference "#PWR3039")
 					(unit 1)
 				)
 			)
@@ -10885,6 +11287,12 @@
 					(unit 1)
 				)
 			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/a9a92dfa-9b81-5f13-b00c-b081773aa0ee"
+					(reference "#PWR3035")
+					(unit 1)
+				)
+			)
 		)
 	)
 	(symbol
@@ -10962,6 +11370,12 @@
 					(unit 1)
 				)
 			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/a9a92dfa-9b81-5f13-b00c-b081773aa0ee"
+					(reference "#PWR3019")
+					(unit 1)
+				)
+			)
 		)
 	)
 	(symbol
@@ -11036,6 +11450,12 @@
 			(project "anschluss"
 				(path "/0d705d1f-a3eb-4def-8720-aa512826412b"
 					(reference "#PWR049")
+					(unit 1)
+				)
+			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/a9a92dfa-9b81-5f13-b00c-b081773aa0ee"
+					(reference "#PWR3049")
 					(unit 1)
 				)
 			)

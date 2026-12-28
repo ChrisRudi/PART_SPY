@@ -58,4 +58,4 @@ Plus und Minus an verschiedene Kontakte zu legen kostet nichts und bringt mehr.
 - Eingänge für Referenzspannungen zählen nicht als Versorgung, sie laufen über den Messweg.
 - Die Kontakte sucht ein Tauschverfahren. Es findet gute, aber nicht sicher die besten.
 - Nicht geprüft: Spannung und Strom, die das Gerät je IC liefern kann.
-- Die Preise sind die grobe Rechnung aus [KOSTEN.md](KOSTEN.md).
+- Die Preise sind die grobe Rechnung mit einem Transistor je Kontakt. Der Schaltplan braucht für Plus zwei, bei 16 + 16 kommen rund 2 € dazu. Stand: [KOSTEN.md](KOSTEN.md).

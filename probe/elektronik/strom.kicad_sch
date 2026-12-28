@@ -2887,6 +2887,12 @@
 					(unit 1)
 				)
 			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/bdbfa3a9-a3b5-57eb-a8ad-55517c4f46a0"
+					(reference "#PWR1014")
+					(unit 1)
+				)
+			)
 		)
 	)
 	(symbol
@@ -2961,6 +2967,12 @@
 			(project "strom"
 				(path "/dbb5f420-262f-4f52-a0ce-077edfa24577"
 					(reference "#PWR001")
+					(unit 1)
+				)
+			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/bdbfa3a9-a3b5-57eb-a8ad-55517c4f46a0"
+					(reference "#PWR1001")
 					(unit 1)
 				)
 			)
@@ -3041,6 +3053,12 @@
 					(unit 1)
 				)
 			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/bdbfa3a9-a3b5-57eb-a8ad-55517c4f46a0"
+					(reference "#PWR1003")
+					(unit 1)
+				)
+			)
 		)
 	)
 	(symbol
@@ -3115,6 +3133,12 @@
 			(project "strom"
 				(path "/dbb5f420-262f-4f52-a0ce-077edfa24577"
 					(reference "#FLG001")
+					(unit 1)
+				)
+			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/bdbfa3a9-a3b5-57eb-a8ad-55517c4f46a0"
+					(reference "#FLG1001")
 					(unit 1)
 				)
 			)
@@ -3195,6 +3219,12 @@
 					(unit 1)
 				)
 			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/bdbfa3a9-a3b5-57eb-a8ad-55517c4f46a0"
+					(reference "#FLG1002")
+					(unit 1)
+				)
+			)
 		)
 	)
 	(symbol
@@ -3269,6 +3299,12 @@
 			(project "strom"
 				(path "/dbb5f420-262f-4f52-a0ce-077edfa24577"
 					(reference "#PWR010")
+					(unit 1)
+				)
+			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/bdbfa3a9-a3b5-57eb-a8ad-55517c4f46a0"
+					(reference "#PWR1010")
 					(unit 1)
 				)
 			)
@@ -3349,6 +3385,12 @@
 					(unit 1)
 				)
 			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/bdbfa3a9-a3b5-57eb-a8ad-55517c4f46a0"
+					(reference "#PWR1017")
+					(unit 1)
+				)
+			)
 		)
 	)
 	(symbol
@@ -3423,6 +3465,12 @@
 			(project "strom"
 				(path "/dbb5f420-262f-4f52-a0ce-077edfa24577"
 					(reference "#PWR005")
+					(unit 1)
+				)
+			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/bdbfa3a9-a3b5-57eb-a8ad-55517c4f46a0"
+					(reference "#PWR1005")
 					(unit 1)
 				)
 			)
@@ -3503,6 +3551,12 @@
 					(unit 1)
 				)
 			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/bdbfa3a9-a3b5-57eb-a8ad-55517c4f46a0"
+					(reference "#PWR1016")
+					(unit 1)
+				)
+			)
 		)
 	)
 	(symbol
@@ -3577,6 +3631,12 @@
 			(project "strom"
 				(path "/dbb5f420-262f-4f52-a0ce-077edfa24577"
 					(reference "#PWR007")
+					(unit 1)
+				)
+			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/bdbfa3a9-a3b5-57eb-a8ad-55517c4f46a0"
+					(reference "#PWR1007")
 					(unit 1)
 				)
 			)
@@ -3657,6 +3717,12 @@
 					(unit 1)
 				)
 			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/bdbfa3a9-a3b5-57eb-a8ad-55517c4f46a0"
+					(reference "#PWR1012")
+					(unit 1)
+				)
+			)
 		)
 	)
 	(symbol
@@ -3731,6 +3797,12 @@
 			(project "strom"
 				(path "/dbb5f420-262f-4f52-a0ce-077edfa24577"
 					(reference "#PWR019")
+					(unit 1)
+				)
+			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/bdbfa3a9-a3b5-57eb-a8ad-55517c4f46a0"
+					(reference "#PWR1019")
 					(unit 1)
 				)
 			)
@@ -3824,6 +3896,12 @@
 					(unit 1)
 				)
 			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/bdbfa3a9-a3b5-57eb-a8ad-55517c4f46a0"
+					(reference "C1")
+					(unit 1)
+				)
+			)
 		)
 	)
 	(symbol
@@ -3898,6 +3976,12 @@
 			(project "strom"
 				(path "/dbb5f420-262f-4f52-a0ce-077edfa24577"
 					(reference "#PWR020")
+					(unit 1)
+				)
+			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/bdbfa3a9-a3b5-57eb-a8ad-55517c4f46a0"
+					(reference "#PWR1020")
 					(unit 1)
 				)
 			)
@@ -3978,6 +4062,12 @@
 					(unit 1)
 				)
 			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/bdbfa3a9-a3b5-57eb-a8ad-55517c4f46a0"
+					(reference "#PWR1013")
+					(unit 1)
+				)
+			)
 		)
 	)
 	(symbol
@@ -4052,6 +4142,12 @@
 			(project "strom"
 				(path "/dbb5f420-262f-4f52-a0ce-077edfa24577"
 					(reference "#PWR008")
+					(unit 1)
+				)
+			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/bdbfa3a9-a3b5-57eb-a8ad-55517c4f46a0"
+					(reference "#PWR1008")
 					(unit 1)
 				)
 			)
@@ -4141,6 +4237,12 @@
 		(instances
 			(project "strom"
 				(path "/dbb5f420-262f-4f52-a0ce-077edfa24577"
+					(reference "C3")
+					(unit 1)
+				)
+			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/bdbfa3a9-a3b5-57eb-a8ad-55517c4f46a0"
 					(reference "C3")
 					(unit 1)
 				)
@@ -4235,6 +4337,12 @@
 					(unit 1)
 				)
 			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/bdbfa3a9-a3b5-57eb-a8ad-55517c4f46a0"
+					(reference "C2")
+					(unit 1)
+				)
+			)
 		)
 	)
 	(symbol
@@ -4309,6 +4417,12 @@
 			(project "strom"
 				(path "/dbb5f420-262f-4f52-a0ce-077edfa24577"
 					(reference "#PWR018")
+					(unit 1)
+				)
+			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/bdbfa3a9-a3b5-57eb-a8ad-55517c4f46a0"
+					(reference "#PWR1018")
 					(unit 1)
 				)
 			)
@@ -4389,6 +4503,12 @@
 					(unit 1)
 				)
 			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/bdbfa3a9-a3b5-57eb-a8ad-55517c4f46a0"
+					(reference "#PWR1009")
+					(unit 1)
+				)
+			)
 		)
 	)
 	(symbol
@@ -4465,6 +4585,12 @@
 			(project "strom"
 				(path "/dbb5f420-262f-4f52-a0ce-077edfa24577"
 					(reference "#PWR004")
+					(unit 1)
+				)
+			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/bdbfa3a9-a3b5-57eb-a8ad-55517c4f46a0"
+					(reference "#PWR1004")
 					(unit 1)
 				)
 			)
@@ -4554,6 +4680,12 @@
 		(instances
 			(project "strom"
 				(path "/dbb5f420-262f-4f52-a0ce-077edfa24577"
+					(reference "C4")
+					(unit 1)
+				)
+			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/bdbfa3a9-a3b5-57eb-a8ad-55517c4f46a0"
 					(reference "C4")
 					(unit 1)
 				)
@@ -4663,6 +4795,12 @@
 					(unit 1)
 				)
 			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/bdbfa3a9-a3b5-57eb-a8ad-55517c4f46a0"
+					(reference "U1")
+					(unit 1)
+				)
+			)
 		)
 	)
 	(symbol
@@ -4740,6 +4878,12 @@
 					(unit 1)
 				)
 			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/bdbfa3a9-a3b5-57eb-a8ad-55517c4f46a0"
+					(reference "#PWR1006")
+					(unit 1)
+				)
+			)
 		)
 	)
 	(symbol
@@ -4814,6 +4958,12 @@
 			(project "strom"
 				(path "/dbb5f420-262f-4f52-a0ce-077edfa24577"
 					(reference "#PWR011")
+					(unit 1)
+				)
+			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/bdbfa3a9-a3b5-57eb-a8ad-55517c4f46a0"
+					(reference "#PWR1011")
 					(unit 1)
 				)
 			)
@@ -4952,6 +5102,12 @@
 					(unit 1)
 				)
 			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/bdbfa3a9-a3b5-57eb-a8ad-55517c4f46a0"
+					(reference "J1")
+					(unit 1)
+				)
+			)
 		)
 	)
 	(symbol
@@ -5029,6 +5185,12 @@
 					(unit 1)
 				)
 			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/bdbfa3a9-a3b5-57eb-a8ad-55517c4f46a0"
+					(reference "#PWR1015")
+					(unit 1)
+				)
+			)
 		)
 	)
 	(symbol
@@ -5103,6 +5265,12 @@
 			(project "strom"
 				(path "/dbb5f420-262f-4f52-a0ce-077edfa24577"
 					(reference "#PWR002")
+					(unit 1)
+				)
+			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/bdbfa3a9-a3b5-57eb-a8ad-55517c4f46a0"
+					(reference "#PWR1002")
 					(unit 1)
 				)
 			)
@@ -5197,6 +5365,12 @@
 					(unit 1)
 				)
 			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/bdbfa3a9-a3b5-57eb-a8ad-55517c4f46a0"
+					(reference "U2")
+					(unit 1)
+				)
+			)
 		)
 	)
 	(symbol
@@ -5285,6 +5459,12 @@
 					(unit 1)
 				)
 			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/bdbfa3a9-a3b5-57eb-a8ad-55517c4f46a0"
+					(reference "R1")
+					(unit 1)
+				)
+			)
 		)
 	)
 	(symbol
@@ -5369,6 +5549,12 @@
 		(instances
 			(project "strom"
 				(path "/dbb5f420-262f-4f52-a0ce-077edfa24577"
+					(reference "R2")
+					(unit 1)
+				)
+			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/bdbfa3a9-a3b5-57eb-a8ad-55517c4f46a0"
 					(reference "R2")
 					(unit 1)
 				)

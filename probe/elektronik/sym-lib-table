@@ -11,4 +11,6 @@
   (lib (name "Connector_Generic")(type "KiCad")(uri "${KICAD11_SYMBOL_DIR}/Connector_Generic.kicad_sym")(options "")(descr ""))
   (lib (name "Connector_Generic_MountingPin")(type "KiCad")(uri "${KICAD11_SYMBOL_DIR}/Connector_Generic_MountingPin.kicad_sym")(options "")(descr ""))
   (lib (name "Switch")(type "KiCad")(uri "${KICAD11_SYMBOL_DIR}/Switch.kicad_sym")(options "")(descr ""))
+  (lib (name "Transistor_FET")(type "KiCad")(uri "${KICAD11_SYMBOL_DIR}/Transistor_FET.kicad_sym")(options "")(descr ""))
+  (lib (name "Interface_Expansion")(type "KiCad")(uri "${KICAD11_SYMBOL_DIR}/Interface_Expansion.kicad_sym")(options "")(descr ""))
 )

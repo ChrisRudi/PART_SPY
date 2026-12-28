@@ -1,0 +1,205 @@
+{
+  "sheet": "pruefling.kicad_sch",
+  "made": "2026-12-28 23:08",
+  "circuit": {
+    "source": "tps",
+    "page": 18,
+    "quote": "Two-Level Current-Limit Circuit",
+    "text": "Bild 9-1 des Datenblatts, zweimal aufgebaut: einmal für 3,3 V, einmal für 5 V",
+    "kind": "belegt"
+  },
+  "sources": {
+    "eye": {
+      "title": "Espressif ESP32-S3-EYE Schaltplan V2.2",
+      "url": "https://dl.espressif.com/dl/schematics/SCH_ESP32-S3-EYE-MB_20211201_V2.2.pdf",
+      "kept": "2026-12-28",
+      "sha256": "641383ee88582f4453e5a86cfbcf54d2922b9259ae2f1ca597056ce592ec81c5",
+      "file": "quellen/esp32-s3-eye-schaltplan.pdf"
+    },
+    "n": {
+      "title": "AOS AO3400A Datenblatt",
+      "url": "https://www.aosmd.com/products/mosfets/ao3400a",
+      "kept": "2026-12-28",
+      "sha256": "9c60d0b6c1ddc7609a4b788a91181468d8ffe6c3e9ba425c3d8ffc5ba88c5033",
+      "file": "quellen/ao3400a.pdf"
+    },
+    "kit": {
+      "title": "Espressif ESP32-S3-DevKitC-1 Schaltplan V1.1",
+      "url": "https://dl.espressif.com/dl/schematics/SCH_ESP32-S3-DevKitC-1_V1.1_20220413.pdf",
+      "kept": "2026-12-28",
+      "sha256": "5f25ae344dd67b9c1c503570ed4bcb3ffd34e99c6931210fc501a9a26683e496",
+      "file": "quellen/esp32-s3-devkitc-1-schaltplan.pdf"
+    },
+    "tps": {
+      "title": "TI TPS2553 Datenblatt SLVS841G",
+      "url": "https://www.ti.com/product/TPS2553",
+      "kept": "2026-12-28",
+      "sha256": "b6a2d18ce02fb21eafcc7e1f1d8c4d69074cac38fad44d496682f3393f26445e",
+      "file": "quellen/tps2553.pdf"
+    }
+  },
+  "parts": {
+    "U19": {
+      "source": "tps",
+      "page": 1,
+      "quote": "Reverse input-output voltage protection",
+      "text": "Strombegrenzer; sperrt, wenn der andere Zweig mehr Spannung hat",
+      "kind": "aus der Vorlage",
+      "value": "TPS2553DBV"
+    },
+    "C24": {
+      "source": "kit",
+      "page": 2,
+      "quote": "0.1uF/50V(10%)",
+      "text": "Abblockkondensator wie an den Bausteinen der Vorlage",
+      "kind": "belegt",
+      "value": "0.1u"
+    },
+    "R18": {
+      "source": "tps",
+      "page": 7,
+      "quote": "RILIM = 210k",
+      "text": "kleine Stufe: 110 bis 150 mA laut Tabelle im Datenblatt",
+      "kind": "aus der Vorlage",
+      "value": "210k"
+    },
+    "R19": {
+      "source": "tps",
+      "page": 7,
+      "quote": "RILIM = 49.9k",
+      "text": "große Stufe: ergibt mit den 210 kΩ parallel rund 49,9 kΩ, laut Tabelle etwa 0,5 A",
+      "calc": "1/(1/49900-1/210000)",
+      "kind": "berechnet",
+      "value": "66.5k"
+    },
+    "Q49": {
+      "source": "n",
+      "page": 1,
+      "quote": "a load switch or in PWM applications",
+      "text": "Platz von Q1 in Bild 9-1 des TPS2553; dort 2N7002, hier der ohnehin verwendete AO3400A",
+      "kind": "belegt",
+      "value": "AO3400A"
+    },
+    "R22": {
+      "source": "tps",
+      "page": 6,
+      "quote": "RFAULT = 10k",
+      "text": "Ruhepegel der Fehlermeldung",
+      "kind": "aus der Vorlage",
+      "value": "10k"
+    },
+    "U20": {
+      "source": "tps",
+      "page": 1,
+      "quote": "Reverse input-output voltage protection",
+      "text": "Strombegrenzer; sperrt, wenn der andere Zweig mehr Spannung hat",
+      "kind": "aus der Vorlage",
+      "value": "TPS2553DBV"
+    },
+    "C25": {
+      "source": "kit",
+      "page": 2,
+      "quote": "0.1uF/50V(10%)",
+      "text": "Abblockkondensator wie an den Bausteinen der Vorlage",
+      "kind": "belegt",
+      "value": "0.1u"
+    },
+    "R20": {
+      "source": "tps",
+      "page": 7,
+      "quote": "RILIM = 210k",
+      "text": "kleine Stufe: 110 bis 150 mA laut Tabelle im Datenblatt",
+      "kind": "aus der Vorlage",
+      "value": "210k"
+    },
+    "R21": {
+      "source": "tps",
+      "page": 7,
+      "quote": "RILIM = 49.9k",
+      "text": "große Stufe: ergibt mit den 210 kΩ parallel rund 49,9 kΩ, laut Tabelle etwa 0,5 A",
+      "calc": "1/(1/49900-1/210000)",
+      "kind": "berechnet",
+      "value": "66.5k"
+    },
+    "Q50": {
+      "source": "n",
+      "page": 1,
+      "quote": "a load switch or in PWM applications",
+      "text": "Platz von Q1 in Bild 9-1 des TPS2553; dort 2N7002, hier der ohnehin verwendete AO3400A",
+      "kind": "belegt",
+      "value": "AO3400A"
+    },
+    "R23": {
+      "source": "tps",
+      "page": 6,
+      "quote": "RFAULT = 10k",
+      "text": "Ruhepegel der Fehlermeldung",
+      "kind": "aus der Vorlage",
+      "value": "10k"
+    },
+    "R24": {
+      "source": "eye",
+      "page": 2,
+      "quote": "10K(1%)",
+      "text": "kleine Stromstufe beim Start; fester Pegel wie R58 und R63 der Vorlage",
+      "kind": "belegt",
+      "value": "10k"
+    },
+    "R25": {
+      "source": "eye",
+      "page": 2,
+      "quote": "10K(1%)",
+      "text": "5 V beim Start aus; fester Pegel wie R58 und R63 der Vorlage",
+      "kind": "belegt",
+      "value": "10k"
+    },
+    "R26": {
+      "source": "eye",
+      "page": 2,
+      "quote": "10K(1%)",
+      "text": "3,3 V beim Start aus; fester Pegel wie R58 und R63 der Vorlage",
+      "kind": "belegt",
+      "value": "10k"
+    },
+    "R27": {
+      "source": "eye",
+      "page": 2,
+      "quote": "10K(1%)",
+      "text": "erlaubt Q51, das Einschalten zu sperren; fester Pegel wie R58 und R63 der Vorlage",
+      "kind": "belegt",
+      "value": "10k"
+    },
+    "Q51": {
+      "source": "n",
+      "page": 1,
+      "quote": "a load switch or in PWM applications",
+      "text": "Verriegelung: sind 5 V eingeschaltet, bleiben 3,3 V gesperrt",
+      "kind": "belegt",
+      "value": "AO3400A"
+    },
+    "C26": {
+      "source": "eye",
+      "page": 2,
+      "quote": "10uF/16V(10%)",
+      "text": "Stützkondensator wie an den Versorgungen der Vorlage",
+      "kind": "belegt",
+      "value": "10u"
+    },
+    "C27": {
+      "source": "kit",
+      "page": 2,
+      "quote": "0.1uF/50V(10%)",
+      "text": "Abblockkondensator wie an den Bausteinen der Vorlage",
+      "kind": "belegt",
+      "value": "0.1u"
+    },
+    "R28": {
+      "source": "eye",
+      "page": 2,
+      "quote": "10K(1%)",
+      "text": "entlädt die Versorgung nach dem Abschalten in etwa einer halben Sekunde; fester Pegel wie R58 und R63 der Vorlage",
+      "kind": "belegt",
+      "value": "10k"
+    }
+  }
+}

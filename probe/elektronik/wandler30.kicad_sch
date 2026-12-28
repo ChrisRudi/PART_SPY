@@ -1180,7 +1180,7 @@
 				)
 			)
 			(symbol "PWR_FLAG_0_0"
-				(pin power_out line
+				(pin passive line
 					(at 0 0 90)
 					(length 0)
 					(name ""
@@ -1658,6 +1658,12 @@
 					(unit 1)
 				)
 			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/905ca151-264c-5a0b-8c7d-48cc86e446f4"
+					(reference "#PWR2001")
+					(unit 1)
+				)
+			)
 		)
 	)
 	(symbol
@@ -1732,6 +1738,12 @@
 			(project "wandler30"
 				(path "/006a653e-9a11-4492-99ee-32b9cd5b2f9c"
 					(reference "#PWR008")
+					(unit 1)
+				)
+			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/905ca151-264c-5a0b-8c7d-48cc86e446f4"
+					(reference "#PWR2008")
 					(unit 1)
 				)
 			)
@@ -1838,6 +1850,12 @@
 					(unit 1)
 				)
 			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/905ca151-264c-5a0b-8c7d-48cc86e446f4"
+					(reference "U3")
+					(unit 1)
+				)
+			)
 		)
 	)
 	(symbol
@@ -1928,6 +1946,12 @@
 					(unit 1)
 				)
 			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/905ca151-264c-5a0b-8c7d-48cc86e446f4"
+					(reference "C6")
+					(unit 1)
+				)
+			)
 		)
 	)
 	(symbol
@@ -2002,6 +2026,12 @@
 			(project "wandler30"
 				(path "/006a653e-9a11-4492-99ee-32b9cd5b2f9c"
 					(reference "#PWR006")
+					(unit 1)
+				)
+			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/905ca151-264c-5a0b-8c7d-48cc86e446f4"
+					(reference "#PWR2006")
 					(unit 1)
 				)
 			)
@@ -2082,6 +2112,12 @@
 					(unit 1)
 				)
 			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/905ca151-264c-5a0b-8c7d-48cc86e446f4"
+					(reference "#PWR2007")
+					(unit 1)
+				)
+			)
 		)
 	)
 	(symbol
@@ -2156,6 +2192,12 @@
 			(project "wandler30"
 				(path "/006a653e-9a11-4492-99ee-32b9cd5b2f9c"
 					(reference "#PWR010")
+					(unit 1)
+				)
+			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/905ca151-264c-5a0b-8c7d-48cc86e446f4"
+					(reference "#PWR2010")
 					(unit 1)
 				)
 			)
@@ -2236,6 +2278,12 @@
 					(unit 1)
 				)
 			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/905ca151-264c-5a0b-8c7d-48cc86e446f4"
+					(reference "#FLG2001")
+					(unit 1)
+				)
+			)
 		)
 	)
 	(symbol
@@ -2313,6 +2361,12 @@
 					(unit 1)
 				)
 			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/905ca151-264c-5a0b-8c7d-48cc86e446f4"
+					(reference "#PWR2011")
+					(unit 1)
+				)
+			)
 		)
 	)
 	(symbol
@@ -2387,6 +2441,12 @@
 			(project "wandler30"
 				(path "/006a653e-9a11-4492-99ee-32b9cd5b2f9c"
 					(reference "#PWR004")
+					(unit 1)
+				)
+			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/905ca151-264c-5a0b-8c7d-48cc86e446f4"
+					(reference "#PWR2004")
 					(unit 1)
 				)
 			)
@@ -2478,6 +2538,12 @@
 					(unit 1)
 				)
 			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/905ca151-264c-5a0b-8c7d-48cc86e446f4"
+					(reference "D1")
+					(unit 1)
+				)
+			)
 		)
 	)
 	(symbol
@@ -2552,6 +2618,12 @@
 			(project "wandler30"
 				(path "/006a653e-9a11-4492-99ee-32b9cd5b2f9c"
 					(reference "#PWR002")
+					(unit 1)
+				)
+			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/905ca151-264c-5a0b-8c7d-48cc86e446f4"
+					(reference "#PWR2002")
 					(unit 1)
 				)
 			)
@@ -2645,6 +2717,12 @@
 					(unit 1)
 				)
 			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/905ca151-264c-5a0b-8c7d-48cc86e446f4"
+					(reference "C5")
+					(unit 1)
+				)
+			)
 		)
 	)
 	(symbol
@@ -2733,6 +2811,12 @@
 					(unit 1)
 				)
 			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/905ca151-264c-5a0b-8c7d-48cc86e446f4"
+					(reference "C7")
+					(unit 1)
+				)
+			)
 		)
 	)
 	(symbol
@@ -2807,6 +2891,12 @@
 			(project "wandler30"
 				(path "/006a653e-9a11-4492-99ee-32b9cd5b2f9c"
 					(reference "#PWR005")
+					(unit 1)
+				)
+			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/905ca151-264c-5a0b-8c7d-48cc86e446f4"
+					(reference "#PWR2005")
 					(unit 1)
 				)
 			)
@@ -2900,6 +2990,12 @@
 					(unit 1)
 				)
 			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/905ca151-264c-5a0b-8c7d-48cc86e446f4"
+					(reference "L1")
+					(unit 1)
+				)
+			)
 		)
 	)
 	(symbol
@@ -2989,6 +3085,12 @@
 					(unit 1)
 				)
 			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/905ca151-264c-5a0b-8c7d-48cc86e446f4"
+					(reference "R4")
+					(unit 1)
+				)
+			)
 		)
 	)
 	(symbol
@@ -3066,6 +3168,12 @@
 					(unit 1)
 				)
 			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/905ca151-264c-5a0b-8c7d-48cc86e446f4"
+					(reference "#PWR2003")
+					(unit 1)
+				)
+			)
 		)
 	)
 	(symbol
@@ -3140,6 +3248,12 @@
 			(project "wandler30"
 				(path "/006a653e-9a11-4492-99ee-32b9cd5b2f9c"
 					(reference "#PWR009")
+					(unit 1)
+				)
+			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/905ca151-264c-5a0b-8c7d-48cc86e446f4"
+					(reference "#PWR2009")
 					(unit 1)
 				)
 			)
@@ -3227,6 +3341,12 @@
 		(instances
 			(project "wandler30"
 				(path "/006a653e-9a11-4492-99ee-32b9cd5b2f9c"
+					(reference "R3")
+					(unit 1)
+				)
+			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/905ca151-264c-5a0b-8c7d-48cc86e446f4"
 					(reference "R3")
 					(unit 1)
 				)
@@ -3319,6 +3439,12 @@
 					(unit 1)
 				)
 			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/905ca151-264c-5a0b-8c7d-48cc86e446f4"
+					(reference "R5")
+					(unit 1)
+				)
+			)
 		)
 	)
 	(symbol
@@ -3393,6 +3519,12 @@
 			(project "wandler30"
 				(path "/006a653e-9a11-4492-99ee-32b9cd5b2f9c"
 					(reference "#FLG002")
+					(unit 1)
+				)
+			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/905ca151-264c-5a0b-8c7d-48cc86e446f4"
+					(reference "#FLG2002")
 					(unit 1)
 				)
 			)

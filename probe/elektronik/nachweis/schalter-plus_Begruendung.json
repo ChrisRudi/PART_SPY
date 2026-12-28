@@ -1,0 +1,371 @@
+{
+  "sheet": "schalter-plus.kicad_sch",
+  "made": "2026-12-28 23:07",
+  "circuit": {
+    "source": "p",
+    "page": 1,
+    "quote": "use as a load switch or other general applications",
+    "text": "Der AO3401A ist im Datenblatt als Lastschalter vorgesehen. Zwei gegeneinander sind unsere Auslegung: Sie sperren in beide Richtungen, weil in jedem eine Diode steckt",
+    "kind": "belegt"
+  },
+  "sources": {
+    "sr": {
+      "title": "Nexperia 74HC595; 74HCT595 Datenblatt",
+      "url": "https://assets.nexperia.com/documents/data-sheet/74HC_HCT595.pdf",
+      "kept": "2026-12-28",
+      "sha256": "fa24207e780cd8c4cdb9018d67eb83e53ee75578fc126bda6f59f0d84ceb211a",
+      "file": "quellen/74hc595.pdf"
+    },
+    "p": {
+      "title": "AOS AO3401A Datenblatt",
+      "url": "https://www.aosmd.com/products/mosfets/ao3401a",
+      "kept": "2026-12-28",
+      "sha256": "0d8e3261ae280e007b5837fff60c55142f2d92af71edc4d02aee6f7a760a785c",
+      "file": "quellen/ao3401a.pdf"
+    },
+    "eye": {
+      "title": "Espressif ESP32-S3-EYE Schaltplan V2.2",
+      "url": "https://dl.espressif.com/dl/schematics/SCH_ESP32-S3-EYE-MB_20211201_V2.2.pdf",
+      "kept": "2026-12-28",
+      "sha256": "641383ee88582f4453e5a86cfbcf54d2922b9259ae2f1ca597056ce592ec81c5",
+      "file": "quellen/esp32-s3-eye-schaltplan.pdf"
+    },
+    "kit": {
+      "title": "Espressif ESP32-S3-DevKitC-1 Schaltplan V1.1",
+      "url": "https://dl.espressif.com/dl/schematics/SCH_ESP32-S3-DevKitC-1_V1.1_20220413.pdf",
+      "kept": "2026-12-28",
+      "sha256": "5f25ae344dd67b9c1c503570ed4bcb3ffd34e99c6931210fc501a9a26683e496",
+      "file": "quellen/esp32-s3-devkitc-1-schaltplan.pdf"
+    }
+  },
+  "parts": {
+    "U5": {
+      "source": "sr",
+      "page": 1,
+      "quote": "A HIGH on OE causes the outputs to assume a high-impedance OFF-state",
+      "text": "hält die Schalterstellungen; Ausgänge beim Start abgeschaltet",
+      "kind": "belegt",
+      "value": "74HC595PW"
+    },
+    "U6": {
+      "source": "sr",
+      "page": 1,
+      "quote": "A HIGH on OE causes the outputs to assume a high-impedance OFF-state",
+      "text": "hält die Schalterstellungen; Ausgänge beim Start abgeschaltet",
+      "kind": "belegt",
+      "value": "74HC595PW"
+    },
+    "C10": {
+      "source": "kit",
+      "page": 2,
+      "quote": "0.1uF/50V(10%)",
+      "text": "Abblockkondensator wie an den Bausteinen der Vorlage",
+      "kind": "belegt",
+      "value": "0.1u"
+    },
+    "C11": {
+      "source": "kit",
+      "page": 2,
+      "quote": "0.1uF/50V(10%)",
+      "text": "Abblockkondensator wie an den Bausteinen der Vorlage",
+      "kind": "belegt",
+      "value": "0.1u"
+    },
+    "R14": {
+      "source": "eye",
+      "page": 2,
+      "quote": "10K(1%)",
+      "text": "alle Schalter beim Start aus; fester Pegel wie R58 und R63 der Vorlage",
+      "kind": "belegt",
+      "value": "10k"
+    },
+    "RN1": {
+      "source": "eye",
+      "page": 2,
+      "quote": "10K(1%)",
+      "text": "Plus-Schalter ohne Ansteuerung aus; fester Pegel wie R58 und R63 der Vorlage",
+      "kind": "belegt",
+      "value": "10k"
+    },
+    "RN2": {
+      "source": "eye",
+      "page": 2,
+      "quote": "10K(1%)",
+      "text": "Plus-Schalter ohne Ansteuerung aus; fester Pegel wie R58 und R63 der Vorlage",
+      "kind": "belegt",
+      "value": "10k"
+    },
+    "RN3": {
+      "source": "eye",
+      "page": 2,
+      "quote": "10K(1%)",
+      "text": "Plus-Schalter ohne Ansteuerung aus; fester Pegel wie R58 und R63 der Vorlage",
+      "kind": "belegt",
+      "value": "10k"
+    },
+    "RN4": {
+      "source": "eye",
+      "page": 2,
+      "quote": "10K(1%)",
+      "text": "Plus-Schalter ohne Ansteuerung aus; fester Pegel wie R58 und R63 der Vorlage",
+      "kind": "belegt",
+      "value": "10k"
+    },
+    "Q1": {
+      "source": "p",
+      "page": 1,
+      "quote": "gate voltages as low as 2.5V",
+      "text": "schaltet Plus auf den Kontakt, arbeitet ab 2,5 V und damit auch bei 3,3 V Versorgung",
+      "kind": "aus der Vorlage",
+      "value": "AO3401A"
+    },
+    "Q2": {
+      "source": "p",
+      "page": 1,
+      "quote": "gate voltages as low as 2.5V",
+      "text": "schaltet Plus auf den Kontakt, arbeitet ab 2,5 V und damit auch bei 3,3 V Versorgung",
+      "kind": "aus der Vorlage",
+      "value": "AO3401A"
+    },
+    "Q3": {
+      "source": "p",
+      "page": 1,
+      "quote": "gate voltages as low as 2.5V",
+      "text": "schaltet Plus auf den Kontakt, arbeitet ab 2,5 V und damit auch bei 3,3 V Versorgung",
+      "kind": "aus der Vorlage",
+      "value": "AO3401A"
+    },
+    "Q4": {
+      "source": "p",
+      "page": 1,
+      "quote": "gate voltages as low as 2.5V",
+      "text": "schaltet Plus auf den Kontakt, arbeitet ab 2,5 V und damit auch bei 3,3 V Versorgung",
+      "kind": "aus der Vorlage",
+      "value": "AO3401A"
+    },
+    "Q5": {
+      "source": "p",
+      "page": 1,
+      "quote": "gate voltages as low as 2.5V",
+      "text": "schaltet Plus auf den Kontakt, arbeitet ab 2,5 V und damit auch bei 3,3 V Versorgung",
+      "kind": "aus der Vorlage",
+      "value": "AO3401A"
+    },
+    "Q6": {
+      "source": "p",
+      "page": 1,
+      "quote": "gate voltages as low as 2.5V",
+      "text": "schaltet Plus auf den Kontakt, arbeitet ab 2,5 V und damit auch bei 3,3 V Versorgung",
+      "kind": "aus der Vorlage",
+      "value": "AO3401A"
+    },
+    "Q7": {
+      "source": "p",
+      "page": 1,
+      "quote": "gate voltages as low as 2.5V",
+      "text": "schaltet Plus auf den Kontakt, arbeitet ab 2,5 V und damit auch bei 3,3 V Versorgung",
+      "kind": "aus der Vorlage",
+      "value": "AO3401A"
+    },
+    "Q8": {
+      "source": "p",
+      "page": 1,
+      "quote": "gate voltages as low as 2.5V",
+      "text": "schaltet Plus auf den Kontakt, arbeitet ab 2,5 V und damit auch bei 3,3 V Versorgung",
+      "kind": "aus der Vorlage",
+      "value": "AO3401A"
+    },
+    "Q9": {
+      "source": "p",
+      "page": 1,
+      "quote": "gate voltages as low as 2.5V",
+      "text": "schaltet Plus auf den Kontakt, arbeitet ab 2,5 V und damit auch bei 3,3 V Versorgung",
+      "kind": "aus der Vorlage",
+      "value": "AO3401A"
+    },
+    "Q10": {
+      "source": "p",
+      "page": 1,
+      "quote": "gate voltages as low as 2.5V",
+      "text": "schaltet Plus auf den Kontakt, arbeitet ab 2,5 V und damit auch bei 3,3 V Versorgung",
+      "kind": "aus der Vorlage",
+      "value": "AO3401A"
+    },
+    "Q11": {
+      "source": "p",
+      "page": 1,
+      "quote": "gate voltages as low as 2.5V",
+      "text": "schaltet Plus auf den Kontakt, arbeitet ab 2,5 V und damit auch bei 3,3 V Versorgung",
+      "kind": "aus der Vorlage",
+      "value": "AO3401A"
+    },
+    "Q12": {
+      "source": "p",
+      "page": 1,
+      "quote": "gate voltages as low as 2.5V",
+      "text": "schaltet Plus auf den Kontakt, arbeitet ab 2,5 V und damit auch bei 3,3 V Versorgung",
+      "kind": "aus der Vorlage",
+      "value": "AO3401A"
+    },
+    "Q13": {
+      "source": "p",
+      "page": 1,
+      "quote": "gate voltages as low as 2.5V",
+      "text": "schaltet Plus auf den Kontakt, arbeitet ab 2,5 V und damit auch bei 3,3 V Versorgung",
+      "kind": "aus der Vorlage",
+      "value": "AO3401A"
+    },
+    "Q14": {
+      "source": "p",
+      "page": 1,
+      "quote": "gate voltages as low as 2.5V",
+      "text": "schaltet Plus auf den Kontakt, arbeitet ab 2,5 V und damit auch bei 3,3 V Versorgung",
+      "kind": "aus der Vorlage",
+      "value": "AO3401A"
+    },
+    "Q15": {
+      "source": "p",
+      "page": 1,
+      "quote": "gate voltages as low as 2.5V",
+      "text": "schaltet Plus auf den Kontakt, arbeitet ab 2,5 V und damit auch bei 3,3 V Versorgung",
+      "kind": "aus der Vorlage",
+      "value": "AO3401A"
+    },
+    "Q16": {
+      "source": "p",
+      "page": 1,
+      "quote": "gate voltages as low as 2.5V",
+      "text": "schaltet Plus auf den Kontakt, arbeitet ab 2,5 V und damit auch bei 3,3 V Versorgung",
+      "kind": "aus der Vorlage",
+      "value": "AO3401A"
+    },
+    "Q17": {
+      "source": "p",
+      "page": 1,
+      "quote": "gate voltages as low as 2.5V",
+      "text": "schaltet Plus auf den Kontakt, arbeitet ab 2,5 V und damit auch bei 3,3 V Versorgung",
+      "kind": "aus der Vorlage",
+      "value": "AO3401A"
+    },
+    "Q18": {
+      "source": "p",
+      "page": 1,
+      "quote": "gate voltages as low as 2.5V",
+      "text": "schaltet Plus auf den Kontakt, arbeitet ab 2,5 V und damit auch bei 3,3 V Versorgung",
+      "kind": "aus der Vorlage",
+      "value": "AO3401A"
+    },
+    "Q19": {
+      "source": "p",
+      "page": 1,
+      "quote": "gate voltages as low as 2.5V",
+      "text": "schaltet Plus auf den Kontakt, arbeitet ab 2,5 V und damit auch bei 3,3 V Versorgung",
+      "kind": "aus der Vorlage",
+      "value": "AO3401A"
+    },
+    "Q20": {
+      "source": "p",
+      "page": 1,
+      "quote": "gate voltages as low as 2.5V",
+      "text": "schaltet Plus auf den Kontakt, arbeitet ab 2,5 V und damit auch bei 3,3 V Versorgung",
+      "kind": "aus der Vorlage",
+      "value": "AO3401A"
+    },
+    "Q21": {
+      "source": "p",
+      "page": 1,
+      "quote": "gate voltages as low as 2.5V",
+      "text": "schaltet Plus auf den Kontakt, arbeitet ab 2,5 V und damit auch bei 3,3 V Versorgung",
+      "kind": "aus der Vorlage",
+      "value": "AO3401A"
+    },
+    "Q22": {
+      "source": "p",
+      "page": 1,
+      "quote": "gate voltages as low as 2.5V",
+      "text": "schaltet Plus auf den Kontakt, arbeitet ab 2,5 V und damit auch bei 3,3 V Versorgung",
+      "kind": "aus der Vorlage",
+      "value": "AO3401A"
+    },
+    "Q23": {
+      "source": "p",
+      "page": 1,
+      "quote": "gate voltages as low as 2.5V",
+      "text": "schaltet Plus auf den Kontakt, arbeitet ab 2,5 V und damit auch bei 3,3 V Versorgung",
+      "kind": "aus der Vorlage",
+      "value": "AO3401A"
+    },
+    "Q24": {
+      "source": "p",
+      "page": 1,
+      "quote": "gate voltages as low as 2.5V",
+      "text": "schaltet Plus auf den Kontakt, arbeitet ab 2,5 V und damit auch bei 3,3 V Versorgung",
+      "kind": "aus der Vorlage",
+      "value": "AO3401A"
+    },
+    "Q25": {
+      "source": "p",
+      "page": 1,
+      "quote": "gate voltages as low as 2.5V",
+      "text": "schaltet Plus auf den Kontakt, arbeitet ab 2,5 V und damit auch bei 3,3 V Versorgung",
+      "kind": "aus der Vorlage",
+      "value": "AO3401A"
+    },
+    "Q26": {
+      "source": "p",
+      "page": 1,
+      "quote": "gate voltages as low as 2.5V",
+      "text": "schaltet Plus auf den Kontakt, arbeitet ab 2,5 V und damit auch bei 3,3 V Versorgung",
+      "kind": "aus der Vorlage",
+      "value": "AO3401A"
+    },
+    "Q27": {
+      "source": "p",
+      "page": 1,
+      "quote": "gate voltages as low as 2.5V",
+      "text": "schaltet Plus auf den Kontakt, arbeitet ab 2,5 V und damit auch bei 3,3 V Versorgung",
+      "kind": "aus der Vorlage",
+      "value": "AO3401A"
+    },
+    "Q28": {
+      "source": "p",
+      "page": 1,
+      "quote": "gate voltages as low as 2.5V",
+      "text": "schaltet Plus auf den Kontakt, arbeitet ab 2,5 V und damit auch bei 3,3 V Versorgung",
+      "kind": "aus der Vorlage",
+      "value": "AO3401A"
+    },
+    "Q29": {
+      "source": "p",
+      "page": 1,
+      "quote": "gate voltages as low as 2.5V",
+      "text": "schaltet Plus auf den Kontakt, arbeitet ab 2,5 V und damit auch bei 3,3 V Versorgung",
+      "kind": "aus der Vorlage",
+      "value": "AO3401A"
+    },
+    "Q30": {
+      "source": "p",
+      "page": 1,
+      "quote": "gate voltages as low as 2.5V",
+      "text": "schaltet Plus auf den Kontakt, arbeitet ab 2,5 V und damit auch bei 3,3 V Versorgung",
+      "kind": "aus der Vorlage",
+      "value": "AO3401A"
+    },
+    "Q31": {
+      "source": "p",
+      "page": 1,
+      "quote": "gate voltages as low as 2.5V",
+      "text": "schaltet Plus auf den Kontakt, arbeitet ab 2,5 V und damit auch bei 3,3 V Versorgung",
+      "kind": "aus der Vorlage",
+      "value": "AO3401A"
+    },
+    "Q32": {
+      "source": "p",
+      "page": 1,
+      "quote": "gate voltages as low as 2.5V",
+      "text": "schaltet Plus auf den Kontakt, arbeitet ab 2,5 V und damit auch bei 3,3 V Versorgung",
+      "kind": "aus der Vorlage",
+      "value": "AO3401A"
+    }
+  }
+}

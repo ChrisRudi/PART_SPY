@@ -31,15 +31,18 @@ Stand: 28.12.2026. Noch nicht gebaut oder getestet. Der ESP32 sitzt auf der [Kop
 | Aufgabe | Anschlüsse |
 |---|---|
 | Analogschalter: 4 Messleitungen, je 4 Adressen und 2 Freigaben | 24 |
-| frei (Display startet von selbst neu, Beleuchtung ist immer an) | 2 |
+| Strombegrenzer: große Stufe | 1 |
+| frei (Display startet von selbst neu, Beleuchtung ist immer an) | 1 |
 | Strombegrenzer: einschalten | 2 |
 | Strombegrenzer: Fehlermeldung | 2 |
 | Schieberegister: Ausgänge freigeben | 1 |
 | 30 V für die eigene Buchse: freigeben | 1 |
 
-## Vor dem Zeichnen zu klären
+Welcher Anschluss was schaltet, steht im Blatt [messweg](probe/elektronik/messweg.kicad_sch).
 
-- **Beim Einschalten muss alles aus sein.** Die Freigaben brauchen feste Widerstände, damit weder Versorgung noch höhere Spannung anliegt, bevor die Software läuft.
+## Offene Punkte
+
+- Beim Einschalten ist alles aus: im Schaltplan mit festen Widerständen gelöst.
 - Gleichzeitig messen und das Display neu zeichnen geht nicht, beide hängen am selben Bus.
 - Ob acht Analogschalter und vier Messleitungen für die Vierleiter-Messung reichen, entscheidet der Schaltplan.
 - Die Verwendung des I²C der Kamera für weitere Bausteine ist im Versuch zu prüfen.

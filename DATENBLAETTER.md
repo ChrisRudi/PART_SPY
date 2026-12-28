@@ -39,4 +39,4 @@ Geprüft am 28.12.2026 mit den Datenblättern, noch ohne Schaltplan:
 | **Analogschalter** | haben bei 4,5 V typisch rund 95 Ω und höchstens 160 Ω bei 25 °C. Kleine Widerstände gehen deshalb nur mit der Vierleiter-Messung |
 | **Große Widerstände** | Schutzdioden (bis 2 µA bei 25 V) und Analogschalter (bis 0,8 µA) lassen Leckstrom durch. Über etwa 1 MΩ wird die Messung ohne Abgleich ungenau |
 | **Versorgung des Prüflings** | muss zwischen 3,3 V und 5 V wählbar sein und immer mit 3,3 V beginnen. 5 V würden ein ESP-Modul zerstören |
-| **Schalter für Plus** | In jedem Transistor steckt eine Diode. Ist die Versorgung aus, kann Strom von einem Kontakt auf die anderen gelangen. Das muss der Schaltplan verhindern |
+| **Schalter für Plus** | In jedem Transistor steckt eine Diode. Ist die Versorgung aus, kann Strom von einem Kontakt auf die anderen gelangen. Gelöst: zwei Transistoren gegeneinander je Kontakt |

@@ -1,0 +1,235 @@
+{
+  "sheet": "schalter-minus.kicad_sch",
+  "made": "2026-12-28 23:07",
+  "circuit": {
+    "source": "n",
+    "page": 1,
+    "quote": "a load switch or in PWM applications",
+    "text": "Der AO3400A ist im Datenblatt als Lastschalter vorgesehen, hier 16 Stück gegen Masse",
+    "kind": "belegt"
+  },
+  "sources": {
+    "eye": {
+      "title": "Espressif ESP32-S3-EYE Schaltplan V2.2",
+      "url": "https://dl.espressif.com/dl/schematics/SCH_ESP32-S3-EYE-MB_20211201_V2.2.pdf",
+      "kept": "2026-12-28",
+      "sha256": "641383ee88582f4453e5a86cfbcf54d2922b9259ae2f1ca597056ce592ec81c5",
+      "file": "quellen/esp32-s3-eye-schaltplan.pdf"
+    },
+    "n": {
+      "title": "AOS AO3400A Datenblatt",
+      "url": "https://www.aosmd.com/products/mosfets/ao3400a",
+      "kept": "2026-12-28",
+      "sha256": "9c60d0b6c1ddc7609a4b788a91181468d8ffe6c3e9ba425c3d8ffc5ba88c5033",
+      "file": "quellen/ao3400a.pdf"
+    },
+    "kit": {
+      "title": "Espressif ESP32-S3-DevKitC-1 Schaltplan V1.1",
+      "url": "https://dl.espressif.com/dl/schematics/SCH_ESP32-S3-DevKitC-1_V1.1_20220413.pdf",
+      "kept": "2026-12-28",
+      "sha256": "5f25ae344dd67b9c1c503570ed4bcb3ffd34e99c6931210fc501a9a26683e496",
+      "file": "quellen/esp32-s3-devkitc-1-schaltplan.pdf"
+    },
+    "sr": {
+      "title": "Nexperia 74HC595; 74HCT595 Datenblatt",
+      "url": "https://assets.nexperia.com/documents/data-sheet/74HC_HCT595.pdf",
+      "kept": "2026-12-28",
+      "sha256": "fa24207e780cd8c4cdb9018d67eb83e53ee75578fc126bda6f59f0d84ceb211a",
+      "file": "quellen/74hc595.pdf"
+    }
+  },
+  "parts": {
+    "U7": {
+      "source": "sr",
+      "page": 1,
+      "quote": "A HIGH on OE causes the outputs to assume a high-impedance OFF-state",
+      "text": "hält die Schalterstellungen; Ausgänge beim Start abgeschaltet",
+      "kind": "belegt",
+      "value": "74HC595PW"
+    },
+    "U8": {
+      "source": "sr",
+      "page": 1,
+      "quote": "A HIGH on OE causes the outputs to assume a high-impedance OFF-state",
+      "text": "hält die Schalterstellungen; Ausgänge beim Start abgeschaltet",
+      "kind": "belegt",
+      "value": "74HC595PW"
+    },
+    "C12": {
+      "source": "kit",
+      "page": 2,
+      "quote": "0.1uF/50V(10%)",
+      "text": "Abblockkondensator wie an den Bausteinen der Vorlage",
+      "kind": "belegt",
+      "value": "0.1u"
+    },
+    "C13": {
+      "source": "kit",
+      "page": 2,
+      "quote": "0.1uF/50V(10%)",
+      "text": "Abblockkondensator wie an den Bausteinen der Vorlage",
+      "kind": "belegt",
+      "value": "0.1u"
+    },
+    "RN5": {
+      "source": "eye",
+      "page": 2,
+      "quote": "10K(1%)",
+      "text": "Minus-Schalter ohne Ansteuerung aus; fester Pegel wie R58 und R63 der Vorlage",
+      "kind": "belegt",
+      "value": "10k"
+    },
+    "RN6": {
+      "source": "eye",
+      "page": 2,
+      "quote": "10K(1%)",
+      "text": "Minus-Schalter ohne Ansteuerung aus; fester Pegel wie R58 und R63 der Vorlage",
+      "kind": "belegt",
+      "value": "10k"
+    },
+    "RN7": {
+      "source": "eye",
+      "page": 2,
+      "quote": "10K(1%)",
+      "text": "Minus-Schalter ohne Ansteuerung aus; fester Pegel wie R58 und R63 der Vorlage",
+      "kind": "belegt",
+      "value": "10k"
+    },
+    "RN8": {
+      "source": "eye",
+      "page": 2,
+      "quote": "10K(1%)",
+      "text": "Minus-Schalter ohne Ansteuerung aus; fester Pegel wie R58 und R63 der Vorlage",
+      "kind": "belegt",
+      "value": "10k"
+    },
+    "Q33": {
+      "source": "n",
+      "page": 1,
+      "quote": "a load switch or in PWM applications",
+      "text": "schaltet Masse auf den Kontakt",
+      "kind": "aus der Vorlage",
+      "value": "AO3400A"
+    },
+    "Q34": {
+      "source": "n",
+      "page": 1,
+      "quote": "a load switch or in PWM applications",
+      "text": "schaltet Masse auf den Kontakt",
+      "kind": "aus der Vorlage",
+      "value": "AO3400A"
+    },
+    "Q35": {
+      "source": "n",
+      "page": 1,
+      "quote": "a load switch or in PWM applications",
+      "text": "schaltet Masse auf den Kontakt",
+      "kind": "aus der Vorlage",
+      "value": "AO3400A"
+    },
+    "Q36": {
+      "source": "n",
+      "page": 1,
+      "quote": "a load switch or in PWM applications",
+      "text": "schaltet Masse auf den Kontakt",
+      "kind": "aus der Vorlage",
+      "value": "AO3400A"
+    },
+    "Q37": {
+      "source": "n",
+      "page": 1,
+      "quote": "a load switch or in PWM applications",
+      "text": "schaltet Masse auf den Kontakt",
+      "kind": "aus der Vorlage",
+      "value": "AO3400A"
+    },
+    "Q38": {
+      "source": "n",
+      "page": 1,
+      "quote": "a load switch or in PWM applications",
+      "text": "schaltet Masse auf den Kontakt",
+      "kind": "aus der Vorlage",
+      "value": "AO3400A"
+    },
+    "Q39": {
+      "source": "n",
+      "page": 1,
+      "quote": "a load switch or in PWM applications",
+      "text": "schaltet Masse auf den Kontakt",
+      "kind": "aus der Vorlage",
+      "value": "AO3400A"
+    },
+    "Q40": {
+      "source": "n",
+      "page": 1,
+      "quote": "a load switch or in PWM applications",
+      "text": "schaltet Masse auf den Kontakt",
+      "kind": "aus der Vorlage",
+      "value": "AO3400A"
+    },
+    "Q41": {
+      "source": "n",
+      "page": 1,
+      "quote": "a load switch or in PWM applications",
+      "text": "schaltet Masse auf den Kontakt",
+      "kind": "aus der Vorlage",
+      "value": "AO3400A"
+    },
+    "Q42": {
+      "source": "n",
+      "page": 1,
+      "quote": "a load switch or in PWM applications",
+      "text": "schaltet Masse auf den Kontakt",
+      "kind": "aus der Vorlage",
+      "value": "AO3400A"
+    },
+    "Q43": {
+      "source": "n",
+      "page": 1,
+      "quote": "a load switch or in PWM applications",
+      "text": "schaltet Masse auf den Kontakt",
+      "kind": "aus der Vorlage",
+      "value": "AO3400A"
+    },
+    "Q44": {
+      "source": "n",
+      "page": 1,
+      "quote": "a load switch or in PWM applications",
+      "text": "schaltet Masse auf den Kontakt",
+      "kind": "aus der Vorlage",
+      "value": "AO3400A"
+    },
+    "Q45": {
+      "source": "n",
+      "page": 1,
+      "quote": "a load switch or in PWM applications",
+      "text": "schaltet Masse auf den Kontakt",
+      "kind": "aus der Vorlage",
+      "value": "AO3400A"
+    },
+    "Q46": {
+      "source": "n",
+      "page": 1,
+      "quote": "a load switch or in PWM applications",
+      "text": "schaltet Masse auf den Kontakt",
+      "kind": "aus der Vorlage",
+      "value": "AO3400A"
+    },
+    "Q47": {
+      "source": "n",
+      "page": 1,
+      "quote": "a load switch or in PWM applications",
+      "text": "schaltet Masse auf den Kontakt",
+      "kind": "aus der Vorlage",
+      "value": "AO3400A"
+    },
+    "Q48": {
+      "source": "n",
+      "page": 1,
+      "quote": "a load switch or in PWM applications",
+      "text": "schaltet Masse auf den Kontakt",
+      "kind": "aus der Vorlage",
+      "value": "AO3400A"
+    }
+  }
+}

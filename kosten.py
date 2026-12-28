@@ -45,7 +45,8 @@ PLATINE = {'160x100': (23.33, 1.848, 16000), '100x100': (0, 1.307, 10000)}
 
 def vorgabe():
     """Versorgung: 16 Kontakte schalten Plus, 16 schalten Minus, siehe versorgung.py."""
-    weniger = {'Schalter AO3400A (C20917)': 16, 'Schalter AO3401A (C15127)': 16, 'Schieberegister 74HC595 (C5947)': 4}
+    # Plus braucht zwei Transistoren je Kontakt, dazu drei AO3400A in der Versorgung des Prüflings (probe/README.md)
+    weniger = {'Schalter AO3400A (C20917)': 19, 'Schalter AO3401A (C15127)': 32, 'Schieberegister 74HC595 (C5947)': 4}
     return [(t[0], weniger.get(t[0], t[1]), *t[2:]) for t in TEILE]
 
 
