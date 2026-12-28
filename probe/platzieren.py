@@ -174,27 +174,29 @@ class Platine:
 
 
 # Aussparungen in der Europlatine (ohne Trennfuge): SMD-Adapter 54 x 44, Kopfplatine 50 x 32
-ADAPTER, KOPF = (26, -25, 80, 19), (-62, -50, -12, -18)
+ADAPTER, KOPF = (26, -25, 80, 19), (-80, -50, -30, -18)
 FUGE = 2
+LOECHER = [(76, 46), (-76, 46), (76, -46), (-76, -11.5)]   # vorn links sitzt die Kopfplatine, dort rückt das Loch nach hinten
 
 
 def hauptplatine():
     a, k = ADAPTER, KOPF
-    loch = [(x*76-4, y*46-4, x*76+4, y*46+4) for x in (-1, 1) for y in (-1, 1)]
-    p = Platine(HIER/'elektronik/probe.kicad_sch', 160, 100, loch+[(a[0]-FUGE-.5, a[1]-FUGE-.5, 80, a[3]+FUGE+.5), (k[0]-FUGE-.5, -50, k[2]+FUGE+.5, k[3]+FUGE+.5)])
+    loch = [(x-4, y-4, x+4, y+4) for x, y in LOECHER]
+    p = Platine(HIER/'elektronik/probe.kicad_sch', 160, 100, loch+[(-28, -50, -12, -34), (-9, -50, 7, -34),   # unter den Buchsen bei x -20 und -1
+                 (a[0]-FUGE-.5, a[1]-FUGE-.5, 80, a[3]+FUGE+.5), (k[0], -50, k[2]+FUGE+.5, k[3]+FUGE+.5)])
     p.fest('J8', -49.05, -3.62, 90, (-66, -9, 5, 17))   # Hebelsockel, Mitte -30/4, Platz nach dem üblichen Maß 68,8 x 25,1
     p.fest('SW1', 52, -42)
     p.fest('J1', 35, 46.2, 180); p.fest('J3', 43.1, 45, 90); p.fest('J2', -30, 45, 180)
-    for r, x, y, w in (('J4', -76, 24, 270), ('J5', 14, 45, 180), ('J6', -76, -20, 270), ('J7', 14, -45.5, 0)):
+    for r, x, y, w in (('J4', -76, 24, 270), ('J5', 14, 45, 180), ('J6', -76, 0, 270), ('J7', 14, -45.5, 0)):
         p.fest(r, x, y, w)
-    p.fest('J9', -72, -29, 270); p.fest('J10', 30, -45)
+    p.fest('J9', -16, -27, 0); p.fest('J10', 30, -45)
     orte = {'Strom aus USB-C': (35, 35), 'Spannung bis 30 V': (36, -36), 'Kamerakopf, Display, Licht': (-12, 42), 'Versorgung des Prüflings': (18, 28), 'Messteil': (14, -5), 'Kennlinien bis 30 V': (25, -36),
             'Plus schalten': (-60, 40), 'Minus schalten': (0, -28), 'Messleitungen': (-32, 25)}
     p.rest(lambda ref, t: orte.get(t['blatt']))
     f = FUGE
     p.datei([(-80, -50, 80, 50), (a[0]-f, a[1]-f, a[0], -4), (a[0]-f, 0, a[0], a[3]+f), (a[0]+4, a[3], 74, a[3]+f), (a[0]+4, a[1]-f, 74, a[1]),
-             (k[0]-f, -46, k[0], k[3]+f), (k[2], -46, k[2]+f, k[3]+f), (k[0]+4, k[3], -39, k[3]+f), (-35, k[3], k[2]-4, k[3]+f)],
-            [('PART_SPY', 65, 30, 2)], [(x*76, y*46, 3.2) for x in (-1, 1) for y in (-1, 1)])
+             (k[2], -46, k[2]+f, k[3]+f), (k[0]+4, k[3], -57, k[3]+f), (-53, k[3], k[2]-4, k[3]+f)],
+            [('PART_SPY', 65, 30, 2)], [(x, y, 3.2) for x, y in LOECHER])
     return p
 
 

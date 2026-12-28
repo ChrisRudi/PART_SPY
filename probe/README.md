@@ -4,7 +4,7 @@
 
 ![Europlatine](../bilder/europlatine.png)
 
-Vorn links bricht die Kopfplatine heraus, rechts der SMD-Adapter. `python platzieren.py` erzeugt diesen Entwurf neu, solange noch keine Leiterbahn gezogen ist.
+In der Ecke vorn links bricht die Kopfplatine heraus, rechts der SMD-Adapter. So bleibt der Rest der Hauptplatine eine zusammenhängende Fläche. `python platzieren.py` erzeugt diesen Entwurf neu, solange noch keine Leiterbahn gezogen ist.
 
 | Teil | Blatt | Stand |
 |---|---|---|

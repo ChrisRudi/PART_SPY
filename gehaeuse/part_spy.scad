@@ -20,7 +20,9 @@ neigung = atan2(schirm_h, schirm_t);
 
 module eck(b, t, r=2) offset(r) square([b-2*r, t-2*r], center=true);
 module klotz(z0, z1, i) translate([0,0,z0]) linear_extrude(z1-z0) eck(aussen.x-2*i, aussen.y-2*i);
-module posten(d, h, z) for (x=[-1,1], y=[-1,1]) translate([x*(platine.x/2-4), y*(platine.y/2-4), z]) cylinder(d=d, h=h, $fn=32);
+// Vorn links bricht die Kopfplatine aus der Europlatine, dort sitzt die Säule weiter hinten (wie LOECHER in probe/platzieren.py)
+platinenloch = [[76,46], [-76,46], [76,-46], [-76,-11.5]];
+module posten(d, h, z) for (q=platinenloch) translate([q.x, q.y, z]) cylinder(d=d, h=h, $fn=32);
 
 module oben() difference() {
     klotz(gurt, deck, 0);
