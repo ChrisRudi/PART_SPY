@@ -26,6 +26,7 @@ Die Bauteile sind Kandidaten. Ob sie passen, entscheidet sich erst mit diesen Un
 | HUSB238 | höhere Spannung über USB-PD | [öffnen](https://cdn.sparkfun.com/assets/9/1/7/a/4/USB_PD_Sink_HUSB238.pdf) | `husb238.pdf` |
 | HUSB238, Register | Abfrage des Netzteils | [öffnen](https://cdn.sparkfun.com/assets/0/9/8/a/a/USB_PD_Sink_HUSB238_Registers.pdf) | `husb238-register.pdf` |
 | TPS54202 | Spannungswandler | [öffnen](https://www.ti.com/product/TPS54202) | `tps54202.pdf` |
+| TPS61170 | Aufwärtswandler bis 30 V | [öffnen](https://www.ti.com/product/TPS61170) | `tps61170.pdf` |
 
 Noch offen: Unterlagen für Kamera, Display und Lichter.
 

@@ -90,6 +90,16 @@ Geschätzter Bedarf bei 5 V, **vor dem Schaltplan mit den Datenblättern zu prü
 - Baustein-Kandidat: HUSB238. Der ESP32 kann damit abfragen, was das Netzteil anbietet.
 - Offen für den Schaltplan: Die internen 5 V und 3,3 V müssen bei 5 V am Eingang genauso funktionieren wie bei 15 V.
 
+## Kennlinien bis 30 V
+
+Für Zenerdioden, LED-Ketten und Spannungsregler soll das Gerät langsam von 0 bis 30 V hochfahren können.
+
+- Die 30 V erzeugt ein Aufwärtswandler im Gerät aus 5 V, Kandidat TPS61170 (bis 38 V).
+- **Höchstens etwa 20 mA**, begrenzt durch die Schaltung. Das sind 0,6 W und braucht rund 0,15 A aus der USB-Buchse, geht also auch am PC.
+- **Nur an einer eigenen, gekennzeichneten Buchse für Prüfspitzen, nie an den 32 Kontakten.** Beim Einschalten immer aus, Zuschalten nur nach Bestätigung am Gerät.
+- Eigener Messweg nötig: INA219 (bis 26 V) und Schutzdiode BAT54S (30 V ohne Reserve) sind hier ungeeignet.
+- Offen: Da der Wandler auch 9, 12 und 15 V liefert, ist USB-PD dafür nicht mehr nötig. PD bringt nur noch mehr Leistung.
+
 ## Feste Regeln
 
 - **Die Grenzen sitzen in der Schaltung.** Weder KI noch Software können mehr Strom oder Spannung einschalten, als die Hardware zulässt.
