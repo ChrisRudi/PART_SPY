@@ -45,9 +45,10 @@ PLATINE = {'160x100': (23.33, 1.848, 16000), '100x100': (0, 1.307, 10000)}
 
 def vorgabe():
     """Versorgung: 16 Kontakte schalten Plus, 16 schalten Minus, siehe versorgung.py."""
-    # Plus braucht zwei Transistoren je Kontakt, dazu drei AO3400A in der Versorgung des Prüflings (probe/README.md)
-    weniger = {'Schalter AO3400A (C20917)': 19, 'Schalter AO3401A (C15127)': 32, 'Schieberegister 74HC595 (C5947)': 4}
-    return [(t[0], weniger.get(t[0], t[1]), *t[2:]) for t in TEILE]
+    # Plus braucht zwei Transistoren je Kontakt, Stückzahlen aus dem Schaltplan (probe/README.md)
+    stueck = {'AO3400A': 22, 'AO3401A': 32, '74HC595': 5, '74HC4067PW': 9, 'TLV9062': 3, 'REF3025': 0, 'TPS2553': 3, 'BAT54S': 36}
+    neu = [(t[0], next((n for k, n in stueck.items() if k in t[0]), t[1]), *t[2:]) for t in TEILE]
+    return [t for t in neu if t[1]]
 
 
 def geraet(n, form, standard=False, TEILE=TEILE):

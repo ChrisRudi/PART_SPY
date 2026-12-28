@@ -2,7 +2,7 @@
 	(version 20261130)
 	(generator "eeschema")
 	(generator_version "11.0")
-	(uuid "006a653e-9a11-4492-99ee-32b9cd5b2f9c")
+	(uuid "cabfd33a-3355-4346-aad2-ee589b1c743a")
 	(paper "A4")
 	(lib_symbols
 		(symbol "Device:C"
@@ -807,7 +807,7 @@
 						)
 					)
 				)
-				(pin power_in line
+				(pin passive line
 					(at -10.16 5.08 0)
 					(length 2.54)
 					(name "VIN"
@@ -836,145 +836,6 @@
 						)
 					)
 					(number "7"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(embedded_fonts no)
-		)
-		(symbol "power:+5V"
-			(power global)
-			(pin_numbers
-				(hide yes)
-			)
-			(pin_names
-				(offset 0)
-				(hide yes)
-			)
-			(exclude_from_sim no)
-			(in_bom yes)
-			(on_board yes)
-			(in_pos_files yes)
-			(duplicate_pin_numbers_are_jumpers no)
-			(property "Reference" "#PWR"
-				(at 0 -3.81 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Value" "+5V"
-				(at 0 3.556 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Footprint" ""
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Datasheet" ""
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Description" "Power symbol creates a global label with name \"+5V\""
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "ki_keywords" "global power"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(symbol "+5V_0_1"
-				(polyline
-					(pts
-						(xy -0.762 1.27) (xy 0 2.54)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 0 2.54) (xy 0.762 1.27)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 0 0) (xy 0 2.54)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-			)
-			(symbol "+5V_1_1"
-				(pin power_in line
-					(at 0 0 90)
-					(length 0)
-					(name ""
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "1"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -1218,297 +1079,307 @@
 		)
 	)
 	(junction
-		(at 174.625 73.66)
+		(at 173.355 57.15)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "40faa40a-8856-4f48-a465-4d319252f9b2")
+		(uuid "1b7e39a7-dc82-4c73-b0c4-24f9be1d5374")
 	)
 	(junction
-		(at 194.945 66.04)
+		(at 169.545 64.77)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "a7a44420-cc39-45b5-a28b-306712641865")
+		(uuid "b42c016d-6ac4-4216-a61e-2f6b09b479ad")
 	)
 	(wire
 		(pts
-			(xy 74.93 129.54) (xy 74.93 133.35)
+			(xy 169.545 64.77) (xy 175.26 64.77)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "0a127fbe-3cf4-4b12-8a05-b305fc743847")
+		(uuid "01587c8e-8021-4cfb-a451-08ee14cf6728")
 	)
 	(wire
 		(pts
-			(xy 77.47 76.2) (xy 81.28 76.2)
+			(xy 113.03 67.31) (xy 139.065 67.31)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "0d6a3752-eb57-4874-a725-be8b877d6961")
+		(uuid "05a72b2f-fe99-4b35-96d9-7b5694b9ba26")
 	)
 	(wire
 		(pts
-			(xy 109.22 76.2) (xy 143.51 76.2)
+			(xy 78.74 151.13) (xy 83.82 151.13)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "1249fc78-5354-424b-8d5d-97ef61bd933a")
+		(uuid "18422b29-f691-4733-9944-ca78d991812d")
 	)
 	(wire
 		(pts
-			(xy 194.945 66.04) (xy 200.66 66.04)
+			(xy 95.25 124.46) (xy 95.25 128.27)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "2845c3c1-4c33-4ef8-bfae-ec6648a3898f")
+		(uuid "197ece24-63b7-4d0e-8975-f28c122aa4c4")
 	)
 	(wire
 		(pts
-			(xy 95.25 153.67) (xy 100.33 153.67)
+			(xy 159.385 64.77) (xy 169.545 64.77)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "372a1534-9164-43a9-8361-a01259af7a2b")
+		(uuid "299b0cf6-c5c4-4ecd-8349-05894b8d8a03")
 	)
 	(wire
 		(pts
-			(xy 187.96 73.66) (xy 197.485 73.66)
+			(xy 151.765 72.39) (xy 151.765 86.36)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "3749983c-efb7-4f4d-bcd3-9eb42a1e9640")
+		(uuid "2f6aa410-a5d8-4729-bf1e-4ee78ab90c01")
 	)
 	(wire
 		(pts
-			(xy 194.945 55.88) (xy 194.945 66.04)
+			(xy 173.355 55.245) (xy 173.355 57.15)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "38327015-da87-4e8f-a25b-f8b083dac095")
+		(uuid "3e7735ce-5e6a-4561-8931-7f7a660e4231")
 	)
 	(wire
 		(pts
-			(xy 163.83 66.04) (xy 194.945 66.04)
+			(xy 189.865 46.99) (xy 189.865 55.245)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "3e9937df-863f-4abf-a98b-4e58e87d6979")
+		(uuid "401dd22e-6979-4159-b9b0-90a4a2fec2f1")
 	)
 	(wire
 		(pts
-			(xy 174.625 88.9) (xy 174.625 92.71)
+			(xy 129.54 57.15) (xy 139.065 57.15)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "55388802-1eb2-4d31-8e3c-948d2d024f91")
+		(uuid "47443699-82da-4899-ade3-259670802428")
 	)
 	(wire
 		(pts
-			(xy 91.44 109.22) (xy 91.44 113.03)
+			(xy 95.25 104.14) (xy 95.25 116.84)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "5bf31e05-25d0-4535-90f0-3e07dbdf501e")
+		(uuid "4aef523d-1719-4ae7-8b53-84e96a680e66")
 	)
 	(wire
 		(pts
-			(xy 156.21 81.28) (xy 156.21 85.09)
+			(xy 169.545 80.01) (xy 169.545 83.82)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "5e706f62-e8a5-4888-a188-f70fe451a9c5")
+		(uuid "50e33666-d44e-4967-b3cd-359e453a3f52")
 	)
 	(wire
 		(pts
-			(xy 174.625 73.66) (xy 180.34 73.66)
+			(xy 182.88 64.77) (xy 192.405 64.77)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "61d38eb7-9527-4787-8413-769b4e8824e9")
+		(uuid "57121e5a-9f38-48b6-8475-5231b6712878")
 	)
 	(wire
 		(pts
-			(xy 174.625 73.66) (xy 174.625 81.28)
+			(xy 78.74 106.68) (xy 78.74 119.38)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "6ae02447-9f92-4d79-8034-e4d1aadbdddc")
+		(uuid "6760886b-13b5-47e8-9d7a-f5f97a59fad8")
 	)
 	(wire
 		(pts
-			(xy 194.945 44.45) (xy 194.945 48.26)
+			(xy 184.785 55.245) (xy 189.865 55.245)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "6fb80ae3-329e-49f2-b0a1-9949b0c0c1e0")
+		(uuid "7137eda3-8e42-4a6d-a703-183099dab3e4")
 	)
 	(wire
 		(pts
-			(xy 91.44 120.65) (xy 91.44 124.46)
+			(xy 129.54 62.23) (xy 139.065 62.23)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "7b5d1c40-31b9-482f-aee7-1a05cd266eca")
+		(uuid "8291e5b6-bd8e-42d0-8440-e3cc044e2637")
 	)
 	(wire
 		(pts
-			(xy 74.93 153.67) (xy 80.01 153.67)
+			(xy 146.685 72.39) (xy 146.685 86.36)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "82404a3a-9183-447e-8a2e-3993799595d6")
+		(uuid "82b85d7c-fead-43e3-8ce8-5d5a848bcfe5")
 	)
 	(wire
 		(pts
-			(xy 208.28 66.04) (xy 217.805 66.04)
+			(xy 169.545 64.77) (xy 169.545 72.39)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "a54f7f36-3016-47b2-a11c-c322ae76b27b")
+		(uuid "87f34de8-ce4a-48fe-90e8-c8bdf1244265")
 	)
 	(wire
 		(pts
-			(xy 88.9 76.2) (xy 101.6 76.2)
+			(xy 159.385 57.15) (xy 173.355 57.15)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "a72c9e68-2d9d-4217-b946-6f281e8af9ac")
+		(uuid "93ca52f3-92df-4db0-9fd3-164168c40f56")
 	)
 	(wire
 		(pts
-			(xy 139.7 66.04) (xy 143.51 66.04)
+			(xy 78.74 127) (xy 78.74 130.81)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "b181e95b-e8b3-4d52-a57a-b78866f7754b")
+		(uuid "a67e1e3d-986e-4f88-b4e1-dabb470079e3")
 	)
 	(wire
 		(pts
-			(xy 74.93 109.22) (xy 74.93 121.92)
+			(xy 203.2 57.15) (xy 212.725 57.15)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "bf04bb96-5fe9-4bf2-8f5f-8f841b077475")
+		(uuid "ac32920d-fe51-4dde-a17c-421aac35b1ee")
 	)
 	(wire
 		(pts
-			(xy 151.13 81.28) (xy 151.13 85.09)
+			(xy 173.355 57.15) (xy 195.58 57.15)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "e9e346b3-9c80-4496-a811-27ae4ad64bbc")
+		(uuid "c0b41e3d-0524-4ef7-b2f6-ea1ff8e637fe")
 	)
 	(wire
 		(pts
-			(xy 163.83 73.66) (xy 174.625 73.66)
+			(xy 173.355 55.245) (xy 177.165 55.245)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "f486ca4d-cefd-4296-8674-e1400b21f4c6")
+		(uuid "d37b0eb3-c929-4a26-8f6a-e921258b0a5a")
 	)
 	(wire
 		(pts
-			(xy 125.73 71.12) (xy 143.51 71.12)
+			(xy 81.28 67.31) (xy 85.09 67.31)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "fba55297-274b-4dca-9ee5-f2f8977b6c97")
+		(uuid "de3f8056-e418-4bfe-a6af-b62d8baa2cd5")
 	)
-	(label "HV_COMP"
-		(at 113.03 76.2 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
+	(wire
+		(pts
+			(xy 92.71 67.31) (xy 105.41 67.31)
 		)
-		(uuid "288a151a-0805-4f3d-8113-26416b516189")
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f3a44090-f88f-41b3-877e-ecf39d88cfde")
 	)
 	(label "SW"
-		(at 167.64 66.04 0)
+		(at 173.355 57.15 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify left bottom)
 		)
-		(uuid "2f27d41d-09cf-465d-9dba-e4c0d0226235")
+		(uuid "87f7844a-1389-4954-aa0e-6878f1c6667f")
 	)
-	(label "HV_FB"
-		(at 167.64 73.66 0)
+	(label "HV_COMP"
+		(at 116.84 67.31 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify left bottom)
 		)
-		(uuid "4f6b3918-d352-4736-8dbc-e66148322ae3")
+		(uuid "a85fd6aa-8fe5-4bdc-9702-4f401936c810")
 	)
 	(label "HV_RC"
-		(at 92.71 76.2 0)
+		(at 96.52 67.31 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify left bottom)
 		)
-		(uuid "96b9e2c2-b945-4ec5-a0d0-e407a2a0c7ee")
+		(uuid "d53f5ae6-5e0c-4da1-a154-d1da90a6729b")
 	)
-	(global_label "HV"
-		(shape passive)
-		(at 74.93 109.22 90)
+	(label "HV_FB"
+		(at 163.195 64.77 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left)
+			(justify left bottom)
 		)
-		(uuid "4eaad260-19ba-4aa9-9124-ae579fa349cf")
+		(uuid "feb559fe-ebd6-452d-9c3d-321c5eceee80")
+	)
+	(global_label "HV_5V"
+		(shape passive)
+		(at 129.54 57.15 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "04983ca7-bb3d-45c3-8926-69c68d391df8")
 		(property "Intersheetrefs" ""
 			(at 0 0 0)
 			(show_name no)
@@ -1522,14 +1393,77 @@
 	)
 	(global_label "HV"
 		(shape passive)
-		(at 197.485 73.66 0)
+		(at 95.25 104.14 90)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify left)
 		)
-		(uuid "c04eb203-2a20-47d0-bfda-578d1737c27a")
+		(uuid "0df2028a-f190-47aa-aa16-9927c0b23178")
+		(property "Intersheetrefs" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "HV"
+		(shape passive)
+		(at 192.405 64.77 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "26d1a3c5-996c-4f44-95c4-bf1f0d10de1b")
+		(property "Intersheetrefs" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "HV_5V"
+		(shape passive)
+		(at 212.725 57.15 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "33081131-be9e-44fa-af51-e2a2a5b9061d")
+		(property "Intersheetrefs" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "HV_5V"
+		(shape passive)
+		(at 78.74 106.68 90)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "3aa4246e-9459-4569-aa3c-7bf41ffbb342")
 		(property "Intersheetrefs" ""
 			(at 0 0 0)
 			(show_name no)
@@ -1543,14 +1477,14 @@
 	)
 	(global_label "HV_PWM"
 		(shape passive)
-		(at 125.73 71.12 180)
+		(at 129.54 62.23 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify right)
 		)
-		(uuid "d4bbde02-c2a0-4753-aa7b-84e6828002e6")
+		(uuid "e4a4c44e-40f5-4267-974e-df0d0267346d")
 		(property "Intersheetrefs" ""
 			(at 0 0 0)
 			(show_name no)
@@ -1564,14 +1498,14 @@
 	)
 	(global_label "HV"
 		(shape passive)
-		(at 217.805 66.04 0)
+		(at 189.865 46.99 90)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify left)
 		)
-		(uuid "d5d689b6-3fb5-4a16-8e57-4e696789d953")
+		(uuid "e7a69f0b-68db-4edf-8c44-ce45261cd2fe")
 		(property "Intersheetrefs" ""
 			(at 0 0 0)
 			(show_name no)
@@ -1585,7 +1519,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 151.13 85.09 0)
+		(at 81.28 67.31 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -1593,380 +1527,9 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "05f90ecb-6091-4dd5-911e-bf8f2e500d8f")
-		(property "Reference" "#PWR001"
-			(at 151.13 85.09 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "GND"
-			(at 151.13 88.9 0)
-			(show_name no)
-			(do_not_autoplace yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 151.13 85.09 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 151.13 85.09 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 151.13 85.09 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "15df4623-923b-4fed-9689-61391e4475b7")
-		)
-		(instances
-			(project "wandler30"
-				(path "/006a653e-9a11-4492-99ee-32b9cd5b2f9c"
-					(reference "#PWR001")
-					(unit 1)
-				)
-			)
-			(project "probe"
-				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/905ca151-264c-5a0b-8c7d-48cc86e446f4"
-					(reference "#PWR2001")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:GND")
-		(at 174.625 92.71 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "105b632c-6609-4293-a5e6-84cb4de8e0bc")
-		(property "Reference" "#PWR008"
-			(at 174.625 92.71 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "GND"
-			(at 174.625 96.52 0)
-			(show_name no)
-			(do_not_autoplace yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 174.625 92.71 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 174.625 92.71 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 174.625 92.71 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "1fe8b275-7450-481e-b8df-d3ad5fe86b75")
-		)
-		(instances
-			(project "wandler30"
-				(path "/006a653e-9a11-4492-99ee-32b9cd5b2f9c"
-					(reference "#PWR008")
-					(unit 1)
-				)
-			)
-			(project "probe"
-				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/905ca151-264c-5a0b-8c7d-48cc86e446f4"
-					(reference "#PWR2008")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "part_spy:TPS61170")
-		(at 153.67 71.12 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "16649d23-149f-4c9d-ae1d-1ffd0ac17beb")
-		(property "Reference" "U3"
-			(at 153.67 59.743 0)
-			(show_name no)
-			(do_not_autoplace yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "TPS61170"
-			(at 153.67 61.648 0)
-			(show_name no)
-			(do_not_autoplace yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "Package_SON:WSON-6-1EP_2x2mm_P0.65mm_EP1x1.6mm"
-			(at 153.67 71.12 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" "https://www.ti.com/product/TPS61170"
-			(at 153.67 71.12 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Aufwaertswandler bis 38 V, Schalter 1,2 A"
-			(at 153.67 71.12 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Quelle" "TI TPS61170 Datenblatt SLVS789D, S. 21 | Wandler aus Bild 18, Symbol nach der Pinliste auf Seite 3"
-			(at 153.67 71.12 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "6"
-			(uuid "6bdc6ae9-1d5b-4bc5-a5e8-aa773a245492")
-		)
-		(pin "5"
-			(uuid "277aa390-1808-4b7c-95fc-f9406a72a843")
-		)
-		(pin "4"
-			(uuid "00adb45a-7697-43bd-9c0e-2307a3d6b490")
-		)
-		(pin "3"
-			(uuid "22e0129e-f96a-4ce5-ab6c-d9718e345851")
-		)
-		(pin "7"
-			(uuid "f8a473eb-352f-4755-abb9-cb8f00007f0e")
-		)
-		(pin "2"
-			(uuid "69d6f438-c6f7-446a-ad5b-dd85417c6a20")
-		)
-		(pin "1"
-			(uuid "1b62409a-719c-4d1b-ab52-23f0f16d51b7")
-		)
-		(instances
-			(project "wandler30"
-				(path "/006a653e-9a11-4492-99ee-32b9cd5b2f9c"
-					(reference "U3")
-					(unit 1)
-				)
-			)
-			(project "probe"
-				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/905ca151-264c-5a0b-8c7d-48cc86e446f4"
-					(reference "U3")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Device:C")
-		(at 74.93 125.73 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "176e23a5-9fb4-428d-928e-5761e216a787")
-		(property "Reference" "C6"
-			(at 77.862 124.777 0)
-			(show_name no)
-			(do_not_autoplace yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "4.7u"
-			(at 77.862 126.682 0)
-			(show_name no)
-			(do_not_autoplace yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "Capacitor_SMD:C_1210_3225Metric"
-			(at 74.93 125.73 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 74.93 125.73 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Unpolarized capacitor"
-			(at 74.93 125.73 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Quelle" "TI TPS61170 Datenblatt SLVS789D, S. 21 | C2 der Vorlage; 50 V, weil das Datenblatt das 1,5-Fache der Spannung verlangt"
-			(at 74.93 125.73 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "d716be87-ca84-40cc-82b8-088dbaa1d4ef")
-		)
-		(pin "2"
-			(uuid "107ecb1e-fbb5-49d2-aa06-0f7744a7e10b")
-		)
-		(instances
-			(project "wandler30"
-				(path "/006a653e-9a11-4492-99ee-32b9cd5b2f9c"
-					(reference "C6")
-					(unit 1)
-				)
-			)
-			(project "probe"
-				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/905ca151-264c-5a0b-8c7d-48cc86e446f4"
-					(reference "C6")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:+5V")
-		(at 194.945 44.45 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "1f902f5b-193f-414c-a435-42a7800de96d")
+		(uuid "00e576b1-b4bc-43b9-b20f-83d3c6d23eb1")
 		(property "Reference" "#PWR006"
-			(at 194.945 44.45 0)
+			(at 81.28 67.31 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1976,8 +1539,8 @@
 				)
 			)
 		)
-		(property "Value" "+5V"
-			(at 194.945 40.64 0)
+		(property "Value" "GND"
+			(at 81.28 71.12 0)
 			(show_name no)
 			(do_not_autoplace yes)
 			(effects
@@ -1987,7 +1550,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 194.945 44.45 0)
+			(at 81.28 67.31 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1998,7 +1561,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 194.945 44.45 0)
+			(at 81.28 67.31 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2008,8 +1571,8 @@
 				)
 			)
 		)
-		(property "Description" "Power symbol creates a global label with name \"+5V\""
-			(at 194.945 44.45 0)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 81.28 67.31 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2020,11 +1583,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "df0fa068-768d-49b1-a090-6337fca99613")
+			(uuid "582a9b37-a8dd-432d-91cd-a4b09eedaece")
 		)
 		(instances
 			(project "wandler30"
-				(path "/006a653e-9a11-4492-99ee-32b9cd5b2f9c"
+				(path "/cabfd33a-3355-4346-aad2-ee589b1c743a"
 					(reference "#PWR006")
 					(unit 1)
 				)
@@ -2038,8 +1601,8 @@
 		)
 	)
 	(symbol
-		(lib_id "power:GND")
-		(at 74.93 133.35 0)
+		(lib_id "Device:C")
+		(at 78.74 123.19 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -2047,9 +1610,199 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "217c0ba4-b978-4983-8332-87c314f01ab1")
-		(property "Reference" "#PWR007"
-			(at 74.93 133.35 0)
+		(uuid "10d8f2c5-3fb1-434c-bbe1-54bff5f251e6")
+		(property "Reference" "C5"
+			(at 81.672 122.237 0)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "4.7u"
+			(at 81.672 124.142 0)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
+			(at 78.74 123.19 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 78.74 123.19 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Unpolarized capacitor"
+			(at 78.74 123.19 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Quelle" "TI TPS61170 Datenblatt SLVS789D, S. 19 | C1 der Vorlage"
+			(at 78.74 123.19 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "0c14b087-4a3a-4b19-9817-aec8545c7b51")
+		)
+		(pin "2"
+			(uuid "b1266e40-2d60-4a21-a90f-8df38be1d8dc")
+		)
+		(instances
+			(project "wandler30"
+				(path "/cabfd33a-3355-4346-aad2-ee589b1c743a"
+					(reference "C5")
+					(unit 1)
+				)
+			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/905ca151-264c-5a0b-8c7d-48cc86e446f4"
+					(reference "C5")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:C")
+		(at 88.9 67.31 270)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "13bd724c-6128-44e2-8a2a-37d237a98e12")
+		(property "Reference" "C7"
+			(at 88.9 63.425 90)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "680p"
+			(at 88.9 71.195 90)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+			(at 88.9 67.31 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 88.9 67.31 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Unpolarized capacitor"
+			(at 88.9 67.31 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Quelle" "TI TPS61170 Datenblatt SLVS789D, S. 19 | C3 der Vorlage, Regelung"
+			(at 88.9 67.31 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "f66ae7c7-ba5b-49ca-b6c9-1a44bb342fd8")
+		)
+		(pin "2"
+			(uuid "3f367c24-9af4-4442-a70f-b2ef1bc2d766")
+		)
+		(instances
+			(project "wandler30"
+				(path "/cabfd33a-3355-4346-aad2-ee589b1c743a"
+					(reference "C7")
+					(unit 1)
+				)
+			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/905ca151-264c-5a0b-8c7d-48cc86e446f4"
+					(reference "C7")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 78.74 130.81 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "188a9c60-10b9-4478-a73f-ff0923a2a0d0")
+		(property "Reference" "#PWR003"
+			(at 78.74 130.81 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2060,7 +1813,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 74.93 137.16 0)
+			(at 78.74 134.62 0)
 			(show_name no)
 			(do_not_autoplace yes)
 			(effects
@@ -2070,7 +1823,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 74.93 133.35 0)
+			(at 78.74 130.81 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2081,7 +1834,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 74.93 133.35 0)
+			(at 78.74 130.81 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2092,7 +1845,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 74.93 133.35 0)
+			(at 78.74 130.81 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2103,26 +1856,26 @@
 			)
 		)
 		(pin "1"
-			(uuid "6d4aa058-ac11-46bd-9d74-21db741e1347")
+			(uuid "8186d1c7-b5ed-4ab7-bb16-d9ebde78edc7")
 		)
 		(instances
 			(project "wandler30"
-				(path "/006a653e-9a11-4492-99ee-32b9cd5b2f9c"
-					(reference "#PWR007")
+				(path "/cabfd33a-3355-4346-aad2-ee589b1c743a"
+					(reference "#PWR003")
 					(unit 1)
 				)
 			)
 			(project "probe"
 				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/905ca151-264c-5a0b-8c7d-48cc86e446f4"
-					(reference "#PWR2007")
+					(reference "#PWR2003")
 					(unit 1)
 				)
 			)
 		)
 	)
 	(symbol
-		(lib_id "power:+5V")
-		(at 74.93 153.67 0)
+		(lib_id "Device:R")
+		(at 109.22 67.31 270)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -2130,20 +1883,9 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "25930292-39ef-4d7d-acf9-d6176e3cd99a")
-		(property "Reference" "#PWR010"
-			(at 74.93 153.67 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "+5V"
-			(at 74.93 149.86 0)
+		(uuid "2854b4f0-f0a0-416d-abfe-07ccb5cbe241")
+		(property "Reference" "R5"
+			(at 109.22 64.188 90)
 			(show_name no)
 			(do_not_autoplace yes)
 			(effects
@@ -2152,8 +1894,18 @@
 				)
 			)
 		)
-		(property "Footprint" ""
-			(at 74.93 153.67 0)
+		(property "Value" "10k"
+			(at 109.22 67.31 90)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 109.22 67.31 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2164,7 +1916,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 74.93 153.67 0)
+			(at 109.22 67.31 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2174,11 +1926,20 @@
 				)
 			)
 		)
-		(property "Description" "Power symbol creates a global label with name \"+5V\""
-			(at 74.93 153.67 0)
+		(property "Description" "Resistor"
+			(at 109.22 67.31 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Quelle" "TI TPS61170 Datenblatt SLVS789D, S. 19 | R3 der Vorlage, Regelung"
+			(at 109.22 67.31 0)
+			(hide yes)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2186,26 +1947,29 @@
 			)
 		)
 		(pin "1"
-			(uuid "24aa7290-82a0-4364-aaef-99013678bd32")
+			(uuid "808fc4aa-1cf0-4bce-9764-2514c706042a")
+		)
+		(pin "2"
+			(uuid "8bfd5ca5-40a5-480d-ae8d-9eec0cc51832")
 		)
 		(instances
 			(project "wandler30"
-				(path "/006a653e-9a11-4492-99ee-32b9cd5b2f9c"
-					(reference "#PWR010")
+				(path "/cabfd33a-3355-4346-aad2-ee589b1c743a"
+					(reference "R5")
 					(unit 1)
 				)
 			)
 			(project "probe"
 				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/905ca151-264c-5a0b-8c7d-48cc86e446f4"
-					(reference "#PWR2010")
+					(reference "R5")
 					(unit 1)
 				)
 			)
 		)
 	)
 	(symbol
-		(lib_id "power:PWR_FLAG")
-		(at 80.01 153.67 180)
+		(lib_id "Device:R")
+		(at 179.07 64.77 270)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -2213,20 +1977,9 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "3549152e-b2e0-4bcf-ba6e-418f9e05f9d9")
-		(property "Reference" "#FLG001"
-			(at 80.01 153.67 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "PWR_FLAG"
-			(at 80.01 157.48 0)
+		(uuid "2c909ff8-736c-42d7-95b7-c2134b3eeedf")
+		(property "Reference" "R3"
+			(at 179.07 61.648 90)
 			(show_name no)
 			(do_not_autoplace yes)
 			(effects
@@ -2235,8 +1988,18 @@
 				)
 			)
 		)
-		(property "Footprint" ""
-			(at 80.01 153.67 0)
+		(property "Value" "232k"
+			(at 179.07 64.77 90)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 179.07 64.77 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2247,7 +2010,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 80.01 153.67 0)
+			(at 179.07 64.77 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2257,11 +2020,20 @@
 				)
 			)
 		)
-		(property "Description" "Special symbol for telling ERC where power comes from"
-			(at 80.01 153.67 0)
+		(property "Description" "Resistor"
+			(at 179.07 64.77 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Quelle" "TI TPS61170 Datenblatt SLVS789D, S. 17 | R1 der Vorlage, neu gerechnet nach Gleichung 2 für höchstens 29,7 V statt 24 V | Rechnung: 10000*(29.74/1.229-1)"
+			(at 179.07 64.77 0)
+			(hide yes)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2269,18 +2041,224 @@
 			)
 		)
 		(pin "1"
-			(uuid "f89dcb31-6d8f-4d07-ad8b-fe80905c7279")
+			(uuid "8fe49342-ba53-4310-ad39-10debefc1c67")
+		)
+		(pin "2"
+			(uuid "a754fdf4-8719-446f-8e56-e7a94fc0f149")
 		)
 		(instances
 			(project "wandler30"
-				(path "/006a653e-9a11-4492-99ee-32b9cd5b2f9c"
-					(reference "#FLG001")
+				(path "/cabfd33a-3355-4346-aad2-ee589b1c743a"
+					(reference "R3")
 					(unit 1)
 				)
 			)
 			(project "probe"
 				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/905ca151-264c-5a0b-8c7d-48cc86e446f4"
-					(reference "#FLG2001")
+					(reference "R3")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:L")
+		(at 199.39 57.15 270)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "30c95bc3-4bc0-4fbc-998a-51cc26994b2b")
+		(property "Reference" "L1"
+			(at 199.39 54.344 90)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "10u"
+			(at 199.39 60.589 90)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Inductor_SMD:L_Changjiang_FNR5020S"
+			(at 199.39 57.15 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 199.39 57.15 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Inductor"
+			(at 199.39 57.15 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Quelle" "TI TPS61170 Datenblatt SLVS789D, S. 18 | L1 der Vorlage"
+			(at 199.39 57.15 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "2"
+			(uuid "bba271f8-90f8-4fa8-a2e0-a2784b3dfa6c")
+		)
+		(pin "1"
+			(uuid "bafb1e62-06b0-44c5-b23a-b9cfbe48eb0c")
+		)
+		(instances
+			(project "wandler30"
+				(path "/cabfd33a-3355-4346-aad2-ee589b1c743a"
+					(reference "L1")
+					(unit 1)
+				)
+			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/905ca151-264c-5a0b-8c7d-48cc86e446f4"
+					(reference "L1")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "part_spy:TPS61170")
+		(at 149.225 62.23 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "3505ade8-e696-4be8-8097-dd742f7b5b1d")
+		(property "Reference" "U3"
+			(at 149.225 50.853 0)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "TPS61170"
+			(at 149.225 52.758 0)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Package_SON:WSON-6-1EP_2x2mm_P0.65mm_EP1x1.6mm"
+			(at 149.225 62.23 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "https://www.ti.com/product/TPS61170"
+			(at 149.225 62.23 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Aufwaertswandler bis 38 V, Schalter 1,2 A"
+			(at 149.225 62.23 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Quelle" "TI TPS61170 Datenblatt SLVS789D, S. 21 | Wandler aus Bild 18, Symbol nach der Pinliste auf Seite 3"
+			(at 149.225 62.23 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "7"
+			(uuid "b22283bc-4af7-4030-a407-39115f1b70dd")
+		)
+		(pin "6"
+			(uuid "2fdd22f4-d593-41cd-bc9e-b564afc34108")
+		)
+		(pin "1"
+			(uuid "af93ae2e-5523-4b00-9f93-ba7eec166f96")
+		)
+		(pin "3"
+			(uuid "2a414a20-cbc9-4535-b947-927271448826")
+		)
+		(pin "2"
+			(uuid "2a494a00-c5d9-41b7-8307-59393dddbc65")
+		)
+		(pin "4"
+			(uuid "34d825dd-d720-4003-9d6c-bcb125a27563")
+		)
+		(pin "5"
+			(uuid "57059954-0fc2-4a2e-a908-0d7aaaf93fa9")
+		)
+		(instances
+			(project "wandler30"
+				(path "/cabfd33a-3355-4346-aad2-ee589b1c743a"
+					(reference "U3")
+					(unit 1)
+				)
+			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/905ca151-264c-5a0b-8c7d-48cc86e446f4"
+					(reference "U3")
 					(unit 1)
 				)
 			)
@@ -2288,7 +2266,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 95.25 153.67 0)
+		(at 169.545 83.82 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -2296,9 +2274,9 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "35ee94d1-4808-4375-8458-a5023914340f")
-		(property "Reference" "#PWR011"
-			(at 95.25 153.67 0)
+		(uuid "3585a2a4-a03c-4b3f-abd7-31d49a09e412")
+		(property "Reference" "#PWR005"
+			(at 169.545 83.82 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2309,7 +2287,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 95.25 157.48 0)
+			(at 169.545 87.63 0)
 			(show_name no)
 			(do_not_autoplace yes)
 			(effects
@@ -2319,7 +2297,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 95.25 153.67 0)
+			(at 169.545 83.82 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2330,7 +2308,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 95.25 153.67 0)
+			(at 169.545 83.82 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2341,7 +2319,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 95.25 153.67 0)
+			(at 169.545 83.82 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2352,26 +2330,26 @@
 			)
 		)
 		(pin "1"
-			(uuid "4452ee92-8fa5-488a-96cf-a1e7ae3670bd")
+			(uuid "feac9d10-75bc-46bb-9dc4-4ee8aff8dc6d")
 		)
 		(instances
 			(project "wandler30"
-				(path "/006a653e-9a11-4492-99ee-32b9cd5b2f9c"
-					(reference "#PWR011")
+				(path "/cabfd33a-3355-4346-aad2-ee589b1c743a"
+					(reference "#PWR005")
 					(unit 1)
 				)
 			)
 			(project "probe"
 				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/905ca151-264c-5a0b-8c7d-48cc86e446f4"
-					(reference "#PWR2011")
+					(reference "#PWR2005")
 					(unit 1)
 				)
 			)
 		)
 	)
 	(symbol
-		(lib_id "power:+5V")
-		(at 91.44 109.22 0)
+		(lib_id "Device:C")
+		(at 95.25 120.65 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -2379,9 +2357,105 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "3d0f921d-5b63-4737-88e9-854766dce1a1")
+		(uuid "46ee92e8-01d2-49d0-9adf-66ac6619fdea")
+		(property "Reference" "C6"
+			(at 98.182 119.698 0)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "4.7u"
+			(at 98.182 121.603 0)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_1210_3225Metric"
+			(at 95.25 120.65 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 95.25 120.65 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Unpolarized capacitor"
+			(at 95.25 120.65 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Quelle" "TI TPS61170 Datenblatt SLVS789D, S. 21 | C2 der Vorlage; 50 V, weil das Datenblatt das 1,5-Fache der Spannung verlangt"
+			(at 95.25 120.65 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "9825572e-e41b-4ef1-856b-e567f228fb1f")
+		)
+		(pin "2"
+			(uuid "3b04b1ba-ccee-4853-995b-2c521608b6f2")
+		)
+		(instances
+			(project "wandler30"
+				(path "/cabfd33a-3355-4346-aad2-ee589b1c743a"
+					(reference "C6")
+					(unit 1)
+				)
+			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/905ca151-264c-5a0b-8c7d-48cc86e446f4"
+					(reference "C6")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 95.25 128.27 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "4c36bfb6-fc4e-4fc8-b64a-b0e0b3852b6f")
 		(property "Reference" "#PWR004"
-			(at 91.44 109.22 0)
+			(at 95.25 128.27 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2391,8 +2465,8 @@
 				)
 			)
 		)
-		(property "Value" "+5V"
-			(at 91.44 105.41 0)
+		(property "Value" "GND"
+			(at 95.25 132.08 0)
 			(show_name no)
 			(do_not_autoplace yes)
 			(effects
@@ -2402,7 +2476,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 91.44 109.22 0)
+			(at 95.25 128.27 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2413,7 +2487,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 91.44 109.22 0)
+			(at 95.25 128.27 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2423,8 +2497,8 @@
 				)
 			)
 		)
-		(property "Description" "Power symbol creates a global label with name \"+5V\""
-			(at 91.44 109.22 0)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 95.25 128.27 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2435,11 +2509,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "d0f9e33c-37f7-46bb-9eeb-325d61141d97")
+			(uuid "af870f49-02f4-4f28-9598-78b4b2bc8c80")
 		)
 		(instances
 			(project "wandler30"
-				(path "/006a653e-9a11-4492-99ee-32b9cd5b2f9c"
+				(path "/cabfd33a-3355-4346-aad2-ee589b1c743a"
 					(reference "#PWR004")
 					(unit 1)
 				)
@@ -2454,7 +2528,7 @@
 	)
 	(symbol
 		(lib_id "Diode:MBR0540")
-		(at 204.47 66.04 180)
+		(at 180.975 55.245 180)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -2462,9 +2536,9 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "3e9da6a4-7c3b-4fe2-bece-69d5754b2012")
+		(uuid "74b79d4c-c046-46a3-9a05-1b93fbe0399d")
 		(property "Reference" "D1"
-			(at 204.47 62.917 0)
+			(at 180.975 52.123 0)
 			(show_name no)
 			(do_not_autoplace yes)
 			(effects
@@ -2474,7 +2548,7 @@
 			)
 		)
 		(property "Value" "MBR0540"
-			(at 204.47 69.162 0)
+			(at 180.975 58.368 0)
 			(show_name no)
 			(do_not_autoplace yes)
 			(effects
@@ -2484,7 +2558,7 @@
 			)
 		)
 		(property "Footprint" "Diode_SMD:D_SOD-123"
-			(at 204.47 66.04 0)
+			(at 180.975 55.245 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2495,7 +2569,7 @@
 			)
 		)
 		(property "Datasheet" "http://www.mccsemi.com/up_pdf/MBR0520~MBR0580(SOD123).pdf"
-			(at 204.47 66.04 0)
+			(at 180.975 55.245 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2506,7 +2580,7 @@
 			)
 		)
 		(property "Description" "40V 0.5A Schottky Power Rectifier Diode, SOD-123"
-			(at 204.47 66.04 0)
+			(at 180.975 55.245 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2517,7 +2591,7 @@
 			)
 		)
 		(property "Quelle" "TI TPS61170 Datenblatt SLVS789D, S. 21 | D1 der Vorlage, 40 V"
-			(at 204.47 66.04 0)
+			(at 180.975 55.245 0)
 			(hide yes)
 			(effects
 				(font
@@ -2526,14 +2600,14 @@
 			)
 		)
 		(pin "2"
-			(uuid "00d325a8-7417-4458-9ff0-e2f238d374fb")
+			(uuid "8543cf35-4d23-42e7-9831-1d5372d8c8f0")
 		)
 		(pin "1"
-			(uuid "f7aed465-23e7-4fe4-a75c-6f4be0ab98be")
+			(uuid "acff0573-bfe7-493e-8ace-9db6cd3768ce")
 		)
 		(instances
 			(project "wandler30"
-				(path "/006a653e-9a11-4492-99ee-32b9cd5b2f9c"
+				(path "/cabfd33a-3355-4346-aad2-ee589b1c743a"
 					(reference "D1")
 					(unit 1)
 				)
@@ -2547,8 +2621,8 @@
 		)
 	)
 	(symbol
-		(lib_id "power:+5V")
-		(at 139.7 66.04 0)
+		(lib_id "power:GND")
+		(at 151.765 86.36 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -2556,9 +2630,9 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "629a7c55-85d4-41e0-9e7a-a4ba6bd6fd71")
+		(uuid "78deec7c-9609-40e7-837d-0759188b5095")
 		(property "Reference" "#PWR002"
-			(at 139.7 66.04 0)
+			(at 151.765 86.36 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2568,8 +2642,8 @@
 				)
 			)
 		)
-		(property "Value" "+5V"
-			(at 139.7 62.23 0)
+		(property "Value" "GND"
+			(at 151.765 90.17 0)
 			(show_name no)
 			(do_not_autoplace yes)
 			(effects
@@ -2579,7 +2653,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 139.7 66.04 0)
+			(at 151.765 86.36 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2590,7 +2664,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 139.7 66.04 0)
+			(at 151.765 86.36 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2600,8 +2674,8 @@
 				)
 			)
 		)
-		(property "Description" "Power symbol creates a global label with name \"+5V\""
-			(at 139.7 66.04 0)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 151.765 86.36 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2612,11 +2686,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "49551966-8964-41fe-9500-7efb9eecd051")
+			(uuid "1fd451fd-9211-4be3-a9a8-67e2b5e55b19")
 		)
 		(instances
 			(project "wandler30"
-				(path "/006a653e-9a11-4492-99ee-32b9cd5b2f9c"
+				(path "/cabfd33a-3355-4346-aad2-ee589b1c743a"
 					(reference "#PWR002")
 					(unit 1)
 				)
@@ -2630,198 +2704,8 @@
 		)
 	)
 	(symbol
-		(lib_id "Device:C")
-		(at 91.44 116.84 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "79b54746-d2b7-4909-a2db-6feb202b28e1")
-		(property "Reference" "C5"
-			(at 94.372 115.888 0)
-			(show_name no)
-			(do_not_autoplace yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "4.7u"
-			(at 94.372 117.793 0)
-			(show_name no)
-			(do_not_autoplace yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
-			(at 91.44 116.84 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 91.44 116.84 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Unpolarized capacitor"
-			(at 91.44 116.84 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Quelle" "TI TPS61170 Datenblatt SLVS789D, S. 19 | C1 der Vorlage"
-			(at 91.44 116.84 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "d864e687-4df9-4044-bf7a-1670a946d413")
-		)
-		(pin "2"
-			(uuid "cb3956ab-18b3-493c-a8a3-0698dbb7b910")
-		)
-		(instances
-			(project "wandler30"
-				(path "/006a653e-9a11-4492-99ee-32b9cd5b2f9c"
-					(reference "C5")
-					(unit 1)
-				)
-			)
-			(project "probe"
-				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/905ca151-264c-5a0b-8c7d-48cc86e446f4"
-					(reference "C5")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Device:C")
-		(at 85.09 76.2 270)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "88439040-325b-4439-a14c-53832e299686")
-		(property "Reference" "C7"
-			(at 85.09 72.315 90)
-			(show_name no)
-			(do_not_autoplace yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "680p"
-			(at 85.09 80.084 90)
-			(show_name no)
-			(do_not_autoplace yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
-			(at 85.09 76.2 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 85.09 76.2 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Unpolarized capacitor"
-			(at 85.09 76.2 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Quelle" "TI TPS61170 Datenblatt SLVS789D, S. 19 | C3 der Vorlage, Regelung"
-			(at 85.09 76.2 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "493537f9-9809-4272-8fd1-d874f00a6dd3")
-		)
-		(pin "2"
-			(uuid "36831639-44b0-40d4-a415-5da49bc3d48c")
-		)
-		(instances
-			(project "wandler30"
-				(path "/006a653e-9a11-4492-99ee-32b9cd5b2f9c"
-					(reference "C7")
-					(unit 1)
-				)
-			)
-			(project "probe"
-				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/905ca151-264c-5a0b-8c7d-48cc86e446f4"
-					(reference "C7")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "power:GND")
-		(at 91.44 124.46 0)
+		(at 78.74 151.13 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -2829,9 +2713,9 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "907b9e14-55dc-45e3-b8f0-3d1db31ab36c")
-		(property "Reference" "#PWR005"
-			(at 91.44 124.46 0)
+		(uuid "dadf069e-db4c-47d4-911b-fe96294f2aaf")
+		(property "Reference" "#PWR007"
+			(at 78.74 151.13 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2842,7 +2726,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 91.44 128.27 0)
+			(at 78.74 154.94 0)
 			(show_name no)
 			(do_not_autoplace yes)
 			(effects
@@ -2852,7 +2736,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 91.44 124.46 0)
+			(at 78.74 151.13 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2863,7 +2747,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 91.44 124.46 0)
+			(at 78.74 151.13 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2874,7 +2758,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 91.44 124.46 0)
+			(at 78.74 151.13 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2885,563 +2769,18 @@
 			)
 		)
 		(pin "1"
-			(uuid "a208c0c9-2834-49eb-8dc4-431d5dcc23c0")
+			(uuid "2f95133a-29e3-4a81-8a19-1cdc17e3d3e9")
 		)
 		(instances
 			(project "wandler30"
-				(path "/006a653e-9a11-4492-99ee-32b9cd5b2f9c"
-					(reference "#PWR005")
+				(path "/cabfd33a-3355-4346-aad2-ee589b1c743a"
+					(reference "#PWR007")
 					(unit 1)
 				)
 			)
 			(project "probe"
 				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/905ca151-264c-5a0b-8c7d-48cc86e446f4"
-					(reference "#PWR2005")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Device:L")
-		(at 194.945 52.07 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "9e37233b-b592-45bc-82d9-7dc12ad10a3d")
-		(property "Reference" "L1"
-			(at 197.431 51.117 0)
-			(show_name no)
-			(do_not_autoplace yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "10u"
-			(at 197.431 53.022 0)
-			(show_name no)
-			(do_not_autoplace yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "Inductor_SMD:L_Changjiang_FNR5020S"
-			(at 194.945 52.07 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 194.945 52.07 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Inductor"
-			(at 194.945 52.07 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Quelle" "TI TPS61170 Datenblatt SLVS789D, S. 18 | L1 der Vorlage"
-			(at 194.945 52.07 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "2"
-			(uuid "b197a12e-04d8-4b41-b25c-e7dc22b869b4")
-		)
-		(pin "1"
-			(uuid "22dcea92-4015-42c7-ad64-f872c7cd8ea1")
-		)
-		(instances
-			(project "wandler30"
-				(path "/006a653e-9a11-4492-99ee-32b9cd5b2f9c"
-					(reference "L1")
-					(unit 1)
-				)
-			)
-			(project "probe"
-				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/905ca151-264c-5a0b-8c7d-48cc86e446f4"
-					(reference "L1")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Device:R")
-		(at 174.625 85.09 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "af9e9d07-d76a-46f1-b683-af171ebd4a1e")
-		(property "Reference" "R4"
-			(at 176.795 84.138 0)
-			(show_name no)
-			(do_not_autoplace yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "10k"
-			(at 174.625 85.09 90)
-			(show_name no)
-			(do_not_autoplace yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
-			(at 174.625 85.09 90)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 174.625 85.09 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Resistor"
-			(at 174.625 85.09 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Quelle" "TI TPS61170 Datenblatt SLVS789D, S. 17 | R2 der Vorlage"
-			(at 174.625 85.09 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "7aa1da9c-f76b-4adc-b311-2bcbf926c1b9")
-		)
-		(pin "2"
-			(uuid "d84e4c15-4068-4e49-8f6c-33f77957f466")
-		)
-		(instances
-			(project "wandler30"
-				(path "/006a653e-9a11-4492-99ee-32b9cd5b2f9c"
-					(reference "R4")
-					(unit 1)
-				)
-			)
-			(project "probe"
-				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/905ca151-264c-5a0b-8c7d-48cc86e446f4"
-					(reference "R4")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:GND")
-		(at 156.21 85.09 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "edf83dfe-16a7-46ce-87e7-66833dcfcc28")
-		(property "Reference" "#PWR003"
-			(at 156.21 85.09 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "GND"
-			(at 156.21 88.9 0)
-			(show_name no)
-			(do_not_autoplace yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 156.21 85.09 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 156.21 85.09 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 156.21 85.09 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "244fb5a6-a313-46ef-abcd-83824f32268d")
-		)
-		(instances
-			(project "wandler30"
-				(path "/006a653e-9a11-4492-99ee-32b9cd5b2f9c"
-					(reference "#PWR003")
-					(unit 1)
-				)
-			)
-			(project "probe"
-				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/905ca151-264c-5a0b-8c7d-48cc86e446f4"
-					(reference "#PWR2003")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:GND")
-		(at 77.47 76.2 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "ef9d254e-560d-45fd-a216-bd3393402350")
-		(property "Reference" "#PWR009"
-			(at 77.47 76.2 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "GND"
-			(at 77.47 80.01 0)
-			(show_name no)
-			(do_not_autoplace yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 77.47 76.2 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 77.47 76.2 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 77.47 76.2 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "c6b12789-3d48-49fa-9f90-6856871a27fd")
-		)
-		(instances
-			(project "wandler30"
-				(path "/006a653e-9a11-4492-99ee-32b9cd5b2f9c"
-					(reference "#PWR009")
-					(unit 1)
-				)
-			)
-			(project "probe"
-				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/905ca151-264c-5a0b-8c7d-48cc86e446f4"
-					(reference "#PWR2009")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Device:R")
-		(at 184.15 73.66 270)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "f4a9a18e-182f-4cbe-9c8d-75a450d07baa")
-		(property "Reference" "R3"
-			(at 184.15 70.537 90)
-			(show_name no)
-			(do_not_autoplace yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "232k"
-			(at 184.15 73.66 90)
-			(show_name no)
-			(do_not_autoplace yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
-			(at 184.15 73.66 90)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 184.15 73.66 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Resistor"
-			(at 184.15 73.66 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Quelle" "TI TPS61170 Datenblatt SLVS789D, S. 17 | R1 der Vorlage, neu gerechnet nach Gleichung 2 für höchstens 29,7 V statt 24 V | Rechnung: 10000*(29.74/1.229-1)"
-			(at 184.15 73.66 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "70898e1a-1d93-4457-821d-04b462d56753")
-		)
-		(pin "2"
-			(uuid "71bdf421-e4a7-4956-ac69-e951a16890cf")
-		)
-		(instances
-			(project "wandler30"
-				(path "/006a653e-9a11-4492-99ee-32b9cd5b2f9c"
-					(reference "R3")
-					(unit 1)
-				)
-			)
-			(project "probe"
-				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/905ca151-264c-5a0b-8c7d-48cc86e446f4"
-					(reference "R3")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Device:R")
-		(at 105.41 76.2 270)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "f636b9ae-7323-4fca-9ce9-6d240da12a9f")
-		(property "Reference" "R5"
-			(at 105.41 73.077 90)
-			(show_name no)
-			(do_not_autoplace yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "10k"
-			(at 105.41 76.2 90)
-			(show_name no)
-			(do_not_autoplace yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
-			(at 105.41 76.2 90)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 105.41 76.2 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Resistor"
-			(at 105.41 76.2 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Quelle" "TI TPS61170 Datenblatt SLVS789D, S. 19 | R3 der Vorlage, Regelung"
-			(at 105.41 76.2 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "0d486875-b95c-4ad3-b18b-225af58cfee4")
-		)
-		(pin "2"
-			(uuid "1da063c2-ab96-425b-999d-243c842d4b24")
-		)
-		(instances
-			(project "wandler30"
-				(path "/006a653e-9a11-4492-99ee-32b9cd5b2f9c"
-					(reference "R5")
-					(unit 1)
-				)
-			)
-			(project "probe"
-				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/905ca151-264c-5a0b-8c7d-48cc86e446f4"
-					(reference "R5")
+					(reference "#PWR2007")
 					(unit 1)
 				)
 			)
@@ -3449,7 +2788,7 @@
 	)
 	(symbol
 		(lib_id "power:PWR_FLAG")
-		(at 100.33 153.67 0)
+		(at 83.82 151.13 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -3457,9 +2796,9 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "f868f00e-3fdb-4020-84b0-296bfe438b03")
-		(property "Reference" "#FLG002"
-			(at 100.33 153.67 0)
+		(uuid "e6f549c4-0675-4863-940e-0f46299de778")
+		(property "Reference" "#FLG001"
+			(at 83.82 151.13 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3470,7 +2809,7 @@
 			)
 		)
 		(property "Value" "PWR_FLAG"
-			(at 100.33 149.86 0)
+			(at 83.82 147.32 0)
 			(show_name no)
 			(do_not_autoplace yes)
 			(effects
@@ -3480,7 +2819,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 100.33 153.67 0)
+			(at 83.82 151.13 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3491,7 +2830,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 100.33 153.67 0)
+			(at 83.82 151.13 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3502,7 +2841,7 @@
 			)
 		)
 		(property "Description" "Special symbol for telling ERC where power comes from"
-			(at 100.33 153.67 0)
+			(at 83.82 151.13 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3513,18 +2852,196 @@
 			)
 		)
 		(pin "1"
-			(uuid "633951b7-5078-4bd7-baef-8f5ce7bfdeaf")
+			(uuid "9566d43e-ea41-4404-89b1-ddfdc75689b9")
 		)
 		(instances
 			(project "wandler30"
-				(path "/006a653e-9a11-4492-99ee-32b9cd5b2f9c"
-					(reference "#FLG002")
+				(path "/cabfd33a-3355-4346-aad2-ee589b1c743a"
+					(reference "#FLG001")
 					(unit 1)
 				)
 			)
 			(project "probe"
 				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/905ca151-264c-5a0b-8c7d-48cc86e446f4"
-					(reference "#FLG2002")
+					(reference "#FLG2001")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 146.685 86.36 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "e75ec28b-9a53-4708-8820-7847f5f1367f")
+		(property "Reference" "#PWR001"
+			(at 146.685 86.36 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 146.685 90.17 0)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 146.685 86.36 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 146.685 86.36 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 146.685 86.36 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "c3904941-f341-4c9c-bf58-dddee8e51c43")
+		)
+		(instances
+			(project "wandler30"
+				(path "/cabfd33a-3355-4346-aad2-ee589b1c743a"
+					(reference "#PWR001")
+					(unit 1)
+				)
+			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/905ca151-264c-5a0b-8c7d-48cc86e446f4"
+					(reference "#PWR2001")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 169.545 76.2 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "ff1f183d-f413-4322-b373-43a8f5d8d574")
+		(property "Reference" "R4"
+			(at 171.715 75.248 0)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "10k"
+			(at 169.545 76.2 90)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 169.545 76.2 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 169.545 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 169.545 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Quelle" "TI TPS61170 Datenblatt SLVS789D, S. 17 | R2 der Vorlage"
+			(at 169.545 76.2 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "f417b4d1-ff38-468b-bb9d-1f56fbecb8c3")
+		)
+		(pin "2"
+			(uuid "6dc59a92-06e4-485d-b6e3-4ec2390ef4fa")
+		)
+		(instances
+			(project "wandler30"
+				(path "/cabfd33a-3355-4346-aad2-ee589b1c743a"
+					(reference "R4")
+					(unit 1)
+				)
+			)
+			(project "probe"
+				(path "/e931a275-e0e7-5e34-9a40-8eaf59847a61/905ca151-264c-5a0b-8c7d-48cc86e446f4"
+					(reference "R4")
 					(unit 1)
 				)
 			)

@@ -62,5 +62,12 @@
 		(property "Sheetfile" "pruefling.kicad_sch" (at 223.52 114.88 0) (effects (font (size 1.27 1.27)) (justify left top)))
 		(instances (project "probe" (path "/e931a275-e0e7-5e34-9a40-8eaf59847a61" (page "9"))))
 	)
+	(sheet
+		(at 25.40 139.70) (size 55.88 25.4) (stroke (width 0.1524) (type solid)) (fill (color 0 0 0 0.0000))
+		(uuid "51288228-b484-5dcb-a562-47ad8ea69191")
+		(property "Sheetname" "Messteil" (at 25.40 138.99 0) (effects (font (size 1.27 1.27)) (justify left bottom)))
+		(property "Sheetfile" "messteil.kicad_sch" (at 25.40 165.68 0) (effects (font (size 1.27 1.27)) (justify left top)))
+		(instances (project "probe" (path "/e931a275-e0e7-5e34-9a40-8eaf59847a61" (page "10"))))
+	)
 	(sheet_instances (path "/" (page "1")))
 )

@@ -13,4 +13,7 @@
   (lib (name "Switch")(type "KiCad")(uri "${KICAD11_SYMBOL_DIR}/Switch.kicad_sym")(options "")(descr ""))
   (lib (name "Transistor_FET")(type "KiCad")(uri "${KICAD11_SYMBOL_DIR}/Transistor_FET.kicad_sym")(options "")(descr ""))
   (lib (name "Interface_Expansion")(type "KiCad")(uri "${KICAD11_SYMBOL_DIR}/Interface_Expansion.kicad_sym")(options "")(descr ""))
+  (lib (name "Amplifier_Operational")(type "KiCad")(uri "${KICAD11_SYMBOL_DIR}/Amplifier_Operational.kicad_sym")(options "")(descr ""))
+  (lib (name "Analog_DAC")(type "KiCad")(uri "${KICAD11_SYMBOL_DIR}/Analog_DAC.kicad_sym")(options "")(descr ""))
+  (lib (name "Sensor_Energy")(type "KiCad")(uri "${KICAD11_SYMBOL_DIR}/Sensor_Energy.kicad_sym")(options "")(descr ""))
 )

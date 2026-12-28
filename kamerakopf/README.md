@@ -4,11 +4,11 @@ Kleine Platine im Kamerakopf mit ESP32-S3 und Kamera. **Nur Schaltplan, noch kei
 
 ![Schaltplan](../bilder/kamerakopf.png)
 
-[Schaltplan für KiCad 11](elektronik/kamerakopf.kicad_sch), 35 Teile, KiCad meldet keine Fehler. Die Herkunft jedes Bauteils steht im Bericht im Ordner `elektronik/nachweis`.
+[Schaltplan für KiCad 11](elektronik/kamerakopf.kicad_sch), 36 Teile, KiCad meldet keine Fehler. Die Herkunft jedes Bauteils steht im Bericht im Ordner `elektronik/nachweis`.
 
 ## Warum sitzt der ESP32 oben?
 
-Die Kamera überträgt schnelle Signale. Von der Hauptplatine wären es 18 bis 20 cm Kabel, empfohlen sind [höchstens 10 cm](https://blog.mickeyzzc.top/en/posts/iot/embedded-camera-modules-reference/). Im Kopf bleiben 2 bis 3 cm. Durch die Säule laufen nur noch 5 V, USB und langsamere Signale.
+Die Kamera überträgt schnelle Signale. Von der Hauptplatine wären es 18 bis 20 cm Kabel, empfohlen sind [höchstens 10 cm](https://blog.mickeyzzc.top/en/posts/iot/embedded-camera-modules-reference/). Im Kopf bleiben 2 bis 3 cm. Durch die Säule laufen nur noch 5 V, USB und einfachere Signale. Die schnellsten sind die Datenleitung zu den Bausteinen und der 8-MHz-Takt des Messwandlers.
 
 ## Herkunft
 

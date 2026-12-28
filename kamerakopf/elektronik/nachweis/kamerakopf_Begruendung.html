@@ -4,7 +4,7 @@
 table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #d5dae1;padding:.4rem .5rem;text-align:left;vertical-align:top}th{background:#f1f4f7}code{font-size:.8rem;word-break:break-all}
 .weak{background:#fff3d6}@media print{body{margin:0;font-size:11px}}</style>
 <h1>Begründung der Schaltung kamerakopf</h1>
-<p>Stand 2026-12-28 22:58. Zitate wurden beim Zeichnen im Dokument auf der genannten Seite gefunden, Rechnungen nachgerechnet. Das belegt die Herkunft, nicht dass die Schaltung funktioniert; Patente wurden nicht geprüft.</p>
+<p>Stand 2026-12-28 23:18. Zitate wurden beim Zeichnen im Dokument auf der genannten Seite gefunden, Rechnungen nachgerechnet. Das belegt die Herkunft, nicht dass die Schaltung funktioniert; Patente wurden nicht geprüft.</p>
 <h2>Referenzschaltung</h2><p>Kamera, Kameraversorgung, Taster und Modul aus dem Plan des ESP32-S3-EYE. Die 0-Ω-Widerstände der Vorlage sind als Verbindung gezeichnet. Neu: Kabel zur Hauptplatine und Regler im Kopf<br><a href="../quellen/esp32-s3-eye-schaltplan.pdf#page=4">Espressif ESP32-S3-EYE Schaltplan V2.2</a>, Seite 4<br>„NTC013-AT1J-A160T“</p>
 <h2>Bauteile</h2><table><tr><th>Teil<th>Wert<th>Herkunft<th>Grund<th>Beleg<th>Zitat</tr>
 <tr class=""><td><b>C1</b></td><td>10u</td><td>aus der Vorlage</td><td>Stützkondensator am Modul</td><td><a href="../quellen/esp32-s3-eye-schaltplan.pdf#page=3">Espressif ESP32-S3-EYE Schaltplan V2.2</a>, Seite 3</td><td>„10uF/16V(10%)“</td></tr>
@@ -36,6 +36,7 @@ table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #d5dae1;
 <tr class=""><td><b>R5</b></td><td>2.2k</td><td>aus der Vorlage</td><td>R81 der Vorlage am I²C</td><td><a href="../quellen/esp32-s3-eye-schaltplan.pdf#page=4">Espressif ESP32-S3-EYE Schaltplan V2.2</a>, Seite 4</td><td>„2.2K(1%)“</td></tr>
 <tr class=""><td><b>R6</b></td><td>33</td><td>aus der Vorlage</td><td>Serienwiderstand an einer Taktleitung wie R21 der Vorlage, hier wegen des Kabels</td><td><a href="../quellen/esp32-s3-eye-schaltplan.pdf#page=4">Espressif ESP32-S3-EYE Schaltplan V2.2</a>, Seite 4</td><td>„33(1%)“</td></tr>
 <tr class=""><td><b>R7</b></td><td>33</td><td>aus der Vorlage</td><td>Serienwiderstand wie R21 der Vorlage, hier wegen des Kabels</td><td><a href="../quellen/esp32-s3-eye-schaltplan.pdf#page=4">Espressif ESP32-S3-EYE Schaltplan V2.2</a>, Seite 4</td><td>„33(1%)“</td></tr>
+<tr class=""><td><b>R8</b></td><td>33</td><td>aus der Vorlage</td><td>Serienwiderstand wie R21 der Vorlage; Takt für den Messwandler durch das Kabel</td><td><a href="../quellen/esp32-s3-eye-schaltplan.pdf#page=4">Espressif ESP32-S3-EYE Schaltplan V2.2</a>, Seite 4</td><td>„33(1%)“</td></tr>
 <tr class=""><td><b>SW1</b></td><td>BOOT</td><td>Vorgabe</td><td>Taster zum Programmieren wie in der Vorlage</td><td>–</td><td></td></tr>
 <tr class=""><td><b>SW2</b></td><td>RESET</td><td>Vorgabe</td><td>Taster zum Programmieren wie in der Vorlage</td><td>–</td><td></td></tr>
 <tr class=""><td><b>U1</b></td><td>ESP32-S3-WROOM-1-N16R8</td><td>aus der Vorlage</td><td>Modul der Vorlage; Kamera an denselben Anschlüssen</td><td><a href="../quellen/esp32-s3-eye-schaltplan.pdf#page=3">Espressif ESP32-S3-EYE Schaltplan V2.2</a>, Seite 3</td><td>„ESP32-S3-WROOM-1(pin-out)“</td></tr>

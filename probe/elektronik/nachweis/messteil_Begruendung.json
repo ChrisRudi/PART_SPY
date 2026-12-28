@@ -1,0 +1,441 @@
+{
+  "sheet": "messteil.kicad_sch",
+  "made": "2026-12-28 23:17",
+  "circuit": {
+    "source": "ads",
+    "page": 65,
+    "quote": "Recommended Antialiasing Circuitry",
+    "text": "Eingangsfilter nach Bild 9-1 und Anschluss an den ESP32 nach Bild 9-2 des ADS131M02. Eigene Auslegung: Spannungsteiler, Auswahl der Messstelle, Messwiderstände und Prüfsignal",
+    "kind": "belegt"
+  },
+  "sources": {
+    "dac": {
+      "title": "Microchip MCP4822 Datenblatt",
+      "url": "https://www.microchip.com/en-us/product/MCP4822",
+      "kept": "2026-12-28",
+      "sha256": "1f0b231636222ea5bf4147dde3e54a7c1a2f39b0eac14e2e4320ff8d2a4dc765",
+      "file": "quellen/mcp4822.pdf"
+    },
+    "eye": {
+      "title": "Espressif ESP32-S3-EYE Schaltplan V2.2",
+      "url": "https://dl.espressif.com/dl/schematics/SCH_ESP32-S3-EYE-MB_20211201_V2.2.pdf",
+      "kept": "2026-12-28",
+      "sha256": "641383ee88582f4453e5a86cfbcf54d2922b9259ae2f1ca597056ce592ec81c5",
+      "file": "quellen/esp32-s3-eye-schaltplan.pdf"
+    },
+    "kit": {
+      "title": "Espressif ESP32-S3-DevKitC-1 Schaltplan V1.1",
+      "url": "https://dl.espressif.com/dl/schematics/SCH_ESP32-S3-DevKitC-1_V1.1_20220413.pdf",
+      "kept": "2026-12-28",
+      "sha256": "5f25ae344dd67b9c1c503570ed4bcb3ffd34e99c6931210fc501a9a26683e496",
+      "file": "quellen/esp32-s3-devkitc-1-schaltplan.pdf"
+    },
+    "n": {
+      "title": "AOS AO3400A Datenblatt",
+      "url": "https://www.aosmd.com/products/mosfets/ao3400a",
+      "kept": "2026-12-28",
+      "sha256": "9c60d0b6c1ddc7609a4b788a91181468d8ffe6c3e9ba425c3d8ffc5ba88c5033",
+      "file": "quellen/ao3400a.pdf"
+    },
+    "sr": {
+      "title": "Nexperia 74HC595; 74HCT595 Datenblatt",
+      "url": "https://assets.nexperia.com/documents/data-sheet/74HC_HCT595.pdf",
+      "kept": "2026-12-28",
+      "sha256": "fa24207e780cd8c4cdb9018d67eb83e53ee75578fc126bda6f59f0d84ceb211a",
+      "file": "quellen/74hc595.pdf"
+    },
+    "mux": {
+      "title": "Nexperia 74HC4067; 74HCT4067 Datenblatt",
+      "url": "https://assets.nexperia.com/documents/data-sheet/74HC_HCT4067.pdf",
+      "kept": "2026-12-28",
+      "sha256": "950dc4e038a4848dd27f1a544e7209cbf717f7a58526fe87a916f95781cc6f20",
+      "file": "quellen/74hc4067.pdf"
+    },
+    "opa": {
+      "title": "TI TLV9062 Datenblatt",
+      "url": "https://www.ti.com/product/TLV9062",
+      "kept": "2026-12-28",
+      "sha256": "886beb416b9396aeda7b289a677503edd80c3d566795d460e68df46f0251bda7",
+      "file": "quellen/tlv9062.pdf"
+    },
+    "bat": {
+      "title": "Nexperia BAT54S Datenblatt",
+      "url": "https://www.nexperia.com/product/BAT54S",
+      "kept": "2026-12-28",
+      "sha256": "0baaac4f52b05b5d41932c445eb8dddc636e464b1f717d11ee41b27ba1202fe7",
+      "file": "quellen/bat54s.pdf"
+    },
+    "ads": {
+      "title": "TI ADS131M02 Datenblatt SBAS853A",
+      "url": "https://www.ti.com/product/ADS131M02",
+      "kept": "2026-12-28",
+      "sha256": "e07ab926af54085ed5b2f853979819602c429b214c4da4905077275016537251",
+      "file": "quellen/ads131m02.pdf"
+    },
+    "ina": {
+      "title": "TI INA219 Datenblatt",
+      "url": "https://www.ti.com/product/INA219",
+      "kept": "2026-12-28",
+      "sha256": "58004eda854d07478e6fc6f4398c114f60a3bcf18d4877471c7c1a306d1fa1cb",
+      "file": "quellen/ina219.pdf"
+    }
+  },
+  "parts": {
+    "U21": {
+      "source": "ads",
+      "page": 66,
+      "quote": "Tie the SYNC/RESET pin to DVDD in hardware if unused",
+      "text": "Messwandler, zwei Kanäle gleichzeitig; Takt vom ESP32",
+      "kind": "aus der Vorlage",
+      "value": "ADS131M02IPWR"
+    },
+    "C28": {
+      "source": "ads",
+      "page": 79,
+      "quote": "decoupled with a 1-µF capacitor",
+      "text": "an jeder Versorgung des Messwandlers",
+      "kind": "aus der Vorlage",
+      "value": "1u"
+    },
+    "C29": {
+      "source": "ads",
+      "page": 79,
+      "quote": "decoupled with a 1-µF capacitor",
+      "text": "an jeder Versorgung des Messwandlers",
+      "kind": "aus der Vorlage",
+      "value": "1u"
+    },
+    "C30": {
+      "source": "ads",
+      "page": 3,
+      "quote": "220-nF capacitor",
+      "text": "am Anschluss CAP",
+      "kind": "aus der Vorlage",
+      "value": "220n"
+    },
+    "U22": {
+      "source": "opa",
+      "page": 1,
+      "quote": "unity-gain stable",
+      "text": "Spannungsfolger, belastet die Messstelle praktisch nicht",
+      "kind": "belegt",
+      "value": "TLV9062IDR"
+    },
+    "U23": {
+      "source": "opa",
+      "page": 1,
+      "quote": "unity-gain stable",
+      "text": "Spannungsfolger, belastet die Messstelle praktisch nicht",
+      "kind": "belegt",
+      "value": "TLV9062IDR"
+    },
+    "R29": {
+      "source": "ads",
+      "page": 65,
+      "quote": "Recommended Antialiasing Circuitry",
+      "text": "Spannungsteiler: 5 V werden 1,16 V, der Wandler misst bis 1,2 V",
+      "calc": "1000*(5/1.16-1)",
+      "kind": "berechnet",
+      "value": "3.3k"
+    },
+    "R30": {
+      "source": "ads",
+      "page": 65,
+      "quote": "Recommended Antialiasing Circuitry",
+      "text": "unterer Teilerwiderstand, 1 kΩ wie im Eingangsfilter des Datenblatts",
+      "calc": "1000",
+      "kind": "berechnet",
+      "value": "1k"
+    },
+    "R31": {
+      "source": "ads",
+      "page": 65,
+      "quote": "Recommended Antialiasing Circuitry",
+      "text": "Spannungsteiler: 5 V werden 1,16 V, der Wandler misst bis 1,2 V",
+      "calc": "1000*(5/1.16-1)",
+      "kind": "berechnet",
+      "value": "3.3k"
+    },
+    "R32": {
+      "source": "ads",
+      "page": 65,
+      "quote": "Recommended Antialiasing Circuitry",
+      "text": "unterer Teilerwiderstand, 1 kΩ wie im Eingangsfilter des Datenblatts",
+      "calc": "1000",
+      "kind": "berechnet",
+      "value": "1k"
+    },
+    "R33": {
+      "source": "ads",
+      "page": 65,
+      "quote": "Recommended Antialiasing Circuitry",
+      "text": "Spannungsteiler: 5 V werden 1,16 V, der Wandler misst bis 1,2 V",
+      "calc": "1000*(5/1.16-1)",
+      "kind": "berechnet",
+      "value": "3.3k"
+    },
+    "R34": {
+      "source": "ads",
+      "page": 65,
+      "quote": "Recommended Antialiasing Circuitry",
+      "text": "unterer Teilerwiderstand, 1 kΩ wie im Eingangsfilter des Datenblatts",
+      "calc": "1000",
+      "kind": "berechnet",
+      "value": "1k"
+    },
+    "R35": {
+      "source": "ads",
+      "page": 65,
+      "quote": "Recommended Antialiasing Circuitry",
+      "text": "Eingangsfilter nach Bild 9-1",
+      "calc": "1000",
+      "kind": "berechnet",
+      "value": "1k"
+    },
+    "C31": {
+      "source": "ads",
+      "page": 65,
+      "quote": "10 nF",
+      "text": "Eingangsfilter nach Bild 9-1",
+      "kind": "aus der Vorlage",
+      "value": "10n"
+    },
+    "C32": {
+      "source": "ads",
+      "page": 65,
+      "quote": "10 nF",
+      "text": "Eingangsfilter nach Bild 9-1",
+      "kind": "aus der Vorlage",
+      "value": "10n"
+    },
+    "U24": {
+      "source": "mux",
+      "page": 1,
+      "quote": "16-channel analog multiplexer/demultiplexer",
+      "text": "wählt die Messstelle für den zweiten Kanal",
+      "kind": "belegt",
+      "value": "74HC4067PW"
+    },
+    "U25": {
+      "source": "sr",
+      "page": 1,
+      "quote": "A HIGH on OE causes the outputs to assume a high-impedance OFF-state",
+      "text": "hält die Schalterstellungen; Ausgänge beim Start abgeschaltet",
+      "kind": "belegt",
+      "value": "74HC595PW"
+    },
+    "RN15": {
+      "source": "eye",
+      "page": 2,
+      "quote": "10K(1%)",
+      "text": "Auswahl beim Start nicht offen; fester Pegel wie R58 und R63 der Vorlage",
+      "kind": "belegt",
+      "value": "10k"
+    },
+    "RN16": {
+      "source": "eye",
+      "page": 2,
+      "quote": "10K(1%)",
+      "text": "Messwiderstände beim Start getrennt; fester Pegel wie R58 und R63 der Vorlage",
+      "kind": "belegt",
+      "value": "10k"
+    },
+    "U26": {
+      "source": "dac",
+      "page": 15,
+      "quote": "tied to low (VSS) if the VOUT update is desired",
+      "text": "zwei Prüfspannungen von 0 bis 4,1 V; abgeschaltet hochohmig",
+      "kind": "belegt",
+      "value": "MCP4822-E/SN"
+    },
+    "R36": {
+      "source": "mux",
+      "page": 7,
+      "quote": "switch current",
+      "text": "begrenzt den Prüfstrom fest auf 25 mA, auch bei 5 V am Ausgang; zugleich Messwiderstand auf der Hinseite",
+      "calc": "5/0.025",
+      "kind": "berechnet",
+      "value": "200"
+    },
+    "R37": {
+      "source": "dac",
+      "page": 1,
+      "quote": "known high resistance output load",
+      "text": "Basiswiderstand für Transistoren: höchstens 0,41 mA bei 4,1 V",
+      "calc": "4.096/0.00041",
+      "kind": "berechnet",
+      "value": "10k"
+    },
+    "R38": {
+      "source": "ads",
+      "page": 5,
+      "quote": "High-resolution mode",
+      "text": "Messwiderstand im Rückweg, Bereich bis 20 mA",
+      "calc": "2/0.02",
+      "kind": "berechnet",
+      "value": "100"
+    },
+    "Q52": {
+      "source": "n",
+      "page": 1,
+      "quote": "a load switch or in PWM applications",
+      "text": "wählt den Messbereich",
+      "kind": "belegt",
+      "value": "AO3400A"
+    },
+    "R39": {
+      "source": "ads",
+      "page": 5,
+      "quote": "High-resolution mode",
+      "text": "Messwiderstand im Rückweg, Bereich bis 1,2 mA",
+      "calc": "4/0.00121",
+      "kind": "berechnet",
+      "value": "3.3k"
+    },
+    "Q53": {
+      "source": "n",
+      "page": 1,
+      "quote": "a load switch or in PWM applications",
+      "text": "wählt den Messbereich",
+      "kind": "belegt",
+      "value": "AO3400A"
+    },
+    "R40": {
+      "source": "ads",
+      "page": 5,
+      "quote": "High-resolution mode",
+      "text": "Messwiderstand im Rückweg, Bereich bis 40 µA",
+      "calc": "4/0.00004",
+      "kind": "berechnet",
+      "value": "100k"
+    },
+    "Q54": {
+      "source": "n",
+      "page": 1,
+      "quote": "a load switch or in PWM applications",
+      "text": "wählt den Messbereich",
+      "kind": "belegt",
+      "value": "AO3400A"
+    },
+    "U27": {
+      "source": "ina",
+      "page": 3,
+      "quote": "Connect to positive side of shunt resistor",
+      "text": "Strom der Versorgung des Prüflings; Adresse 1000000",
+      "kind": "belegt",
+      "value": "INA219AIDR"
+    },
+    "R41": {
+      "source": "ina",
+      "page": 1,
+      "quote": "shunt voltage",
+      "text": "Messwiderstand: 50 mV bei 0,5 A",
+      "calc": "0.05/0.5",
+      "kind": "berechnet",
+      "value": "0.1"
+    },
+    "J9": {
+      "text": "zu den vier Buchsen im Gehäuse: Strom +, Messen +, Messen -, Strom -",
+      "kind": "Vorgabe",
+      "value": "Buchsen Vierleiter"
+    },
+    "R42": {
+      "source": "mux",
+      "page": 1,
+      "quote": "current limiting resistors to interface inputs to voltages in excess of",
+      "text": "schützt die Messeingänge an den Buchsen",
+      "calc": "5/0.0005",
+      "kind": "berechnet",
+      "value": "10k"
+    },
+    "R43": {
+      "source": "mux",
+      "page": 1,
+      "quote": "current limiting resistors to interface inputs to voltages in excess of",
+      "text": "schützt die Messeingänge an den Buchsen",
+      "calc": "5/0.0005",
+      "kind": "berechnet",
+      "value": "10k"
+    },
+    "D34": {
+      "source": "bat",
+      "page": 1,
+      "quote": "Voltage clamping",
+      "text": "hält die Buchse zwischen Masse und 5 V",
+      "kind": "belegt",
+      "value": "BAT54S"
+    },
+    "D35": {
+      "source": "bat",
+      "page": 1,
+      "quote": "Voltage clamping",
+      "text": "hält die Buchse zwischen Masse und 5 V",
+      "kind": "belegt",
+      "value": "BAT54S"
+    },
+    "D36": {
+      "source": "bat",
+      "page": 1,
+      "quote": "Voltage clamping",
+      "text": "hält die Buchse zwischen Masse und 5 V",
+      "kind": "belegt",
+      "value": "BAT54S"
+    },
+    "D37": {
+      "source": "bat",
+      "page": 1,
+      "quote": "Voltage clamping",
+      "text": "hält die Buchse zwischen Masse und 5 V",
+      "kind": "belegt",
+      "value": "BAT54S"
+    },
+    "C33": {
+      "source": "kit",
+      "page": 2,
+      "quote": "0.1uF/50V(10%)",
+      "text": "Abblockkondensator wie an den Bausteinen der Vorlage",
+      "kind": "belegt",
+      "value": "0.1u"
+    },
+    "C34": {
+      "source": "kit",
+      "page": 2,
+      "quote": "0.1uF/50V(10%)",
+      "text": "Abblockkondensator wie an den Bausteinen der Vorlage",
+      "kind": "belegt",
+      "value": "0.1u"
+    },
+    "C35": {
+      "source": "kit",
+      "page": 2,
+      "quote": "0.1uF/50V(10%)",
+      "text": "Abblockkondensator wie an den Bausteinen der Vorlage",
+      "kind": "belegt",
+      "value": "0.1u"
+    },
+    "C36": {
+      "source": "kit",
+      "page": 2,
+      "quote": "0.1uF/50V(10%)",
+      "text": "Abblockkondensator wie an den Bausteinen der Vorlage",
+      "kind": "belegt",
+      "value": "0.1u"
+    },
+    "C37": {
+      "source": "kit",
+      "page": 2,
+      "quote": "0.1uF/50V(10%)",
+      "text": "Abblockkondensator wie an den Bausteinen der Vorlage",
+      "kind": "belegt",
+      "value": "0.1u"
+    },
+    "C38": {
+      "source": "kit",
+      "page": 2,
+      "quote": "0.1uF/50V(10%)",
+      "text": "Abblockkondensator wie an den Bausteinen der Vorlage",
+      "kind": "belegt",
+      "value": "0.1u"
+    }
+  }
+}

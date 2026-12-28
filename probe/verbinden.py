@@ -11,7 +11,8 @@ E = Path(__file__).resolve().parent / 'elektronik'
 NS = uuid.UUID('5f0c4a52-6d0e-4d0b-9f0a-9a7a5b1c2d3e')
 BLAETTER = [('strom', 'Strom aus USB-C'), ('wandler30', 'Spannung bis 30 V'), ('anschluss', 'Kamerakopf, Display, Licht'),
             ('sockel', 'Hebelsockel und Schutz'), ('schalter-plus', 'Plus schalten'), ('schalter-minus', 'Minus schalten'),
-            ('messweg', 'Messleitungen'), ('pruefling', 'Versorgung des Prüflings')]
+            ('messweg', 'Messleitungen'), ('pruefling', 'Versorgung des Prüflings'),
+            ('messteil', 'Messteil')] + ([('kennlinie30', 'Kennlinien bis 30 V')] if (E / 'kennlinie30.kicad_sch').exists() else [])
 
 
 def uid(name):

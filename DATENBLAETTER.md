@@ -22,7 +22,8 @@ Die Bauteile sind Kandidaten. Ob sie passen, entscheidet sich erst mit diesen Un
 | TLV9062 | Verstärker | [öffnen](https://www.ti.com/product/TLV9062) | `tlv9062.pdf` |
 | INA219 | Strommessung | [öffnen](https://www.ti.com/product/INA219) | `ina219.pdf` |
 | TPS2553 | Strombegrenzer | [öffnen](https://www.ti.com/product/TPS2553) | `tps2553.pdf` |
-| REF3025 | Referenz | [öffnen](https://www.ti.com/product/REF3025) | `ref3025.pdf` |
+| REF3025 | Referenz, im Schaltplan nicht mehr nötig | [öffnen](https://www.ti.com/product/REF3025) | `ref3025.pdf` |
+| AO3422 | Transistor bis 55 V für die 30-V-Buchse | [öffnen](https://www.aosmd.com/sites/default/files/res/datasheets/AO3422.pdf) | `ao3422.pdf` |
 | TPS61170 | Aufwärtswandler bis 30 V | [öffnen](https://www.ti.com/product/TPS61170) | `tps61170.pdf` |
 
 Die Kameraschaltung ist mit dem Schaltplan des ESP32-S3-EYE belegt. Noch offen: Unterlagen für Kamera, Kameraregler ME6211, Display und Lichter.

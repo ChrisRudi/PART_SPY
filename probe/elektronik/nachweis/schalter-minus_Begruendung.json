@@ -1,6 +1,6 @@
 {
   "sheet": "schalter-minus.kicad_sch",
-  "made": "2026-12-28 23:07",
+  "made": "2026-12-28 23:19",
   "circuit": {
     "source": "n",
     "page": 1,
@@ -9,19 +9,19 @@
     "kind": "belegt"
   },
   "sources": {
-    "eye": {
-      "title": "Espressif ESP32-S3-EYE Schaltplan V2.2",
-      "url": "https://dl.espressif.com/dl/schematics/SCH_ESP32-S3-EYE-MB_20211201_V2.2.pdf",
-      "kept": "2026-12-28",
-      "sha256": "641383ee88582f4453e5a86cfbcf54d2922b9259ae2f1ca597056ce592ec81c5",
-      "file": "quellen/esp32-s3-eye-schaltplan.pdf"
-    },
     "n": {
       "title": "AOS AO3400A Datenblatt",
       "url": "https://www.aosmd.com/products/mosfets/ao3400a",
       "kept": "2026-12-28",
       "sha256": "9c60d0b6c1ddc7609a4b788a91181468d8ffe6c3e9ba425c3d8ffc5ba88c5033",
       "file": "quellen/ao3400a.pdf"
+    },
+    "eye": {
+      "title": "Espressif ESP32-S3-EYE Schaltplan V2.2",
+      "url": "https://dl.espressif.com/dl/schematics/SCH_ESP32-S3-EYE-MB_20211201_V2.2.pdf",
+      "kept": "2026-12-28",
+      "sha256": "641383ee88582f4453e5a86cfbcf54d2922b9259ae2f1ca597056ce592ec81c5",
+      "file": "quellen/esp32-s3-eye-schaltplan.pdf"
     },
     "kit": {
       "title": "Espressif ESP32-S3-DevKitC-1 Schaltplan V1.1",

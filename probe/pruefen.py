@@ -29,10 +29,10 @@ N=lambda r,p:net.get((r,str(p)))
 PLUS={3,4,5,7,9,10,17,18,19,21,22,24,25,26,28,30};MINUS={2,3,6,7,8,9,10,16,20,21,22,23,26,27,28,29}
 f=[];pl={};mi={};mx=collections.defaultdict(set)
 qbit={15:0,1:1,2:2,3:3,4:4,5:5,6:6,7:7};G={}
-for i,u in enumerate(('U5','U6','U7','U8')):
+for i,u in enumerate(('U5','U6','U7','U8','U25')):
     for p,b in qbit.items(): G[N(u,p)]=i*8+b
     if [N(u,x) for x in (10,16,8,13,11,12)]!=['+5V','+5V','GND','SR_OE','SCK_5V','LATCH_5V']: f.append((u,'Grundbeschaltung'))
-    if N(u,14)!=('MOSI_5V' if i==0 else N(('U5','U6','U7')[i-1],9)): f.append((u,'Kette'))
+    if N(u,14)!=('MOSI_5V' if i==0 else N(('U5','U6','U7','U8')[i-1],9)): f.append((u,'Kette'))
 pull={}
 for r,v in val.items():
     if v=='10k' and r.startswith('RN'):
@@ -58,6 +58,20 @@ if set(pl)!=PLUS or set(mi)!=MINUS: f.append('Kontaktliste')
 if len(set(pl.values())|set(mi.values()))!=32: f.append('Bits doppelt')
 en=[N(f'U{9+i}',15) for i in range(8)]
 if any(pull.get(e)!='+5V' for e in en) or any(pull.get(f'{B}_S{i}')!='GND' for B in 'ABCD' for i in range(4)): f.append('Messschalter Start')
-print(len(val),'Bauteile,',f'Fehler: {f}' if f else 'alle 32 Kontakte richtig')
+# Messteil: jede Messstelle am Auswahlschalter, Messbereiche, Prüfsignal, Strommessung
+WAHL=['MESS_B','MESS_A','MESS_C','MESS_D','HV_MESS','HV_STROM','DUT_V','+3V3','GND','KRAFT','DAC_B']+['GND']*5
+for x,soll in enumerate(WAHL):
+    if N('U24',9-x if x<8 else 31-x)!=soll: f.append(('Messstelle',x))
+if [G.get(f'SEL{i}') for i in range(4)]!=[32,33,34,35] or [N('U24',p) for p in (10,11,14,13)]!=[f'SEL{i}' for i in range(4)]: f.append('Auswahl')
+for i,(q,r,w) in enumerate((('Q52','R38','100'),('Q53','R39','3.3k'),('Q54','R40','100k'))):
+    g=N(q,1)
+    if G.get(g)!=36+i or pull.get(g)!='GND' or N(q,2)!='GND' or N(q,3)!=N(r,2) or N(r,1)!='MESS_B' or val[r]!=w: f.append(('Messbereich',w))
+for soll,ist in ((('MESS_C','MESS_D','WAHL','DAC_A'),(N('U22',3),N('U22',5),N('U23',3),N('U23',5))),(('KRAFT','MESS_A'),(N('R36',1),N('R36',2))),(('DAC_B','MESS_D'),(N('R37',1),N('R37',2))),
+                 (('DUT_ROH','DUT_V'),(N('U27',8),N('U27',7))),(('DUT_ROH','DUT_V'),(N('R41',1),N('R41',2))),((N('J2',26),N('J2',17)),(N('U21',17),N('U21',13))),(('MESS_A','MESS_B'),(N('J9',1),N('J9',4)))):
+    if soll!=ist: f.append(('Messteil',soll,ist))
+for a,b in (('U22','U22'),('U23','U23')):
+    if N(a,1)!=N(a,2) or N(a,6)!=N(a,7): f.append((a,'Spannungsfolger'))
+if any(n.startswith('HV') and any(r=='J8' for r,_ in m) for n,m in mem.items()): f.append('30 V am Sockel')
+print(len(val),'Bauteile,',f'Fehler: {f}' if f else 'alle 32 Kontakte und das Messteil richtig')
 shutil.rmtree(T)
 sys.exit(bool(f) or any(k[0]=='error' for k in c))

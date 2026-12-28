@@ -13,9 +13,10 @@ Schaltplan für KiCad 11, in Arbeit. **Noch keine Platine, nichts gebaut oder ge
 | 3c Minus an 16 Kontakte | [schalter-minus.kicad_sch](elektronik/schalter-minus.kicad_sch) | gezeichnet |
 | 3d vier Messleitungen auf jeden Kontakt | [messweg.kicad_sch](elektronik/messweg.kicad_sch) | gezeichnet |
 | 3e Versorgung des Prüflings | [pruefling.kicad_sch](elektronik/pruefling.kicad_sch) | gezeichnet |
-| 4 Messteil | | offen |
+| 4a Messteil | [messteil.kicad_sch](elektronik/messteil.kicad_sch) | gezeichnet |
+| 4b Buchse für Kennlinien bis 30 V | | ausgelegt, wartet auf das Datenblatt des AO3422 |
 
-**Alles zusammen:** [probe.kicad_sch](elektronik/probe.kicad_sch) verbindet alle Blätter, bisher 183 Bauteile. KiCad meldet dort keine Fehler. `python pruefen.py` prüft zusätzlich jeden der 32 Kontakte in der Netzliste. Nach Änderungen an einem Blatt zuerst `python verbinden.py` starten. Einzelne Blätter melden offene Steuerleitungen, weil diese von anderen Blättern kommen.
+**Alles zusammen:** [probe.kicad_sch](elektronik/probe.kicad_sch) verbindet alle Blätter, bisher 226 Bauteile. KiCad meldet dort keine Fehler. `python pruefen.py` prüft zusätzlich jeden der 32 Kontakte und das Messteil in der Netzliste. Nach Änderungen an einem Blatt zuerst `python verbinden.py` starten. Einzelne Blätter melden offene Steuerleitungen, weil diese von anderen Blättern kommen.
 
 ## So wird ein Kontakt geschaltet
 
@@ -25,7 +26,7 @@ Schaltplan für KiCad 11, in Arbeit. **Noch keine Platine, nichts gebaut oder ge
 - **Strom:** Zuerst höchstens 110 bis 150 mA. Die große Stufe mit rund 0,5 A ist für Module wie den ESP32 und muss eigens eingeschaltet werden.
 - **Messen:** Jede der vier Messleitungen erreicht jeden der 32 Kontakte.
 
-Die Schieberegister bekommen 32 Bit. Bit 0 bis 15 schalten Plus (0 = ein, 1 = aus), Bit 16 bis 31 schalten Minus (1 = ein, 0 = aus). Bit 0 ist der erste Ausgang des ersten Bausteins. **Beim Senden kommt deshalb Bit 31 zuerst.**
+Die Schieberegister bekommen 40 Bit. Bit 0 bis 15 schalten Plus (0 = ein, 1 = aus), Bit 16 bis 31 schalten Minus (1 = ein, 0 = aus). Bit 32 bis 35 wählen die Messstelle, Bit 36 bis 38 den Messbereich, Bit 39 ist frei. Bit 0 ist der erste Ausgang des ersten Bausteins. **Beim Senden kommt deshalb Bit 39 zuerst.**
 
 Plus:
 
@@ -38,6 +39,22 @@ Minus:
 | Kontakt | 2 | 3 | 6 | 7 | 8 | 9 | 10 | 16 | 20 | 21 | 22 | 23 | 26 | 27 | 28 | 29 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | Bit | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23 | 24 | 25 | 26 | 27 | 28 | 29 | 30 | 31 |
+
+## So wird gemessen
+
+| Aufgabe | Schaltung |
+|---|---|
+| Prüfsignal | 0 bis 4,1 V über 200 Ω, also nie mehr als 25 mA |
+| Basis eines Transistors | zweite Spannung über 10 kΩ auf Messleitung D |
+| Spannung am Bauteil | zwischen den Messleitungen C und D, ohne die Leitungen und Schalter mitzumessen |
+| Strom | im Rückweg über 100 Ω, 3,3 kΩ oder 100 kΩ, je nach Bereich |
+| Strom über etwa 4 mA | auf der Hinseite über die 200 Ω. Im Rückweg verfälscht der Analogschalter dann den Wert (Hinweis im Datenblatt) |
+| Stromaufnahme eines ICs | INA219 über 0,1 Ω |
+| Prüfspitzen | die vier Buchsen im Gehäuse, eine je Messleitung |
+
+Messstelle für den zweiten Kanal (Bit 32 = niedrigste Stelle): 0 Rückweg B, 1 Hinweg A, 2 Leitung C, 3 Leitung D, 4 Spannung der 30-V-Buchse, 5 Strom der 30-V-Buchse, 6 Versorgung des Prüflings, 7 die 3,3 V, 8 Nullpunkt, 9 Prüfsignal vor den 200 Ω, 10 zweite Prüfspannung.
+
+**Genauigkeit:** Die Widerstände brauchen einen Abgleich je Gerät. Das Verhältnis zählt, deshalb ist keine eigene Referenz nötig. Über etwa 1 MΩ wird es wegen der Leckströme ungenau.
 
 ## Belege und Bilder
 
@@ -59,15 +76,17 @@ Zu jedem Blatt gibt es einen Bericht mit der Herkunft jedes Bauteils im Ordner `
 
 ![Versorgung des Prüflings](../bilder/probe-pruefling.png)
 
+![Messteil](../bilder/probe-messteil.png)
+
 ## Was noch zu beachten ist
 
-- **30-V-Wandler abgeschaltet heißt nicht spannungslos:** Am Ausgang liegen dann noch knapp 5 V aus dem USB an. Der Ausgang darf deshalb nie direkt an die Buchse. Strombegrenzung und Abschaltung kommen in Teil 4.
+- **30-V-Wandler:** Ein eigener Strombegrenzer schaltet ihm die 5 V ganz ab, sonst lägen am Ausgang immer noch knapp 5 V. Er kommt mit Teil 4b, bis dahin ist der Eingang offen.
+- **Die 30 V brauchen zwei eigene Buchsen.** Im Gehäuse sind sie noch nicht vorgesehen.
 - Rechnerisch liefert der Wandler höchstens 29,7 V, mit Toleranzen 28,6 bis 30,9 V.
 - Der 3,3-V-Regler braucht am Eingang bis zu 1,3 V mehr als am Ausgang. Mit langen, dünnen USB-Kabeln kann das knapp werden: im Versuch messen.
-- **Takt für den Messwandler:** kommt nicht vom ESP32, sondern von einem eigenen Taktgeber auf dieser Platine (Teil 4). Ein schneller Takt gehört nicht in das lange Kabel.
+- **Takt für den Messwandler:** kommt mit 8 MHz vom ESP32 durch das Flachkabel, im Datenblatt so vorgesehen. Im Versuch prüfen, ob er sauber ankommt. Während einer Messung das Licht nicht umschalten.
 - **Display:** Die Reihenfolge der acht Anschlüsse ist eine Annahme und muss zum gekauften Modul passen.
 - **Startet der ESP32 mitten in einer Messung neu, bleibt die letzte Schalterstellung kurz bestehen**, mit begrenztem Strom. Das Programm muss als Erstes alles abschalten.
 - **Portbausteine:** Beide hängen an derselben Auswahl- und Rückleitung. Das Programm muss zuerst die Adressen einschalten (IOCON.HAEN) und darf erst danach lesen. Im Plan ist die Rückleitung deshalb als abschaltbar gekennzeichnet, abweichend vom KiCad-Symbol.
 - **Wechsel von 5 V auf 3,3 V:** erst abschalten und etwa eine halbe Sekunde warten, bis die Spannung abgebaut ist.
-- **Strommessung:** `DUT_ROH` und `DUT_V` sind noch nicht verbunden. Dazwischen kommt in Teil 4 der Messwiderstand.
 - Bei 0,5 A wird der 3,3-V-Regler mit 0,85 W warm und braucht Kupferfläche.

@@ -4,7 +4,7 @@
 table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #d5dae1;padding:.4rem .5rem;text-align:left;vertical-align:top}th{background:#f1f4f7}code{font-size:.8rem;word-break:break-all}
 .weak{background:#fff3d6}@media print{body{margin:0;font-size:11px}}</style>
 <h1>Begründung der Schaltung messweg</h1>
-<p>Stand 2026-12-28 23:08. Zitate wurden beim Zeichnen im Dokument auf der genannten Seite gefunden, Rechnungen nachgerechnet. Das belegt die Herkunft, nicht dass die Schaltung funktioniert; Patente wurden nicht geprüft.</p>
+<p>Stand 2026-12-28 23:19. Zitate wurden beim Zeichnen im Dokument auf der genannten Seite gefunden, Rechnungen nachgerechnet. Das belegt die Herkunft, nicht dass die Schaltung funktioniert; Patente wurden nicht geprüft.</p>
 <h2>Referenzschaltung</h2><p>Zwei Schalter mit 16 Kanälen je Messleitung erreichen alle 32 Kontakte; Ansteuerung über zwei MCP23S17<br><a href="../quellen/74hc4067.pdf#page=1">Nexperia 74HC4067; 74HCT4067 Datenblatt</a>, Seite 1<br>„16-channel analog multiplexer/demultiplexer“</p>
 <h2>Bauteile</h2><table><tr><th>Teil<th>Wert<th>Herkunft<th>Grund<th>Beleg<th>Zitat</tr>
 <tr class=""><td><b>C14</b></td><td>0.1u</td><td>belegt</td><td>Abblockkondensator wie an den Bausteinen der Vorlage</td><td><a href="../quellen/esp32-s3-devkitc-1-schaltplan.pdf#page=2">Espressif ESP32-S3-DevKitC-1 Schaltplan V1.1</a>, Seite 2</td><td>„0.1uF/50V(10%)“</td></tr>
@@ -38,8 +38,8 @@ table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #d5dae1;
 <tr class=""><td><b>U18</b></td><td>MCP23S17-E/SS</td><td>belegt</td><td>Portbaustein; Adresse und Neustart fest beschaltet, beide an einer Auswahlleitung</td><td><a href="../quellen/mcp23s17.pdf#page=11">Microchip MCP23017/MCP23S17 Datenblatt</a>, Seite 11</td><td>„Must be externally biased“</td></tr>
 </table>
 <h2>Dokumente (Kopien im Projekt)</h2><table><tr><th>Dokument<th>Bezogen von<th>Abgelegt<th>SHA-256</tr>
-<tr><td><a href="../quellen/74hc4067.pdf">Nexperia 74HC4067; 74HCT4067 Datenblatt</a></td><td>https://assets.nexperia.com/documents/data-sheet/74HC_HCT4067.pdf</td><td>2026-12-28</td><td><code>950dc4e038a4848dd27f1a544e7209cbf717f7a58526fe87a916f95781cc6f20</code></td></tr>
 <tr><td><a href="../quellen/mcp23s17.pdf">Microchip MCP23017/MCP23S17 Datenblatt</a></td><td>https://www.microchip.com/en-us/product/MCP23S17</td><td>2026-12-28</td><td><code>14159c6f5655e943e93ed1e34947e46844f114ec893f305a889898828e4055cb</code></td></tr>
 <tr><td><a href="../quellen/esp32-s3-devkitc-1-schaltplan.pdf">Espressif ESP32-S3-DevKitC-1 Schaltplan V1.1</a></td><td>https://dl.espressif.com/dl/schematics/SCH_ESP32-S3-DevKitC-1_V1.1_20220413.pdf</td><td>2026-12-28</td><td><code>5f25ae344dd67b9c1c503570ed4bcb3ffd34e99c6931210fc501a9a26683e496</code></td></tr>
 <tr><td><a href="../quellen/esp32-s3-eye-schaltplan.pdf">Espressif ESP32-S3-EYE Schaltplan V2.2</a></td><td>https://dl.espressif.com/dl/schematics/SCH_ESP32-S3-EYE-MB_20211201_V2.2.pdf</td><td>2026-12-28</td><td><code>641383ee88582f4453e5a86cfbcf54d2922b9259ae2f1ca597056ce592ec81c5</code></td></tr>
+<tr><td><a href="../quellen/74hc4067.pdf">Nexperia 74HC4067; 74HCT4067 Datenblatt</a></td><td>https://assets.nexperia.com/documents/data-sheet/74HC_HCT4067.pdf</td><td>2026-12-28</td><td><code>950dc4e038a4848dd27f1a544e7209cbf717f7a58526fe87a916f95781cc6f20</code></td></tr>
 </table></html>

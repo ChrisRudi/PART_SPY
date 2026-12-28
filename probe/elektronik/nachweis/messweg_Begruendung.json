@@ -1,6 +1,6 @@
 {
   "sheet": "messweg.kicad_sch",
-  "made": "2026-12-28 23:08",
+  "made": "2026-12-28 23:19",
   "circuit": {
     "source": "mux",
     "page": 1,
@@ -9,13 +9,6 @@
     "kind": "belegt"
   },
   "sources": {
-    "mux": {
-      "title": "Nexperia 74HC4067; 74HCT4067 Datenblatt",
-      "url": "https://assets.nexperia.com/documents/data-sheet/74HC_HCT4067.pdf",
-      "kept": "2026-12-28",
-      "sha256": "950dc4e038a4848dd27f1a544e7209cbf717f7a58526fe87a916f95781cc6f20",
-      "file": "quellen/74hc4067.pdf"
-    },
     "io": {
       "title": "Microchip MCP23017/MCP23S17 Datenblatt",
       "url": "https://www.microchip.com/en-us/product/MCP23S17",
@@ -36,6 +29,13 @@
       "kept": "2026-12-28",
       "sha256": "641383ee88582f4453e5a86cfbcf54d2922b9259ae2f1ca597056ce592ec81c5",
       "file": "quellen/esp32-s3-eye-schaltplan.pdf"
+    },
+    "mux": {
+      "title": "Nexperia 74HC4067; 74HCT4067 Datenblatt",
+      "url": "https://assets.nexperia.com/documents/data-sheet/74HC_HCT4067.pdf",
+      "kept": "2026-12-28",
+      "sha256": "950dc4e038a4848dd27f1a544e7209cbf717f7a58526fe87a916f95781cc6f20",
+      "file": "quellen/74hc4067.pdf"
     }
   },
   "parts": {

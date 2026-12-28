@@ -4,7 +4,7 @@
 table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #d5dae1;padding:.4rem .5rem;text-align:left;vertical-align:top}th{background:#f1f4f7}code{font-size:.8rem;word-break:break-all}
 .weak{background:#fff3d6}@media print{body{margin:0;font-size:11px}}</style>
 <h1>Begründung der Schaltung schalter-minus</h1>
-<p>Stand 2026-12-28 23:07. Zitate wurden beim Zeichnen im Dokument auf der genannten Seite gefunden, Rechnungen nachgerechnet. Das belegt die Herkunft, nicht dass die Schaltung funktioniert; Patente wurden nicht geprüft.</p>
+<p>Stand 2026-12-28 23:19. Zitate wurden beim Zeichnen im Dokument auf der genannten Seite gefunden, Rechnungen nachgerechnet. Das belegt die Herkunft, nicht dass die Schaltung funktioniert; Patente wurden nicht geprüft.</p>
 <h2>Referenzschaltung</h2><p>Der AO3400A ist im Datenblatt als Lastschalter vorgesehen, hier 16 Stück gegen Masse<br><a href="../quellen/ao3400a.pdf#page=1">AOS AO3400A Datenblatt</a>, Seite 1<br>„a load switch or in PWM applications“</p>
 <h2>Bauteile</h2><table><tr><th>Teil<th>Wert<th>Herkunft<th>Grund<th>Beleg<th>Zitat</tr>
 <tr class=""><td><b>C12</b></td><td>0.1u</td><td>belegt</td><td>Abblockkondensator wie an den Bausteinen der Vorlage</td><td><a href="../quellen/esp32-s3-devkitc-1-schaltplan.pdf#page=2">Espressif ESP32-S3-DevKitC-1 Schaltplan V1.1</a>, Seite 2</td><td>„0.1uF/50V(10%)“</td></tr>
@@ -33,8 +33,8 @@ table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #d5dae1;
 <tr class=""><td><b>U8</b></td><td>74HC595PW</td><td>belegt</td><td>hält die Schalterstellungen; Ausgänge beim Start abgeschaltet</td><td><a href="../quellen/74hc595.pdf#page=1">Nexperia 74HC595; 74HCT595 Datenblatt</a>, Seite 1</td><td>„A HIGH on OE causes the outputs to assume a high-impedance OFF-state“</td></tr>
 </table>
 <h2>Dokumente (Kopien im Projekt)</h2><table><tr><th>Dokument<th>Bezogen von<th>Abgelegt<th>SHA-256</tr>
-<tr><td><a href="../quellen/esp32-s3-eye-schaltplan.pdf">Espressif ESP32-S3-EYE Schaltplan V2.2</a></td><td>https://dl.espressif.com/dl/schematics/SCH_ESP32-S3-EYE-MB_20211201_V2.2.pdf</td><td>2026-12-28</td><td><code>641383ee88582f4453e5a86cfbcf54d2922b9259ae2f1ca597056ce592ec81c5</code></td></tr>
 <tr><td><a href="../quellen/ao3400a.pdf">AOS AO3400A Datenblatt</a></td><td>https://www.aosmd.com/products/mosfets/ao3400a</td><td>2026-12-28</td><td><code>9c60d0b6c1ddc7609a4b788a91181468d8ffe6c3e9ba425c3d8ffc5ba88c5033</code></td></tr>
+<tr><td><a href="../quellen/esp32-s3-eye-schaltplan.pdf">Espressif ESP32-S3-EYE Schaltplan V2.2</a></td><td>https://dl.espressif.com/dl/schematics/SCH_ESP32-S3-EYE-MB_20211201_V2.2.pdf</td><td>2026-12-28</td><td><code>641383ee88582f4453e5a86cfbcf54d2922b9259ae2f1ca597056ce592ec81c5</code></td></tr>
 <tr><td><a href="../quellen/esp32-s3-devkitc-1-schaltplan.pdf">Espressif ESP32-S3-DevKitC-1 Schaltplan V1.1</a></td><td>https://dl.espressif.com/dl/schematics/SCH_ESP32-S3-DevKitC-1_V1.1_20220413.pdf</td><td>2026-12-28</td><td><code>5f25ae344dd67b9c1c503570ed4bcb3ffd34e99c6931210fc501a9a26683e496</code></td></tr>
 <tr><td><a href="../quellen/74hc595.pdf">Nexperia 74HC595; 74HCT595 Datenblatt</a></td><td>https://assets.nexperia.com/documents/data-sheet/74HC_HCT595.pdf</td><td>2026-12-28</td><td><code>fa24207e780cd8c4cdb9018d67eb83e53ee75578fc126bda6f59f0d84ceb211a</code></td></tr>
 </table></html>
