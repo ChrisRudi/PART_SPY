@@ -18,6 +18,7 @@ import quelle
 
 HERE = Path(__file__).resolve().parent
 LOCAL = {'127.0.0.1', '::1'}
+TRANSISTORS = getattr(quelle, 'TRANSISTORS', {})      # eine eigene Messquelle darf ohne auskommen
 MOST = 80                                            # gleichzeitige Zuschauer
 
 
@@ -26,13 +27,25 @@ class Live:
 
     def __init__(self):
         self.news, self.number, self.viewers = threading.Condition(), 0, 0
+        self.point = [15, 2.]                        # Arbeitspunkt: Basisstrom in µA, UCE in V
         self.set('diode', '1k')
 
-    def set(self, part, area):
-        points = quelle.measure(part, area)          # wirft KeyError bei unbekannten Namen
+    def set(self, part, area, point=None):
+        extra = {}
+        if part in TRANSISTORS:
+            if point is not None:
+                base, uce = point
+                if base not in quelle.SHOWN or not 0 <= uce <= quelle.DRIVE:
+                    raise ValueError('Arbeitspunkt')
+                self.point = [base, float(uce)]
+            points, name = [], TRANSISTORS[part][0]
+            quelle.RANGES[area]
+            extra = dict(field=quelle.transistor(part), shown=quelle.SHOWN, point=self.point)
+        else:
+            points, name = quelle.measure(part, area), quelle.PARTS[part][0]     # wirft KeyError bei unbekannten Namen
         with self.news:
             self.number += 1
-            self.state = dict(nr=self.number, part=part, name=quelle.PARTS[part][0], range=area, simulated=True, points=points)
+            self.state = dict(nr=self.number, part=part, name=name, range=area, simulated=True, points=points, **extra)
             self.news.notify_all()
 
     def after(self, number, patience=15):
@@ -76,7 +89,7 @@ def handler(live, address):
             if self.path == '/qr.svg':
                 return self.reply(qr.svg(address), 'image/svg+xml')
             if self.path == '/info':
-                return self.reply(json.dumps(dict(teacher=self.teacher(), address=address, parts={k: v[0] for k, v in quelle.PARTS.items()}, ranges=list(quelle.RANGES))))
+                return self.reply(json.dumps(dict(teacher=self.teacher(), address=address, parts={k: v[0] for k, v in [*quelle.PARTS.items(), *TRANSISTORS.items()]}, ranges=list(quelle.RANGES))))
             if self.path == '/live':
                 return self.stream()
             self.reply('{}', code=404)
@@ -115,8 +128,8 @@ def handler(live, address):
                 return self.reply('{"error": "nur am Lehrerrechner"}', code=403)
             try:
                 wish = json.loads(body)
-                live.set(wish['part'], wish['range'])
-            except (ValueError, KeyError, TypeError):
+                live.set(wish['part'], wish['range'], wish.get('point'))
+            except (ValueError, KeyError, TypeError, AttributeError):
                 return self.reply('{"error": "unbekannt"}', code=400)
             self.reply('{"ok": true}')
     return Handler

@@ -32,6 +32,29 @@ class Curves(unittest.TestCase):
         self.assertGreater(max(abs(i) for v, i in points if abs(v) < .2), 1)
 
 
+class Transistor(unittest.TestCase):
+    def test_gain_and_saturation(self):
+        for part, (_, gain, _) in quelle.TRANSISTORS.items():
+            for c in quelle.transistor(part):
+                uce, ic, ube = c['points'][-1]
+                self.assertTrue(gain*.98 < ic*1e3/c['ib'] < gain*1.07)
+                self.assertTrue(.45 < ube < .7)
+                self.assertAlmostEqual(c['points'][0][1], 0, places=3)     # ohne UCE kein Kollektorstrom
+
+    def test_stays_within_the_device(self):
+        for part in quelle.TRANSISTORS:
+            for c in quelle.transistor(part):
+                for uce, ic, _ in c['points']:
+                    self.assertLessEqual(uce+ic/1e3*quelle.PATH, quelle.DRIVE+1e-3)
+
+    def test_more_base_current_means_more_of_everything(self):
+        ends = [c['points'][10] for c in quelle.transistor('npn_300')]
+        self.assertEqual(ends, sorted(ends, key=lambda p: (p[1], p[2])))
+
+    def test_shown_curves_are_measured(self):
+        self.assertTrue(set(quelle.SHOWN) <= set(quelle.BASE))
+
+
 class Code(unittest.TestCase):
     def test_sizes(self):
         self.assertEqual([len(qr.matrix('x'*n)) for n in (17, 18, 53, 78, 106)], [21, 25, 29, 33, 37])
@@ -73,6 +96,16 @@ class Server(unittest.TestCase):
         for v in views:
             self.assertEqual(json.loads(v.readline()[6:])['part'], 'led_rot')
             v.close()
+
+    def test_working_point_reaches_the_viewers(self):
+        self.ask('/set', dict(part='npn_300', range='1k', point=[20, 1.5])).close()
+        with self.ask('/live') as v:
+            state = json.loads(v.readline()[6:])
+        self.assertEqual((state['point'], state['shown']), ([20, 1.5], quelle.SHOWN))
+        self.assertEqual(len(state['field']), len(quelle.BASE))
+        for bad in ([20, 99], [3, 1], [20, 'x'], 5, [1], [20, float('nan')]):
+            self.assertEqual(self.code('/set', dict(part='npn_300', range='1k', point=bad)), 400)
+        self.assertEqual(self.code('/set', [1]), 400)
 
     def test_only_the_teacher_sets(self):
         wish = dict(part='kurz', range='1k')

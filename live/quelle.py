@@ -26,6 +26,37 @@ PARTS = {   # Name: (Anzeige, Strom bei Spannung v); typische Werte zum Zeigen, 
 }
 
 
+# Transistoren (NPN) für das Kennlinienfeld mit vier Quadranten: Anzeige, Stromverstärkung, Early-Spannung
+TRANSISTORS = {
+    'npn_300': ('Transistor NPN, Verstärkung um 300', 300, 70),
+    'npn_120': ('Transistor NPN, Verstärkung um 120', 120, 90),
+}
+BASE = [.1, .5, 1, 2.5, 5, 7.5, 10, 12.5, 15, 17.5, 20, 22.5, 25]     # Basisströme in µA
+SHOWN = [5, 10, 15, 20, 25]                                           # diese werden als Kurven gezeichnet
+DRIVE, PATH = 4.1, 280                             # Volt und Ohm: 200 Ω im Gerät, dazu geschätzt 80 Ω für die Analogschalter
+
+
+def transistor(part):
+    """Je Basisstrom eine Kurve: Liste aus (UCE in V, IC in mA, UBE in V), nach Ebers und Moll"""
+    _, gain, early = TRANSISTORS[part]
+    sat, back, heat, feedback = 2e-14, 5, .02585, 2e-4     # typische Werte zum Zeigen, keine Datenblattwerte
+
+    def at(base, uce):
+        k = math.exp(-uce/heat)
+        e = (base*1e-6/sat+1/gain+1/back)/(1/gain+k/back)
+        return sat*(e*(1-k)*(1+uce/early)-(e*k-1)/back)*1e3, heat*math.log(e)+feedback*uce
+
+    out = []
+    for base in BASE:
+        low, high = 0., DRIVE                      # so weit reicht die Spannung des Geräts bei diesem Strom
+        for _ in range(40):
+            mid = (low+high)/2
+            low, high = (mid, high) if mid+at(base, mid)[0]/1e3*PATH < DRIVE else (low, mid)
+        steps = [i*.02 for i in range(20)]+[.4+i*.2 for i in range(19)]
+        out.append(dict(ib=base, points=[(round(u, 4), round(max(0, i), 5), round(b, 5)) for u in [s for s in steps if s < low]+[low] for i, b in [at(base, u)]]))
+    return out
+
+
 def measure(part, area):
     """Eine Periode: Liste aus (Spannung am Bauteil in V, Strom in mA)"""
     law, series = PARTS[part][1], RANGES[area]
