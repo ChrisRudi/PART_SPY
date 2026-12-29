@@ -4,11 +4,15 @@
 
 *Open, modular component tester for classrooms: a microscope recognises a part, a tester measures it, and everyone watches live on their phone. Documentation is in German for now.*
 
+[![Erklärvideo ansehen: Zusammenbau und Prüfung](bilder/erklaervideo.jpg)](bilder/erklaervideo.mp4)
+
+**[▶ Erklärvideo ansehen](bilder/erklaervideo.mp4)** (gut eine Minute, ohne Ton): Zusammenbau, dann die Prüfung eines Logikchips. Es ist eine Animation. Das Gerät ist noch nicht gebaut, die Prüfsoftware noch nicht geschrieben.
+
 ![Kennlinie am Lehrerrechner mit QR-Code](bilder/live.png)
 
 ## Stand
 
-Das Projekt fängt gerade an. **Bisher gibt es Software, aber noch keine eigene Hardware und kein Gehäuse.**
+Das Projekt fängt gerade an. **Bisher gibt es Software, aber noch keine gebaute Hardware.** Platinen und Gehäuse sind fertig gezeichnet.
 
 | Baustein | Aufgabe | Stand |
 |---|---|---|

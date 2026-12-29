@@ -224,11 +224,15 @@ addEventListener('keydown',e=>{ if(e.target.tagName==='INPUT'||e.target.tagName=
 let unten=null; r.domElement.addEventListener('pointerdown',e=>{unten=[e.clientX,e.clientY];blick=null}); r.domElement.addEventListener('wheel',()=>blick=null,{passive:true});
 r.domElement.addEventListener('pointerup',e=>{ if(!unten||Math.hypot(e.clientX-unten[0],e.clientY-unten[1])>5)return; const b=r.domElement.getBoundingClientRect(), s=new THREE.Raycaster(); s.setFromCamera(new THREE.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),kam);
  const t=s.intersectObjects(szene.children.filter(x=>x!==tisch&&x.visible),true).find(t=>!($('schnitt').checked&&t.point.x>-30)&&!($('glasig').checked&&t.object.material.transparent)); if(!t)return; let n=t.object; while(!n.userData.name&&n.parent)n=n.parent; $('info').innerHTML='<b></b><span></span>'; $('info').firstChild.textContent=n.userData.name||''; $('info').lastChild.textContent=n.userData.halt||''; });
-function groesse(){ const b=$('bild'); r.setSize(b.clientWidth,b.clientHeight); kam.aspect=b.clientWidth/b.clientHeight; kam.updateProjectionMatrix(); } new ResizeObserver(groesse).observe($('bild')); groesse();
+function groesse(){ if(window.film) return; const b=$('bild'); r.setSize(b.clientWidth,b.clientHeight); kam.aspect=b.clientWidth/b.clientHeight; kam.updateProjectionMatrix(); } new ResizeObserver(groesse).observe($('bild')); groesse();
 let alt=performance.now(); const ruhig=matchMedia('(prefers-reduced-motion: reduce)').matches;
-function takt(j){ const dt=Math.min(.05,(j-alt)/1000); alt=j; let neu=false;
+function takt(j){ if(window.film) return; bild(Math.min(.05,(j-alt)/1000)); alt=j; requestAnimationFrame(takt); }
+function bild(dt){ let neu=false;
  if(spielt){ P=Math.min(N,P+dt/dauer()); ziel=P; neu=true; if(P>=N){spielt=false;knopf();} } else if(Math.abs(ziel-P)>1e-4){ const v=ruhig?99:Math.abs(ziel-P)>1.01?Math.max(.55,Math.abs(ziel-P)):dauer()>3.4?1/dauer():Math.max(.55,Math.abs(ziel-P)); P=ziel>P?Math.min(ziel,P+dt*v):Math.max(ziel,P-dt*v*2); neu=true; }
  Q+=dt; if(neu) lage(); else if(P>=17) anzeige(); if(blick){ const f=ruhig?1:1-Math.exp(-dt*4); kam.position.lerp(blick.v,f); o.target.lerp(blick.z,f); if(kam.position.distanceTo(blick.v)<.3) blick=null; }
- o.update(); r.render(szene,kam); requestAnimationFrame(takt); }
+ o.update(); r.render(szene,kam); }
+// Für film.py: feste Bildgröße, ein Aufruf je Bild
+window.filmstart=(b,h)=>{ window.film=true; r.setPixelRatio(1); r.setSize(b,h,false); kam.aspect=b/h; kam.updateProjectionMatrix(); return r.domElement; };
+window.filmbild=(p,dt,hoch=0)=>{ const c=r.domElement; kam.setViewOffset(c.width,c.height,0,hoch,c.width,c.height); P=ziel=p; lage(); if(!dt&&blick){ kam.position.copy(blick.v); o.target.copy(blick.z); blick=null; } bild(dt); };
 laden().then(()=>{ kabelbau(); $('lade').remove(); const h=+(location.hash.slice(1)||BAU); P=ziel=Math.min(N,Math.max(0,h)); lage(); if(blick){kam.position.copy(blick.v);o.target.copy(blick.z);} takt(performance.now()); window.fertig=true; window.zeige=x=>{P=ziel=x;lage()}; }).catch(e=>{ $('lade').textContent='Das Modell ließ sich nicht laden: '+e.message; });
 </script></body></html>
