@@ -60,9 +60,11 @@ def transistor(part):
     return out
 
 
-def measure(part, area):
-    """Eine Periode: Liste aus (Spannung am Bauteil in V, Strom in mA)"""
+def measure(part, area, spread=1.):
+    """Eine Periode: Liste aus (Spannung am Bauteil in V, Strom in mA). spread: So viel weicht dieses Teil vom üblichen ab"""
     law, series = PARTS[part][1], RANGES[area]
+    if spread != 1:
+        law = law*spread if isinstance(law, float) else tuple(x*spread for x in law) if isinstance(law, tuple) else law and (lambda v, usual=law: usual(v/spread))
     out = []
     for i in range(POINTS+1):
         turn = 2*math.pi*i/POINTS

@@ -7,7 +7,7 @@
 1. Im Ordner `live` starten: `python start.py --wlan`
 2. **Unterricht → Live-Ansicht** öffnen. Die Klasse scannt den QR-Code.
 
-Der Name des Bauteils steht über der Kurve. Zum Raten den Beamer kurz abdecken und die Handys weglegen, dann die Kurve an die Tafel zeichnen.
+**Zum Raten:** **Unterricht → Blackbox** öffnen, ein Bauteil wählen und „Raten lassen“ drücken. Die Handys zeigen dann nur die Kurve und acht Antworten. „Auflösen“ zeigt die Lösung und die Stimmen, ohne Namen. Die Auswahl dabei nicht am Beamer zeigen.
 
 ## Was zeigt das Bild?
 

@@ -39,3 +39,7 @@ test('Varistor, Sicherung, Thermistor', () => {
   near(d.ntc(1e4, 3950, 25), 1e4); near(d.ntcGrad(1e4, 3950, d.ntc(1e4, 3950, 60)), 60);
 });
 test('14 Reiter', () => eq(d.DECODER[4].length, 14));
+test('Protokoll: Zellen führen in Excel nichts aus', () => {
+  const p = require('node:fs').readFileSync(__dirname + '/pruefungen.js', 'utf8'), csv = new Function(p.match(/const csv = [\s\S]*?;\n/)[0] + 'return csv')();
+  eq(csv([['=1+1', 'a"b', '-5 V', '1,00 kΩ']]), `"'=1+1";"a""b";"'-5 V";"1,00 kΩ"`);
+});

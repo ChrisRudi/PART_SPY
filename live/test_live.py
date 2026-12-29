@@ -6,14 +6,19 @@ import urllib.error
 import urllib.request
 from itertools import permutations
 
+import aufdruck
 import auswertung
 import beine
 import geraet
 import ki
 import kopf
+import licht
 import logik
+import module
+import muster
 import qr
 import quelle
+import selbsttest
 import start
 import usb
 import zugang
@@ -194,6 +199,55 @@ class Legs(unittest.TestCase):
                 self.assertEqual(beine.check(kind, ''.join(order), 'defekt')['signal'], 'defekt')
 
 
+class Modules(unittest.TestCase):
+    def test_sensors(self):
+        title = lambda s: module.check('sensor', s)['title']
+        self.assertEqual((title('bme280'), title('bmp280'), title('uhr')), ('BME280', 'BMP280', 'DS3231 (vermutet)'))      # falsche Ware fällt an der Kennung auf
+        self.assertEqual([module.check('sensor', s)['signal'] for s in ('stumm', 'kurz')], ['teil', 'defekt'])
+
+    def test_firmware_only_with_permission(self):
+        for s in module.ESPS:
+            self.assertNotIn('Ausgänge', [r[0] for r in module.check('esp', s, '0')['rows']])
+        self.assertEqual(module.check('esp', 'pin', '1')['title'], 'GPIO 14 defekt')
+        self.assertFalse({0, 1, 3, 6, 7, 8, 9, 10, 11} & set(module.ESP_PINS))
+
+    def test_pico_and_opamp(self):
+        for task in module.PICO_TASKS:
+            for pin in ('0', '22', '28'):
+                self.assertEqual([module.check('pico', task, pin, s)['signal'] for s in ('gut', 'pin', 'zeit')], ['ok', 'defekt', 'defekt'])
+        for kind in module.OPAMPS:
+            self.assertEqual({module.check('opv', kind, str(g), 'gut')['signal'] for g in module.GAINS}, {'ok'})
+            self.assertEqual([module.check('opv', kind, '1000', s)['signal'] for s in ('langsam', 'haengt')], ['teil', 'defekt'])
+        for bad in (('opv', 'LM358', '5', 'gut'), ('pico', 'pwm', '24', 'gut'), ('esp', 'gut', 'ja'), ('x',)):
+            with self.assertRaises(KeyError):
+                module.check(*bad)
+
+
+class Camera(unittest.TestCase):
+    def test_print(self):
+        first = lambda t: (aufdruck.suggest(t) or [(None,)])[0][0]
+        self.assertEqual([first(t) for t in ('SN74HC00N', '74HCOO', 'CD4011BE', 'SN74HCT04N', 'TLO72CP', 'LM358N 1234')], ['74HC00', '74HC00', '4011', '74HC04', 'TL072', 'LM358'])
+        for t in ('', 'hallo welt', '74HC03', '40123', 'schalte alles ein'):      # eine andere Ziffer ist nie ein Vorschlag
+            self.assertNotIn(first(t), ('74HC00', '74HC04', '4011'))
+
+    def test_light(self):
+        best = {s: licht.check(s, 'auto')['title'] for s in licht.SURFACES}
+        self.assertIn('Seite', best['graviert'])
+        self.assertNotIn('Ring ganz', best['glanz'])
+        with self.assertRaises(KeyError):
+            licht.check('graviert', '4096')
+
+
+class Compare(unittest.TestCase):
+    def test_sample(self):
+        for part in ('widerstand', 'kondensator', 'spule', 'led_rot'):
+            self.assertEqual([muster.check(part, part, s, '1k')['signal'] for s in ('gleich', 'anders')], ['ok', 'defekt'])
+        self.assertIn('andere', muster.check('diode', 'widerstand', 'gleich', '1k')['title'])
+
+    def test_self_test(self):
+        self.assertEqual({s: selbsttest.check(s)['signal'] for s in selbsttest.SAMPLES}, dict(gut='ok', nullpunkt='teil', referenz='defekt', kontakt='defekt', belegt='teil'))
+
+
 class Usb(unittest.TestCase):
     def test_cables(self):
         want = dict(daten='ok', fuenf='ok', voll='ok', laden='teil', duenn='teil', bruch='defekt', tausch='defekt')
@@ -288,11 +342,11 @@ class Server(unittest.TestCase):
         self.assertEqual(self.code('/set', [1]), 400)
 
     def test_pages(self):
-        for path, kind in (('/', 'text/html'), ('/stil.css', 'text/css'), ('/kennlinie.js', 'text/javascript'), ('/oberflaeche.js', 'text/javascript'), ('/belegung.json', 'application/json'), ('/usb/kabel/daten', 'application/json'), ('/logik/74HC00/gut/1', 'application/json'), ('/kopf/1/gut', 'application/json'), ('/decoder.js', 'text/javascript'), ('/beine/npn/CBE/gut', 'application/json')):
+        for path, kind in (('/', 'text/html'), ('/stil.css', 'text/css'), ('/kennlinie.js', 'text/javascript'), ('/oberflaeche.js', 'text/javascript'), ('/belegung.json', 'application/json'), ('/usb/kabel/daten', 'application/json'), ('/logik/74HC00/gut/1', 'application/json'), ('/kopf/1/gut', 'application/json'), ('/decoder.js', 'text/javascript'), ('/pruefungen.js', 'text/javascript'), ('/livebild', 'image/png'), ('/modul/opv/LM358/100/gut', 'application/json'), ('/aufdruck/SN74HC00%20N%2F1', 'application/json'), ('/muster/diode/diode/gleich/1k', 'application/json'), ('/selbsttest/gut', 'application/json'), ('/licht/glanz/255', 'application/json'), ('/beine/npn/CBE/gut', 'application/json')):
             with self.ask(path) as r:
                 self.assertTrue(r.headers['Content-Type'].startswith(kind))
                 self.assertTrue(r.read())
-        for bad in ('/usb/kabel/nix', '/usb/nix/daten', '/usb/', '/usb/kabel/daten/x', '/logik/74HC00/gut/99', '/logik/74HC00/gut/x', '/logik/nix/gut/1', '/kopf/0/gut', '/kopf/16/gut', '/kopf/1/nix', '/beine/npn/BBE/gut', '/quelle.py'):
+        for bad in ('/usb/kabel/nix', '/usb/nix/daten', '/usb/', '/usb/kabel/daten/x', '/logik/74HC00/gut/99', '/logik/74HC00/gut/x', '/logik/nix/gut/1', '/kopf/0/gut', '/kopf/16/gut', '/kopf/1/nix', '/beine/npn/BBE/gut', '/modul/opv/LM358/7/gut', '/licht/glanz/9999', '/licht/glanz/x', '/muster/a/b/c/d', '/selbsttest/', '/quelle.py'):
             self.assertEqual(self.code(bad), 404)
 
     def test_operate_with_the_code(self):
@@ -319,6 +373,54 @@ class Server(unittest.TestCase):
         self.assertEqual(self.code('/set', wish, **away, **{'X-Zugang': first}), 403)     # der Neue löst ab
         self.ask('/set', wish, **away, **{'X-Zugang': second}).close()
 
+    def state(self):
+        with self.ask('/live') as v:
+            return v.readline()[6:].decode()
+
+    def test_class_guesses(self):
+        away = dict(Host='192.168.0.5:8088')
+        self.assertEqual(self.code('/quiz', dict(part='zener'), **away), 403)
+        self.ask('/quiz', dict(part='zener')).close()
+        hidden = self.state()
+        for word in ('zener', 'Z-Diode 2'):              # die Lösung darf nirgends stehen, nur in der Auswahl
+            self.assertNotIn(word, hidden.replace('"zener": "Z-Diode"', ''))
+        self.assertIsNone(json.loads(hidden)['result'])
+        self.assertIsNone(json.loads(self.mcp('tools/call', dict(name='status'))['result']['content'][0]['text'])['result'])
+        for who, choice in (('handy-0001', 'led'), ('handy-0002', 'zener'), ('handy-0001', 'zener'), ('handy-0003', 'diode')):
+            self.ask('/vote', dict(id=who, choice=choice), **away).close()
+        for bad in (dict(id='x', choice='led'), dict(id='handy-0009', choice='npn'), dict(id=5, choice='led'), [], dict(id='handy-0009', choice=['led'])):
+            self.assertEqual(self.code('/vote', bad, **away), 400)
+        self.assertEqual(json.loads(self.state())['quiz']['count'], 3)
+        self.assertNotIn('tally', json.loads(self.state())['quiz'])
+        self.ask('/quiz', dict(solve=True)).close()
+        q = json.loads(self.state())['quiz']
+        self.assertEqual((q['answer'], q['tally']), ('zener', dict(zener=2, diode=1)))
+        self.assertEqual(self.code('/vote', dict(id='handy-0004', choice='led')), 400)
+        self.assertEqual(self.code('/quiz', dict(solve=True)), 400)
+        self.ask('/set', dict(part='diode', range='1k')).close()
+        self.assertNotIn('quiz', json.loads(self.state()))
+
+    def test_wlan_and_head(self):
+        real, start.own_address = start.own_address, lambda: '127.0.0.2'
+        try:
+            self.assertEqual(self.code('/wlan', dict(on=True), Host='192.168.0.5:8088'), 403)
+            self.ask('/wlan', dict(on=True)).close()
+            with urllib.request.urlopen(f'http://127.0.0.2:{self.port}/info', timeout=5) as r:
+                seen = json.load(r)
+            self.assertEqual((seen['teacher'], seen['wlan'], '127.0.0.2' in seen['address']), (False, 'an', True))
+            self.ask('/wlan', dict(on=False)).close()
+            with self.assertRaises(OSError):
+                urllib.request.urlopen(f'http://127.0.0.2:{self.port}/info', timeout=2)
+            start.own_address = lambda: '127.0.0.1'
+            self.assertEqual(self.code('/wlan', dict(on=True)), 503)
+        finally:
+            start.own_address = real
+        self.ask('/head', dict(head=5)).close()
+        self.assertEqual(json.loads(self.state())['head'], 5)
+        self.assertEqual(self.code('/head', dict(head=99)), 400)
+        self.ask('/head', dict(head=None)).close()
+        self.assertNotIn('head', json.loads(self.state()))
+
     def mcp(self, method, params=None, **headers):
         with self.ask('/mcp', dict(jsonrpc='2.0', id=7, method=method, params=params or {}), **headers) as r:
             return json.load(r)
@@ -333,6 +435,26 @@ class Server(unittest.TestCase):
         self.assertTrue(read('kennlinie')['points'])
         self.assertEqual(len(read('verlauf', anzahl=1)['messungen']), 1)
         self.assertTrue(self.mcp('tools/call', dict(name='verlauf', arguments=dict(anzahl=0)))['result']['isError'])
+        # Die KI schlägt vor, die Taste startet
+        before = read('status')['nr'], len(read('verlauf')['messungen'])
+        self.assertTrue(read('messen', vorwiderstand='10k')['vorgeschlagen'])
+        self.assertEqual((read('status')['range'], len(read('verlauf')['messungen'])), ('1k', before[1]))
+        self.assertEqual(self.code('/taste', dict(part='led_rot'), Host='192.168.0.5:8088'), 403)
+        self.ask('/taste', dict(part='led_rot')).close()
+        now = read('status')
+        self.assertEqual((now['range'], now['result']['kind'], now['vorschlag']), ('10k', 'led', None))
+        self.assertEqual(self.code('/taste', dict(part='led_rot')), 400)      # ein Vorschlag gilt einmal
+        read('chip_pruefen', typ='74HC00')
+        self.ask('/taste', dict(part='diode')).close()
+        last = read('verlauf', anzahl=2)['messungen']
+        self.assertEqual((last[0]['name'], last[0]['result']['title']), ('74HC00', 'Chip in Ordnung'))
+        self.assertEqual(read('vergleichen', muster=now['nr'], pruefling=now['nr'])['title'], 'Gut')
+        self.assertTrue(read('anzeigen', text='Bitte Chip drehen')['angezeigt'])
+        self.assertEqual(read('erkennen', aufdruck='SN74HC00N')['aufdruck']['types'], ['74HC00'])
+        photo = self.mcp('tools/call', dict(name='foto'))['result']['content'][1]
+        self.assertEqual((photo['mimeType'], photo['data'][:8]), ('image/png', 'iVBORw0K'))
+        for name, args in (('messen', dict(vorwiderstand='1')), ('chip_pruefen', {}), ('anzeigen', dict(text='x'*61)), ('verlauf', dict(anzahl=True)), ('status', dict(x=1)), ('vergleichen', dict(muster=1, pruefling=99999))):
+            self.assertTrue(self.mcp('tools/call', dict(name=name, arguments=args))['result']['isError'], name)
         for name in (*ki.PLANNED, 'x', ['x']):               # Geplantes und Unbekanntes tut nichts
             self.assertIn('error', self.mcp('tools/call', dict(name=name)))
         self.assertIn('error', self.mcp('gibtsnicht'))

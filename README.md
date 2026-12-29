@@ -37,14 +37,14 @@ Das Projekt fängt gerade an. **Bisher gibt es Software, aber noch keine gebaute
 
 | Baustein | Aufgabe | Stand |
 |---|---|---|
-| **[live](live/)** | Oberfläche mit Prüfen, Logikchips, Bauteil-Decoder (14 Aufdrucke und Farbcodes), USB-Tester, Kopf-Erkennung, Belegung und Live-Ansicht auf allen Handys. Bedient wird am Rechner oder mit dem Code vom Gerät | läuft, mit simulierten Bauteilen. Geplante Funktionen sind so gekennzeichnet |
+| **[live](live/)** | Oberfläche mit acht Werkzeugen: Prüfen, Bauteil-Decoder, USB-Tester, Module, Kamera, Unterricht, Verlauf, Gerät. Bedient wird am Rechner oder mit dem Code vom Gerät | läuft. Decoder und Unterricht sind fertig nutzbar, **alle Messungen und Kamerabilder sind simuliert** |
 | **[Probe](probe/)** | misst vom Widerstand bis zum ESP-Modul, mit Kamera über dem Sockel, auf einer Platine | [Umfang festgelegt](UMFANG.md), [Platine gezeichnet](probe/README.md), noch nicht gebaut |
 | **[Kamerakopf](kamerakopf/)** | runde Platine mit ESP32, Kamera und Leuchtring | Platine gezeichnet, noch nicht gebaut |
 | **[Seitenlicht](seitenlicht/)** | zwei schmale Platinen für Licht von der Seite | Platine gezeichnet, noch nicht gebaut |
 | **[eye](eye/)** | erkennt Bauteile mit einem USB-Mikroskop | läuft als Chrome-Erweiterung, noch nicht mit allen Bauteilarten getestet |
 | **[gehaeuse](gehaeuse/)** | zum Einrasten, für den 3D-Drucker, mit [Zusammenbau in 3D](gehaeuse/zusammenbau/) | Entwurf 4, noch nicht gedruckt |
 | **[koepfe/smd](koepfe/smd/)** | drückt SMD-Bauteile mit einem Deckel auf die Platine | Platine und Druckteile gezeichnet, noch nicht gebaut |
-| **MCP** | Ein KI-Assistent liest die Messungen mit, Anleitung unter **Gerät → KI (MCP)** | lesen geht, nur vom selben Rechner. Messen und Fotos geplant |
+| **MCP** | Ein KI-Assistent liest die Messungen mit und schlägt neue vor, gestartet wird mit der Taste. Anleitung unter **Gerät → KI (MCP)** | läuft mit simulierten Werten, nur vom selben Rechner |
 
 Jeder Baustein soll für sich allein nützlich sein. Ein Ordner entsteht erst, wenn etwas darin funktioniert.
 
@@ -61,8 +61,9 @@ python start.py --wlan
 1. Am Rechner öffnet sich die Übersicht mit acht Werkzeugen. Unter **Prüfen** die blaue Taste drücken.
 2. Unter **Unterricht** steht der QR-Code, die Klasse scannt ihn. Die Handys müssen im selben WLAN sein.
 3. Bauteil wechseln: Die Kurve ändert sich auf allen Handys gleichzeitig.
+4. **Unterricht → Blackbox:** Die Klasse sieht nur die Kurve und rät am Handy, was im Sockel steckt.
 
-Ohne `--wlan` läuft alles nur auf dem eigenen Rechner. Windows fragt beim ersten Start mit `--wlan` nach der Firewall: nur für **private Netzwerke** erlauben.
+Ohne `--wlan` läuft alles nur auf dem eigenen Rechner. Freigeben geht auch später unter **Gerät → WLAN**. Windows fragt beim ersten Mal nach der Firewall: nur für **private Netzwerke** erlauben.
 
 **Klappt es im Schul-WLAN nicht?** Viele Schulnetze trennen die Geräte voneinander. Dann hilft ein eigener Router oder der Hotspot des Rechners.
 
@@ -94,7 +95,7 @@ Der genaue Plan steht im [Projektumfang](UMFANG.md). Was noch kommen könnte, sa
 
 `live/quelle.py` ist die Vorlage. Eine Messquelle braucht nur `PARTS`, `RANGES` und `measure(part, range)`; zurück kommt eine Liste aus Spannung (V) und Strom (mA). Für das Transistor-Kennlinienfeld mit vier Quadranten kommen `TRANSISTORS` und `transistor(part)` dazu, beides darf fehlen. `KIND` ordnet jedes Bauteil einem Reiter zu, ohne Eintrag steht es nur unter „Automatisch“ und in der Live-Ansicht. Welche Art es ist, erkennt `auswertung.py` allein aus den Messpunkten.
 
-Tests: im Ordner `live` mit `python -m unittest`
+Tests: im Ordner `live` mit `python -m unittest`, der Decoder mit `node --test test_decoder.js`
 
 ## Mitmachen
 

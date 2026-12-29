@@ -8,6 +8,7 @@ oder an einem Handy oder PC mit dem Code vom Gerät (siehe zugang.py).
 """
 import argparse
 import json
+import random
 import socket
 import threading
 import time
@@ -15,14 +16,20 @@ import webbrowser
 from collections import deque
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import unquote
 
+import aufdruck
 import auswertung
 import beine
 import ki
 import kopf
+import licht
 import logik
+import module
+import muster
 import qr
 import quelle
+import selbsttest
 import usb
 import zugang
 
@@ -30,7 +37,10 @@ HERE = Path(__file__).resolve().parent
 LOCAL = {'127.0.0.1', '::1'}
 TRANSISTORS = getattr(quelle, 'TRANSISTORS', {})      # eine eigene Messquelle darf ohne auskommen
 FILES = {'/': ('seite.html', 'text/html'), '/stil.css': ('stil.css', 'text/css'), '/kennlinie.js': ('kennlinie.js', 'text/javascript'),
-         '/decoder.js': ('decoder.js', 'text/javascript'), '/oberflaeche.js': ('oberflaeche.js', 'text/javascript'), '/belegung.json': ('../koepfe/smd/belegung.json', 'application/json')}
+         '/decoder.js': ('decoder.js', 'text/javascript'), '/pruefungen.js': ('pruefungen.js', 'text/javascript'), '/oberflaeche.js': ('oberflaeche.js', 'text/javascript'), '/belegung.json': ('../koepfe/smd/belegung.json', 'application/json')}
+TOOLS = {'usb': usb.check, 'logik': logik.check, 'kopf': kopf.check, 'beine': beine.check, 'modul': module.check, 'licht': licht.check, 'aufdruck': aufdruck.check, 'muster': muster.check, 'selbsttest': selbsttest.check}
+HEADS = {0: 'Nur der Hebelsockel', 16: 'SMD-Platte ohne Deckel', **kopf.HEADS}
+CHOICES = {'widerstand': 'Widerstand', 'kondensator': 'Kondensator', 'spule': 'Spule', 'diode': 'Diode', 'led': 'LED', 'zener': 'Z-Diode', 'kurz': 'Durchgang', 'offen': 'Nichts'}
 MOST = 80                                            # gleichzeitige Zuschauer
 
 
@@ -40,8 +50,29 @@ class Live:
     def __init__(self):
         self.news, self.number, self.viewers = threading.Condition(), 0, 0
         self.history = deque(maxlen=50)              # neueste zuerst, für die KI
+        self.extra = {}                              # head, note (Text der KI), wish (Vorschlag der KI), quiz (Blackbox)
+        self.mounted, self.secret, self.votes = (1, 'gut'), None, {}      # simulierter Kopf; Blackbox: Teil und Stimmen
         self.point = [15, 2.]                        # Arbeitspunkt: Basisstrom in µA, UCE in V
         self.set('diode', '1k')
+
+    def publish(self, base=None, keep=False):
+        with self.news:
+            self.number += 1
+            old = {k: v for k, v in self.state.items() if k not in ('head', 'note', 'wish', 'quiz')} if base is None else dict(base, time=time.strftime('%H:%M:%S'), simulated=True)
+            self.state = dict(old, nr=self.number, **self.extra)
+            if keep:
+                self.history.appendleft(self.state)
+            self.news.notify_all()
+
+    def tell(self, **news):
+        """Etwas neben der Messung ändern; None löscht"""
+        with self.news:
+            self.extra = {k: v for k, v in {**self.extra, **news}.items() if v is not None}
+        self.publish()
+
+    def head_name(self):
+        head = self.extra.get('head')
+        return None if head is None else HEADS[head]
 
     def set(self, part, area, point=None):
         extra = {}
@@ -58,11 +89,50 @@ class Live:
         else:
             points, name = quelle.measure(part, area), quelle.PARTS[part][0]     # wirft KeyError bei unbekannten Namen
             extra = dict(result=auswertung.two_pins(points, getattr(quelle, 'FREQ', 100)))
+        self.secret = None
+        for gone in ('quiz', 'note'):                # eine neue Messung beendet das Raten
+            self.extra.pop(gone, None)
+        self.publish(dict(part=part, name=name, range=area, points=points, **extra), keep=True)
+
+    # ---- Vorschlag der KI, ausgelöst mit der Taste ----
+    def press(self, part):
+        """Taste gedrückt: Vorschlag ausführen. part liegt (simuliert) im Sockel"""
+        wish = self.extra.get('wish')
+        if not wish:
+            raise ValueError('kein Vorschlag')
+        if wish['tool'] == 'messen':
+            self.extra.pop('wish')
+            return self.set(part, wish['vorwiderstand'])
+        kind = wish['typ']
+        r = logik.check(kind, 'gut', next(p for p in logik.PLACES if logik.fits(kind, p)))
+        self.extra.pop('wish')
         with self.news:
-            self.number += 1
-            self.state = dict(nr=self.number, time=time.strftime('%H:%M:%S'), part=part, name=name, range=area, simulated=True, points=points, **extra)
-            self.history.appendleft(self.state)
-            self.news.notify_all()
+            self.history.appendleft(dict(nr=self.number+1, time=time.strftime('%H:%M:%S'), name=kind, simulated=True, result=dict(kind='logikchip', title=r['title'], fields=[[a, c] for a, _, c in r['rows']])))
+        self.tell(note=f"{kind}: {r['title']}")
+
+    # ---- Blackbox: Die Klasse sieht nur die Kurve und rät ----
+    def ask_class(self, part):
+        points = quelle.measure(part, '1k')
+        self.secret, self.votes = part, {}
+        self.extra = {**{k: v for k, v in self.extra.items() if k != 'note'}, 'quiz': dict(open=True, count=0, choices=CHOICES)}
+        self.publish(dict(part='blackbox', name='Blackbox: Was ist das?', range='1k', points=points, result=None))
+
+    def vote(self, who, choice):
+        with self.news:
+            if not self.extra.get('quiz', {}).get('open') or choice not in CHOICES or not (isinstance(who, str) and 8 <= len(who) <= 40) or who not in self.votes and len(self.votes) >= MOST:
+                raise ValueError('nicht möglich')
+            self.votes[who] = choice
+        self.tell(quiz=dict(self.extra['quiz'], count=len(self.votes)))
+
+    def solve(self):
+        if self.secret is None:
+            raise ValueError('kein Rätsel')
+        part, points = self.secret, self.state['points']
+        self.secret = None
+        result, given = auswertung.two_pins(points, quelle.FREQ), list(self.votes.values())
+        self.votes = {}
+        self.extra['quiz'] = dict(open=False, count=len(given), choices=CHOICES, answer=result['kind'], tally={k: given.count(k) for k in CHOICES if k in given})
+        self.publish(dict(part=part, name=quelle.PARTS[part][0], range='1k', points=points, result=result), keep=True)
 
     def after(self, number, patience=15):
         with self.news:
@@ -80,7 +150,32 @@ def own_address():
             return '127.0.0.1'
 
 
-def handler(live, address):
+class Place:
+    """Unter welcher Adresse Handys zusehen können. Das WLAN lässt sich in der Oberfläche ein- und ausschalten"""
+
+    def __init__(self, port, always):
+        self.port, self.always, self.second, self.lock = port, always, None, threading.Lock()
+        self.address = f'http://{own_address() if always else "127.0.0.1"}:{port}/'
+
+    def switch(self, on, handler):
+        with self.lock:
+            if self.always or on == bool(self.second):
+                return
+            if on:
+                here = own_address()
+                if here == '127.0.0.1':
+                    raise OSError('kein Netz')
+                self.second = ThreadingHTTPServer((here, self.port), handler)
+                self.second.daemon_threads = True
+                threading.Thread(target=self.second.serve_forever, daemon=True).start()
+                self.address = f'http://{here}:{self.port}/'
+            else:
+                self.second.shutdown()
+                self.second.server_close()
+                self.second, self.address = None, f'http://127.0.0.1:{self.port}/'
+
+
+def handler(live, place):
     access = zugang.Access()
 
     class Handler(BaseHTTPRequestHandler):
@@ -108,25 +203,30 @@ def handler(live, address):
             if self.path in FILES:
                 name, kind = FILES[self.path]
                 return self.reply((HERE/name).read_bytes(), kind)
-            if self.path == '/qr.svg':
-                return self.reply(qr.svg(address), 'image/svg+xml')
+            if self.path.split('?')[0] == '/qr.svg':
+                return self.reply(qr.svg(place.address), 'image/svg+xml')
             if self.path == '/info':
-                return self.reply(json.dumps(dict(teacher=self.may(), here=self.teacher(), address=address, parts={k: v[0] for k, v in [*quelle.PARTS.items(), *TRANSISTORS.items()]}, ranges=list(quelle.RANGES),
+                return self.reply(json.dumps(dict(teacher=self.may(), here=self.teacher(), address=place.address, wlan='immer' if place.always else 'an' if place.second else 'aus', parts={k: v[0] for k, v in [*quelle.PARTS.items(), *TRANSISTORS.items()]}, ranges=list(quelle.RANGES),
                                                   kinds=getattr(quelle, 'KIND', {}), cables={k: v[0] for k, v in usb.CABLES.items()}, supplies={k: v[0] for k, v in usb.SUPPLIES.items()},
                                                   chips={k: f'{k}, {len(g)} × {r}' for k, (r, g, _) in logik.TYPES.items()}, samples=logik.SAMPLES,
                                                   places={k: [p for p in logik.PLACES if logik.fits(k, p)] for k in logik.TYPES},
-                                                  heads=kopf.HEADS, legs={k: [v, beine.ORDERS[k]] for k, v in beine.KINDS.items()}, pictures=kopf.SAMPLES,
+                                                  heads=kopf.HEADS, all_heads=HEADS, modules=module.INFO, surfaces=licht.SURFACES, tries=licht.TRIES, spread={k: v[0] for k, v in muster.SPREAD.items()}, selftests=selbsttest.SAMPLES, choices=CHOICES, legs={k: [v, beine.ORDERS[k]] for k, v in beine.KINDS.items()}, pictures=kopf.SAMPLES,
                                                   mcp={k: v[0] for k, v in ki.TOOLS.items()}, mcp_planned=ki.PLANNED)))
-            tool = {'usb': usb.check, 'logik': logik.check, 'kopf': kopf.check, 'beine': beine.check}.get(self.path.split('/')[1])
+            parts = [unquote(p) for p in self.path.split('/')[1:]]
+            tool = TOOLS.get(parts[0])
             if tool and not self.may():              # am echten Gerät schaltet das etwas ein
                 return self.reply('{}', code=403)
             if tool:
                 try:
-                    return self.reply(json.dumps(tool(*self.path.split('/')[2:])))
+                    if parts[0] == 'kopf' and len(parts) == 3 and parts[1].isdigit() and int(parts[1]) in kopf.HEADS and parts[2] in kopf.SAMPLES:
+                        live.mounted = int(parts[1]), parts[2]      # das liegt jetzt (simuliert) unter der Kamera
+                    return self.reply(json.dumps(tool(*parts[1:])))
                 except (KeyError, TypeError, ValueError):
                     return self.reply('{}', code=404)
             if self.path == '/mcp':                  # hier kommt nichts von selbst, nur Antworten auf POST
                 return self.reply('{}', code=405)
+            if self.path == '/livebild' and self.may():
+                return self.reply(kopf.png(kopf.picture(*live.mounted, seed=random.random()), *kopf.SIZE), 'image/png')
             if self.path == '/live':
                 return self.stream()
             self.reply('{}', code=404)
@@ -173,10 +273,29 @@ def handler(live, address):
                     access.close()
                     return self.reply('{}')
                 code = access.new_code()
-                return self.reply(json.dumps(dict(code=code, seconds=zugang.VALID, svg=qr.svg(f'{address}#/code/{code}'))))
+                return self.reply(json.dumps(dict(code=code, seconds=zugang.VALID, svg=qr.svg(f'{place.address}#/code/{code}'))))
             if self.path == '/anmelden' and self.headers.get('Origin') in (None, 'http://'+self.headers.get('Host', '')):
                 token = access.enter(body.decode('utf-8', 'replace'))
                 return self.reply(json.dumps(dict(token=token))) if token else self.reply('{}', code=403)
+            if self.path == '/vote' and self.headers.get('Origin') in (None, 'http://'+self.headers.get('Host', '')):
+                try:
+                    wish = json.loads(body)
+                    live.vote(wish['id'], wish['choice'])
+                    return self.reply('{"ok": true}')
+                except (ValueError, KeyError, TypeError):
+                    return self.reply('{}', code=400)
+            jobs = {'/quiz': lambda w: live.solve() if w.get('solve') else live.ask_class(w['part']), '/head': lambda w: HEADS[w['head']] and live.tell(head=w['head']) if w['head'] is not None else live.tell(head=None),
+                    '/wunsch': lambda w: live.tell(wish=None, note=None)}
+            if self.teacher():                       # Taste und WLAN gibt es nur am Gerät selbst
+                jobs.update({'/taste': lambda w: live.press(w['part']), '/wlan': lambda w: place.switch(w['on'] is True, type(self))})
+            if self.path in jobs and self.may():
+                try:
+                    jobs[self.path](json.loads(body))
+                    return self.reply('{"ok": true}')
+                except OSError:
+                    return self.reply('{"error": "kein Netz"}', code=503)
+                except (ValueError, KeyError, TypeError, AttributeError):
+                    return self.reply('{"error": "unbekannt"}', code=400)
             if self.path != '/set' or not self.may():
                 return self.reply('{"error": "darf nicht bedienen"}', code=403)
             try:
@@ -189,10 +308,11 @@ def handler(live, address):
 
 
 def serve(wlan=False, port=8088):
-    address = f'http://{own_address() if wlan else "127.0.0.1"}:{port}/'
-    server = ThreadingHTTPServer(('0.0.0.0' if wlan else '127.0.0.1', port), handler(Live(), address))
+    server = ThreadingHTTPServer(('0.0.0.0' if wlan else '127.0.0.1', port), BaseHTTPRequestHandler)
+    place = Place(server.server_address[1], wlan)
+    server.RequestHandlerClass = handler(Live(), place)
     server.daemon_threads = True
-    return server, address
+    return server, place.address
 
 
 if __name__ == '__main__':

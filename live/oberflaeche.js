@@ -1,6 +1,5 @@
 // Menü für den, der bedient: Karten, Reiter, Untermenüs. Alle anderen sehen nur die Kennlinie.
 // Reiter: [Schlüssel, Name, Angaben]. Angaben: kurve = zeigt die Messung, plan = noch nicht fertig (Text dazu), malen = eigener Inhalt
-const P = plan => ({plan});
 const WERKZEUGE = [
   ['pruefen', 'Prüfen', 'Bauteil einlegen, Taste drücken, Ergebnis ablesen', '<path d="M2 12h5l3-8 4 16 3-8h5"/>', [
     ['automatisch', 'Automatisch', {malen: automatisch}],
@@ -16,28 +15,28 @@ const WERKZEUGE = [
     ['kabel', 'Kabel', {malen: () => usb('kabel')}], ['netzteil', 'Netzteil', {malen: () => usb('netzteil')}], ['buchsen', 'Buchsen', {malen: buchsen}],
     ['info', 'Info', {text: '<p><b>Kabel:</b> beide Enden in die SMD-Platte stecken. <b>Netzteil:</b> in die rechte Buchse (USB 1). Vorher den gelben Deckel abnehmen und kein Bauteil auf der Platte liegen lassen.</p><p>Das Gerät fordert höchstens 20 V an.</p><p><b>Nicht prüfbar:</b> die schnellen Adern für 10 oder 40 Gbit/s und ein Netzteil unter Last.</p><p>Kabel und Netzteile sind derzeit <b>simuliert</b>.</p>'}]]],
   ['module', 'Module', 'Sensoren, ESP, Pico und Operationsverstärker', '<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4m6-4v4M9 18v4m6-4v4M2 9h4m-4 6h4m12-6h4m-4 6h4"/>', [
-    ['sensor', 'Sensor (I²C)', P('Misst die Stromaufnahme, sucht die Adresse und nennt den vermuteten Typ.')],
-    ['esp', 'ESP', P('Liest Chip und Speicher aus und prüft jeden Pin mit einer Testfirmware.')],
-    ['pico', 'Pico', P('Lädt ein Programm und misst nach, ob der Pin das Richtige tut.')],
-    ['opv', 'Operations­verstärker', P('Zeigt Übertragung, Verstärkung 1 bis 1000 und den Frequenzgang.')],
+    ['sensor', 'Sensor (I²C)', {malen: MODUL.sensor}],
+    ['esp', 'ESP', {malen: MODUL.esp}],
+    ['pico', 'Pico', {malen: MODUL.pico}],
+    ['opv', 'Operations­verstärker', {malen: MODUL.opv}],
     ['info', 'Info', {text: '<p>Module brauchen einen eigenen Kopf oder stecken direkt im Hebelsockel. Firmware wird nur nach Rückfrage überschrieben.</p>'}]]],
   ['kamera', 'Kamera', 'Aufdruck lesen, Kopf erkennen, Licht einstellen', '<path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/>', [
-    ['livebild', 'Livebild', P('Zeigt den Sockel von oben. Startet nur mit der Taste und endet von selbst.')],
-    ['aufdruck', 'Aufdruck', P('Liest die Schrift am Bauteil und schlägt den Typ vor.')],
+    ['livebild', 'Livebild', {malen: livebild}],
+    ['aufdruck', 'Aufdruck', {malen: aufdruck}],
     ['kopf', 'Kopf', {malen: kopfcode}],
-    ['licht', 'Licht', {unter: [['auto', 'Automatisch', 'Probiert zehn Einstellungen und nimmt die schärfste.'], ['ring', 'Ring', 'Acht Felder rund um die Linse, einzeln schaltbar.'], ['seite', 'Seite', 'Vier LEDs an zwei Säulen, macht Gravuren sichtbar.']]}],
+    ['licht', 'Licht', {unter: [['auto', 'Automatisch'], ['ring', 'Ring'], ['seite', 'Seite']], eigen: {auto: lichtAuto, ring: () => lichtHand(0, 8, 'Felder des Rings'), seite: () => lichtHand(8, 4, 'LEDs an den Säulen')}}],
     ['info', 'Info', {text: '<p>Die Kamera zeigt nur den Sockel. Das Bild allein schaltet nie eine Spannung ein, die Messung muss dazu passen.</p>'}]]],
   ['unterricht', 'Unterricht', 'Alle sehen am Handy mit', '<path d="M3 4h18v12H3zM12 16v4m-4 1h8"/>', [
-    ['live', 'Live-Ansicht', {kurve: 1, handy: 1}], ['vergleichen', 'Vergleichen', {kurve: 1, unter: [['zwei', 'Zwei Teile'], ['gutmuster', 'Gutmuster', 'Vergleicht eine Lieferung mit einem guten Musterteil: gut, schlecht oder unklar.']]}],
-    ['blackbox', 'Blackbox', P('Die Klasse sieht nur die Kurve und tippt am Handy, was im Sockel steckt.')],
+    ['live', 'Live-Ansicht', {kurve: 1, handy: 1}], ['vergleichen', 'Vergleichen', {kurve: 1, unter: [['zwei', 'Zwei Teile'], ['gutmuster', 'Gutmuster']], eigen: {gutmuster}}],
+    ['blackbox', 'Blackbox', {malen: blackbox, kurve: 1, handy: 1}],
     ['info', 'Info', {text: '<p>Mit diesem QR-Code sehen Handys nur zu und können nichts verstellen. Bedienen darf nur, wer den Code vom Gerät hat: Taste lang drücken. Es gibt keine Anmeldung und keine Namen.</p>'}]]],
   ['verlauf', 'Verlauf', 'Was seit dem Öffnen gemessen wurde', '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/>', [
-    ['messungen', 'Messungen', {malen: messungen}], ['protokoll', 'Protokoll', P('Schreibt Artikel, Datum, Messwerte und Foto in eine Datei.')],
+    ['messungen', 'Messungen', {malen: messungen}], ['protokoll', 'Protokoll', {malen: protokoll}],
     ['info', 'Info', {text: '<p>Die Liste steht nur auf dieser Seite. Beim Neuladen ist sie leer.</p>'}]]],
   ['geraet', 'Gerät', 'Taste, Belegung, KI-Zugang und WLAN', '<circle cx="12" cy="12" r="3"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4M5 5l3 3m8 8 3 3M19 5l-3 3m-8 8-3 3"/>', [
     ['taste', 'Display und Taste', {malen: geraetetaste}], ['ki', 'KI (MCP)', {malen: kiZugang}],
     ['belegung', 'Belegung', {malen: belegung, unter: [['sockel', 'Hebelsockel'], ['smd', 'SMD-Kopf']]}],
-    ['selbsttest', 'Selbsttest', P('Misst den eingebauten Referenzwiderstand und den Nullpunkt.')], ['wlan', 'WLAN', P('Eigenes Netz mit QR-Code oder Anmeldung im vorhandenen WLAN.')],
+    ['selbsttest', 'Selbsttest', {malen: selbsttest}], ['wlan', 'WLAN', {malen: wlan}],
     ['info', 'Info', {text: '<p>PART_SPY ist offen: <a href="https://github.com/ChrisRudi/PART_SPY">Schaltplan, Gehäuse und Software auf GitHub</a>. Das Gerät ist noch nicht gebaut.</p><p>Der Browser merkt sich auf diesem Rechner nur Hell oder Dunkel und deine Sterne.</p>'}]]]];
 
 const ZEICHEN = {ok: '✓', teil: '!', defekt: '✗', normal: '–'}, WORT = {ok: 'in Ordnung', teil: 'eingeschränkt', defekt: 'defekt', normal: 'normal'};
@@ -97,6 +96,7 @@ function route() {
     if (want && want !== now?.part) send(undefined, want);
   }
   if (!plan && o.malen) o.malen();
+  if (tool[0] === 'unterricht' && tab[0] === 'blackbox') $('bauteil').hidden = $('bereich').hidden = $('merken').hidden = true;
 }
 function measure(on) {                                  // Messfläche passend zum Reiter
   $('messung').hidden = !on;
@@ -114,8 +114,18 @@ function automatisch() {
   $('sockel').onchange = () => { ready = wanted = false; $('ergebnis').innerHTML = '<p class="leise">Neues Bauteil. Blaue Taste drücken.</p>'; measure(false); };
   $('pruefen').onclick = () => { wanted = true; send(undefined, $('sockel').value, '1k' in Object.fromEntries(info.ranges.map(r => [r, 1])) ? '1k' : info.ranges[0]); };
 }
+function vorschlag(state) {                             // die KI möchte etwas; auslösen kann nur die Taste
+  const w = state.wish, box = $('vorschlag'), d = $('display'); box.hidden = !w;
+  if (w) { box.innerHTML = `<span><b>Die KI schlägt vor:</b> ${w.tool === 'messen' ? 'Bauteil messen, Vorwiderstand ' + w.vorwiderstand + 'Ω' : w.typ + ' prüfen'}. Zum Starten die Taste am Gerät drücken.</span> <button class="knopf" id="hin">Zur Taste</button> <button class="knopf" id="weg">Ablehnen</button>`; $('hin').onclick = () => go('geraet', 'taste'); $('weg').onclick = () => post('/wunsch', {}); }
+  if (d && !wanted && d.dataset.zeigt !== 'qr' && (w || state.note || ['wunsch', 'notiz'].includes(d.dataset.zeigt))) anzeige(w ? 'wunsch' : state.note ? 'notiz' : 'bereit');
+}
 function afterShow(state) {                             // aus kennlinie.js, nach jeder neuen Messung
-  if (!info?.teacher) return;
+  if (!info) return;
+  raten(state.quiz);
+  if (!info.teacher) return;
+  vorschlag(state);
+  if (tab?.[0] === 'blackbox' && $('inhalt').dataset.nr !== String(state.nr)) { $('inhalt').dataset.nr = state.nr; blackbox(); }
+  if (state.quiz?.open) return;
   const last = log[0];
   if (!last || last.nr !== state.nr) {
     if (last && last.part === state.part && last.range === state.range) last.nr = state.nr;
@@ -149,7 +159,8 @@ const kopf = {nummer: '1', bild: 'gut'};
 async function kopfcode() {
   const here = tab, mine = ++asked, r = await (await ask(`/kopf/${kopf.nummer}/${kopf.bild}`)).json();
   if (tab !== here || mine !== asked) return;
-  $('inhalt').innerHTML = `<div class="zeile"><label>Aufgesteckt (gezeichnet)<select id="nummer">${options(info.heads, kopf.nummer)}</select></label><label>Bild<select id="bild">${options(info.pictures, kopf.bild)}</select></label></div>${verdict(r.signal, r.title)}<img class="foto" src="${r.image}" alt="Gezeichnetes Testbild vom Deckel mit dem Code links und rechts">${table(r.rows)}<p class="leise">Links und rechts steht derselbe Code: oben ein Balken, darunter vier Felder für die Nummer und ein Prüffeld. Es sind Testbilder, noch keine Kamerafotos.</p>`;
+  $('inhalt').innerHTML = `<div class="zeile"><label>Aufgesteckt (gezeichnet)<select id="nummer">${options(info.heads, kopf.nummer)}</select></label><label>Bild<select id="bild">${options(info.pictures, kopf.bild)}</select></label></div>${verdict(r.signal, r.title)}<img class="foto" src="${r.image}" alt="Gezeichnetes Testbild vom Deckel mit dem Code links und rechts">${table(r.rows)}<p class="leise">Links und rechts steht derselbe Code: oben ein Balken, darunter vier Felder für die Nummer und ein Prüffeld. Es sind Testbilder, noch keine Kamerafotos.</p>${kopfWahl()}`;
+  kopfBinden();
   for (const id of ['nummer', 'bild']) $(id).onchange = e => { kopf[id] = e.target.value; kopfcode().then(() => $(id)?.focus()); };
 }
 
@@ -192,6 +203,8 @@ async function anzeige(what, r) {
   d.dataset.zeigt = what;
   const open = ['offen', 'unklar'].includes(r?.kind);
   d.innerHTML = what === 'bereit' ? '<b>Bauteil einlegen</b><span>Taste drücken</span><small>lang drücken: Handy oder PC verbinden</small>'
+    : what === 'wunsch' ? `<b>KI: ${now.wish.tool === 'messen' ? 'messen?' : now.wish.typ + ' prüfen?'}</b><span>Taste drücken startet</span>`
+    : what === 'notiz' ? `<small>Text von der KI</small><span>${sicher(now.note)}</span>`
     : what === 'misst' ? '<b>Messe …</b>'
     : what === 'qr' ? `<img src="data:image/svg+xml,${encodeURIComponent(code.svg)}" alt="QR-Code zum Bedienen"><span><b>Handy:</b> scannen<br><b>PC:</b> eintippen<br>${info.address.replace(/^http:\/\/|\/$/g, '').replace(':', ':<wbr>')}<br><b>Code:</b><br><b class="ziffern">${code.code}</b></span>`
     : `<b class="${open ? 'teil' : 'ok'}">${ZEICHEN[open ? 'teil' : 'ok']} ${r.kind === 'offen' ? 'Kein Bauteil gefunden' : r.kind === 'unklar' ? 'Nicht erkannt' : r.title}</b>${(r.fields || []).slice(0, 3).map(f => `<span>${f.join(': ')}</span>`).join('')}`;
@@ -201,8 +214,8 @@ function geraetetaste() {
   if (!info.here) { $('inhalt').innerHTML = '<p>Du bedienst gerade aus der Ferne. Display und Taste sind am Gerät selbst.</p>'; return; }
   const alone = info.address.includes('127.0.0.1');
   $('inhalt').innerHTML = `<label>Im Sockel liegt (simuliert)<select id="sockel">${options(info.parts, now?.part)}</select></label><div class="geraet"><div id="display" role="status"></div><button id="taste" aria-label="Taste am Gerät: kurz drücken prüft, lang drücken zeigt den QR-Code"></button></div>
-<table><tbody><tr><th scope="row">Kurz drücken</th><td>prüft das Bauteil. Beim QR-Code: zurück</td></tr><tr><th scope="row">Lang drücken (1 Sekunde)</th><td>zeigt QR-Code, Adresse und Code. Wer ihn hat, bedient. Er gilt einmal und zwei Minuten</td></tr></tbody></table>${alone ? '<p class="leise">Diese Adresse gilt nur auf diesem Rechner. Für Handys mit <code>--wlan</code> starten.</p>' : ''}`;
-  anzeige('bereit');
+<table><tbody><tr><th scope="row">Kurz drücken</th><td>prüft das Bauteil. Beim QR-Code: zurück</td></tr><tr><th scope="row">Lang drücken (1 Sekunde)</th><td>zeigt QR-Code, Adresse und Code. Wer ihn hat, bedient. Er gilt einmal und zwei Minuten</td></tr></tbody></table>${alone ? '<p class="leise">Diese Adresse gilt nur auf diesem Rechner. Für Handys unter „WLAN“ freigeben.</p>' : ''}`;
+  anzeige(now?.wish ? 'wunsch' : 'bereit');
   $('sockel').onchange = () => { wanted = false; anzeige('bereit'); };
   const b = $('taste'); let timer = null;
   const down = () => { if (timer) return; b.classList.add('unten'); timer = setTimeout(() => { timer = 'lang'; wanted = false; anzeige('qr'); }, LANG); };
@@ -212,6 +225,7 @@ function geraetetaste() {
     clearTimeout(was);
     if (!act) return;
     if ($('display').dataset.zeigt === 'qr') return anzeige('bereit');
+    if (now?.wish) { wanted = now.wish.tool === 'messen'; if (wanted) anzeige('misst'); return void post('/taste', {part: $('sockel').value}); }
     wanted = true; anzeige('misst'); send(undefined, $('sockel').value, info.ranges.includes('1k') ? '1k' : info.ranges[0]);
   };
   b.onpointerdown = e => { if (e.button === 0) { b.setPointerCapture(e.pointerId); down(); } }; b.onpointerup = () => up(true); b.onpointercancel = b.onblur = () => up(false);
@@ -222,8 +236,8 @@ function kiZugang() {
   if (!info.here) { $('inhalt').innerHTML = '<p>Der Zugang für die KI geht nur an dem Rechner, auf dem PART_SPY läuft.</p>'; return; }
   const url = `http://localhost:${location.port || 80}/mcp`, line = `claude mcp add --transport http part-spy ${url}`;
   const rows = [...Object.entries(info.mcp).map(([k, t]) => [`<code>${k}</code>`, 'ok', t]), ...Object.entries(info.mcp_planned).map(([k, t]) => [`<code>${k}</code>`, 'normal', `<span class="schild">geplant</span> ${t}`])];
-  $('inhalt').innerHTML = `<p>Über MCP liest ein KI-Assistent wie Claude deine Messungen mit und erklärt sie.</p><h2>Verbinden</h2><p>In Claude Code einmal im Terminal eingeben:</p><p class="befehl"><code>${line}</code><button class="knopf" id="kopieren">Kopieren</button></p><p>Andere Programme: MCP-Server vom Typ HTTP mit der Adresse <code>${url}</code></p>
-<h2>Was die KI kann</h2>${table(rows)}<h2>Grenzen</h2><ul><li>Die KI liest nur. Sie kann keine Messung starten und nichts verstellen.</li><li>Der Zugang geht nur von diesem Rechner aus, auch mit <code>--wlan</code>.</li><li>Fragst du die KI, gehen die Messwerte an ihren Anbieter. Namen von Schülern kennt PART_SPY nicht.</li></ul>`;
+  $('inhalt').innerHTML = `<p>Über MCP liest ein KI-Assistent wie Claude deine Messungen mit, erklärt sie und schlägt die nächste vor.</p><h2>Verbinden</h2><p>In Claude Code einmal im Terminal eingeben:</p><p class="befehl"><code>${line}</code><button class="knopf" id="kopieren">Kopieren</button></p><p>Andere Programme: MCP-Server vom Typ HTTP mit der Adresse <code>${url}</code></p>
+<h2>Was die KI kann</h2>${table(rows)}<h2>Grenzen</h2><ul><li>Die KI darf lesen, Messungen vorschlagen und kurze Texte anzeigen. Starten kann nur die Taste am Gerät.</li><li>Der Zugang geht nur von diesem Rechner aus, auch wenn das WLAN freigegeben ist.</li><li>Fragst du die KI, gehen die Messwerte an ihren Anbieter. Namen von Schülern kennt PART_SPY nicht.</li></ul>`;
   $('kopieren').onclick = async e => { try { await navigator.clipboard.writeText(line); e.target.textContent = 'Kopiert'; } catch { e.target.textContent = 'Bitte von Hand markieren'; } };
 }
 
@@ -275,6 +289,7 @@ addEventListener('keydown', e => {
   if (!info.teacher) $('messung').hidden = $('anmelden').hidden = false;
   let first = true;
   const live = new EventSource('/live');
+  addEventListener('hashchange', () => { $('inhalt').dataset.nr = ''; });
   live.onmessage = e => { $('stand').textContent = 'live'; show(JSON.parse(e.data)); if (first) { first = false; route(); } };
   live.onerror = () => { $('stand').textContent = 'Verbindung weg, neuer Versuch …'; };
 })();

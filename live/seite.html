@@ -14,6 +14,8 @@
 </header>
 <main>
   <form id="anmelden" class="zeile" hidden><label>Bedienen: Taste am Gerät lang drücken, dann den Code eingeben<input id="ziffern" inputmode="numeric" autocomplete="off" maxlength="6" pattern="[0-9]{6}" required></label><button class="knopf">Bedienen</button><p id="falsch" role="alert"></p></form>
+  <p id="vorschlag" class="tafel" role="status" hidden></p>
+  <section id="raetsel" class="tafel" hidden></section>
   <section id="start" hidden><h2>Werkzeuge</h2><div id="karten"></div>
     <p class="leise">Tasten 1 bis 8 öffnen ein Werkzeug, Esc führt zurück. Der Stern reiht es nach vorn.</p></section>
   <section id="werkzeug" class="tafel" hidden>
@@ -36,10 +38,11 @@
       </div>
       <button id="merken" class="knopf">Kurve zum Vergleich merken</button>
       <div id="code" hidden><img src="/qr.svg" alt="QR-Code zum Zusehen"><p id="wo"></p></div>
-      <p id="allein" hidden>Handys können noch nicht zusehen. Dafür mit <code>--wlan</code> starten.</p>
+      <p id="allein" hidden>Handys können noch nicht zusehen. Unter „Gerät → WLAN“ freigeben.</p>
     </div>
   </section>
 </main>
+<div id="papier"></div>
 <script>
 // Schlüssel fürs Bedienen, gilt nur in diesem Fenster
 const ask = async (url, o = {}) => {
@@ -51,5 +54,6 @@ const ask = async (url, o = {}) => {
 </script>
 <script src="/kennlinie.js"></script>
 <script src="/decoder.js"></script>
+<script src="/pruefungen.js"></script>
 <script src="/oberflaeche.js"></script>
 </html>
