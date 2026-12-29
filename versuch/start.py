@@ -58,13 +58,13 @@ def handler(cam, results, trial=False):
             self.reply(dict(error='gibt es nicht'), code=404)
 
         def do_POST(self):
-            if not self.mine():
-                return self.reply(dict(error='nur von diesem Rechner'), code=403)
             try:
                 size = int(self.headers.get('Content-Length', 0))
                 if not 0 < size <= 200_000:
                     raise ValueError
-                body = self.rfile.read(size)
+                body = self.rfile.read(size)             # auch vor einer Absage lesen, sonst bricht Windows die Verbindung ab
+                if not self.mine():
+                    return self.reply(dict(error='nur von diesem Rechner'), code=403)
                 if self.path == '/kopf':
                     if size != kopf.SIZE[0]*kopf.SIZE[1]:
                         raise ValueError
