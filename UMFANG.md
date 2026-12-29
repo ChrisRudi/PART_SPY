@@ -16,10 +16,10 @@ Stand: 29.12.2026. Funktionen eingefroren, der [Schaltplan](probe/README.md) ist
 |---|---|
 | hohe Spannung bis rund 36 V an Kontakt 1 bis 4, Minus auch an Kontakt 32 | Transistoren (NPN und PNP), Zenerdioden, Diacs, Operationsverstärker. Damit sind 143 von 144 OPVs aus der KiCad-Bibliothek (DIP) versorgbar, vorher keiner |
 | Stromgrenze 20 mA **vor** diesen Kontakten, schnelle Entladung, Abschalten bei Absturz | schützt Bauteil und Gerät |
-| digitaler Ein- und Ausgang an allen 32 Kontakten, 3,3 V oder 5 V, beim genauen Messen abgetrennt | Logikchips. Bisher sind nur bei 40 von 243 alle Eingänge zugleich steuerbar |
+| digitaler Ein- und Ausgang an 12 Kontakten: 1, 2, 4, 5, 6, 8, 11, 12, 15, 27, 29, 31, mit 3,3 V oder 5 V | Logikchips. Zusammen mit den vorhandenen Schaltern sind bei allen 292 gezählten Typen alle Eingänge zugleich steuerbar, bisher bei 59 |
+| Minus auch an Kontakt 30 | Arduino Nano direkt im Sockel, sonst hat er keine Masse |
 | zwei schnelle Leitungen vom Sockel zum ESP32, eine davon auch als Frequenzeingang | ESP-Module, Programmieren, NE555 |
 | umschaltbare Rückkopplung: 1, 10, 100, 1000 | Operationsverstärker |
-| 5-V-Versorgung auch an Kontakt 1 und 2 | Triacs. **Fällt als Erstes weg, wenn der Platz nicht reicht** |
 | Berührung am Display anschließen | Bedienen ohne Handy und ohne Kamera |
 | Temperaturfühler am Sockel, genauer Referenzwiderstand | Selbsttest, SPICE-Modelle |
 | Piepser | Durchgang hören |
@@ -32,6 +32,18 @@ Stand: 29.12.2026. Funktionen eingefroren, der [Schaltplan](probe/README.md) ist
 - **Es entfallen die zwei 30-V-Buchsen.** Zwei Messbuchsen bleiben für die Prüfspitzen, eine links und eine rechts.
 - **Die Kamera ist steckbar.** Das Gerät misst auch ohne sie.
 - **Der große Raspberry Pi wird nicht angeschlossen.**
+
+### Gewählte Kompromisse
+
+Gerechnet mit [messplan.py](probe/messplan.py) gegen die Netzliste. Geprüft ist nur, ob Leitungen und Schalter reichen, nicht die Genauigkeit.
+
+| Statt | Jetzt | Was man verliert |
+|---|---|---|
+| digital an 32 Kontakten und Trennschalter | digital an 12, keine Trennschalter | Bei Boards werden die übrigen Pins nacheinander geprüft |
+| genau messen überall | sehr kleine Ströme nur an Kontakten ohne Portbaustein, etwa 16 bis 22 | Für solche Messungen steckt man das Teil dort ein |
+| 5 V mit vollem Strom an Kontakt 1 und 2 | Triacs an 9, 10, 11 (MT1, MT2, Gate) oder 7, 8, 9 (MT1, Gate, MT2) | Ein Triac, der an Kontakt 1 erkannt wird, muss umgesteckt werden |
+| PNP mit hoher Spannung in jeder Lage | in jeder Beinfolge an 1, 2, 3 | An 2, 3, 4 fehlen zwei Beinfolgen |
+| OPV-Ausgänge überall bis 36 V | nur Ausgänge an Kontakt 1 bis 4 | Die übrigen Verstärker im Chip werden nur bis etwa 4 V geprüft |
 
 ### Software
 
@@ -61,7 +73,7 @@ Stand: 29.12.2026. Funktionen eingefroren, der [Schaltplan](probe/README.md) ist
 | Aufbau | Platine kommt fertig bestückt, nur noch ins Gehäuse einbauen |
 | Strom | über USB-C mit 5 V, Buchse hinten. Kein USB-PD, kein Akku, kein eigenes Netzteil |
 | Anschluss | ein Prüfplatz für alles: Wechselköpfe mit 32 Kontakten, dazu Buchsen für Prüfspitzen |
-| Versorgung | 16 Kontakte können Plus schalten, 16 können Minus. Neu dazu: Plus an 1 und 2, Minus an 32. Siehe [VERSORGUNG.md](VERSORGUNG.md) |
+| Versorgung | 16 Kontakte können Plus schalten, 16 können Minus. Neu dazu: Minus an 30 und 32. Siehe [VERSORGUNG.md](VERSORGUNG.md) |
 | Kamera | im Gerät, über dem Sockel, steckbar und verzichtbar |
 | Licht | aus verschiedenen Winkeln: Ring mit acht Feldern und vier LEDs von der Seite. Das Gerät wählt das beste Licht selbst |
 | Signal | dieselben Lichter zeigen danach: in Ordnung, teilweise fehlerhaft, defekt |
