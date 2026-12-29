@@ -24,12 +24,14 @@ Diese Punkte betreffen die Hardware und müssen **vor der Bestellung** in den Sc
 - Danach Tastendruck. Nach einem Absturz geht die Spannung von selbst aus, nach der Messung wird schnell entladen.
 - Kurze Messungen: 30 V mal 20 mA sind 0,6 W, zu viel für viele kleine Transistoren.
 
-**Noch offen**
+**Ebenfalls gewünscht**, falls Platz und Preis es zulassen:
 
-- Etwa 36 V statt 30 V? Der gängige Diac DB3 zündet erst bei 28 bis 36 V.
-- PNP mit hoher Spannung? Die Basis braucht dann einen eigenen Stromweg.
-- Triacs brauchen mehr Strom: die 5-V-Versorgung auch an Kontakt 1 und 2?
-- SMD-Transistoren liegen auf der [SMD-Platte](koepfe/smd/README.md) an anderen Kontakten. Eigener Platz an 1 bis 3?
+- **Etwa 36 V statt 30 V:** Der gängige Diac DB3 zündet erst bei 28 bis 36 V. Der Wandler TPS61170 darf höchstens 38 V liefern, die Toleranz muss darunter bleiben.
+- **PNP mit hoher Spannung:** Die Basis bekommt einen eigenen Stromweg.
+- **Mehr Strom für Triacs:** die 5-V-Versorgung auch an Kontakt 1 und 2.
+- **SMD-Transistoren an Kontakt 1 bis 3:** eigener Platz auf der [SMD-Platte](koepfe/smd/README.md), heute liegen sie an anderen Kontakten.
+
+**Noch offen:** Können dafür die zwei 30-V-Buchsen entfallen? Die zwei Messbuchsen bleiben für Prüfspitzen nötig.
 
 ## Weitere Bauteile
 
