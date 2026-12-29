@@ -99,7 +99,7 @@ def handler(cam, results, test, trial=False):
                         results.save(self.camera(), name, light or 'ohne Licht', image)
                     return self.reply(image, 'image/jpeg' if image[:2] == b'\xff\xd8' else 'image/png')
                 if self.path == '/fokus':
-                    return self.reply(cam.do('fokus')[0])
+                    return self.reply(cam.do('fokus', wait=20)[0])
                 if self.path == '/aufdruck':
                     results.print_(self.camera(), q['name'], q['top'], q['side'])
                     return self.reply(everything())

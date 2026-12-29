@@ -58,6 +58,16 @@ Der SMD-Kopf steckt im Hebelsockel, dessen Kontakte so an die Bausteine kommen:
 
 Die Buchse „USB“ ist schneller, ein großes Foto braucht an der anderen ein paar Sekunden.
 
+### Autofokus einschalten
+
+Nur für den **OV5640 mit Autofokus**, mit dem OV2640 überspringen.
+
+1. In der Arduino IDE unter **Werkzeuge → Bibliotheken verwalten** nach `OV5640` suchen und [OV5640 Auto Focus for ESP32 Camera](https://github.com/0015/ESP32-OV5640-AF) von Eric Nam installieren.
+2. Oben in `kameraboard.ino` die zwei Striche vor `#define AUTOFOKUS_BIBLIOTHEK` löschen und neu hochladen.
+3. Auf der Seite **Autofokus** drücken. Beim ersten Mal dauert es ein paar Sekunden, weil die Kamera ihr Fokusprogramm bekommt.
+
+Er stellt einmal scharf und bleibt dann so, damit alle zehn Fotos gleich scharf sind. Nach einem Wechsel auf ein höheres oder flacheres Bauteil neu drücken. **Übersetzt, aber noch mit keiner Kamera erprobt.**
+
 ## Versuch machen
 
 ```
@@ -73,7 +83,7 @@ Den seriellen Monitor der Arduino IDE vorher schließen, der Anschluss geht nur 
 - **Das Bild ist gespiegelt oder steht am Kopf?** Im Sketch `MIRROR_H` und `MIRROR_V` ändern.
 - **Kein WLAN:** Das Board spricht nur über das USB-Kabel, die Seite geht nur am eigenen Rechner.
 
-- **Autofokus:** Das ESP32-Paket 4.0.0 ist ohne ihn gebaut, der Knopf meldet dann einen Fehler. Den OV2640 stellt man ohnehin von Hand scharf.
+- **Autofokus:** Nur mit dem OV5640, siehe [Autofokus einschalten](#autofokus-einschalten). Den OV2640 stellt man von Hand scharf.
 
 ### Kontakt der Deckel prüfen
 

@@ -6,6 +6,10 @@
 //   fokus                         einmal scharfstellen (nur OV5640 mit Autofokus)
 //   kontakt                       welche der 28 Kontakte sind verbunden? (zwei MCP23017, für den Kontakttest der Deckel)
 // Einstellungen in der Arduino IDE: siehe ../README.md. Kein WLAN, kein Passwort.
+
+// Nur für den OV5640 mit Autofokus: Bibliothek „OV5640 Auto Focus for ESP32 Camera“ installieren, dann die zwei Striche vor #define löschen
+//#define AUTOFOKUS_BIBLIOTHEK
+
 #include "esp_camera.h"
 #include "autofokus.h"
 #include "kontakte.h"
