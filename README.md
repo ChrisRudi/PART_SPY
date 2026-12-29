@@ -8,6 +8,23 @@
 
 Erst der Zusammenbau, dann die Prüfung eines Logikchips, gut eine Minute. **[Video in Full HD herunterladen](https://github.com/ChrisRudi/PART_SPY/raw/main/bilder/erklaervideo.mp4)** (8 MB, ohne Ton). Es ist eine Animation: Das Gerät ist noch nicht gebaut, die Prüfsoftware noch nicht geschrieben.
 
+## Was es messen soll
+
+- 📏 **Widerstand, Kondensator, Spule:** Art und Wert, kleine Widerstände mit Vierleiter-Messung
+- 📈 **Diode, LED, Transistor:** Pins, Werte und Kennlinie
+- 🔲 **Logikchips (74xx, 40xx):** in Ordnung oder defekt, mit Angabe des Pins
+- 🌡️ **Sensormodule (I²C):** Stromaufnahme, Adresse und vermuteter Typ
+- 📡 **ESP-Module:** Stromaufnahme, Chip, Speicher und jeder Pin
+- ⚡ **Kennlinien bis 30 V:** für Zenerdioden und LED-Ketten, auf etwa 20 mA begrenzt
+
+## Was es sonst können soll
+
+- 🔍 **Erkennt das Bauteil:** Die Kamera liest den Aufdruck, das Licht stellt sich selbst ein.
+- 🚦 **Zeigt das Ergebnis sofort:** Grünes Licht heißt in Ordnung, Typ und Belegung stehen am Display.
+- 📱 **Alle sehen mit:** Kennlinien live auf jedem Handy, Beitritt per QR-Code. *Läuft schon, mit simulierten Bauteilen.*
+- 🛡️ **Sicher ohne Software:** Strom und Spannung begrenzt die Schaltung selbst.
+- 🧩 **Zum Nachbauen:** Platinen, Gehäuse und Software sind offen, das Gehäuse rastet ein.
+
 ![Kennlinie am Lehrerrechner mit QR-Code](bilder/live.png)
 
 ## Stand
