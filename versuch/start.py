@@ -3,6 +3,7 @@ import argparse
 import json
 import sys
 import tempfile
+import threading
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -13,13 +14,31 @@ sys.path.insert(0, str(LIVE))
 
 import board
 import ergebnis
+import kontakt
 import kopf
 import licht
 
 FILES = {'/': (HERE/'seite.html', 'text/html'), '/versuch.js': (HERE/'versuch.js', 'text/javascript'), '/stil.css': (LIVE/'stil.css', 'text/css')}
 
 
-def handler(cam, results, trial=False):
+def handler(cam, results, test, trial=False):
+    turn = threading.Lock()
+
+    def everything():
+        rows = test.verdict()
+        return results.verdict()+([dict(title='Kontakt der Deckel', rows=rows)] if rows else [])
+
+    def contact(q):
+        """Ein Schritt im Kontakttest"""
+        with turn:
+            if q['do'] == 'streichen':
+                return dict(test.undo(q['place']), results=everything())
+            now = kontakt.links(cam.do('kontakt')[0]['zeilen'])
+            if q['do'] == 'stand':
+                return test.look(now)
+            step = dict(leer=lambda: test.empty(now), lernen=lambda: test.learn(q['place'], q['legs'], now), pruefen=lambda: test.check(q['place'], now))[q['do']]
+            return dict(step(), results=everything())
+
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *_):
             pass
@@ -52,9 +71,9 @@ def handler(cam, results, trial=False):
                     name, problem = self.camera(), cam.info['problem']
                 except board.Trouble as e:
                     name, problem = None, str(e)
-                return self.reply(dict(camera=name, problem=problem, trial=trial, tries=licht.TRIES, heads={n: kopf.HEADS[n] for n in ergebnis.HEADS}, size=kopf.SIZE, scale=kopf.SCALE, width=kopf.SIZE[0]/kopf.SCALE if trial else 95))
+                return self.reply(dict(camera=name, problem=problem, trial=trial, tries=licht.TRIES, heads={n: kopf.HEADS[n] for n in ergebnis.HEADS}, size=kopf.SIZE, scale=kopf.SCALE, places={n: kontakt.LEGS.get(n, len(p)) for n, p in kontakt.PLACES.items()}, width=kopf.SIZE[0]/kopf.SCALE if trial else 95))
             if self.path == '/ergebnis':
-                return self.reply(results.verdict())
+                return self.reply(everything())
             self.reply(dict(error='gibt es nicht'), code=404)
 
         def do_POST(self):
@@ -83,12 +102,20 @@ def handler(cam, results, trial=False):
                     return self.reply(cam.do('fokus')[0])
                 if self.path == '/aufdruck':
                     results.print_(self.camera(), q['name'], q['top'], q['side'])
-                    return self.reply(results.verdict())
+                    return self.reply(everything())
                 if self.path == '/deckel':
                     results.head(self.camera(), q['number'], q['seen'])
-                    return self.reply(results.verdict())
-            except board.Trouble as e:
-                return self.reply(dict(error=str(e)), code=503)
+                    return self.reply(everything())
+                if self.path == '/kontakt':
+                    return self.reply(contact(q))
+                if self.path == '/nachbau' and trial:
+                    if q['place'] is not None and q['place'] not in kontakt.PLACES:
+                        raise ValueError
+                    cam.do('info')
+                    cam.port.insert(q['place'])
+                    return self.reply({})
+            except (board.Trouble, kontakt.Wrong) as e:
+                return self.reply(dict(error=str(e)), code=503 if isinstance(e, board.Trouble) else 409)
             except (ValueError, KeyError, TypeError, AttributeError):
                 return self.reply(dict(error='Eingabe passt nicht'), code=400)
             self.reply(dict(error='gibt es nicht'), code=404)
@@ -104,7 +131,8 @@ def main():
     a = p.parse_args()
     cam = board.Board(board.Nachbau if a.probe else lambda: board.usb(a.anschluss))
     with tempfile.TemporaryDirectory() as spare:
-        server = ThreadingHTTPServer(('127.0.0.1', a.port), handler(cam, ergebnis.Results(spare if a.probe else HERE/'ergebnisse'), a.probe))
+        folder = spare if a.probe else HERE/'ergebnisse'
+        server = ThreadingHTTPServer(('127.0.0.1', a.port), handler(cam, ergebnis.Results(folder), kontakt.Test(folder), a.probe))
         server.daemon_threads = True
         print(f'Vorversuch: http://localhost:{a.port}/   Beenden mit Strg+C')
         if not a.still:

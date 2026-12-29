@@ -10,10 +10,11 @@ from pathlib import Path
 import start                    # setzt den Pfad zu live/
 import board
 import ergebnis
+import kontakt
 import kopf
 import licht
 
-INO = (Path(__file__).parent/'kameraboard/kameraboard.ino').read_text(encoding='utf8')
+INO, BUS = ((Path(__file__).parent/'kameraboard'/n).read_text(encoding='utf8') for n in ('kameraboard.ino', 'kontakte.h'))
 
 
 class Broken(board.Nachbau):
@@ -68,7 +69,9 @@ class Link(unittest.TestCase):
         # Belegung wie in der Pinliste: Kamera auf 4 bis 18, das Licht auf keinem davon und nicht auf USB, Speicher oder Start
         pins = [int(n) for n in re.findall(r'c\.pin_\w+ = (\d+)', INO)]
         self.assertEqual(sorted(pins), [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 15, 16, 17, 18])
-        self.assertNotIn(int(re.search(r'LIGHT_PIN = (\d+)', INO)[1]), pins+[0, 3, 19, 20, 35, 36, 37, 43, 44, 45, 46, 48])
+        own = [int(re.search(name+r' = (\d+)', INO)[1]) for name in ('LIGHT_PIN', 'SDA_PIN', 'SCL_PIN')]
+        self.assertEqual(len({*own, *pins, 0, 3, 19, 20, 35, 36, 37, 43, 44, 45, 46, 48}), len(own)+len(pins)+12)
+        self.assertEqual(int(re.search(r'CHANNELS = (\d+)', BUS)[1]), len(kontakt.CONTACTS))
 
 
 class Verdict(unittest.TestCase):
@@ -109,11 +112,74 @@ class Verdict(unittest.TestCase):
         self.assertEqual([p.relative_to(self.r.folder).as_posix() for p in self.r.folder.rglob('*.jpg')], ['x/b-se/Ring-ganz.jpg'])
 
 
+class Contact(unittest.TestCase):
+    def setUp(self):
+        spare = tempfile.TemporaryDirectory()
+        self.addCleanup(spare.cleanup)
+        self.t, self.port = kontakt.Test(spare.name), board.Nachbau()
+        self.cam = board.Board(lambda: self.port)
+
+    def now(self, *contacts):
+        self.port.joined = list(contacts)
+        return kontakt.links(self.cam.do('kontakt')[0]['zeilen'])
+
+    def wrong(self, text, what, *a):
+        with self.assertRaisesRegex(kontakt.Wrong, text):
+            what(*a)
+
+    def test_wiring(self):
+        self.assertEqual((len(kontakt.CONTACTS), len(set(kontakt.CONTACTS)), len(kontakt.PINS)), (28, 28, 28))
+        self.assertFalse([p for p in kontakt.PINS if p.endswith('7')])       # GPA7 und GPB7 sind nur Ausgänge
+        self.assertLessEqual(set(kontakt.NEEDED), set(kontakt.PLACES))
+        self.assertNotIn('SOIC-W', kontakt.PLACES)
+        text = (Path(__file__).parent/'README.md').read_text(encoding='utf8')
+        for half in (0, 14):                         # die Tabelle in der Anleitung sagt dasselbe
+            for side in (0, 7):
+                cells = ' | '.join(map(str, kontakt.CONTACTS[half+side:half+side+7]))
+                self.assertIn(f"| {kontakt.PINS[half][:4]}, GP{'AB'[side > 0]}0 bis GP{'AB'[side > 0]}6 | {cells} |", text)
+
+    def test_steps(self):
+        t = self.t
+        self.wrong('leere Platine', t.learn, '0805', 2, self.now(6, 7))
+        t.empty(self.now())
+        self.wrong('lernen', t.check, '0805', self.now(6, 7))
+        self.wrong('Keine Verbindung', t.learn, '0805', 2, self.now())
+        self.wrong('fremden', t.learn, '0805', 2, self.now(3, 4))
+        self.wrong('2 von 3', t.learn, 'SOT-23', 3, self.now(20, 22))
+        t.learn('SOT-23', 3, self.now(20, 21, 22))
+        self.wrong('herausnehmen', t.check, 'SOT-23', self.now(20, 21, 22))
+        for contacts, text in (((20, 21, 22), 'Alle'), ((20, 22), 'Kein Kontakt: 21'), ((), 'Kein Kontakt: 20, 21, 22'), ((20, 21, 22, 5), 'fremden')):
+            self.assertTrue(t.look(self.now())['ready'])
+            self.assertIn(text, t.check('SOT-23', self.now(*contacts))['text'])
+        t.undo('SOT-23')
+        self.assertIn('1 von 3', t.verdict()[0][2])
+        self.assertEqual(kontakt.Test(t.file.parent).verdict(), t.verdict())
+
+    def test_own_links_of_the_board(self):
+        t = self.t
+        t.empty(self.now(8, 30))
+        self.assertTrue(t.look(self.now(8, 30))['empty'])
+        t.learn('0805', 2, self.now(8, 30) | self.now(6, 7))
+
+    def test_limits(self):
+        t = self.t
+        t.empty(self.now())
+        t.learn('0603', 2, self.now(3, 4))
+        for bad, signal in ((2, 'ok'), (3, 'defekt')):
+            t.data['0603']['log'] = []
+            for i in range(100):
+                t.look(self.now())
+                t.check('0603', self.now(3, 4) if i >= bad else self.now())
+            self.assertEqual(t.verdict()[0][0], signal)
+        t.look(self.now())
+        self.wrong('fertig', t.check, '0603', self.now(3, 4))
+
+
 class Page(unittest.TestCase):
     def setUp(self):
         spare = tempfile.TemporaryDirectory()
         self.addCleanup(spare.cleanup)
-        self.server = ThreadingHTTPServer(('127.0.0.1', 0), start.handler(board.Board(board.Nachbau), ergebnis.Results(spare.name), True))
+        self.server = ThreadingHTTPServer(('127.0.0.1', 0), start.handler(board.Board(board.Nachbau), ergebnis.Results(spare.name), kontakt.Test(spare.name), True))
         self.server.daemon_threads = True
         threading.Thread(target=self.server.serve_forever, daemon=True).start()
         self.addCleanup(self.server.server_close)
@@ -140,6 +206,13 @@ class Page(unittest.TestCase):
         for path, bad in (('/foto', dict(photo, light='x')), ('/foto', dict(photo, white='9\nfokus')), ('/foto', dict(photo, size='gross\n')), ('/foto', []), ('/kopf', b'zu kurz'), ('/aufdruck', dict(name='', top=True, side=True)), ('/deckel', dict(number=1, seen={}))):
             self.assertEqual(self.ask(path, bad)[0], 400, (path, bad))
         self.assertEqual(self.ask('/../board.py')[0], 404)
+        step = lambda **q: self.ask('/kontakt', dict(place='0805', legs=2, **q))
+        self.assertEqual([step(do=d)[0] for d in ('pruefen', 'leer', 'x')], [409, 200, 400])
+        self.ask('/nachbau', dict(place='0805'))
+        self.assertEqual([step(do=d)[0] for d in ('lernen', 'pruefen')], [200, 409])
+        self.ask('/nachbau', dict(place=None))
+        self.assertTrue(json.loads(step(do='stand')[2])['ready'])
+        self.assertIn(b'Kontakt der Deckel', self.ask('/ergebnis')[2])
         for headers in (dict(Origin='http://fremd.example'), dict(Host='fremd.example')):
             self.assertEqual(self.ask('/foto', photo, **headers)[0], 403)
 

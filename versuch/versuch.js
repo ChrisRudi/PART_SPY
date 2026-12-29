@@ -110,10 +110,39 @@ function zeige(list) {
   const box = $('ergebnis'); box.replaceChildren();
   if (!list.length) box.append(node('p', 'Noch nichts gemerkt.', 'leise'));
   for (const c of list) {
-    box.append(node('h2', 'Kamera ' + c.camera));
+    box.append(node('h2', c.title));
     for (const [cls, title, text] of c.rows) { const p = node('div', null, 'urteil ' + cls); p.append(node('i', {ok: '✓', defekt: '✗'}[cls] || '–'), node('span', title)); box.append(p, node('p', text, 'leise')); }
   }
 }
+
+// ---- Kontakttest ----
+let kontakt = false;                                 // läuft, sobald die leere Platine gemessen ist
+
+async function schritt(was) {
+  const r = await hole('/kontakt', {do: was, place: $('platz').value, legs: +$('beine').value}), p = node('div', null, 'urteil ' + r.signal);
+  p.append(node('i', {ok: '✓', defekt: '✗'}[r.signal] || '–'), node('span', r.text)); $('kurteil').replaceChildren(p);
+  if (r.results) zeige(r.results);
+  if (was === 'leer') kontakt = true;
+}
+
+/** Schaut laufend nach, ob das Bauteil herausgenommen wurde. Ruht, solange etwas anderes läuft */
+async function wache() {
+  if (kontakt && !busy && !live && !document.hidden) {
+    try {
+      const s = await hole('/kontakt', {do: 'stand'});
+      $('kstand').textContent = !s.ready ? 'Bitte herausnehmen.' : s.empty ? 'Leer. Bauteil einlegen, Deckel auf, prüfen.' : 'Bauteil liegt. Prüfen.';
+    } catch (e) { kontakt = false; $('kstand').textContent = 'Angehalten. Bitte die Platine neu leer messen.'; melde(e.message); }
+  }
+  setTimeout(wache, 400);
+}
+
+const beine = () => { $('beine').value = info.places[$('platz').value]; };
+$('platz').onchange = () => { beine(); $('kurteil').replaceChildren(); };
+for (const was of ['leer', 'lernen', 'pruefen', 'streichen']) $(was).onclick = () => arbeite(() => schritt(was));
+$('liegt').onchange = () => arbeite(() => hole('/nachbau', {place: $('liegt').checked ? $('platz').value : null}));
+document.addEventListener('keydown', e => {          // Leertaste, außer man bedient gerade etwas anderes
+  if (e.key === ' ' && kontakt && !e.repeat && !e.target.closest('input,select,button,img,dialog')) { e.preventDefault(); $('pruefen').click(); }
+});
 
 $('an').onclick = livebild;
 $('licht').onchange = $('hell').onchange = $('groesse').onchange = () => { best = 0; };
@@ -129,6 +158,7 @@ $('gross').onclick = () => $('gross').close();
     $('probe').hidden = !info.trial; $('breite').value = info.width;
     $('licht').append(...Object.keys(info.tries).map(t => new Option(t, t)), new Option('aus', ''));
     $('deckel').append(...Object.entries(info.heads).map(([n, t]) => new Option(`${n}: ${t}`, n)));
+    $('platz').append(...Object.keys(info.places).map(p => new Option(p, p))); beine(); $('nachbau').hidden = !info.trial; wache();
     $('stand').textContent = info.camera ? 'Kamera ' + info.camera : 'kein Board';
     melde(info.problem && info.problem + ' Danach die Seite neu laden.');
     zeige(await hole('/ergebnis'));

@@ -5,7 +5,7 @@ Stand: 29.12.2026. Die Platinen sind gezeichnet, aber noch nicht bestellt. Zwei 
 1. Liest eine günstige Kamera im Gerät die Aufdrucke und den [Code der Köpfe](gehaeuse/README.md#so-erkennt-das-gerät-den-kopf)?
 2. Drückt ein Deckel kleine SMD-Teile zuverlässig auf die Platine?
 
-Für die erste Frage gibt es [Software](versuch/README.md): Sie macht die Fotos, liest den Code und wertet aus. Der Teil fürs Board ist noch auf keinem Board gelaufen.
+Für beide Fragen gibt es [Software](versuch/README.md): Sie macht die Fotos, liest den Code, zählt die Kontakte und wertet aus. Der Teil fürs Board ist noch auf keinem Board gelaufen.
 
 ## Einkaufsliste
 

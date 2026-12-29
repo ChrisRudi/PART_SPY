@@ -64,5 +64,5 @@ class Results:
                 k = ('defekt', 'Kopf-Code: durchgefallen', f"{text}. Bei keinem Licht lesbar: Deckel {', '.join(never)}")
             else:
                 k = ('ok', 'Kopf-Code: bestanden', text)
-            out.append(dict(camera=camera, rows=[a, k]))
+            out.append(dict(title='Kamera '+camera, rows=[a, k]))
         return out

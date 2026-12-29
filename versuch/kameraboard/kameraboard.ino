@@ -4,15 +4,18 @@
 //   licht <0..4095> <0..255>      welche LEDs, wie hell
 //   foto klein|gross              Bild mit dem Licht, das gerade an ist
 //   fokus                         einmal scharfstellen (nur OV5640 mit Autofokus)
+//   kontakt                       welche der 28 Kontakte sind verbunden? (zwei MCP23017, für den Kontakttest der Deckel)
 // Einstellungen in der Arduino IDE: siehe ../README.md. Kein WLAN, kein Passwort.
 #include "esp_camera.h"
 #include "autofokus.h"
+#include "kontakte.h"
 
 #if ESP_ARDUINO_VERSION_MAJOR < 3
 #error "Bitte das ESP32-Paket ab Version 3 installieren"
 #endif
 
 const int LIGHT_PIN = 21;          // Datenleitung der LEDs. 48 ist auf vielen Boards schon mit einer eigenen LED belegt
+const int SDA_PIN = 41, SCL_PIN = 42;      // zwei MCP23017 für den Kontakttest
 const int LEDS = 12;               // 0 bis 7 Ring, 8 bis 11 Seite, wie in live/licht.py
 const int MAX_WHITE = 160;         // begrenzt den Strom, damit USB reicht
 const uint32_t LIGHT_OFF_MS = 120000;      // ohne Befehl geht das Licht nach zwei Minuten aus
@@ -113,6 +116,13 @@ void run(const char *text) {
   } else if (sscanf(text, "licht %u %u", &mask, &white) == 2 && mask < 1u << LEDS && white < 256) {
     light(mask, white);
     answer("\"licht\":" + String(mask));
+  } else if (!strcmp(text, "kontakt")) {
+    uint32_t rows[CHANNELS];
+    const char *why = readContacts(rows);
+    if (*why) return fail(why);
+    String list;
+    for (uint32_t r : rows) list += (list.length() ? ",\"" : "\"") + String(r, HEX) + "\"";
+    answer("\"zeilen\":[" + list + "]");
   } else if (problem.length()) {
     fail(problem.c_str());
   } else if (sscanf(text, "foto %7s", size) == 1 && (!strcmp(size, "klein") || !strcmp(size, "gross"))) {
@@ -128,6 +138,7 @@ void run(const char *text) {
 
 void setup() {
   Serial.setTxBufferSize(4096);
+  Wire.begin(SDA_PIN, SCL_PIN, 100000);
   Serial.begin(921600);                                // zählt nur an der Buchse „UART“ oder „COM“
 #if ARDUINO_USB_CDC_ON_BOOT
   Serial.setTxTimeoutMs(200);

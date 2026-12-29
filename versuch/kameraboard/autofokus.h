@@ -1,10 +1,11 @@
-// Autofokus des OV5640. Neuere Kameratreiber bringen ihn mit, ältere nicht. Der Übersetzer wählt selbst, was es gibt.
+// Autofokus des OV5640 über den Kameratreiber. Im ESP32-Paket 4.0.0 ist er abgeschaltet (CONFIG_CAMERA_AF_SUPPORT), dann kommt nur die Meldung.
+// Ältere Treiber kennen die Befehle gar nicht. Der Übersetzer wählt selbst, was es gibt.
 #pragma once
 #include "esp_camera.h"
 
 template <class T> auto autofocus(T *s, int) -> decltype(s->af_init(s, 2000), (const char *)0) {
   static bool ready = false;
-  if (!s->af_is_supported || !s->af_is_supported(s)) return "Diese Kamera hat keinen Autofokus";
+  if (!s->af_is_supported || !s->af_is_supported(s)) return "Kein Autofokus: Entweder hat ihn die Kamera nicht, oder das ESP32-Paket ist ohne ihn gebaut";
   if (!ready && (s->af_init(s, 2000) || s->af_set_mode(s, 0))) return "Autofokus startet nicht";
   ready = true;
   if (s->af_trigger(s)) return "Autofokus nimmt den Befehl nicht an";

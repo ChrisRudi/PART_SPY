@@ -1,9 +1,11 @@
 """Spricht über USB mit dem Kameraboard. `Nachbau` antwortet wie das Board, damit sich alles ohne Hardware ausprobieren lässt."""
 import json
+import random
 import threading
 import time
 import zlib
 
+import kontakt
 import kopf
 
 VENDORS = {0x303A: 'Espressif', 0x1A86: 'WCH (CH343)', 0x10C4: 'Silicon Labs (CP210x)'}      # nur diese Anschlüsse werden angefasst
@@ -114,7 +116,14 @@ class Board:
 class Nachbau:
     """Tut wie der USB-Anschluss mit einem Board daran. Gezeichneter Deckel statt Foto; mit Seitenlicht liegt Schatten auf dem Bild"""
     def __init__(self, number=1):
-        self.number, self.out, self.mask = number, b'', 0
+        self.number, self.out, self.mask, self.joined, self.dice = number, b'', 0, [], random.Random(1)
+
+    def insert(self, place):
+        """Bauteil einlegen, None = herausnehmen. Jedes zwanzigste Mal hat ein Beinchen keinen Kontakt"""
+        pins = sorted(kontakt.PLACES[place].values())[:kontakt.LEGS.get(place, 99)] if place else []
+        if pins and self.dice.random() < .05:
+            pins.pop(self.dice.randrange(len(pins)))
+        self.joined = pins
 
     def reset_input_buffer(self):
         self.out = b''
@@ -141,6 +150,9 @@ class Nachbau:
             grey = kopf.picture(self.number, 'dunkel' if not self.mask else 'schatten' if self.mask >> 8 else 'gut')
             image = kopf.png(grey, *kopf.SIZE)
             head = dict(bytes=len(image), crc=zlib.crc32(image), breite=kopf.SIZE[0], hoehe=kopf.SIZE[1])
+        elif words == ['kontakt']:
+            at = lambda c: 1 << kontakt.CONTACTS.index(c)
+            head = dict(zeilen=[f'{sum(map(at, self.joined)) if c in self.joined else at(c):x}' for c in kontakt.CONTACTS])
         else:
-            head = dict(fehler='Diese Kamera hat keinen Autofokus' if words == ['fokus'] else 'Befehl unbekannt')
+            head = dict(fehler='Kein Autofokus: Das nachgebildete Board hat keinen' if words == ['fokus'] else 'Befehl unbekannt')
         self.out += b'ESP-ROM:esp32s3\r\n\n'+MARK+json.dumps(head).encode()+b'\n'+image
