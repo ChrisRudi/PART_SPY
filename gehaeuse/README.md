@@ -56,7 +56,7 @@ Den Weg jedes Teils beim Einbau prüft `einbau.scad`: Unterwegs stoßen nur die 
 
 ### So erkennt das Gerät den Kopf
 
-Festgelegt am 29.12.2026: **optisch, mit der Kamera.** Die Software dafür gibt es noch nicht.
+Festgelegt am 29.12.2026: **optisch, mit der Kamera.** Das Lesen des Codes ist [programmiert](../live/kopf.py) und liest gezeichnete Testbilder, auch solche aus den Druckdateien der vier Deckel. Mit echten Fotos ist es noch nicht erprobt.
 
 | Aufgesteckt | Woran die Kamera es erkennt |
 |---|---|

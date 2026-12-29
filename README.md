@@ -37,7 +37,7 @@ Das Projekt fängt gerade an. **Bisher gibt es Software, aber noch keine gebaute
 
 | Baustein | Aufgabe | Stand |
 |---|---|---|
-| **[live](live/)** | Oberfläche mit Prüfen, Logikchips, USB-Tester, Belegung und Live-Ansicht auf allen Handys | läuft, mit simulierten Bauteilen. Geplante Funktionen sind so gekennzeichnet |
+| **[live](live/)** | Oberfläche mit Prüfen, Logikchips, USB-Tester, Kopf-Erkennung, Belegung und Live-Ansicht auf allen Handys. Bedient wird am Rechner oder mit dem Code vom Gerät | läuft, mit simulierten Bauteilen. Geplante Funktionen sind so gekennzeichnet |
 | **[Probe](probe/)** | misst vom Widerstand bis zum ESP-Modul, mit Kamera über dem Sockel, auf einer Platine | [Umfang festgelegt](UMFANG.md), [Platine gezeichnet](probe/README.md), noch nicht gebaut |
 | **[Kamerakopf](kamerakopf/)** | runde Platine mit ESP32, Kamera und Leuchtring | Platine gezeichnet, noch nicht gebaut |
 | **[Seitenlicht](seitenlicht/)** | zwei schmale Platinen für Licht von der Seite | Platine gezeichnet, noch nicht gebaut |

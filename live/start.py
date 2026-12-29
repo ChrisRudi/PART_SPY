@@ -3,7 +3,8 @@
     python start.py          nur dieser Rechner, zum Ausprobieren
     python start.py --wlan   Handys dürfen zusehen (QR-Code auf der Seite)
 
-Braucht nur Python ab 3.9. Zuschauer können nichts verstellen; bedient wird am Rechner, auf dem das Programm läuft.
+Braucht nur Python ab 3.9. Zuschauer können nichts verstellen. Bedient wird am Rechner, auf dem das Programm läuft,
+oder an einem Handy oder PC mit dem Code vom Gerät (siehe zugang.py).
 """
 import argparse
 import json
@@ -17,10 +18,12 @@ from pathlib import Path
 
 import auswertung
 import ki
+import kopf
 import logik
 import qr
 import quelle
 import usb
+import zugang
 
 HERE = Path(__file__).resolve().parent
 LOCAL = {'127.0.0.1', '::1'}
@@ -77,6 +80,8 @@ def own_address():
 
 
 def handler(live, address):
+    access = zugang.Access()
+
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *_):
             pass
@@ -85,6 +90,9 @@ def handler(live, address):
             host = self.headers.get('Host', '').rsplit(':', 1)[0]
             origin = self.headers.get('Origin')
             return self.client_address[0] in LOCAL and host in ('localhost', '127.0.0.1') and origin in (None, 'http://'+self.headers.get('Host', ''))
+
+        def may(self):                               # bedienen: dieser Rechner oder wer den Code vom Gerät hat
+            return self.teacher() or access.allows(self.headers.get('X-Zugang', ''))
 
         def reply(self, body, kind='application/json', code=200):
             body = body.encode() if isinstance(body, str) else body
@@ -102,12 +110,15 @@ def handler(live, address):
             if self.path == '/qr.svg':
                 return self.reply(qr.svg(address), 'image/svg+xml')
             if self.path == '/info':
-                return self.reply(json.dumps(dict(teacher=self.teacher(), address=address, parts={k: v[0] for k, v in [*quelle.PARTS.items(), *TRANSISTORS.items()]}, ranges=list(quelle.RANGES),
+                return self.reply(json.dumps(dict(teacher=self.may(), here=self.teacher(), address=address, parts={k: v[0] for k, v in [*quelle.PARTS.items(), *TRANSISTORS.items()]}, ranges=list(quelle.RANGES),
                                                   kinds=getattr(quelle, 'KIND', {}), cables={k: v[0] for k, v in usb.CABLES.items()}, supplies={k: v[0] for k, v in usb.SUPPLIES.items()},
                                                   chips={k: f'{k}, {len(g)} × {r}' for k, (r, g, _) in logik.TYPES.items()}, samples=logik.SAMPLES,
                                                   places={k: [p for p in logik.PLACES if logik.fits(k, p)] for k in logik.TYPES},
+                                                  heads=kopf.HEADS, pictures=kopf.SAMPLES,
                                                   mcp={k: v[0] for k, v in ki.TOOLS.items()}, mcp_planned=ki.PLANNED)))
-            tool = {'usb': usb.check, 'logik': logik.check}.get(self.path.split('/')[1])
+            tool = {'usb': usb.check, 'logik': logik.check, 'kopf': kopf.check}.get(self.path.split('/')[1])
+            if tool and not self.may():              # am echten Gerät schaltet das etwas ein
+                return self.reply('{}', code=403)
             if tool:
                 try:
                     return self.reply(json.dumps(tool(*self.path.split('/')[2:])))
@@ -156,8 +167,17 @@ def handler(live, address):
                 except ValueError:
                     return self.reply('{"jsonrpc": "2.0", "id": null, "error": {"code": -32700, "message": "kein JSON"}}', code=400)
                 return self.reply(json.dumps(back)) if back else self.reply('', code=202)
-            if self.path != '/set' or not self.teacher():
-                return self.reply('{"error": "nur am Lehrerrechner"}', code=403)
+            if self.path == '/code' and self.teacher():
+                if body == b'zu':
+                    access.close()
+                    return self.reply('{}')
+                code = access.new_code()
+                return self.reply(json.dumps(dict(code=code, seconds=zugang.VALID, svg=qr.svg(f'{address}#/code/{code}'))))
+            if self.path == '/anmelden' and self.headers.get('Origin') in (None, 'http://'+self.headers.get('Host', '')):
+                token = access.enter(body.decode('utf-8', 'replace'))
+                return self.reply(json.dumps(dict(token=token))) if token else self.reply('{}', code=403)
+            if self.path != '/set' or not self.may():
+                return self.reply('{"error": "darf nicht bedienen"}', code=403)
             try:
                 wish = json.loads(body)
                 live.set(wish['part'], wish['range'], wish.get('point'))

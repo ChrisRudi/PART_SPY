@@ -97,7 +97,7 @@ Kein Versuchsaufbau, die vier heiklen Punkte sind gerechnet. Die hohe Spannung i
 | Köpfe erkennen | **optisch**, mit der Kamera, siehe [So erkennt das Gerät den Kopf](gehaeuse/README.md#so-erkennt-das-gerät-den-kopf). Keine Leitung und kein Bauteil dafür nötig |
 | Licht | aus verschiedenen Winkeln: Ring mit acht Feldern und vier LEDs von der Seite. Das Gerät wählt das beste Licht selbst |
 | Signal | dieselben Lichter zeigen danach: in Ordnung, teilweise fehlerhaft, defekt |
-| Bedienung | **nur eine Taste.** Kurz drücken prüft, lang drücken (1 Sekunde) zeigt QR-Code und Adresse. Alles andere geht am Handy oder PC |
+| Bedienung | **nur eine Taste.** Kurz drücken prüft, lang drücken (1 Sekunde) zeigt QR-Code, Adresse und Code zum Bedienen, er gilt einmal und zwei Minuten. Alles andere geht am Handy oder PC |
 | Display | 2,8 Zoll, zeigt nur an: Messwert, Ergebnis, QR-Code fürs Handy und Adresse für den PC |
 | Oberfläche | Karten, darin Reiter und runde Untermenüs: Prüfen, USB-Tester, Module, Kamera, Unterricht, Verlauf, Gerät. Am Rechner [begonnen](live/), das Display am Gerät zeigt kein Menü |
 | Gehäuse | [Entwurf 4](gehaeuse/README.md), gibt die Lage der Teile auf der Platine vor |

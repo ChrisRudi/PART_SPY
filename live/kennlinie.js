@@ -122,7 +122,7 @@ $('merken').onclick = () => {
   show(now);
 };
 const send = async (point, part = $('part').value, range = $('range').value) => {
-  const r = await fetch('/set', {method: 'POST', body: JSON.stringify({part, range, point})});
+  const r = await ask('/set', {method: 'POST', body: JSON.stringify({part, range, point})});
   if (!r.ok) $('stand').textContent = 'Das hat nicht geklappt';
 };
 new ResizeObserver(draw).observe($('kurve'));

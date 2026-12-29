@@ -8,11 +8,13 @@ import urllib.request
 import auswertung
 import geraet
 import ki
+import kopf
 import logik
 import qr
 import quelle
 import start
 import usb
+import zugang
 
 
 class Curves(unittest.TestCase):
@@ -122,6 +124,61 @@ class Logic(unittest.TestCase):
             self.assertEqual((d.volt, d.power, d.levels, d.high), (0, {}, {}, None))
 
 
+class Entry(unittest.TestCase):
+    def test_code(self):
+        now = [0]
+        a = zugang.Access(lambda: now[0])
+        self.assertIsNone(a.enter('000000'))
+        self.assertFalse(a.allows('') or a.allows(None))
+        code = a.new_code()
+        now[0] = zugang.VALID+1                      # abgelaufen
+        self.assertIsNone(a.enter(code))
+        code = a.new_code()
+        for _ in range(zugang.TRIES):
+            self.assertIsNone(a.enter('falsch'))
+        self.assertIsNone(a.enter(code))             # zu oft geraten
+        code = a.new_code()
+        a.close()
+        self.assertIsNone(a.enter(code))
+        token = a.enter(a.new_code())
+        self.assertTrue(a.allows(token) and not a.allows(token+'x') and not a.allows('ä'))
+
+
+class Head(unittest.TestCase):
+    def look(self, *a, **k):
+        r = kopf.read(kopf.picture(*a, **k), *kopf.SIZE)
+        return r.get('number', r['state'])
+
+    def test_every_number(self):
+        for n in kopf.HEADS:
+            self.assertEqual(self.look(n, angle=3, shift=(8, -6)), n)
+
+    def test_bad_pictures(self):
+        for sample in ('schief', 'dunkel', 'schatten', 'gedreht'):
+            self.assertEqual([self.look(n, sample) for n in (1, 6, 15)], [1, 6, 15], sample)
+        for sample, want in (('glanz', {'unlesbar'}), ('verdeckt', {'unlesbar'}), ('ohne', {'kein'})):
+            self.assertEqual({self.look(n, sample) for n in (1, 3)}, want, sample)
+
+    def test_check_field_and_both_sides(self):
+        good, real = kopf.fields, kopf.picture
+        try:
+            for i in range(5):                       # ein Feld falsch: nie eine andere Nummer
+                kopf.fields = lambda n: [b ^ (k == i) for k, b in enumerate(good(n))]
+                self.assertEqual(self.look(3), 'unlesbar')
+        finally:
+            kopf.fields = good
+        w, h = kopf.SIZE
+        a, b = real(1), real(2)                      # links steht 1, rechts 2
+        mixed = b''.join(a[y*w:y*w+w//2]+b[y*w+w//2:(y+1)*w] for y in range(h))
+        self.assertEqual(kopf.read(mixed, w, h)['state'], 'unlesbar')
+        self.assertEqual(kopf.read(bytes([128])*(w*h), w, h)['state'], 'kein')
+
+    def test_same_sizes_as_the_model(self):
+        model = start.HERE.parent/'koepfe/smd/mechanik/smd.scad'
+        if model.exists():
+            self.assertIn('translate([s*22.9,0]) { translate([-2.2,6.3]) square([4.4,2.4]); for (i=[0:4]) if (felder[i]==1) translate([-1.2,3.1-i*3.2]) square(2.4);', model.read_text(encoding='utf-8'))
+
+
 class Usb(unittest.TestCase):
     def test_cables(self):
         want = dict(daten='ok', fuenf='ok', voll='ok', laden='teil', duenn='teil', bruch='defekt', tausch='defekt')
@@ -216,12 +273,36 @@ class Server(unittest.TestCase):
         self.assertEqual(self.code('/set', [1]), 400)
 
     def test_pages(self):
-        for path, kind in (('/', 'text/html'), ('/stil.css', 'text/css'), ('/kennlinie.js', 'text/javascript'), ('/oberflaeche.js', 'text/javascript'), ('/belegung.json', 'application/json'), ('/usb/kabel/daten', 'application/json'), ('/logik/74HC00/gut/1', 'application/json')):
+        for path, kind in (('/', 'text/html'), ('/stil.css', 'text/css'), ('/kennlinie.js', 'text/javascript'), ('/oberflaeche.js', 'text/javascript'), ('/belegung.json', 'application/json'), ('/usb/kabel/daten', 'application/json'), ('/logik/74HC00/gut/1', 'application/json'), ('/kopf/1/gut', 'application/json')):
             with self.ask(path) as r:
                 self.assertTrue(r.headers['Content-Type'].startswith(kind))
                 self.assertTrue(r.read())
-        for bad in ('/usb/kabel/nix', '/usb/nix/daten', '/usb/', '/usb/kabel/daten/x', '/logik/74HC00/gut/99', '/logik/74HC00/gut/x', '/logik/nix/gut/1', '/quelle.py'):
+        for bad in ('/usb/kabel/nix', '/usb/nix/daten', '/usb/', '/usb/kabel/daten/x', '/logik/74HC00/gut/99', '/logik/74HC00/gut/x', '/logik/nix/gut/1', '/kopf/0/gut', '/kopf/16/gut', '/kopf/1/nix', '/quelle.py'):
             self.assertEqual(self.code(bad), 404)
+
+    def test_operate_with_the_code(self):
+        away = dict(Host='192.168.0.5:8088')         # wie ein Handy im WLAN
+        wish = dict(part='led_rot', range='1k')
+
+        def enter(code):
+            r = urllib.request.Request(f'http://127.0.0.1:{self.port}/anmelden', code.encode(), away)
+            with urllib.request.urlopen(r, timeout=5) as a:
+                return json.load(a)['token']
+        for path, data in (('/set', wish), ('/code', {}), ('/mcp', {}), ('/logik/74HC00/gut/2', None), ('/usb/kabel/daten', None)):
+            self.assertEqual(self.code(path, data, **away), 403, path)
+        with self.ask('/code', {}) as r:
+            code = json.load(r)['code']
+        first = enter(code)
+        with self.assertRaises(urllib.error.HTTPError) as e:     # gilt nur einmal
+            enter(code)
+        e.exception.close()
+        self.ask('/set', wish, **away, **{'X-Zugang': first}).close()
+        for path in ('/code', '/mcp'):               # weitergeben und KI nur am Gerät selbst
+            self.assertEqual(self.code(path, {}, **away, **{'X-Zugang': first}), 403)
+        with self.ask('/code', {}) as r:
+            second = enter(json.load(r)['code'])
+        self.assertEqual(self.code('/set', wish, **away, **{'X-Zugang': first}), 403)     # der Neue löst ab
+        self.ask('/set', wish, **away, **{'X-Zugang': second}).close()
 
     def mcp(self, method, params=None, **headers):
         with self.ask('/mcp', dict(jsonrpc='2.0', id=7, method=method, params=params or {}), **headers) as r:

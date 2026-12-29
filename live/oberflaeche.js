@@ -1,4 +1,4 @@
-// Menü am Lehrerrechner: Karten, Reiter, Untermenüs. Handys sehen nur die Kennlinie.
+// Menü für den, der bedient: Karten, Reiter, Untermenüs. Alle anderen sehen nur die Kennlinie.
 // Reiter: [Schlüssel, Name, Angaben]. Angaben: kurve = zeigt die Messung, plan = noch nicht fertig (Text dazu), malen = eigener Inhalt
 const P = plan => ({plan});
 const WERKZEUGE = [
@@ -23,13 +23,13 @@ const WERKZEUGE = [
   ['kamera', 'Kamera', 'Aufdruck lesen, Kopf erkennen, Licht einstellen', '<path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/>', [
     ['livebild', 'Livebild', P('Zeigt den Sockel von oben. Startet nur mit der Taste und endet von selbst.')],
     ['aufdruck', 'Aufdruck', P('Liest die Schrift am Bauteil und schlägt den Typ vor.')],
-    ['kopf', 'Kopf', P('Erkennt am Code, welcher Kopf aufgesteckt ist.')],
+    ['kopf', 'Kopf', {malen: kopfcode}],
     ['licht', 'Licht', {unter: [['auto', 'Automatisch', 'Probiert zehn Einstellungen und nimmt die schärfste.'], ['ring', 'Ring', 'Acht Felder rund um die Linse, einzeln schaltbar.'], ['seite', 'Seite', 'Vier LEDs an zwei Säulen, macht Gravuren sichtbar.']]}],
     ['info', 'Info', {text: '<p>Die Kamera zeigt nur den Sockel. Das Bild allein schaltet nie eine Spannung ein, die Messung muss dazu passen.</p>'}]]],
   ['unterricht', 'Unterricht', 'Alle sehen am Handy mit', '<path d="M3 4h18v12H3zM12 16v4m-4 1h8"/>', [
     ['live', 'Live-Ansicht', {kurve: 1, handy: 1}], ['vergleichen', 'Vergleichen', {kurve: 1, unter: [['zwei', 'Zwei Teile'], ['gutmuster', 'Gutmuster', 'Vergleicht eine Lieferung mit einem guten Musterteil: gut, schlecht oder unklar.']]}],
     ['blackbox', 'Blackbox', P('Die Klasse sieht nur die Kurve und tippt am Handy, was im Sockel steckt.')],
-    ['info', 'Info', {text: '<p>Handys sehen nur zu und können nichts verstellen. Es gibt keine Anmeldung und keine Namen.</p>'}]]],
+    ['info', 'Info', {text: '<p>Mit diesem QR-Code sehen Handys nur zu und können nichts verstellen. Bedienen darf nur, wer den Code vom Gerät hat: Taste lang drücken. Es gibt keine Anmeldung und keine Namen.</p>'}]]],
   ['verlauf', 'Verlauf', 'Was seit dem Öffnen gemessen wurde', '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/>', [
     ['messungen', 'Messungen', {malen: messungen}], ['protokoll', 'Protokoll', P('Schreibt Artikel, Datum, Messwerte und Foto in eine Datei.')],
     ['info', 'Info', {text: '<p>Die Liste steht nur auf dieser Seite. Beim Neuladen ist sie leer.</p>'}]]],
@@ -58,11 +58,18 @@ function home() {
     card.append(open, star); return card;
   }));
 }
+async function enter(code = (location.hash.match(/^#\/code\/(\d{6})$/) || [])[1]) {   // vom QR-Code oder eingetippt
+  if (!code) return;
+  history.replaceState(null, '', '/');
+  const r = await ask('/anmelden', {method: 'POST', body: code});
+  if (r.ok) { try { sessionStorage.setItem('zugang', (await r.json()).token); return location.reload(); } catch { return $('falsch').textContent = 'Dieser Browser speichert nichts, Bedienen geht hier nicht.'; } }
+  $('falsch').textContent = 'Der Code stimmt nicht oder ist abgelaufen. Taste am Gerät noch einmal lang drücken.';
+}
 const waiting = o => !!o.plan || !!o.unter && o.unter.every(u => u[2]);
 const soon = text => `<p><span class="schild">geplant</span></p><p>${text}</p>`;
 
 function route() {
-  if (!info?.teacher) return;
+  if (!info?.teacher) return enter();
   const [a, b, c] = location.hash.replace(/^#\/?/, '').split('/');
   tool = WERKZEUGE.find(w => w[0] === a); tab = tool && (tool[4].find(t => t[0] === b) || tool[4][0]);
   $('start').hidden = !!tool; $('werkzeug').hidden = !tool; $('zurueck').hidden = !tool; $('titel').textContent = tool ? tool[1] : 'PART_SPY'; document.title = tool ? tool[1] + ' | PART_SPY' : 'PART_SPY';
@@ -128,7 +135,7 @@ const chip = {typ: null, probe: 'gut', platz: null};
 let asked = 0;                                            // nur die Antwort auf die letzte Anfrage zählt
 async function logikchip() {
   chip.typ ||= Object.keys(info.chips)[0]; chip.platz ??= info.places[chip.typ][0];
-  const here = tab, mine = ++asked, r = await (await fetch(`/logik/${chip.typ}/${chip.probe}/${chip.platz}`)).json();
+  const here = tab, mine = ++asked, r = await (await ask(`/logik/${chip.typ}/${chip.probe}/${chip.platz}`)).json();
   if (tab !== here || mine !== asked) return;
   const places = Object.fromEntries([...Array(10).keys()].map(p => [p, `Pin 1 in Kontakt ${p + 1}`]));
   const marks = Object.fromEntries(Object.entries(r.pins).map(([k, p]) => [k, [r.bad.includes(+k) ? 'var(--rot)' : r.power.includes(+k) ? 'var(--gruen)' : 'var(--blau)', +k === r.power[0] ? 'Plus' : +k === r.power[1] ? 'Minus' : 'Pin ' + p]]));
@@ -136,9 +143,17 @@ async function logikchip() {
   for (const id of ['typ', 'probe', 'platz']) $(id).onchange = e => { chip[id] = id === 'platz' ? +e.target.value : e.target.value; if (id === 'typ') chip.platz = null; logikchip().then(() => $(id)?.focus()); };
 }
 
+const kopf = {nummer: '1', bild: 'gut'};
+async function kopfcode() {
+  const here = tab, mine = ++asked, r = await (await ask(`/kopf/${kopf.nummer}/${kopf.bild}`)).json();
+  if (tab !== here || mine !== asked) return;
+  $('inhalt').innerHTML = `<div class="zeile"><label>Aufgesteckt (gezeichnet)<select id="nummer">${options(info.heads, kopf.nummer)}</select></label><label>Bild<select id="bild">${options(info.pictures, kopf.bild)}</select></label></div>${verdict(r.signal, r.title)}<img class="foto" src="${r.image}" alt="Gezeichnetes Testbild vom Deckel mit dem Code links und rechts">${table(r.rows)}<p class="leise">Links und rechts steht derselbe Code: oben ein Balken, darunter vier Felder für die Nummer und ein Prüffeld. Es sind Testbilder, noch keine Kamerafotos.</p>`;
+  for (const id of ['nummer', 'bild']) $(id).onchange = e => { kopf[id] = e.target.value; kopfcode().then(() => $(id)?.focus()); };
+}
+
 async function usb(kind) {
   const list = kind === 'kabel' ? info.cables : info.supplies, pick = usbPick[kind] ||= Object.keys(list)[0], here = tab;
-  const mine = ++asked, r = await (await fetch(`/usb/${kind}/${pick}`)).json();
+  const mine = ++asked, r = await (await ask(`/usb/${kind}/${pick}`)).json();
   if (tab !== here || mine !== asked) return;                             // inzwischen weitergeblättert
   $('inhalt').innerHTML = `<label>${kind === 'kabel' ? 'In beiden Buchsen steckt' : 'In der rechten Buchse steckt'} (simuliert)<select id="usbwahl">${options(list, pick)}</select></label>${verdict(r.signal, r.title)}${table(r.rows)}`;
   $('usbwahl').onchange = e => { usbPick[kind] = e.target.value; usb(kind).then(() => $('usbwahl')?.focus()); };
@@ -151,19 +166,29 @@ function socket(marks, note = '') {                     // 32-poliger Sockel von
 const loadPins = async () => pins ||= await (await fetch('/belegung.json')).json();
 // Das Gerät hat nur eine Taste: kurz = prüfen, lang = QR-Code und Adresse. Alles andere geht am Handy oder PC
 const LANG = 1000;                                      // ms
-function anzeige(what, r) {
-  const d = $('display'); if (!d) return;
+let codeTimer = null;
+async function anzeige(what, r) {
+  if (!$('display')) return;
+  let code = null; clearTimeout(codeTimer);
+  if (what === 'qr') {
+    code = await (await ask('/code', {method: 'POST'})).json();
+    if (tab?.[0] !== 'taste') return closeCode();
+    codeTimer = setTimeout(() => anzeige('bereit'), code.seconds * 1000);
+  } else if ($('display').dataset.zeigt === 'qr') closeCode();
+  const d = $('display');
   d.dataset.zeigt = what;
   const open = ['offen', 'unklar'].includes(r?.kind);
   d.innerHTML = what === 'bereit' ? '<b>Bauteil einlegen</b><span>Taste drücken</span><small>lang drücken: Handy oder PC verbinden</small>'
     : what === 'misst' ? '<b>Messe …</b>'
-    : what === 'qr' ? `<img src="/qr.svg" alt="QR-Code"><span><b>Handy:</b> scannen<br><b>PC:</b> eintippen<br>${info.address.replace(/^http:\/\/|\/$/g, '').replace(':', ':<wbr>')}</span>`
+    : what === 'qr' ? `<img src="data:image/svg+xml,${encodeURIComponent(code.svg)}" alt="QR-Code zum Bedienen"><span><b>Handy:</b> scannen<br><b>PC:</b> eintippen<br>${info.address.replace(/^http:\/\/|\/$/g, '').replace(':', ':<wbr>')}<br><b>Code:</b><br><b class="ziffern">${code.code}</b></span>`
     : `<b class="${open ? 'teil' : 'ok'}">${ZEICHEN[open ? 'teil' : 'ok']} ${r.kind === 'offen' ? 'Kein Bauteil gefunden' : r.kind === 'unklar' ? 'Nicht erkannt' : r.title}</b>${(r.fields || []).slice(0, 3).map(f => `<span>${f.join(': ')}</span>`).join('')}`;
 }
+const closeCode = () => { clearTimeout(codeTimer); ask('/code', {method: 'POST', body: 'zu'}); };
 function geraetetaste() {
+  if (!info.here) { $('inhalt').innerHTML = '<p>Du bedienst gerade aus der Ferne. Display und Taste sind am Gerät selbst.</p>'; return; }
   const alone = info.address.includes('127.0.0.1');
   $('inhalt').innerHTML = `<label>Im Sockel liegt (simuliert)<select id="sockel">${options(info.parts, now?.part)}</select></label><div class="geraet"><div id="display" role="status"></div><button id="taste" aria-label="Taste am Gerät: kurz drücken prüft, lang drücken zeigt den QR-Code"></button></div>
-<table><tbody><tr><th scope="row">Kurz drücken</th><td>prüft das Bauteil. Beim QR-Code: zurück</td></tr><tr><th scope="row">Lang drücken (1 Sekunde)</th><td>zeigt QR-Code und Adresse</td></tr></tbody></table>${alone ? '<p class="leise">Diese Adresse gilt nur auf diesem Rechner. Für Handys mit <code>--wlan</code> starten.</p>' : ''}`;
+<table><tbody><tr><th scope="row">Kurz drücken</th><td>prüft das Bauteil. Beim QR-Code: zurück</td></tr><tr><th scope="row">Lang drücken (1 Sekunde)</th><td>zeigt QR-Code, Adresse und Code. Wer ihn hat, bedient. Er gilt einmal und zwei Minuten</td></tr></tbody></table>${alone ? '<p class="leise">Diese Adresse gilt nur auf diesem Rechner. Für Handys mit <code>--wlan</code> starten.</p>' : ''}`;
   anzeige('bereit');
   $('sockel').onchange = () => { wanted = false; anzeige('bereit'); };
   const b = $('taste'); let timer = null;
@@ -181,6 +206,7 @@ function geraetetaste() {
   b.onkeydown = e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (!e.repeat) down(); } }; b.onkeyup = e => { if (e.key === ' ' || e.key === 'Enter') up(true); };
 }
 function kiZugang() {
+  if (!info.here) { $('inhalt').innerHTML = '<p>Der Zugang für die KI geht nur an dem Rechner, auf dem PART_SPY läuft.</p>'; return; }
   const url = `http://localhost:${location.port || 80}/mcp`, line = `claude mcp add --transport http part-spy ${url}`;
   const rows = [...Object.entries(info.mcp).map(([k, t]) => [`<code>${k}</code>`, 'ok', t]), ...Object.entries(info.mcp_planned).map(([k, t]) => [`<code>${k}</code>`, 'normal', `<span class="schild">geplant</span> ${t}`])];
   $('inhalt').innerHTML = `<p>Über MCP liest ein KI-Assistent wie Claude deine Messungen mit und erklärt sie.</p><h2>Verbinden</h2><p>In Claude Code einmal im Terminal eingeben:</p><p class="befehl"><code>${line}</code><button class="knopf" id="kopieren">Kopieren</button></p><p>Andere Programme: MCP-Server vom Typ HTTP mit der Adresse <code>${url}</code></p>
@@ -220,19 +246,20 @@ root.dataset.design = store('design') || (matchMedia('(prefers-color-scheme: dar
 $('design').onclick = () => { root.dataset.design = root.dataset.design === 'dunkel' ? 'hell' : 'dunkel'; if (info?.teacher) store('design', root.dataset.design); draw(); };
 $('voll').onclick = () => document.fullscreenElement ? document.exitFullscreen() : root.requestFullscreen?.();
 $('zurueck').onclick = () => go();
-addEventListener('hashchange', () => { route(); scrollTo(0, 0); });
+$('anmelden').onsubmit = e => { e.preventDefault(); enter($('ziffern').value); };
+addEventListener('hashchange', () => { if ($('display')?.dataset.zeigt === 'qr') closeCode(); route(); scrollTo(0, 0); });
 addEventListener('keydown', e => {
   if (!info?.teacher || e.ctrlKey || e.altKey || e.metaKey || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
   if (e.key === 'Escape' && !document.fullscreenElement) go();
   const w = !tool && WERKZEUGE[+e.key - 1]; if (w) go(w[0]);
 });
 (async () => {
-  info = await (await fetch('/info')).json();
+  info = await (await ask('/info')).json();
   $('lehrer').hidden = !info.teacher; $('wo').textContent = info.address;
   for (const [k, v] of Object.entries(info.parts)) $('part').add(new Option(v, k));
   for (const r of info.ranges) $('range').add(new Option(r + 'Ω', r));
   $('part').onchange = $('range').onchange = () => send();
-  if (!info.teacher) $('messung').hidden = false;
+  if (!info.teacher) $('messung').hidden = $('anmelden').hidden = false;
   let first = true;
   const live = new EventSource('/live');
   live.onmessage = e => { $('stand').textContent = 'live'; show(JSON.parse(e.data)); if (first) { first = false; route(); } };

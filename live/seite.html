@@ -13,6 +13,7 @@
   <button id="design" class="zeichen" aria-label="Hell oder dunkel">◐</button>
 </header>
 <main>
+  <form id="anmelden" class="zeile" hidden><label>Bedienen: Taste am Gerät lang drücken, dann den Code eingeben<input id="ziffern" inputmode="numeric" autocomplete="off" maxlength="6" pattern="[0-9]{6}" required></label><button class="knopf">Bedienen</button><p id="falsch" role="alert"></p></form>
   <section id="start" hidden><h2>Werkzeuge</h2><div id="karten"></div>
     <p class="leise">Tasten 1 bis 7 öffnen ein Werkzeug, Esc führt zurück. Der Stern reiht es nach vorn.</p></section>
   <section id="werkzeug" class="tafel" hidden>
@@ -39,6 +40,15 @@
     </div>
   </section>
 </main>
+<script>
+// Schlüssel fürs Bedienen, gilt nur in diesem Fenster
+const ask = async (url, o = {}) => {
+  let key = null; try { key = sessionStorage.getItem('zugang'); } catch {}
+  const r = await fetch(url, {...o, headers: key ? {'X-Zugang': key} : {}});
+  if (r.status === 403 && key && url !== '/anmelden') { sessionStorage.removeItem('zugang'); location.hash = ''; location.reload(); }   // jemand anderer bedient jetzt
+  return r;
+};
+</script>
 <script src="/kennlinie.js"></script>
 <script src="/oberflaeche.js"></script>
 </html>

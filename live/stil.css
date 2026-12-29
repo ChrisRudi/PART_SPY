@@ -51,5 +51,8 @@ table{width:100%;border-collapse:collapse}td,th{padding:.5rem .4rem;border-top:1
 #display b{font-size:1.35rem;line-height:1.2}#display small{color:#a9b6ca}#display .ok{color:#4fd0a2}#display .teil{color:#ffc928}
 #display[data-zeigt=qr]{flex-direction:row;align-items:center;gap:.7rem;padding:.5rem;font-size:.9rem}#display[data-zeigt=qr] img{width:180px;flex:none;background:#fff}#display[data-zeigt=qr] span{min-width:0;overflow-wrap:anywhere}#display[data-zeigt=qr] b{font-size:inherit}
 #taste{width:88px;height:88px;border:6px solid var(--papier);border-radius:50%;background:#1f4e9c;touch-action:none;user-select:none}#taste.unten{background:#17408f;transform:scale(.94)}
+.ziffern{font-size:1.35rem!important;letter-spacing:.06em}
+#anmelden{align-items:end}#anmelden p{flex-basis:100%;margin:0;color:var(--rot)}input{display:block;width:100%;min-height:44px;margin-top:.2rem;padding:.3rem .6rem;border:1px solid var(--linie);border-radius:8px;background:var(--feld);color:var(--tinte);font:inherit;letter-spacing:.1em}
+.foto{display:block;width:100%;max-width:480px;margin:.8rem auto;border:1px solid var(--linie);border-radius:8px}
 .befehl{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}.befehl code{flex:1 1 260px;padding:.6rem .8rem;border:1px solid var(--linie);border-radius:8px;background:var(--feld)}code{overflow-wrap:anywhere}th code{white-space:nowrap}
 @media(max-width:600px){main{padding:.6rem}#karten{grid-template-columns:1fr}#stand{font-size:.8rem}dl{grid-template-columns:1fr}dt{margin-bottom:-4px}}
