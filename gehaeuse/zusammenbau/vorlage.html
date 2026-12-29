@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PART_SPY Zusammenbau</title>
+<title>PART_SPY Zusammenbau und Prüfung</title>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.167.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.167.1/examples/jsm/"}}</script>
 <style>
 :root{--grund:#e9edf0;--flaeche:#fbfcfd;--linie:#cfd6db;--text:#1d262d;--leise:#5b6871;--akzent:#1f4e9c;--gelb:#e8b10a}
@@ -12,6 +12,7 @@ h1{font-size:17px;font-weight:650}
 #liste>p{color:var(--leise);font-size:12.5px;margin:3px 0 12px}
 #schritte{list-style:none;padding:0}
 #schritte button{display:grid;grid-template-columns:24px 1fr;gap:8px;width:100%;text-align:left;font:inherit;color:inherit;background:none;border:0;border-left:3px solid transparent;padding:6px 6px;cursor:pointer}
+#schritte li[data-teil]::before{content:attr(data-teil);display:block;font-weight:600;margin:12px 0 4px;padding-top:10px;border-top:1px solid var(--linie)}
 #schritte button:hover{background:#eef2f5}
 #schritte b{font-weight:600}#schritte i{font-style:normal;color:var(--leise);font-variant-numeric:tabular-nums}
 #schritte .da button{border-color:var(--gelb);background:#fff8e1}
@@ -34,7 +35,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--akzent);outline
 #lade{position:absolute;inset:0;display:grid;place-items:center;color:var(--leise);text-align:center;padding:20px}
 @media(max-width:760px){#app{grid-template:minmax(0,1fr) 30dvh auto/1fr;grid-template-areas:"bild" "liste" "leiste"}#liste{border-right:0;border-top:1px solid var(--linie)}#schalter{top:52px;left:12px;right:auto;justify-content:flex-start;max-width:none}#info{display:none}#leiste{padding:8px}#leiste .lang{display:none}}
 </style></head><body><div id="app">
-<nav id="liste"><h1>PART_SPY Zusammenbau</h1><p>Alles rastet mit Kunststofffedern ein. Einzige Schraube: M3 × 6 aus Stahl, 13 Stück, weil daran die Magnete halten.</p><ol id="schritte"></ol></nav>
+<nav id="liste"><h1>PART_SPY Zusammenbau und Prüfung</h1><p>Alles rastet mit Kunststofffedern ein. Einzige Schraube: M3 × 6 aus Stahl, 13 Stück, weil daran die Magnete halten. Ab Schritt 13 folgt der geplante Prüfablauf als Animation. Die Software dafür und die gezeigten Schärfewerte sind noch erfunden, die Chipdaten stammen aus dem Datenblatt von TI (SCLS181H).</p><ol id="schritte"></ol></nav>
 <main id="bild"><div id="lade">Lade 3D-Modell …</div>
 <div id="ansichten"></div><div id="schalter"><label class="k"><input type="checkbox" id="glasig">Gehäuse durchsichtig</label><label class="k"><input type="checkbox" id="schnitt">Schnitt</label><label class="k"><input type="checkbox" id="folgt" checked>Blick folgt</label></div>
 <div id="info"><b>Teil anklicken</b><span>zeigt Name und Befestigung</span></div></main>
@@ -61,7 +62,13 @@ const S=[
  ['Seitenlichter','Platine in den Arm stellen, Kabel nach unten führen, Deckel eindrücken. Den Fuß vorn einhaken und hinten eindrücken.',[[70,-280,190],[-30,15,70]]],
  ['Ablage anschrauben','Acht Schrauben M3 × 6. Die unteren vier halten die Ablage am Gehäuse, an allen acht haften die Magnete.',[[130,300,170],[-30,50,55]]],
  ['SMD-Köpfe einstellen','Platine mit fünf Schrauben M3 × 6. Der Deckel hält mit vier Magneten. Beide Deckel schnappen hinten an die Ablage.',[[130,270,170],[-30,50,45]]],
- ['Bauteil einlegen','Hebel hoch, Bauteil einlegen, Hebel umlegen, blaue Taste drücken.',[[190,-300,230],[-30,0,65]]]];
+ ['Bauteil einlegen','Hebel hoch, Bauteil einlegen, Hebel umlegen. Hier ein Logikchip 74HC00.',[[40,-170,130],[-38,0,38]],4],
+ ['Blaue Taste drücken','Mehr ist nicht zu tun, der Rest läuft allein.',[[60,-215,105],[-15,-20,42]],4],
+ ['Licht einstellen','Das Gerät probiert Richtungen und Helligkeiten durch und merkt sich, wo der Aufdruck am schärfsten ist.',[[25,-275,112],[-30,0,82]],10],
+ ['Foto','Das Display wird dunkel, damit es nicht spiegelt. Dann nimmt die Kamera das beste Licht und macht das Bild.',[[25,-275,112],[-30,0,82]],5],
+ ['Messen und Signal','Der Aufdruck verrät den Typ. Danach misst das Gerät alle vier Gatter durch. Grün kreist: erkannt und in Ordnung.',[[25,-275,112],[-30,0,82]],9],
+ ['Ergebnis am Display','Typ, Belegung, Gatter und die wichtigsten Daten. Die Gatter schalten live durch: gelbe Leitungen führen Spannung.',[[-30,-57,121],[-30,-40.4,28.5]],10]];
+const BAU=12;      // ab hier läuft die Prüfung
 // Bewegliche Gruppen: Abstand vor dem Einbau, Schritt, Anfang, Ende im Schritt, Kippwinkel um einen Punkt
 const G={oben:{v:[0,0,105],s:5,a:.25,b:.9}, tasse:{v:[0,0,-48],s:9,a:.55,b:.95},
  armL:{v:[0,0,38],s:10,a:.55,b:.95,w:25,um:[0,11.5,35]}, armR:{v:[0,0,38],s:10,a:.55,b:.95,w:25,um:[0,11.5,35]},
@@ -83,7 +90,7 @@ const T=[
  ['taster6','Taster 6 × 6 × 5 mm','sitzt mit vier Beinchen im Halter',SCHWARZ,4,.4,.95,[0,0,-62],'oben'],
  ['tastenhalter','Tastenhalter',RAST,DUNKEL,4,.4,.95,[0,0,-62],'oben'],
  ['kopfplatte','Gelbe Platte',RAST+', Maßstab 50 mm für die Kamera',GELB,6,0,.45,[0,0,45]],
- ['sockel','Hebelsockel','steckt auf den Buchsenleisten der Hauptplatine',BLAU,6,.45,.95,[0,0,60]],['hebel','Hebel','gehört zum Sockel',GELB,6,.45,.95,[0,0,60]],
+ ['sockel','Hebelsockel','steckt auf den Buchsenleisten der Hauptplatine',BLAU,6,.45,.95,[0,0,60]],['hebel','Hebel','gehört zum Sockel, umgelegt klemmt er das Bauteil',GELB,6,.45,.95,[0,0,60]],
  ['winkel','Kamerasäule','Zapfen, '+RAST,DUNKEL,7,0,.9,[0,0,70],0,1],
  ['kopfdeckel','Deckel des Kamerakopfs','Zapfen, '+RAST,DUNKEL,8,0,.9,[0,-60,0],0,1],
  ['kamerakopf','Kamerakopf Unterteil','vier Federn, von außen mit einem Stift lösbar',DUNKEL,9,-.02,0,[0,0,0],'tasse',1],
@@ -97,14 +104,14 @@ const T=[
  ['smd','SMD-Platine','fünf Schrauben M3 × 6 mit Muttern',0,12,-.02,0,[0,0,0],'smd'],['smdstifte','Stiftleisten','eingelötet',GOLD,12,-.02,0,[0,0,0],'smd'],['stifteisolator','Stiftleisten','eingelötet',SCHWARZ,12,-.02,0,[0,0,0],'smd'],
  ['smdschrauben','5 Schrauben M3 × 6 mit Muttern','Gegenstück für die Magnete',STAHL,12,0,.45,[0,0,0],'smd'],
  ['deckelgelb','Deckel für SMD-Bauteile','vier Magnete 6 × 2 mm je Deckel',GELB,12,-.02,0,[0,0,0],'smd2'],['deckelschrift','Beschriftung','aufgedruckt',SCHWARZ,12,-.02,0,[0,0,0],'smd2'],['magnete','Magnete 6 × 2 mm','eingeklebt',STAHL,12,-.02,0,[0,0,0],'smd2'],
- ['ic','Bauteil','klemmt im Hebelsockel',SCHWARZ,13,.1,.9,[0,0,55]],['icpins','Beinchen','',STAHL,13,.1,.9,[0,0,55]]];
+ ['ic','Beispiel: Logikchip 74HC00','klemmt im Hebelsockel',SCHWARZ,13,.02,.55,[0,0,45]],['icpins','Beinchen','klemmen im Hebelsockel',STAHL,13,.02,.55,[0,0,45]]];
 
 const szene=new THREE.Scene(), r=new THREE.WebGLRenderer({antialias:true}); szene.background=new THREE.Color('#e9edf0');
 r.setPixelRatio(Math.min(devicePixelRatio,2)); r.toneMapping=THREE.NeutralToneMapping; r.localClippingEnabled=true; $('bild').prepend(r.domElement);
 const pm=new THREE.PMREMGenerator(r); szene.environment=pm.fromScene(new RoomEnvironment(),.04).texture; szene.environmentIntensity=.55;
 const sonne=new THREE.DirectionalLight('#fff',1.7); sonne.position.set(120,-180,300); szene.add(sonne);
 const kam=new THREE.PerspectiveCamera(32,1,5,3000); kam.up.set(0,0,1); const o=new OrbitControls(kam,r.domElement); o.enableDamping=true; o.maxDistance=1200;
-const tisch=new THREE.GridHelper(600,60,'#b9c3ca','#d6dde1'); tisch.rotation.x=Math.PI/2; tisch.position.set(-30,0,-.2); szene.add(tisch);
+const tisch=new THREE.GridHelper(600,60,'#b9c3ca','#d6dde1'); tisch.rotation.x=Math.PI/2; tisch.material.transparent=true; tisch.position.set(-30,0,-.2); szene.add(tisch);
 
 async function feld(b64,Art){ const b=Uint8Array.from(atob(b64),c=>c.charCodeAt(0)); return new Art(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()); }
 const ebene=new THREE.Plane(new THREE.Vector3(-1,0,0),-30), huellen=[], alle=[];
@@ -115,7 +122,7 @@ async function laden(){
   const gr=new THREE.Group(); gr.userData={name,halt};
   for(const n of d){ const geo=new THREE.BufferGeometry(); geo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(await feld(n.p,Int16Array)).map(x=>x/100),3)); geo.setIndex(new THREE.BufferAttribute(await feld(n.f,n.weit?Uint32Array:Uint16Array),1));
    const m=stoff(farbe||n.farbe,farbe===STAHL||farbe===GOLD); alle.push(m); if(huelle) huellen.push(m); gr.add(new THREE.Mesh(geo,m)); }
-  szene.add(gr); teile.push({gr,s,a,b,v:new THREE.Vector3(...v),g:g&&G[g]}); } }
+  szene.add(gr); teile.push({k,gr,s,a,b,v:new THREE.Vector3(...v),g:g&&G[g]}); } }
 
 // Kabel: erscheinen, wenn ihre beiden Enden am Platz sind
 const kabel=[];
@@ -133,6 +140,65 @@ function kabelbau(){
   draht(10,['#c8261c','#e8b10a','#2f7d4f','#191c20'][q+1.5],'Kabel Seitenlicht',[6,26+q,9.2],[12,27+q/2,16],[19+q/2,27,30],[19+q/2,27,62],[19+q/2,23,68],[19,16+q/2,72]); }
  const usb=new THREE.Mesh(new THREE.BoxGeometry(8.94,7.35,3.2),stoff(STAHL,1)); usb.geometry.translate(-14,46.8,9.6); teile[1].gr.add(usb); usb.userData={name:'USB-C-Buchse',halt:'auf der Hauptplatine gelötet, vereinfacht gezeichnet'}; alle.push(usb.material); }
 
+// Prüfablauf: Tastendruck, Licht, Kamerabild und Display. Alles hängt nur von P ab, der Schieber geht also auch hier vor und zurück
+const KOPF=new THREE.Vector3(-30,10,144), NEIG=Math.atan2(9.5,55), NORM=new THREE.Vector3(0,-Math.sin(NEIG),Math.cos(NEIG));
+const licht={feld:[],arm:[],strahl:[],armstrahl:[]}, lampe=[0,1,2].map(()=>{const l=new THREE.PointLight('#fff',0,260,1.6);szene.add(l);return l});
+const leuchten=(o)=>new THREE.MeshBasicMaterial({color:'#fff',transparent:true,opacity:0,side:THREE.DoubleSide,toneMapped:false,...o}), dunst={blending:THREE.AdditiveBlending,depthWrite:false};
+function fest(g,m,...p){ const n=new THREE.Mesh(g,m); n.position.set(...p); n.raycast=()=>{}; n.visible=false; szene.add(n); return n; }
+for(let i=0;i<8;i++){ licht.feld.push(fest(new THREE.RingGeometry(20.6,32.6,10,1,i*Math.PI/4+.02,Math.PI/4-.04),leuchten(),-30,10,144.12));
+ const w=(i+.5)*Math.PI/4, von=new THREE.Vector3(-30+27*Math.cos(w),10+27*Math.sin(w),143.5), auf=new THREE.Vector3(-41+4*Math.cos(w),10+3*Math.sin(w),38), n=fest(new THREE.CylinderGeometry(9,5,von.distanceTo(auf),20,1,true),leuchten(dunst),...von.clone().add(auf).multiplyScalar(.5).toArray());
+ n.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),von.clone().sub(auf).normalize()); licht.strahl.push(n); }
+for(const s of [-1,1]) for(const y of [27,-3]){ const von=new THREE.Vector3(-30+s*47.2,y,71.5), auf=new THREE.Vector3(-41,10,38); licht.arm.push(fest(new THREE.SphereGeometry(2.6,16,12),leuchten(),...von.toArray()));
+ const n=fest(new THREE.CylinderGeometry(1.5,7,von.distanceTo(auf),20,1,true),leuchten(dunst),...von.clone().add(auf).multiplyScalar(.5).toArray()); n.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),von.clone().sub(auf).normalize()); licht.armstrahl.push(n); }
+// Blickfeld der Kamera, 65 Grad
+const eck=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,y])=>new THREE.Vector3(-30+x*52,10+y*39,39)), linien=[]; for(let i=0;i<4;i++) linien.push(KOPF,eck[i],eck[i],eck[(i+1)%4]);
+const sicht=new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(linien),new THREE.LineBasicMaterial({color:GELB,transparent:true,depthWrite:false})); sicht.raycast=()=>{}; szene.add(sicht);
+const druecker=new THREE.Group(); { const m=new THREE.MeshBasicMaterial({color:GELB,toneMapped:false}), spitze=new THREE.Mesh(new THREE.ConeGeometry(5,10,32),m), schaft=new THREE.Mesh(new THREE.CylinderGeometry(1.8,1.8,14,24),m); spitze.rotation.x=-Math.PI/2; spitze.position.z=5; schaft.rotation.x=Math.PI/2; schaft.position.z=17; druecker.add(spitze,schaft); druecker.rotation.x=NEIG; szene.add(druecker); }
+const welle=fest(new THREE.RingGeometry(.93,1,64),leuchten({color:GELB}),31,-42,0); welle.rotation.x=NEIG;
+// Aufdruck auf dem Chip
+function tafel(b,h){ const c=document.createElement('canvas'); c.width=b; c.height=h; const x=c.getContext('2d'), t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=8; return {c,x,t}; }
+const druck=tafel(512,170); druck.x.fillStyle='#d5dade'; druck.x.textAlign='center'; druck.x.font='600 74px "Segoe UI",sans-serif'; druck.x.fillText('74HC00',270,82); druck.x.font='500 44px "Segoe UI",sans-serif'; druck.x.fillText('Muster',270,142); druck.t.needsUpdate=true;
+const aufdruck=new THREE.Mesh(new THREE.PlaneGeometry(17,5.6),new THREE.MeshBasicMaterial({map:druck.t,transparent:true})); aufdruck.raycast=()=>{}; szene.add(aufdruck);
+// Display: gezeichnet in 320 x 240 Punkten wie das echte, nur feiner gerastert
+const D=tafel(1280,960), schirm=new THREE.Mesh(new THREE.PlaneGeometry(57.6,43.2),new THREE.MeshBasicMaterial({map:D.t,toneMapped:false})); schirm.rotation.x=NEIG; schirm.position.set(-30,-40,35-27*Math.tan(NEIG)).addScaledVector(NORM,-2.38); schirm.raycast=()=>{}; szene.add(schirm);
+const F={grund:'#0c1318',text:'#f2f5f7',leise:'#a9b7c0',gruen:'#3ddc84',gelb:'#ffc928',linie:'#3a4a55',chip:'#1c2830'};
+let Q=0; const K=D.x; const schrift=(t,x,y,g=12,f=F.text,a='left',w=500)=>{K.fillStyle=f;K.textAlign=a;K.font=`${w} ${g}px "Segoe UI",sans-serif`;K.fillText(t,x,y)}, strich=(f,b,...p)=>{K.strokeStyle=f;K.lineWidth=b;K.beginPath();p.forEach(([x,y],i)=>i?K.lineTo(x,y):K.moveTo(x,y));K.stroke()};
+function kopfzeile(t,f=F.text){ schrift(t,12,26,18,f,'left',650); strich(F.linie,1,[12,36],[308,36]); }
+const STELLEN=[['alle Felder',[1,1,1,1,1,1,1,1],0,.45],['Ring, volle Kraft',[1,1,1,1,1,1,1,1],0,1],['von links',[0,0,0,1,1,0,0,0],0,1],['von rechts',[1,0,0,0,0,0,0,1],0,1],['von vorn',[0,0,0,0,0,1,1,0],0,1],['von hinten',[0,1,1,0,0,0,0,0],0,1],['Arm links',[0,0,0,0,0,0,0,0],1,1],['Arm rechts',[0,0,0,0,0,0,0,0],2,1],['beide Arme',[0,0,0,0,0,0,0,0],3,1],['Arme und Ring',[1,1,1,1,1,1,1,1],3,.3]], WERT=[.46,.31,.55,.52,.6,.49,.71,.68,.83,.94], BEST=9;
+// Vier NAND-Gatter: Eingang, Eingang, Ausgang als Stelle in der Pinreihe, oben oder unten. Belegung: TI SCLS181H, Tabelle 5-1
+const PIN=[['1A','1B','1Y','2A','2B','2Y','GND'],['VCC','4B','4A','4Y','3B','3A','3Y']], GATTER=[[0,0],[0,3],[1,1],[1,4]];
+function chip(yo,yu,takt,bis=4){ const X=i=>40+i*40, a=takt&1, b=takt>>1&1, y=!(a&&b); K.fillStyle=F.chip; K.strokeStyle='#7d8f9b'; K.lineWidth=1.2; K.beginPath(); K.roundRect(20,yo,280,yu-yo,5); K.fill(); K.stroke(); K.beginPath(); K.arc(20,(yo+yu)/2,6,-Math.PI/2,Math.PI/2); K.fillStyle=F.grund; K.fill(); K.stroke();
+ for(const r of [0,1]) for(let i=0;i<7;i++){ const n=PIN[r][i], aussen=r?yo:yu, d=r?-1:1, an=n==='VCC'||(n!=='GND'&&{A:a,B:b,Y:y}[n[1]]&&GATTER.findIndex(g=>g[0]===r&&i>=g[1]&&i<g[1]+3)<bis); K.fillStyle=an?F.gelb:'#7d8f9b'; K.fillRect(X(i)-5,r?aussen-6:aussen,10,6); schrift(n,X(i),aussen+d*(r?9:17),10.5,F.text,'center',600); schrift(r?14-i:i+1,X(i)+(n.length>2?0:0),aussen-d*(r?11:5)+(r?0:0),9,F.leise,'center'); }
+ GATTER.forEach(([r,i],g)=>{ const m=r?yo+36:yu-36, d=r?-1:1, x=X(i), da=g<bis, f=an=>da&&an?F.gelb:'#5d6f7b', e1=r?b:a, e2=r?a:b, q=r?yo+15:yu-15;      // oben liegt B links von A
+  strich(f(e1),1.6,[x,q],[x,m-d*6],[x+48,m-d*6]); strich(f(e2),1.6,[x+40,q],[x+40,m+d*6],[x+48,m+d*6]); strich(f(y),1.6,[x+71,m],[x+80,m],[x+80,q]);
+  K.beginPath(); K.moveTo(x+48,m-10); K.lineTo(x+56,m-10); K.arc(x+56,m,10,-Math.PI/2,Math.PI/2); K.lineTo(x+48,m+10); K.closePath(); K.fillStyle=da?'#24513a':F.grund; K.fill(); K.strokeStyle=da?F.gruen:'#7d8f9b'; K.lineWidth=1.4; K.stroke(); K.beginPath(); K.arc(x+68.6,m,2.4,0,7); K.stroke(); schrift(da?'✓':'',x+56,m+4,11,F.gruen,'center',700); }); }
+let bildschluessel='';
+function anzeige(){ const n=Math.floor(P), f=P-n, takt=Math.floor(Q*1.1)%4; let s=P<BAU-6?'aus':P<14?(P<13.5?'bereit':'start'):P<15?'licht'+Math.min(10,Math.floor(f*12)):P<16?(f<.62?'dunkel':'foto'):P<17?(f<.42?'messen'+Math.floor(f/.42*16):'ok'):'daten'+takt; if(P<7) s='aus'; if(s===bildschluessel) return; bildschluessel=s;
+ K.setTransform(4,0,0,4,0,0); K.fillStyle=s==='aus'||s==='dunkel'?'#05070a':F.grund; K.fillRect(0,0,320,240);
+ if(s==='bereit'){ schrift('part_spy',160,92,30,F.text,'center',650); schrift('Bauteil einlegen,',160,136,17,F.leise,'center'); schrift('dann blaue Taste drücken',160,160,17,F.leise,'center'); }
+ if(s==='start'){ schrift('Prüfung läuft',160,112,24,F.text,'center',650); schrift('Bitte nicht berühren',160,144,16,F.leise,'center'); }
+ if(s.startsWith('licht')){ const k=+s.slice(5); kopfzeile(k<10?'Licht einstellen':'Bestes Licht gefunden',k<10?F.text:F.gruen); schrift(k<10?`${k+1} von 10: ${STELLEN[k][0]}`:'Arme mit etwas Ring',12,58,15,F.leise);
+  for(let i=0;i<=Math.min(k,9);i++){ const h=WERT[i]*108; K.fillStyle=k===10&&i===BEST?F.gruen:i===k?F.gelb:'#5d7482'; K.fillRect(15+i*29.5,182-h,22,h); } strich(F.linie,1,[12,182.5],[308,182.5]); schrift('Schärfe des Aufdrucks',12,202,14,F.leise); }
+ if(s==='foto'){ K.fillStyle='#e8b10a'; K.fillRect(0,0,320,240); K.fillStyle='#1f4e9c'; K.fillRect(0,56,320,128); K.fillStyle='#b9c0c6'; for(let i=0;i<7;i++){ K.fillRect(43+i*36,64,10,24); K.fillRect(43+i*36,152,10,24); } K.fillStyle='#17191c'; K.fillRect(24,80,272,80); K.beginPath(); K.arc(24,120,13,-Math.PI/2,Math.PI/2); K.fillStyle='#33383d'; K.fill(); schrift('74HC00',165,122,36,'#d5dade','center',600); schrift('Muster',165,148,20,'#d5dade','center'); K.strokeStyle=F.gruen; K.lineWidth=2.5; K.strokeRect(78,90,174,64); K.fillStyle='#0c1318'; K.fillRect(0,0,320,34); schrift('Aufdruck gelesen: 74HC00',12,23,17,F.gruen,'left',650); }
+ if(s.startsWith('messen')){ const k=+s.slice(6), g=Math.floor(k/4); kopfzeile(`74HC00: Gatter ${g+1} von 4 messen`); chip(62,180,k%4,g+1); }
+ if(s==='ok'){ K.strokeStyle=F.gruen; K.lineWidth=9; K.lineCap=K.lineJoin='round'; K.beginPath(); K.moveTo(124,84); K.lineTo(150,110); K.lineTo(198,54); K.stroke(); K.lineCap='butt'; K.lineJoin='miter'; schrift('74HC00',160,166,34,F.text,'center',700); schrift('erkannt und in Ordnung',160,198,19,F.gruen,'center',600); }
+ if(s.startsWith('daten')){ schrift('74HC00',12,26,20,F.text,'left',700); schrift('4 × NAND mit 2 Eingängen',94,25,13,F.leise); K.fillStyle=F.gruen; K.beginPath(); K.roundRect(264,9,44,21,5); K.fill(); schrift('✓ OK',286,24.5,13,'#06230f','center',700); chip(52,166,+s.slice(5));
+  [['Versorgung','2–6 V'],['Laufzeit','9 ns'],['Ausgang','±4 mA'],['Temperatur','−40 … 85 °C']].forEach(([a,b],i)=>{ const x=[12,88,152,218][i]; schrift(a,x,205,11,F.leise); schrift(b,x,224,14.5,F.text,'left',650); }); }
+ D.t.needsUpdate=true; }
+function betrieb(){ const n=Math.floor(P), f=P-n, an=P>=13;
+ for(const t of teile){ if(t.k==='hebel'){ const w=weich((P-12-.62)/.3)*Math.PI/2, u=new THREE.Vector3(-55.4,-.3,32.5); t.gr.rotation.y=-w; t.gr.position.add(u).sub(u.clone().applyAxisAngle(new THREE.Vector3(0,1,0),-w)); } if(t.k==='ic'){ aufdruck.visible=t.gr.visible; aufdruck.position.set(-41.4,10,39.03).add(t.gr.position); } }
+ const druckt=n===13?weich(f/.42)-weich((f-.62)/.3):0; for(const t of teile) if(t.k==='taste') t.gr.position.addScaledVector(NORM,-.9*Math.max(0,druckt-.8)*5);
+ const taste0=new THREE.Vector3(31,-42,35-29*Math.tan(NEIG)); druecker.visible=n===13&&f>.02&&f<.96; druecker.position.copy(taste0).addScaledVector(NORM,3.7-.9*Math.max(0,druckt-.8)*5+30*(1-Math.min(1,druckt/.8)));
+ const ww=(f-.42)/.4; welle.visible=n===13&&ww>0&&ww<1; welle.position.copy(taste0).addScaledVector(NORM,.6); welle.scale.setScalar(12+16*ww); welle.material.opacity=1-ww;
+ const feld=Array(8).fill(0), arm=[0,0]; let farbe='#fff6e6', blitz=0;
+ if(P>=14&&P<16){ const k=n===14?Math.min(BEST,Math.floor(f*12)):BEST, [,r,a,h]=STELLEN[k]; r.forEach((v,i)=>feld[i]=v*h); arm[0]=a&1?1:0; arm[1]=a&2?1:0; if(n===15) blitz=Math.max(0,1-Math.abs(f-.5)/.07); }
+ if(P>=16){ farbe='#2dff7a'; if(f<.42&&n===16){ farbe='#fff6e6'; feld.fill(.18); } else { const q=n===16?(f-.42)/.58:1, w=q*4*8; if(q<.8) feld.forEach((_,i)=>{ const d=((w-i)%8+8)%8; feld[i]=Math.max(.04,1-d/4); }); else feld.fill(.75); if(n>16) feld.fill(.55); arm.fill(q<.8?.15:.4); } }
+ const c=new THREE.Color(farbe); feld.forEach((h,i)=>{ const v=Math.min(1,h+blitz); licht.feld[i].visible=licht.strahl[i].visible=an&&v>0; licht.feld[i].material.color.copy(c); licht.feld[i].material.opacity=.25+.75*v; licht.strahl[i].material.color.copy(c); licht.strahl[i].material.opacity=v*.085+blitz*.05; });
+ licht.arm.forEach((m,i)=>{ const v=Math.min(1,arm[i>>1]+blitz); m.visible=licht.armstrahl[i].visible=an&&v>0; m.material.color.copy(c); m.material.opacity=.3+.7*v; licht.armstrahl[i].material.color.copy(c); licht.armstrahl[i].material.opacity=v*.13; });
+ let sx=0,sy=0,su=0; feld.forEach((h,i)=>{ const w=(i+.5)*Math.PI/4; sx+=h*Math.cos(w); sy+=h*Math.sin(w); su+=h; }); lampe[0].position.set(-30+(su?sx/su:0)*30,10+(su?sy/su:0)*30,138); lampe[0].intensity=an?su*380+blitz*4500:0; lampe[1].position.set(-76,12,70); lampe[2].position.set(16,12,70); lampe[1].intensity=an?arm[0]*650:0; lampe[2].intensity=an?arm[1]*650:0; lampe.forEach(l=>l.color.copy(c));
+ const dunkel=weich((P-13.6)/.5)*(1-weich((P-17)/.3)*.5); szene.environmentIntensity=.55-.33*dunkel; sonne.intensity=1.7-1.25*dunkel; szene.background.set('#e9edf0').lerp(new THREE.Color('#39444c'),dunkel); 
+ tisch.material.opacity=1-.86*dunkel; sicht.visible=n===15&&f<.8; sicht.material.opacity=.9; anzeige(); }
+
 const weich=x=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x)}, N=S.length; let P=0,ziel=0,spielt=false,blick=null,aktiv=-1;
 function lage(){
  for(const t of teile){ const f=t.s?weich((P-(t.s-1)-t.a)/(t.b-t.a)):1; t.gr.visible=!t.s||P>t.s-1+(t.a<0?-.001:Math.max(0,t.a)-.001)&&P>t.s-1; t.gr.position.copy(t.v).multiplyScalar(1-f); t.gr.rotation.set(0,0,0);
@@ -140,11 +206,13 @@ function lage(){
    if(kipp){ const u=new THREE.Vector3(...t.g.um), q=t.gr.position.clone().sub(u).applyAxisAngle(new THREE.Vector3(1,0,0),kipp).add(u); t.gr.position.copy(q); t.gr.rotation.x=kipp; }
    t.gr.position.add(new THREE.Vector3(...t.g.v).multiplyScalar(1-g)); } }
  for(const k of kabel) k.n.visible=P>=k.s-.06;
+ schirm.visible=P>4.999; betrieb();
  const n=Math.min(N,Math.max(1,Math.ceil(P-1e-6))); $('zeit').value=P; $('stand').textContent=n+' / '+N;
  if(n!==aktiv){ aktiv=n; [...$('schritte').children].forEach((l,i)=>l.className=i+1===n?'da':i+1<n?'fertig':''); $('schritte').children[n-1].scrollIntoView({block:'nearest'}); if($('folgt').checked) schau(S[n-1][2]); } }
 function schau([v,z]){ const eng=Math.max(1,1.25/kam.aspect), a=new THREE.Vector3(...z); blick={v:new THREE.Vector3(...v).sub(a).multiplyScalar(eng*1.12).add(a),z:a}; }
+const dauer=()=>S[Math.min(N-1,Math.floor(P+1e-6))][3]||3.3;
 function gehe(x){ ziel=Math.max(0,Math.min(N,x)); }
-S.forEach(([t,text],i)=>{ const l=document.createElement('li'); l.innerHTML=`<button><i>${i+1}</i><b></b><div></div></button>`; l.querySelector('b').textContent=t; l.querySelector('div').textContent=text; l.firstChild.onclick=()=>{spielt=false;P=i+.001;gehe(i+1);knopf()}; $('schritte').append(l); });
+S.forEach(([t,text],i)=>{ const l=document.createElement('li'); if(i===BAU) l.dataset.teil='Prüfung, so ist es geplant'; l.innerHTML=`<button><i>${i+1}</i><b></b><div></div></button>`; l.querySelector('b').textContent=t; l.querySelector('div').textContent=text; l.firstChild.onclick=()=>{spielt=false;P=i+.001;gehe(i+1);knopf()}; $('schritte').append(l); });
 for(const [n,v,z] of [['Vorn',[-30,-420,190],[-30,0,65]],['Schräg',[190,-300,230],[-30,0,65]],['Hinten',[130,340,220],[-30,0,65]],['Oben',[-30,-20,520],[-30,0,40]],['Unten',[60,-220,-300],[-30,0,20]]]){ const b=document.createElement('button'); b.className='k'; b.textContent=n; b.onclick=()=>schau([v,z]); $('ansichten').append(b); }
 const knopf=()=>$('los').textContent=spielt?'Pause':'Abspielen';
 $('los').onclick=()=>{ spielt=!spielt; if(spielt&&P>=N-.001) P=0; if(!spielt) ziel=P; knopf(); };
@@ -159,8 +227,8 @@ r.domElement.addEventListener('pointerup',e=>{ if(!unten||Math.hypot(e.clientX-u
 function groesse(){ const b=$('bild'); r.setSize(b.clientWidth,b.clientHeight); kam.aspect=b.clientWidth/b.clientHeight; kam.updateProjectionMatrix(); } new ResizeObserver(groesse).observe($('bild')); groesse();
 let alt=performance.now(); const ruhig=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function takt(j){ const dt=Math.min(.05,(j-alt)/1000); alt=j; let neu=false;
- if(spielt){ P=Math.min(N,P+dt*.3); ziel=P; neu=true; if(P>=N){spielt=false;knopf();} } else if(Math.abs(ziel-P)>1e-4){ const v=ruhig?99:Math.max(.55,Math.abs(ziel-P)); P=ziel>P?Math.min(ziel,P+dt*v):Math.max(ziel,P-dt*v*2); neu=true; }
- if(neu) lage(); if(blick){ const f=ruhig?1:1-Math.exp(-dt*4); kam.position.lerp(blick.v,f); o.target.lerp(blick.z,f); if(kam.position.distanceTo(blick.v)<.3) blick=null; }
+ if(spielt){ P=Math.min(N,P+dt/dauer()); ziel=P; neu=true; if(P>=N){spielt=false;knopf();} } else if(Math.abs(ziel-P)>1e-4){ const v=ruhig?99:Math.abs(ziel-P)>1.01?Math.max(.55,Math.abs(ziel-P)):dauer()>3.4?1/dauer():Math.max(.55,Math.abs(ziel-P)); P=ziel>P?Math.min(ziel,P+dt*v):Math.max(ziel,P-dt*v*2); neu=true; }
+ Q+=dt; if(neu) lage(); else if(P>=17) anzeige(); if(blick){ const f=ruhig?1:1-Math.exp(-dt*4); kam.position.lerp(blick.v,f); o.target.lerp(blick.z,f); if(kam.position.distanceTo(blick.v)<.3) blick=null; }
  o.update(); r.render(szene,kam); requestAnimationFrame(takt); }
-laden().then(()=>{ kabelbau(); $('lade').remove(); const h=+(location.hash.slice(1)||N); P=ziel=Math.min(N,Math.max(0,h)); lage(); if(blick){kam.position.copy(blick.v);o.target.copy(blick.z);} takt(performance.now()); window.fertig=true; window.zeige=x=>{P=ziel=x;lage()}; }).catch(e=>{ $('lade').textContent='Das Modell ließ sich nicht laden: '+e.message; });
+laden().then(()=>{ kabelbau(); $('lade').remove(); const h=+(location.hash.slice(1)||BAU); P=ziel=Math.min(N,Math.max(0,h)); lage(); if(blick){kam.position.copy(blick.v);o.target.copy(blick.z);} takt(performance.now()); window.fertig=true; window.zeige=x=>{P=ziel=x;lage()}; }).catch(e=>{ $('lade').textContent='Das Modell ließ sich nicht laden: '+e.message; });
 </script></body></html>

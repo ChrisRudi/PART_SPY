@@ -6,6 +6,8 @@
 
 **[Zusammenbau in 3D](zusammenbau/index.html):** Datei im Browser öffnen und Schritt für Schritt ansehen, mit den echten Platinen aus KiCad, Schnitt und durchsichtigem Gehäuse. Die Seite braucht Internet, weil sie three.js von jsdelivr lädt. Neu bauen: `py -3.12 zusammenbau/bauen.py`.
 
+Ab Schritt 13 läuft der **geplante Prüfablauf** als Animation: Taste, Licht einstellen, Foto, Messen, grünes Signal, Ergebnis am Display. Die Software dafür gibt es noch nicht, die gezeigten Schärfewerte sind erfunden. Belegung und Daten des Beispielchips 74HC00 stammen aus dem [Datenblatt von TI](https://www.ti.com/lit/ds/symlink/sn74hc00.pdf) (SCLS181H, Laufzeit typisch bei 4,5 V, Ausgangsstrom bei 4,5 V). Das Displaybild ist auf 320 × 240 Punkte ausgelegt wie das echte Modul.
+
 ![Von oben: spiegelgleich um den Sockel](../bilder/gehaeuse-neu-oben.png)
 
 | Form und Farbe | Aufgabe |
@@ -137,7 +139,7 @@ Vorn ist das Gehäuse 25,5 mm hoch. Viel niedriger geht es mit diesem Sockel nic
 | Farbe | Bedeutung | zusätzlich |
 |---|---|---|
 | Weiß | Foto wird gemacht | |
-| Grün, ruhig | in Ordnung | ✓ am Schirm |
+| Grün, kreist kurz, dann ruhig | erkannt und in Ordnung | ✓ am Schirm |
 | Gelb, pulsierend | teilweise fehlerhaft | betroffene Pins am Schirm |
 | Rot, blinkend | defekt | ✗ am Schirm |
 

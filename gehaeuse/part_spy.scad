@@ -287,8 +287,8 @@ module sockel() translate([kopf.x,kopf.y,deck-10]) difference() {
     translate([-29.6,-11.45,0]) cube([55.5,22.9,10]);
     for (i=[0:15], s=[-1,1]) translate([-19.65+i*2.54,s*5.8-2.6,7]) cube([1.2,5.2,9]); }
 module hebel() translate([kopf.x-25.4,kopf.y-10.3,deck-2.5]) { translate([-1,-.8,0]) cube([2,1.6,12]); translate([-1.6,-2.3,11]) cube([3.2,4.6,5]); }
-module ic() translate([kopf.x-20.2,kopf.y-3.3,deck+.4]) cube([20,6.6,3.6]);
-module icpins() translate([kopf.x-10.2,kopf.y,deck-1]) for (i=[0:7],s=[-1,1]) translate([-9.2+i*2.54,s*3.9-.3,0]) cube([.7,.6,3]);
+module ic() translate([kopf.x-21.08,kopf.y-3.2,deck+.4]) difference() { cube([19.3,6.4,3.6]); translate([0,3.2,2.9]) cylinder(d=2.4,h=2,$fn=32); }      // DIP-14, Kerbe links: Pin 1 vorn links
+module icpins() translate([kopf.x-10.2,kopf.y,deck-1]) for (i=[0:6],s=[-1,1]) translate([-9.2+i*2.54,s*3.9-.3,0]) cube([.7,.6,3]);
 // Buchse nach Datenblatt Electro-PJP 3265: Kragen 14,2 x 2,8, Körper M12 x 0,75 mit 21,2, runde Mutter 14,5 x 5, Bolzen M4 mit 10 mm
 module buchse(b) an_wand(b) { difference() { cylinder(d=14.2,h=2.8); translate([0,0,-1]) cylinder(d=8,h=9); }
     difference() { cylinder(d=6,h=2.6); translate([0,0,-1]) cylinder(d=4.1,h=9); } }
