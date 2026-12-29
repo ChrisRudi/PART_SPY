@@ -29,6 +29,7 @@ DREHSCHUTZ = (0, -19)      # fünfte Schraube, nur dort hat der Deckel eine Kerb
 FLAECHEN = {
     'SOIC': [('1', -2.475, -4.445, 1.95, 0.6), ('2', -2.475, -3.175, 1.95, 0.6), ('3', -2.475, -1.905, 1.95, 0.6), ('4', -2.475, -0.635, 1.95, 0.6), ('5', -2.475, 0.635, 1.95, 0.6), ('6', -2.475, 1.905, 1.95, 0.6), ('7', -2.475, 3.175, 1.95, 0.6), ('8', -2.475, 4.445, 1.95, 0.6), ('9', 2.475, 4.445, 1.95, 0.6), ('10', 2.475, 3.175, 1.95, 0.6), ('11', 2.475, 1.905, 1.95, 0.6), ('12', 2.475, 0.635, 1.95, 0.6), ('13', 2.475, -0.635, 1.95, 0.6), ('14', 2.475, -1.905, 1.95, 0.6), ('15', 2.475, -3.175, 1.95, 0.6), ('16', 2.475, -4.445, 1.95, 0.6)],   # SOIC-16_3.9x9.9mm_P1.27mm
     'SOT-23': [('1', -1.1375, -0.95, 1.325, 0.6), ('2', -1.1375, 0.0, 1.325, 0.6), ('3', -1.1375, 0.95, 1.325, 0.6), ('4', 1.1375, 0.95, 1.325, 0.6), ('5', 1.1375, 0.0, 1.325, 0.6), ('6', 1.1375, -0.95, 1.325, 0.6)],   # SOT-23-6
+    '36V': [('1', -1.1375, -0.95, 1.325, 0.6), ('2', -1.1375, 0.95, 1.325, 0.6), ('3', 1.1375, 0.0, 1.325, 0.6)],   # SOT-23 mit drei Beinen
     'SOT-223': [('1', -3.15, -2.3, 2.0, 1.5), ('2', -3.15, 0.0, 2.0, 1.5), ('4', 3.15, 0.0, 2.0, 3.8), ('3', -3.15, 2.3, 2.0, 1.5)],   # SOT-223-3_TabPin2
     'SOD-123': [('1', -1.65, 0.0, 0.9, 1.2), ('2', 1.65, 0.0, 0.9, 1.2)],   # D_SOD-123
     '0603': [('1', -0.825, 0.0, 0.8, 0.95), ('2', 0.825, 0.0, 0.8, 0.95)],   # R_0603_1608Metric
@@ -56,6 +57,7 @@ DECKEL = {'klein': {
     'SOP4': dict(mitte=(14.215, 0), dreh=True, koerper=(4.1, 3.8), umriss=(4.1, 7), hoch=2.1, bein=.45, teilung=2.54, fuss=.6),
     'SOT-223': dict(mitte=(-12.7, 0), dreh=True, koerper=(6.5, 3.5), umriss=(6.5, 7.0), hoch=1.7, bein=.72, teilung=2.3, fuss=.8, dick=.28),
     'SOT-23': dict(mitte=(12, -13.4), dreh=True, koerper=(2.9, 1.6), umriss=(2.9, 2.8), hoch=1.1, bein=.42, teilung=.95, fuss=.35, dick=.15),
+    '36V': dict(mitte=(4.5, -13.4), dreh=True, koerper=(2.9, 1.3), umriss=(2.9, 2.4), hoch=1.1, bein=.42, teilung=1.9, fuss=.35, dick=.15),
     'SOD-123': dict(mitte=(-14.5, -13.4), dreh=False, koerper=(2.7, 1.6), umriss=(3.7, 1.6), hoch=1.1, bein=.55, teilung=9, fuss=.3, dick=.15),
     'MINI': dict(mitte=(-6.3, -13.4), dreh=False, koerper=(2.5, 1.5), umriss=(3.6, 1.5), hoch=1.5, bein=.5, teilung=9, auf=True),
     '0603': dict(mitte=(-13, 12.6), dreh=False, koerper=(1.0, .8), umriss=(1.6, .8), hoch=.45, hoch2=.8, bein=.8, teilung=9, auf=True),
@@ -76,13 +78,14 @@ DECKEL = {'klein': {
 }}
 PLAETZE = {n: p for d in DECKEL.values() for n, p in d.items()}
 # Bauformen, die sich Flächen teilen
-FELDER = {'SO': ('SOIC-W', 'SOIC', 'SOP4'), 'TO': ('DPAK', 'SOT-223'), 'SOT89': ('SOT89',), 'SOT23': ('SOT-23',), 'LED': ('5050',),
+FELDER = {'SO': ('SOIC-W', 'SOIC', 'SOP4'), 'TO': ('DPAK', 'SOT-223'), 'SOT89': ('SOT89',), 'SOT23': ('SOT-23',), 'HV': ('36V',), 'LED': ('5050',),
           'P1': ('1210', '0603'), 'P2': ('3528', '0805'), 'P3': ('2512', '1206'), 'P4': ('SMC', 'MELF'), 'P5': ('SMA', 'SOD-123'), 'P6': ('SMB', 'MINI')}
 
 
 # Fest zugeordnete Sockelpins: so liegen Plus und Minus der Regler und kleinen ICs auf schaltbaren Kontakten (versorgung.py)
 FEST = {'DPAK': {'1': 3, '2': 28, '3': 7}, 'SOT-223': {'2': 6}, 'SOT89': {'1': 7, '2': 9, '3': 10},
-        'SOT-23': {'1': 22, '2': 20, '3': 21, '4': 19, '5': 26, '6': 18}}
+        'SOT-23': {'1': 22, '2': 20, '3': 21, '4': 19, '5': 26, '6': 18},
+        '36V': {'1': 1, '2': 2, '3': 3}}      # Transistor an den Kontakten für hohe Spannung: Basis oder Gate, Emitter oder Source, Kollektor oder Drain
 
 
 def leiste():
@@ -145,7 +148,7 @@ def zuordnung(k, wer):
     from scipy.optimize import linear_sum_assignment
     l, gruppen = leiste(), {}
     zu = {wer[n][s]: i for n, w in FEST.items() for s, i in w.items()}
-    fest = {i for n, i in zu.items() if abs(k[n][1]) > 7.62}
+    fest = {i for n, i in zu.items() if abs(k[n][1]) > 7.62 and k[n][1]*l[i][1] > 0}
     for n, (x, y, *_) in k.items():
         if n in zu:
             continue

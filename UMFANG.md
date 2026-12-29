@@ -24,7 +24,7 @@ Stand: 29.12.2026. Funktionen eingefroren und im [Schaltplan](probe/README.md) g
 | Schutz vor Fremdspannung und statischer Entladung | Batterie, geladener Kondensator, Schülerhände |
 | Reservestecker mit Strom, I²C und zwei freien Leitungen | Versicherung gegen eine spätere Änderung |
 | Lötbrücken und Messpunkte je Schaltungsteil, erreichbarer Boot-Taster | schrittweise in Betrieb nehmen, Firmware retten |
-| Transistorplatz auf der SMD-Platte an Kontakt 1 bis 3 | SMD-Transistoren mit hoher Spannung. **Noch nicht gezeichnet** |
+| Transistorplatz „36V“ [auf der SMD-Platte](koepfe/smd/README.md#was-hineinpasst) an Kontakt 1 bis 3 | SOT-23-Transistoren mit hoher Spannung |
 | zwei USB-C-Buchsen und FUSB302B [auf der SMD-Platte](koepfe/smd/README.md#usb-c-kabel-und-netzteile-prüfen) | USB-C-Kabel und Netzteile bis 20 V prüfen |
 | ESP-Kopf und Pico-Kopf, der Pico-Kopf mit Steckstelle für das Debug-Kabel | ESP-Boards und Raspberry Pi Pico |
 

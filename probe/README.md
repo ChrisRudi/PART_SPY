@@ -138,7 +138,7 @@ Zu jedem Blatt gibt es einen Bericht mit der Herkunft jedes Bauteils im Ordner `
 - Rechnerisch liefert der Wandler höchstens 35,6 V, mit Toleranzen bis 37,1 V. Erlaubt sind 38 V.
 - **Lötbrücke `JP1`** trennt den Wandler für die erste Inbetriebnahme ab. Messpunkte: `TP1` hohe Spannung, `TP2` Hilfsspannung der Trennschalter, `TP3` Versorgung der digitalen Kontakte.
 - **Reservestecker `J16` nicht einlöten:** Eine Buchsenleiste stößt um rund 0,2 mm am Gehäuse an. Bei Bedarf Drähte direkt einlöten.
-- **Summer an `J17`:** ein fertiger 5-V-Summer mit zwei Drähten. Sein Platz im Gehäuse ist noch nicht gezeichnet.
+- **Summer an `J17`:** ein fertiger 5-V-Summer mit zwei Drähten. Passend zum Gehäuse: 12 mm Durchmesser, 9,5 mm hoch, zum Beispiel TMB12A05. Er rastet hinten rechts im Oberteil zwischen vier Federn ein, die Drähte sind rund 10 cm lang.
 - Der 3,3-V-Regler braucht am Eingang bis zu 1,3 V mehr als am Ausgang. Mit langen, dünnen USB-Kabeln kann das knapp werden: im Versuch messen.
 - **Takt für den Messwandler:** kommt mit 8 MHz vom ESP32 durch das Flachkabel, im Datenblatt so vorgesehen. Im Versuch prüfen, ob er sauber ankommt. Während einer Messung das Licht nicht umschalten.
 - **Display:** Die Reihenfolge der acht Anschlüsse an `J3` passt zu vielen einfachen Modulen, beim Waveshare-Modul ist sie anders. Die Drähte einzeln nach Beschriftung anschließen.

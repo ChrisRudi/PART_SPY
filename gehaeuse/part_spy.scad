@@ -72,7 +72,7 @@ module oben() difference() {
             for (x=[-rastort,rastort],y=[-1,1]) translate([kopf.x+x-6,kopf.y+(y>0?22.1:-23.2),deck-12]) cube([12,1.1,11]);     // hier rastet die gelbe Platte ein
             translate([kopf.x-14.2,saeule_y-6.7,deck-19]) cube([28.4,13.4,18]);                                    // Schacht der Kamerasäule
         } profil(1); }
-        intersection() { union() { schirmhalter(); tastenkragen(); } profil(1); einlauf(1); }
+        intersection() { union() { schirmhalter(); tastenkragen(); summerhalter(); } profil(1); einlauf(1); }
     }
     posten(3.3, 4, auflage);                                    // Zapfen der unteren Schale
     usb();
@@ -245,6 +245,14 @@ module tastenkragen() auf_schraege(taster) { translate([0,0,-9.2]) difference() 
 module tastenhalter() auf_schraege(taster) difference() { translate([0,0,-11.3]) cylinder(r=14.1,h=2); for (x=[-3.25,3.25],y=[-2.25,2.25]) translate([x,y,-12]) cylinder(d=1.4,h=4,$fn=16); }
 module taster6() auf_schraege(taster) { translate([-3,-3,-9.3]) cube([6,6,3.5]); translate([0,0,-9.3]) cylinder(d=3.5,h=5); }
 
+// Summer 12 x 9,5 mm (TMB12A05), wird von unten in vier Federn gedrückt, die Beinchen schauen nach unten. Neben den Lüftungsschlitzen hört man ihn gut
+summerort = [38, 37]; summermass = [12, 9.5]; summerluft = 1.5;      // 1,5 mm Luft über dem Schallloch
+module an_summer() translate([summerort.x,summerort.y,deck-wand-summerluft-summermass.y]) children();
+module summer() an_summer() { difference() { cylinder(d=summermass.x,h=summermass.y); translate([0,0,summermass.y-1]) cylinder(d=2,h=2,$fn=24); } for (s=[-3.8,3.8]) translate([s,0,-3]) cylinder(d=.6,h=3.1,$fn=16); }
+module summerhalter() an_summer() difference() { union() {
+        rotate_extrude() polygon([[6.15,-.15],[5.65,-.3],[5.65,-.7],[6.4,-1.6],[7.5,-1.6],[7.5,summermass.y+summerluft+.3],[6.15,summermass.y+summerluft+.3]]);
+        for (w=[45:90:315]) rotate(w) translate([4.6,-.6,summermass.y+.1]) cube([1.9,1.2,summerluft+.2]); }      // Anschlag oben
+    for (w=[0,90]) rotate(w) translate([-9,-1.5,-2]) cube([18,3,summermass.y+summerluft+2.05]); }
 // Ablage: SMD-Kopf und Deckel stehen hinten am Gehäuse, die gelbe Seite nach vorn. Alle vier Magnete jedes Deckels ziehen an Stahlschrauben M3,
 // die Magnetringe rasten in vier Mulden ein. Die Schrauben liegen 1,2 mm tiefer, damit der Deckel fester an seiner Platine hält als an der Ablage.
 faecher = [mitte.x-31, mitte.x+31]; boden = 16.5;
@@ -423,6 +431,8 @@ if (teil=="tastepasst") intersection() { union() { tastenhalter(); taster6(); } 
 if (teil=="kopfdeckel") kopfdeckel();
 if (teil=="tastenhalter") tastenhalter();
 if (teil=="taster6") taster6();
+if (teil=="summer") summer();
+if (teil=="summerfrei") { intersection() { summer(); oben(); } intersection() { an_summer() translate([0,0,-3]) cylinder(d=17,h=summermass.y+summerluft+2.9); union() { unten(); platinenraum(); bolzen(); leuchten(); winkel(); kopfplatte(); schirmmodul(); posten(6.5,40,auflage+.1); fusshaken(); } } }   // muss leer sein
 if (teil=="schirmmodul") schirmmodul();
 if (teil=="deckelgelb") deckelgelb();
 if (teil=="deckelschwarz") deckelschwarz();

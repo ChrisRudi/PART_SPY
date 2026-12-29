@@ -37,7 +37,7 @@ TEILE = {
     ('ADS131M02IPWR', ''): ('C2922448', 'ADS131M02IPWR'), ('INA219AIDR', ''): ('C138706', 'INA219AIDR'), ('AMS1117-3.3', ''): ('C6186', 'AMS1117-3.3'),
     ('USBLC6-2SC6', ''): ('C2827654', 'USBLC6-2SC6'), ('ME6211C28M5G-N', ''): ('C53099', 'ME6211C28M5G-N'), ('ME6211C15M5G-N', ''): ('C53100', 'ME6211C15M5G-N'),
     ('ESP32-S3-WROOM-1-N16R8', ''): ('C2913202', 'ESP32-S3-WROOM-1-N16R8'), ('SKC6812RGBW-WS', ''): ('C5378724', 'SKC6812RGBW-WS'),
-    ('*', 'SW_Push_1P1T_XKB'): ('C318884', 'TS-1187A-B-A-B'), ('*', 'Molex_200528-0040'): ('C563728', '2005280040'), ('*', 'USB_C_Receptacle_HRO'): ('C2765186', 'TYPE-C 16PIN 2MD(073)'),
+    ('*', 'SW_Push_1P1T_XKB'): ('C318884', 'TS-1187A-B-A-B'), ('*', 'Molex_200528-0040'): ('C563728', '2005280040'), ('*', 'USB_C_Receptacle_HRO'): ('C165948', 'TYPE-C-31-M-12'),
     ('*', 'Hirose_FH12-24S'): ('C262669', 'AFC01-S24FCA-00'), ('*', 'Hirose_FH12-30S'): ('C262671', 'AFC01-S30FCA-00'),
     # kleine Bauformen der Hauptplatine
     ('0.1u', 'C_0402'): ('C307331', 'CL05B104KB54PNC'), ('10n', 'C_0402'): ('C15195', 'CL05B103KB5NNNC'), ('1n', 'C_0402'): ('C1523', '0402B102K500NT'),

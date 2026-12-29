@@ -19,7 +19,7 @@ Nach einer Änderung an einer Platine: `python nutzen.py` baut alles neu. Bei Fe
 2. Oberfläche **ENIG** (vergoldet), weil die SMD-Platte blanke Kontaktflächen hat.
 3. Bestückung: oben, **2 Stück** (weniger geht nicht). Stückliste und Bestückung hochladen.
 4. **Drehung jedes Bausteins in der Vorschau prüfen.** KiCad und JLCPCB zählen die Drehung bei manchen Gehäusen verschieden. Punkt 1 muss auf der Markierung der Platine liegen, bei Dioden und dem Tantalkondensator der Strich.
-5. Maße der Nachbau-Stecker mit dem Footprint vergleichen: USB-C C2765186, Flachkabel C262669 und C262671, Lichtstecker C563728 (von der Zeichnung des Herstellers noch nicht geprüft).
+5. **Stecker nicht tauschen lassen.** Alle vier Sorten sind mit den Zeichnungen der Hersteller verglichen: USB-C C165948, Flachkabel C262669 und C262671, Lichtstecker C563728. Ähnliche USB-C-Buchsen sind oft nur für 5 V angegeben, diese für 20 V und 5 A.
 6. **Die USB-C-Buchsen der SMD-Platte stehen 0,7 mm über den unteren Rand der Tafel.** Fragt JLCPCB nach, ist das so gewollt.
 
 `J3`, `J8` und `J15` (Buchsenleisten), `J16` (Reserve), `J17` (Summer) und `SW1` (zwei Drähte zur Taste) fehlen mit Absicht, sie werden selbst eingelötet. Auch die Lötbrücken `KJP1` und `KJP2` bleiben offen, siehe [Kopfplatine](../kamerakopf/README.md#welche-kamera).

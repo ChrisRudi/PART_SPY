@@ -30,6 +30,7 @@ Alles rastet mit Federn aus Kunststoff ein. Die einzige Schraube im ganzen Gerä
 | Hauptplatine | liegt auf vier Zapfen, die Säulen des Oberteils halten sie von oben. Vier Stützen tragen sie, drei davon unter dem Sockel |
 | Display | links zwei feste Haken, rechts zwei Federn |
 | Taste | Kappe, darunter ein eingerasteter Halter mit einem üblichen Taster 6 × 6 × 5 mm |
+| Summer | 12 × 9,5 mm, vier Federn hinten rechts im Oberteil |
 | Gelbe Platte | vier Federn, lässt sich herausziehen |
 | Kamerasäule | Zapfen 18 mm tief, rastet seitlich ein. Lösen von innen |
 | Kamerakopf | Deckel auf Zapfen, Unterteil mit vier Federn. Lösen: Stift in die seitlichen Schlitze |

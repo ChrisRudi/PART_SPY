@@ -9,7 +9,7 @@ import numpy as np, trimesh
 HIER = Path(__file__).resolve().parent; WURZEL = HIER.parents[1]
 KICAD = Path(os.environ['LOCALAPPDATA'])/'Programs/KiCad/11.0/bin/kicad-cli.exe'
 SCAD = os.environ.get('OPENSCAD', r'C:\Program Files\OpenSCAD (Nightly)\openscad.com')
-TEILE = '''unten oben kopfplatte winkel kopfdeckel kamerakopf ring leuchten armdeckel taste tastenhalter taster6 schirmmodul rote schwarze buchsenkoerper
+TEILE = '''unten oben kopfplatte winkel kopfdeckel kamerakopf ring leuchten armdeckel taste tastenhalter taster6 summer schirmmodul rote schwarze buchsenkoerper
 buchsenmuttern schrift ablage ablageschrauben deckelgelb deckelschrift stifteisolator magnete smdstifte smdschrauben sockel hebel ic icpins
 unterbau schublade psst picoplatte picoleisten picostifte espplatte espleisten espstifte'''.split()
 DECK, ZK, KOPF = 35, 144, (-30, 10)         # wie deck, zk und kopf im Modell

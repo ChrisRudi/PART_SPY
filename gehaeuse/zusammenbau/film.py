@@ -13,7 +13,7 @@ TITEL = ['PART_SPY', 'Welches Bauteil ist das, und funktioniert es?']
 # Schritt: Sekunden, Überschrift, Zeile darunter. Oder mehrere Texte nacheinander, jeder mit dem Anteil, bis zu dem er steht
 SCHRITTE = [
     [2.8, 'Hauptplatine einlegen', 'Sie sitzt auf vier Zapfen'], [2.6, 'Buchsen einsetzen', 'Für Prüfspitzen: links Rot, rechts Schwarz'],
-    [2.6, 'Display einrasten', 'Zwei Haken, zwei Federn'], [2.6, 'Taste einrasten', 'Die einzige Taste am Gerät'],
+    [2.6, 'Display einrasten', 'Zwei Haken, zwei Federn'], [2.6, 'Taste und Summer einrasten', 'Die einzige Taste am Gerät'],
     [2.8, 'Gehäuse schließen', 'Acht Federn aus Kunststoff rasten ein'], [2.6, 'Sockel aufstecken', 'Hier kommt später das Bauteil hinein'],
     [2.6, 'Kamerasäule einstecken', 'Das Kabel läuft innen'], [2.4, 'Kamerakopf aufschieben', 'Er rastet am Zapfen ein'],
     [2.8, 'Licht und Kamera', 'Acht Lichtfelder rund um die Linse'], [2.8, 'Seitenlichter', 'Vorn einhaken, hinten eindrücken'],

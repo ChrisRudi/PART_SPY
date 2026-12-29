@@ -28,6 +28,7 @@ Links und rechts auf jedem Deckel steht derselbe schwarze Code. Der breite Balke
 | SOIC | schmale ICs mit 8, 14 und 16 Beinen |
 | SOP4 | Optokoppler |
 | SOT-23 | mit 3, 5 oder 6 Beinen |
+| 36V | SOT-23 mit 3 Beinen an Kontakt 1 bis 3, für Transistoren bis rund 36 V. Bis 5 V geht jeder SOT-23-Platz |
 | SOT-223 | Spannungsregler, Transistoren |
 | SOD-123, MINI (MiniMELF), MELF | Dioden, runde Widerstände |
 | 0603, 0805, 1206 | Widerstände, Kondensatoren, LEDs |
@@ -121,7 +122,7 @@ Die übrige Platine verbindet jede Fläche nur 1:1 mit der Leiste. Es gibt desha
 | Platz | ±0,1 mm | ±0,2 mm | ±0,3 mm |
 |---|---|---|---|
 | SOIC und SOIC-W | 100 % | 96 % | 88 % |
-| SOT-23 | 100 % | 98 % | 91 % |
+| SOT-23, auch der Platz 36V | 100 % | 98 % | 91 % |
 | SOP4 | 99,7 % | 93 % | 86 % |
 | alle anderen | 100 % | 100 % | 100 % |
 

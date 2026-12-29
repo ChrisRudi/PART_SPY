@@ -24,7 +24,7 @@ Eingerechnet sind alle Zusätze der [Umfangsliste](UMFANG.md): hohe Spannung im 
 
 | Anbieter | 1 Gerät | 2 Geräte | 3 Geräte | Mindestmenge | Verlässlichkeit |
 |---|---|---|---|---|---|
-| **JLCPCB** | **341 €** | **341 €** | **397 €** | 5 Leiterplatten, 2 bestückt | gut, aktuelle [Preisliste](https://jlcpcb.com/help/article/pcb-assembly-price) |
+| **JLCPCB** | **342 €** | **342 €** | **398 €** | 5 Leiterplatten, 2 bestückt | gut, aktuelle [Preisliste](https://jlcpcb.com/help/article/pcb-assembly-price) |
 | PCBWay | 540–1.050 € | 540–1.050 € | 540–1.050 € | 5 bestückt | schwach, [Erfahrungsbericht von 2019](https://forum.contextualelectronics.com/t/pcbway-assembly-service-my-experience/2541) |
 | AISLER | 1.020–1.170 € | 1.140–1.340 € | 1.270–1.520 € | 3 Leiterplatten, 1 bestückt | mittel, Bestückungspreise [von 2022](https://community.aisler.net/t/amazing-assembly-gets-radical-price-cuts/905) |
 | Eurocircuits | 1.130–2.000 € | 1.300–2.250 € | 1.470–2.490 € | 1 bestückt | sehr schwach, kein Bestückungspreis veröffentlicht |
@@ -43,7 +43,7 @@ So setzt sich der Preis bei JLCPCB für ein oder zwei Geräte zusammen:
 | Bauteile und Löten für 2 Tafeln | 94 € |
 | 5 Leiterplatten, vergoldet, hochgerechnet | 30 € |
 | Versand, Annahme | 25 € |
-| **Summe mit 20 % Umsatzsteuer** | **rund 341 €** |
+| **Summe mit 20 % Umsatzsteuer** | **rund 342 €** |
 
 Annahmen für die anderen:
 
