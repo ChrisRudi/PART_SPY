@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PART_SPY Zusammenbau</title>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.167.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.167.1/examples/jsm/"}}</script>
+<style>
+:root{--grund:#e9edf0;--flaeche:#fbfcfd;--linie:#cfd6db;--text:#1d262d;--leise:#5b6871;--akzent:#1f4e9c;--gelb:#e8b10a}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;font:14px/1.45 "Segoe UI",system-ui,sans-serif;color:var(--text);background:var(--grund)}
+#app{display:grid;height:100dvh;grid-template:1fr auto/330px 1fr;grid-template-areas:"liste bild" "leiste leiste"}
+#liste{grid-area:liste;overflow:auto;background:var(--flaeche);border-right:1px solid var(--linie);padding:16px 14px}
+h1{font-size:17px;font-weight:650}
+#liste>p{color:var(--leise);font-size:12.5px;margin:3px 0 12px}
+#schritte{list-style:none;padding:0}
+#schritte button{display:grid;grid-template-columns:24px 1fr;gap:8px;width:100%;text-align:left;font:inherit;color:inherit;background:none;border:0;border-left:3px solid transparent;padding:6px 6px;cursor:pointer}
+#schritte button:hover{background:#eef2f5}
+#schritte b{font-weight:600}#schritte i{font-style:normal;color:var(--leise);font-variant-numeric:tabular-nums}
+#schritte .da button{border-color:var(--gelb);background:#fff8e1}
+#schritte .fertig b{color:var(--leise)}
+#schritte div{grid-column:2;display:none;font-size:13px}
+#schritte .da div{display:block}
+#bild{grid-area:bild;position:relative;overflow:hidden;min-width:0;min-height:0}
+canvas{display:block}
+#ansichten,#schalter{position:absolute;top:12px;display:flex;flex-wrap:wrap;gap:6px}
+#ansichten{left:12px}#schalter{right:12px;justify-content:flex-end;max-width:60%}
+button.k,label.k{font:inherit;font-size:13px;color:var(--text);background:var(--flaeche);border:1px solid var(--linie);border-radius:5px;padding:6px 10px;cursor:pointer;display:flex;gap:6px;align-items:center;user-select:none}
+button.k:hover,label.k:hover{border-color:#8fa0ac}
+button:focus-visible,input:focus-visible{outline:2px solid var(--akzent);outline-offset:1px}
+#info{position:absolute;left:12px;bottom:12px;max-width:min(360px,calc(100% - 24px));background:var(--flaeche);border:1px solid var(--linie);border-radius:6px;padding:10px 12px;font-size:13px}
+#info b{display:block;font-size:14px}
+#leiste{grid-area:leiste;display:flex;gap:10px;align-items:center;background:var(--flaeche);border-top:1px solid var(--linie);padding:10px 14px}
+#leiste input{flex:1;min-width:60px;accent-color:var(--akzent)}
+#leiste #los{background:var(--akzent);color:#fff;border-color:var(--akzent);min-width:104px;justify-content:center}
+#stand{min-width:52px;text-align:right;font-variant-numeric:tabular-nums}
+#lade{position:absolute;inset:0;display:grid;place-items:center;color:var(--leise);text-align:center;padding:20px}
+@media(max-width:760px){#app{grid-template:minmax(0,1fr) 30dvh auto/1fr;grid-template-areas:"bild" "liste" "leiste"}#liste{border-right:0;border-top:1px solid var(--linie)}#schalter{top:52px;left:12px;right:auto;justify-content:flex-start;max-width:none}#info{display:none}#leiste{padding:8px}#leiste .lang{display:none}}
+</style></head><body><div id="app">
+<nav id="liste"><h1>PART_SPY Zusammenbau</h1><p>Alles rastet mit Kunststofffedern ein. Einzige Schraube: M3 × 6 aus Stahl, 13 Stück, weil daran die Magnete halten.</p><ol id="schritte"></ol></nav>
+<main id="bild"><div id="lade">Lade 3D-Modell …</div>
+<div id="ansichten"></div><div id="schalter"><label class="k"><input type="checkbox" id="glasig">Gehäuse durchsichtig</label><label class="k"><input type="checkbox" id="schnitt">Schnitt</label><label class="k"><input type="checkbox" id="folgt" checked>Blick folgt</label></div>
+<div id="info"><b>Teil anklicken</b><span>zeigt Name und Befestigung</span></div></main>
+<div id="leiste"><button class="k" id="zurueck">◀ <span class="lang">Zurück</span></button><button class="k" id="los">Abspielen</button><button class="k" id="weiter"><span class="lang">Weiter</span> ▶</button><input id="zeit" type="range" min="0" step="0.005" aria-label="Fortschritt"><span id="stand"></span></div>
+</div>
+<script>window.DATEN=/*DATEN*/null;</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+const $=q=>document.getElementById(q), HELL='#e6eaed', DUNKEL='#343b43', GELB='#e8b10a', BLAU='#1f4e9c', ROT='#c8261c', STAHL='#b9c0c6', GOLD='#d9b13b', SCHWARZ='#191c20';
+
+// Schritte: Titel, Anleitung, Blick [von, auf]
+const S=[
+ ['Hauptplatine in den Boden legen','Die Platine sitzt auf vier Zapfen. Vier Stützen tragen sie von unten, drei davon unter dem Sockel. USB-C zeigt nach hinten.',[[150,-230,190],[-30,0,15]]],
+ ['Buchsen ins Oberteil','Von außen durch die Seitenwände stecken, innen die beiliegende Mutter aufdrehen. Links messen, rechts 30 V.',[[170,-330,190],[-30,0,75]]],
+ ['Display einrasten','Von unten: links unter die zwei festen Haken schieben, rechts eindrücken, bis die zwei Federn einrasten.',[[40,-250,-40],[-30,-20,105]]],
+ ['Taste einrasten','Blaue Kappe von unten einlegen, Halter mit dem Taster darunter eindrücken. Vier Federn halten ihn.',[[90,-230,-20],[0,-25,110]]],
+ ['Drähte anlöten, Gehäuse schließen','Drähte der Buchsen an die Kupferringe, die der Taste an SW1 löten. Dann das Oberteil aufdrücken, bis acht Federn einrasten. Öffnen: Schraubendreher von unten in die Schlitze.',[[150,-280,170],[-30,0,40]]],
+ ['Gelbe Platte und Hebelsockel','Platte eindrücken, vier Federn rasten unter dem Deckel ein. Danach den Hebelsockel durch die Platte auf die Buchsenleisten stecken.',[[70,-200,200],[-30,5,35]]],
+ ['Kamerasäule einstecken','Das Flachkabel durch die Säule fädeln und an der Platine anstecken. Dann den Zapfen 18 mm tief eindrücken, bis er seitlich einrastet.',[[190,-240,200],[-30,20,80]]],
+ ['Deckel des Kamerakopfs','Von vorn auf den oberen Zapfen schieben, bis er einrastet.',[[150,-240,210],[-30,20,130]]],
+ ['Kamerakopf schließen','Weißen Lichtring von unten eindrücken, Platine mit Kamera einlegen, Flachkabel anstecken. Das Unterteil von unten eindrücken, vier Federn rasten ein.',[[140,-230,60],[-30,15,130]]],
+ ['Seitenlichter','Platine in den Arm stellen, Kabel nach unten führen, Deckel eindrücken. Den Fuß vorn einhaken und hinten eindrücken.',[[70,-280,190],[-30,15,70]]],
+ ['Ablage anschrauben','Acht Schrauben M3 × 6. Die unteren vier halten die Ablage am Gehäuse, an allen acht haften die Magnete.',[[130,300,170],[-30,50,55]]],
+ ['SMD-Köpfe einstellen','Platine mit fünf Schrauben M3 × 6. Der Deckel hält mit vier Magneten. Beide Deckel schnappen hinten an die Ablage.',[[130,270,170],[-30,50,45]]],
+ ['Bauteil einlegen','Hebel hoch, Bauteil einlegen, Hebel umlegen, blaue Taste drücken.',[[190,-300,230],[-30,0,65]]]];
+// Bewegliche Gruppen: Abstand vor dem Einbau, Schritt, Anfang, Ende im Schritt, Kippwinkel um einen Punkt
+const G={oben:{v:[0,0,105],s:5,a:.25,b:.9}, tasse:{v:[0,0,-48],s:9,a:.55,b:.95},
+ armL:{v:[0,0,38],s:10,a:.55,b:.95,w:25,um:[0,11.5,35]}, armR:{v:[0,0,38],s:10,a:.55,b:.95,w:25,um:[0,11.5,35]},
+ smd:{v:[0,45,30],s:12,a:.5,b:.95}, smd2:{v:[0,45,30],s:12,a:.35,b:.8}, abl:{v:[0,45,0],s:11,a:0,b:.45}};
+const RAST='rastet mit Kunststofffedern ein';
+// Teil: Daten, Name, Befestigung, Farbe, Schritt, Anfang, Ende, Weg, Gruppe, Gehäuse?
+const T=[
+ ['unten','Unterteil','Grundteil mit acht Rastfedern und vier Zapfen',DUNKEL,0,0,0,[0,0,0],0,1],
+ ['haupt','Hauptplatine','liegt auf vier Zapfen, das Oberteil hält sie von oben fest',0,1,0,.9,[0,0,70]],
+ ['oben','Oberteil','acht Federn des Unterteils rasten hier ein',HELL,2,-1,-.9,[0,0,0],'oben',1],
+ ['schrift','Beschriftung','aufgedruckt',SCHWARZ,2,-1,-.9,[0,0,0],'oben'],
+ ['buchsenkoerper_links','Buchsen links (Messen)','eigene Mutter innen',SCHWARZ,2,.05,.55,[-45,0,0],'oben'],
+ ['buchsenkoerper_rechts','Buchsen rechts (30 V)','eigene Mutter innen',SCHWARZ,2,.05,.55,[45,0,0],'oben'],
+ ['rote_links','Rote Buchse, Messen +','eigene Mutter innen',ROT,2,.05,.55,[-45,0,0],'oben'],['rote_rechts','Rote Buchse, 30 V +','eigene Mutter innen',ROT,2,.05,.55,[45,0,0],'oben'],
+ ['schwarze_links','Schwarze Buchse, Messen −','eigene Mutter innen',SCHWARZ,2,.05,.55,[-45,0,0],'oben'],['schwarze_rechts','Schwarze Buchse, 30 V −','eigene Mutter innen',SCHWARZ,2,.05,.55,[45,0,0],'oben'],
+ ['buchsenmuttern_links','Muttern der Buchsen','liegen den Buchsen bei',STAHL,2,.55,1,[32,0,0],'oben'],['buchsenmuttern_rechts','Muttern der Buchsen','liegen den Buchsen bei',STAHL,2,.55,1,[-32,0,0],'oben'],
+ ['schirmmodul','Display 2,8 Zoll','links zwei feste Haken, rechts zwei Federn','#0b0d10',3,0,.9,[0,0,-55],'oben'],
+ ['taste','Taste','liegt lose in der Führung, der Halter sichert sie',BLAU,4,0,.5,[0,0,-50],'oben'],
+ ['taster6','Taster 6 × 6 × 5 mm','sitzt mit vier Beinchen im Halter',SCHWARZ,4,.4,.95,[0,0,-62],'oben'],
+ ['tastenhalter','Tastenhalter',RAST,DUNKEL,4,.4,.95,[0,0,-62],'oben'],
+ ['kopfplatte','Gelbe Platte',RAST+', Maßstab 50 mm für die Kamera',GELB,6,0,.45,[0,0,45]],
+ ['sockel','Hebelsockel','steckt auf den Buchsenleisten der Hauptplatine',BLAU,6,.45,.95,[0,0,60]],['hebel','Hebel','gehört zum Sockel',GELB,6,.45,.95,[0,0,60]],
+ ['winkel','Kamerasäule','Zapfen, '+RAST,DUNKEL,7,0,.9,[0,0,70],0,1],
+ ['kopfdeckel','Deckel des Kamerakopfs','Zapfen, '+RAST,DUNKEL,8,0,.9,[0,-60,0],0,1],
+ ['kamerakopf','Kamerakopf Unterteil','vier Federn, von außen mit einem Stift lösbar',DUNKEL,9,-.02,0,[0,0,0],'tasse',1],
+ ['ring','Lichtring',RAST+', acht Felder','#ffffff',9,0,.3,[0,0,-30],'tasse'],
+ ['kopf','Kopfplatine mit Kamera','liegt auf drei Zapfen, der Deckel hält sie fest',0,9,.2,.5,[0,-60,18],'tasse'],
+ ['leuchten_links','Lichtsäule links','vorn fester Haken, hinten Feder',DUNKEL,10,-.02,0,[0,0,0],'armL',1],['leuchten_rechts','Lichtsäule rechts','vorn fester Haken, hinten Feder',DUNKEL,10,-.02,0,[0,0,0],'armR',1],
+ ['licht_links','Seitenlicht-Platine','steht zwischen Rippen, der Deckel hält sie',0,10,0,.3,[0,0,32],'armL'],['licht_rechts','Seitenlicht-Platine','steht zwischen Rippen, der Deckel hält sie',0,10,0,.3,[0,0,32],'armR'],
+ ['armdeckel_links','Deckel der Lichtsäule',RAST,DUNKEL,10,.25,.52,[0,0,45],'armL',1],['armdeckel_rechts','Deckel der Lichtsäule',RAST,DUNKEL,10,.25,.52,[0,0,45],'armR',1],
+ ['ablage','Ablage','vier der acht Schrauben halten sie',DUNKEL,11,-.02,0,[0,0,0],'abl',1],
+ ['ablageschrauben_unten','4 Schrauben M3 × 6','halten die Ablage und die Magnete',STAHL,11,.45,.95,[0,60,0]],['ablageschrauben_oben','4 Schrauben M3 × 6','Gegenstück für die Magnete',STAHL,11,.45,.95,[0,60,0]],
+ ['smd','SMD-Platine','fünf Schrauben M3 × 6 mit Muttern',0,12,-.02,0,[0,0,0],'smd'],['smdstifte','Stiftleisten','eingelötet',GOLD,12,-.02,0,[0,0,0],'smd'],['stifteisolator','Stiftleisten','eingelötet',SCHWARZ,12,-.02,0,[0,0,0],'smd'],
+ ['smdschrauben','5 Schrauben M3 × 6 mit Muttern','Gegenstück für die Magnete',STAHL,12,0,.45,[0,0,0],'smd'],
+ ['deckelgelb','Deckel für SMD-Bauteile','vier Magnete 6 × 2 mm je Deckel',GELB,12,-.02,0,[0,0,0],'smd2'],['deckelschrift','Beschriftung','aufgedruckt',SCHWARZ,12,-.02,0,[0,0,0],'smd2'],['magnete','Magnete 6 × 2 mm','eingeklebt',STAHL,12,-.02,0,[0,0,0],'smd2'],
+ ['ic','Bauteil','klemmt im Hebelsockel',SCHWARZ,13,.1,.9,[0,0,55]],['icpins','Beinchen','',STAHL,13,.1,.9,[0,0,55]]];
+
+const szene=new THREE.Scene(), r=new THREE.WebGLRenderer({antialias:true}); szene.background=new THREE.Color('#e9edf0');
+r.setPixelRatio(Math.min(devicePixelRatio,2)); r.toneMapping=THREE.NeutralToneMapping; r.localClippingEnabled=true; $('bild').prepend(r.domElement);
+const pm=new THREE.PMREMGenerator(r); szene.environment=pm.fromScene(new RoomEnvironment(),.04).texture; szene.environmentIntensity=.55;
+const sonne=new THREE.DirectionalLight('#fff',1.7); sonne.position.set(120,-180,300); szene.add(sonne);
+const kam=new THREE.PerspectiveCamera(32,1,5,3000); kam.up.set(0,0,1); const o=new OrbitControls(kam,r.domElement); o.enableDamping=true; o.maxDistance=1200;
+const tisch=new THREE.GridHelper(600,60,'#b9c3ca','#d6dde1'); tisch.rotation.x=Math.PI/2; tisch.position.set(-30,0,-.2); szene.add(tisch);
+
+async function feld(b64,Art){ const b=Uint8Array.from(atob(b64),c=>c.charCodeAt(0)); return new Art(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()); }
+const ebene=new THREE.Plane(new THREE.Vector3(-1,0,0),-30), huellen=[], alle=[];
+function stoff(farbe,metall){ return new THREE.MeshStandardMaterial({color:farbe,flatShading:true,roughness:metall?.35:.62,metalness:metall?.8:0,side:THREE.DoubleSide}); }
+const teile=[];
+async function laden(){
+ for(const [k,name,halt,farbe,s,a,b,v,g,huelle] of T){ const d=DATEN[k]; if(!d) throw Error('Teil fehlt: '+k);
+  const gr=new THREE.Group(); gr.userData={name,halt};
+  for(const n of d){ const geo=new THREE.BufferGeometry(); geo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(await feld(n.p,Int16Array)).map(x=>x/100),3)); geo.setIndex(new THREE.BufferAttribute(await feld(n.f,n.weit?Uint32Array:Uint16Array),1));
+   const m=stoff(farbe||n.farbe,farbe===STAHL||farbe===GOLD); alle.push(m); if(huelle) huellen.push(m); gr.add(new THREE.Mesh(geo,m)); }
+  szene.add(gr); teile.push({gr,s,a,b,v:new THREE.Vector3(...v),g:g&&G[g]}); } }
+
+// Kabel: erscheinen, wenn ihre beiden Enden am Platz sind
+const kabel=[];
+function draht(s,farbe,name,...p){ const k=new THREE.CatmullRomCurve3(p.map(q=>new THREE.Vector3(...q)),false,'catmullrom',.4), m=stoff(farbe); alle.push(m);
+ const n=new THREE.Mesh(new THREE.TubeGeometry(k,60,.75,8),m); n.userData={name,halt:'gesteckt oder gelötet'}; szene.add(n); kabel.push({n,s}); }
+function band(s,farbe,name,breite,...p){ const pos=[],idx=[]; p.forEach(([x,y,z],i)=>{ pos.push(x-breite/2,y,z,x+breite/2,y,z); if(i){const a=2*i;idx.push(a-2,a-1,a,a-1,a+1,a);} });
+ const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); g.setIndex(idx); const m=stoff(farbe); alle.push(m); const n=new THREE.Mesh(g,m); n.userData={name,halt:'an beiden Enden gesteckt'}; szene.add(n); kabel.push({n,s}); }
+function kabelbau(){
+ draht(5,ROT,'Draht Messen +',[-82,.5,24.3],[-72,-6,20],[-40,-22,14],[-18,-25.5,8.4]); draht(5,SCHWARZ,'Draht Messen −',[-82,19.5,24.3],[-70,4,17],[-45,-30,13],[-18,-44.5,8.4]);
+ draht(5,ROT,'Draht 30 V +',[22,.5,24.3],[14,-6,20],[14,-18,14],[16,-25.5,8.4]); draht(5,SCHWARZ,'Draht 30 V −',[22,19.5,24.3],[30,4,18],[27,-28,14],[16,-44.5,8.4]);
+ for(const y of [-1.3,1.3]) draht(5,BLAU,'Draht der Taste',[33+y,-42+y,16],[39,-43+y,12],[42,-46.4+y,8.4]);
+ band(5,'#c9ced2','Kabel des Displays',18,[2,-20,16],[8,-14,17],[12,10,18.5],[12.5,38,18],[12.6,45.5,17]);
+ band(7.9,'#eef0f2','Flachkabel der Kamera',15.5,[-37,43,8.8],[-36,47,9.4],[-33,50.5,12],[-30,51.7,17],[-30,51.7,60],[-30,51.7,148],[-30,50.4,150.6],[-30,47,151.6],[-30,30,151.6]);
+ for(const q of [-1.5,-.5,.5,1.5]){ draht(10,['#c8261c','#e8b10a','#2f7d4f','#191c20'][q+1.5],'Kabel Seitenlicht',[-73,30+q,9.2],[-76,28+q/2,16],[-79+q/2,27,30],[-79+q/2,27,62],[-79+q/2,23,68],[-79,16+q/2,72]);
+  draht(10,['#c8261c','#e8b10a','#2f7d4f','#191c20'][q+1.5],'Kabel Seitenlicht',[6,26+q,9.2],[12,27+q/2,16],[19+q/2,27,30],[19+q/2,27,62],[19+q/2,23,68],[19,16+q/2,72]); }
+ const usb=new THREE.Mesh(new THREE.BoxGeometry(8.94,7.35,3.2),stoff(STAHL,1)); usb.geometry.translate(-14,46.8,9.6); teile[1].gr.add(usb); usb.userData={name:'USB-C-Buchse',halt:'auf der Hauptplatine gelötet, vereinfacht gezeichnet'}; alle.push(usb.material); }
+
+const weich=x=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x)}, N=S.length; let P=0,ziel=0,spielt=false,blick=null,aktiv=-1;
+function lage(){
+ for(const t of teile){ const f=t.s?weich((P-(t.s-1)-t.a)/(t.b-t.a)):1; t.gr.visible=!t.s||P>t.s-1+(t.a<0?-.001:Math.max(0,t.a)-.001)&&P>t.s-1; t.gr.position.copy(t.v).multiplyScalar(1-f); t.gr.rotation.set(0,0,0);
+  if(t.g){ const g=weich((P-(t.g.s-1)-t.g.a)/(t.g.b-t.g.a)), kipp=t.g.w?t.g.w*Math.PI/180*weich((1-g)*2.2):0;
+   if(kipp){ const u=new THREE.Vector3(...t.g.um), q=t.gr.position.clone().sub(u).applyAxisAngle(new THREE.Vector3(1,0,0),kipp).add(u); t.gr.position.copy(q); t.gr.rotation.x=kipp; }
+   t.gr.position.add(new THREE.Vector3(...t.g.v).multiplyScalar(1-g)); } }
+ for(const k of kabel) k.n.visible=P>=k.s-.06;
+ const n=Math.min(N,Math.max(1,Math.ceil(P-1e-6))); $('zeit').value=P; $('stand').textContent=n+' / '+N;
+ if(n!==aktiv){ aktiv=n; [...$('schritte').children].forEach((l,i)=>l.className=i+1===n?'da':i+1<n?'fertig':''); $('schritte').children[n-1].scrollIntoView({block:'nearest'}); if($('folgt').checked) schau(S[n-1][2]); } }
+function schau([v,z]){ const eng=Math.max(1,1.25/kam.aspect), a=new THREE.Vector3(...z); blick={v:new THREE.Vector3(...v).sub(a).multiplyScalar(eng*1.12).add(a),z:a}; }
+function gehe(x){ ziel=Math.max(0,Math.min(N,x)); }
+S.forEach(([t,text],i)=>{ const l=document.createElement('li'); l.innerHTML=`<button><i>${i+1}</i><b></b><div></div></button>`; l.querySelector('b').textContent=t; l.querySelector('div').textContent=text; l.firstChild.onclick=()=>{spielt=false;P=i+.001;gehe(i+1);knopf()}; $('schritte').append(l); });
+for(const [n,v,z] of [['Vorn',[-30,-420,190],[-30,0,65]],['Schräg',[190,-300,230],[-30,0,65]],['Hinten',[130,340,220],[-30,0,65]],['Oben',[-30,-20,520],[-30,0,40]],['Unten',[60,-220,-300],[-30,0,20]]]){ const b=document.createElement('button'); b.className='k'; b.textContent=n; b.onclick=()=>schau([v,z]); $('ansichten').append(b); }
+const knopf=()=>$('los').textContent=spielt?'Pause':'Abspielen';
+$('los').onclick=()=>{ spielt=!spielt; if(spielt&&P>=N-.001) P=0; if(!spielt) ziel=P; knopf(); };
+$('weiter').onclick=()=>{spielt=false;knopf();gehe(Math.floor(P+1e-3)+1)}; $('zurueck').onclick=()=>{spielt=false;knopf();gehe(Math.ceil(P-1e-3)-1)};
+$('zeit').max=N; $('zeit').oninput=e=>{spielt=false;knopf();P=ziel=+e.target.value;lage()};
+$('glasig').onchange=e=>huellen.forEach(m=>{m.transparent=e.target.checked;m.opacity=e.target.checked?.22:1;m.depthWrite=!e.target.checked;m.needsUpdate=true});
+$('schnitt').onchange=e=>alle.forEach(m=>{m.clippingPlanes=e.target.checked?[ebene]:null;m.needsUpdate=true});
+addEventListener('keydown',e=>{ if(e.target.tagName==='INPUT'||e.target.tagName==='BUTTON')return; if(e.key==='ArrowRight')$('weiter').click(); if(e.key==='ArrowLeft')$('zurueck').click(); });
+let unten=null; r.domElement.addEventListener('pointerdown',e=>{unten=[e.clientX,e.clientY];blick=null}); r.domElement.addEventListener('wheel',()=>blick=null,{passive:true});
+r.domElement.addEventListener('pointerup',e=>{ if(!unten||Math.hypot(e.clientX-unten[0],e.clientY-unten[1])>5)return; const b=r.domElement.getBoundingClientRect(), s=new THREE.Raycaster(); s.setFromCamera(new THREE.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),kam);
+ const t=s.intersectObjects(szene.children.filter(x=>x!==tisch&&x.visible),true).find(t=>!($('schnitt').checked&&t.point.x>-30)&&!($('glasig').checked&&t.object.material.transparent)); if(!t)return; let n=t.object; while(!n.userData.name&&n.parent)n=n.parent; $('info').innerHTML='<b></b><span></span>'; $('info').firstChild.textContent=n.userData.name||''; $('info').lastChild.textContent=n.userData.halt||''; });
+function groesse(){ const b=$('bild'); r.setSize(b.clientWidth,b.clientHeight); kam.aspect=b.clientWidth/b.clientHeight; kam.updateProjectionMatrix(); } new ResizeObserver(groesse).observe($('bild')); groesse();
+let alt=performance.now(); const ruhig=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function takt(j){ const dt=Math.min(.05,(j-alt)/1000); alt=j; let neu=false;
+ if(spielt){ P=Math.min(N,P+dt*.3); ziel=P; neu=true; if(P>=N){spielt=false;knopf();} } else if(Math.abs(ziel-P)>1e-4){ const v=ruhig?99:Math.max(.55,Math.abs(ziel-P)); P=ziel>P?Math.min(ziel,P+dt*v):Math.max(ziel,P-dt*v*2); neu=true; }
+ if(neu) lage(); if(blick){ const f=ruhig?1:1-Math.exp(-dt*4); kam.position.lerp(blick.v,f); o.target.lerp(blick.z,f); if(kam.position.distanceTo(blick.v)<.3) blick=null; }
+ o.update(); r.render(szene,kam); requestAnimationFrame(takt); }
+laden().then(()=>{ kabelbau(); $('lade').remove(); const h=+(location.hash.slice(1)||N); P=ziel=Math.min(N,Math.max(0,h)); lage(); if(blick){kam.position.copy(blick.v);o.target.copy(blick.z);} takt(performance.now()); window.fertig=true; window.zeige=x=>{P=ziel=x;lage()}; }).catch(e=>{ $('lade').textContent='Das Modell ließ sich nicht laden: '+e.message; });
+</script></body></html>

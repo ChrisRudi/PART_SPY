@@ -232,11 +232,12 @@ class Platine:
               + (f', unten {100*self.frei_unten.mean():.0f} %, {len(self.unten)} Teile unten' if self.unten else ''), self.offen or '')
 
 
-# Alles aus einer Europlatine: Hauptplatine, SMD-Adapter 54 x 44, runde Kopfplatine Ø 66, vier Seitenlichter 8 x 20
-ADAPTER, KOPF, LICHT = (-80, -50, -26, -6), (47, 17, 33), [(38+10*i+4, -28) for i in range(4)]   # Kasten; Mitte und Radius; Mitten
+# Alles aus einer Europlatine: Hauptplatine, SMD-Adapter 54 x 44, runde Kopfplatine Ø 66, zwei Seitenlichter 8 x 35,2
+ADAPTER, KOPF, LICHT = (-80, -50, -26, -6), (47, 17, 33), [(66, -32.4), (76, -32.4)]   # Kasten; Mitte und Radius; Mitten
+LICHT_MASS, RECHTS, REST = (8, 35.2), 44.5, (46.5, -50, 60, -18)      # Maße des Seitenlichts; rechter Rand der Hauptplatine; Reststück, das die Seitenlichter hält
 FUGE, STEG = 2, 4
-LOECHER = [(-76, 46), (-2, 46), (76, -46), (-76, 0), (28, -20)]   # im Gehäuse gleich; (-2, 46) stützt die USB-Buchse
-BUCHSEN = {'J9': (-18, -25.5), 'J13': (-18, -44.5), 'J10': (16, -25.5), 'J14': (16, -44.5)}   # links Messen, rechts 30 V, je 19 mm Abstand. Buchsen im Deckel, ihr Bolzen M4 geht durch die Platine
+LOECHER = [(-76, 46), (-2, 46), (-76, 0), (28, -20)]   # im Gehäuse gleich; (-2, 46) stützt die USB-Buchse
+BUCHSEN = {'J9': (-18, -25.5), 'J13': (-18, -44.5), 'J10': (16, -25.5), 'J14': (16, -44.5)}   # links Messen, rechts 30 V, Kupferringe für Drähte mit Ringöse zu den Buchsen in den Seitenwänden
 BEIDSEITIG = False      # einseitig ist bei JLCPCB deutlich billiger, siehe KOSTEN.md
 UNTEN = ('Plus schalten', 'Minus schalten', 'Hebelsockel und Schutz') if BEIDSEITIG else ()       # Blätter auf der Unterseite, unter dem Wechselkopf
 
@@ -267,7 +268,7 @@ def flaechen():
     kasten = lambda a, b, c, d, w=0: (X > a-w) & (X < c+w) & (Y > b-w) & (Y < d+w)
     abstand = np.hypot(X-kx, Y-ky)
     haupt = ~(kasten(*ADAPTER, FUGE) | (abstand < r+FUGE) | kasten(kx-.7*r, ky, 99, 99) | kasten(kx, ky-.7*r, 99, 99)   # schmale Zipfel neben dem Kreis fallen weg
-              | kasten(LICHT[0][0]-4, LICHT[0][1]-10, 99, LICHT[0][1]+10, FUGE))
+              | kasten(38, -38, 99, -18, FUGE) | (X > RECHTS))
     n, marke, werte, _ = cv2.connectedComponentsWithStats(haupt.astype('uint8'), connectivity=4)
     haupt = marke == 1+werte[1:, 4].argmax()
     tafel = haupt | kasten(*ADAPTER) | (abstand < r)
@@ -277,8 +278,12 @@ def flaechen():
     for w in np.radians((165, 205, 240)):          # Kreis an der Hauptplatine
         laengs, quer = (X-kx)*np.cos(w)+(Y-ky)*np.sin(w), (Y-ky)*np.cos(w)-(X-kx)*np.sin(w)
         tafel |= (laengs > r-.2) & (laengs < r+FUGE+.3) & (abs(quer) < s)
-    for x, y in LICHT:                             # Seitenlichter hängen vorn
-        tafel |= kasten(x-4, y-10, x+4, y+10) | kasten(x-1.5, y-10-FUGE-.1, x+1.5, y-9.9)
+    tafel |= kasten(*REST) | kasten(RECHTS-.1, -50, REST[0]+.1, -47.5) | kasten(RECHTS-.1, -43, REST[0]+.1, -40.2)
+    for x, y in LICHT:                             # Seitenlichter nebeneinander, das erste hängt am Reststück
+        b, h = LICHT_MASS[0]/2, LICHT_MASS[1]/2
+        tafel |= kasten(x-b, y-h, x+b, y+h)
+        for m in (y-7, y+7):
+            tafel |= kasten(x-b-FUGE-.1, m-1.5, x-b+.1, m+1.5)
     return haupt, tafel
 
 
@@ -298,10 +303,10 @@ def hauptplatine():
     p.unten = {r for r, t in p.teile.items() if t['blatt'] in UNTEN and r != 'J8'}
     sx, sy = -30, 10                                   # Mitte des Wechselkopfs
     p.fest('J8', sx-19.05, sy-7.62, 90, (sx-21, sy-9.5, sx+21, sy-5.7)); p.sperr(sx-21, sy+5.7, sx+21, sy+9.5)   # dazwischen und daneben ist unter dem Kopf Platz
-    p.fest('SW1', 54, -44.5)
+    p.fest('SW1', 42, -45.1)                           # zwei Drähte zur Taste im Deckel
     p.leisten = {'J8'}                                 # zwei Buchsenleisten, dazwischen dürfen Teile sitzen
     p.fest('J1', -14, 46.2, 180); p.fest('J3', 3.7, 45.5, 90); p.fest('J2', -37, 45, 180)
-    for r, x, y, w in (('J4', -76, 30, 270), ('J5', 9, 26, 90), ('J6', -76, 9, 270), ('J7', 8, -12, 0)):
+    for r, x, y, w in (('J4', -76, 30, 270), ('J5', 9, 26, 90)):
         p.fest(r, x, y, w)
     for r, (x, y) in BUCHSEN.items():
         p.fest(r, x, y, 0, (x-6.5, max(y-6.5, -50), x+6.5, y+6.5))   # der Körper M12 endet 1,2 mm über der Platine
@@ -320,7 +325,7 @@ def hauptplatine():
         if START:
             p.lage.update({k: tuple(v) for k, v in START.items()})
         ruecken.ruecken(__import__(__name__) if __name__ != '__main__' else __import__('sys').modules['__main__'], p, leer, fest, p.stuetzen()+NAH, gewicht=gewicht, **RUECKEN)
-    p.datei([], [('PART_SPY', 65.5, -44.5, 1.6)], [(x, y, 3.2) for x, y in LOECHER], umrisse(tafel))
+    p.datei([], [('PART_SPY', 53.2, -34, 1.6)], [(x, y, 3.2) for x, y in LOECHER], umrisse(tafel))
     return p
 
 
@@ -343,10 +348,10 @@ def kopfplatine():
 
 
 def seitenlicht():
-    p = Platine(HIER.parent/'seitenlicht/elektronik/seitenlicht.kicad_sch', 8, 20, [])
-    p.fest('D1', 0, 6.2, 90); p.fest('J1', 0, -6.6, 0)
-    p.rest(lambda ref, t: (0, 1))
-    p.datei([(-4, -10, 4, 10)])
+    p = Platine(HIER.parent/'seitenlicht/elektronik/seitenlicht.kicad_sch', *LICHT_MASS, [])
+    p.fest('D1', 0, 15, 0); p.fest('D2', 0, -15, 180); p.fest('J1', 0, 0, 0)      # zwei LEDs im Abstand 30 mm, dazwischen der Stecker
+    p.rest(lambda ref, t: (0, -9) if ref == 'C2' else (0, 9))
+    p.datei([(-LICHT_MASS[0]/2, -LICHT_MASS[1]/2, LICHT_MASS[0]/2, LICHT_MASS[1]/2)])
     return p
 
 

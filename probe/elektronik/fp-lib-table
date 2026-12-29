@@ -12,6 +12,7 @@
   (lib (name "Connector_FFC-FPC")(type "KiCad")(uri "${KICAD11_FOOTPRINT_DIR}/Connector_FFC-FPC.pretty")(options "")(descr ""))
   (lib (name "Connector_JST")(type "KiCad")(uri "${KICAD11_FOOTPRINT_DIR}/Connector_JST.pretty")(options "")(descr ""))
   (lib (name "Connector_PinSocket_2.54mm")(type "KiCad")(uri "${KICAD11_FOOTPRINT_DIR}/Connector_PinSocket_2.54mm.pretty")(options "")(descr ""))
+  (lib (name "Connector_PinHeader_2.54mm")(type "KiCad")(uri "${KICAD11_FOOTPRINT_DIR}/Connector_PinHeader_2.54mm.pretty")(options "")(descr ""))
   (lib (name "Package_SO")(type "KiCad")(uri "${KICAD11_FOOTPRINT_DIR}/Package_SO.pretty")(options "")(descr ""))
   (lib (name "Package_DIP")(type "KiCad")(uri "${KICAD11_FOOTPRINT_DIR}/Package_DIP.pretty")(options "")(descr ""))
   (lib (name "MountingHole")(type "KiCad")(uri "${KICAD11_FOOTPRINT_DIR}/MountingHole.pretty")(options "")(descr ""))

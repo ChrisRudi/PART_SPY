@@ -123,7 +123,7 @@
       "value": "1u"
     },
     "SW1": {
-      "text": "Starttaste unter der blauen Kappe",
+      "text": "Starttaste im Deckel, an zwei Drähten",
       "kind": "Vorgabe",
       "value": "START"
     },
@@ -136,24 +136,14 @@
       "value": "10k"
     },
     "J4": {
-      "text": "Licht in einem der vier Zylinder: 5 V, Daten hinein, Daten weiter, Masse",
+      "text": "Lichtarm mit zwei LEDs: 5 V, Daten hinein, Daten weiter, Masse",
       "kind": "Vorgabe",
       "value": "Streiflicht 1"
     },
     "J5": {
-      "text": "Licht in einem der vier Zylinder: 5 V, Daten hinein, Daten weiter, Masse",
+      "text": "Lichtarm mit zwei LEDs: 5 V, Daten hinein, Daten weiter, Masse",
       "kind": "Vorgabe",
       "value": "Streiflicht 2"
-    },
-    "J6": {
-      "text": "Licht in einem der vier Zylinder: 5 V, Daten hinein, Daten weiter, Masse",
-      "kind": "Vorgabe",
-      "value": "Streiflicht 3"
-    },
-    "J7": {
-      "text": "Licht in einem der vier Zylinder: 5 V, Daten hinein, Daten weiter, Masse",
-      "kind": "Vorgabe",
-      "value": "Streiflicht 4"
     }
   }
 }

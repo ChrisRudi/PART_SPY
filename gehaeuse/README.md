@@ -1,24 +1,43 @@
-# Gehäuse, Entwurf 3 „Bauhaus“
+# Gehäuse, Entwurf 4
 
-![Entwurf von vorne](../bilder/gehaeuse.png)
+![Ansicht von vorn](../bilder/gehaeuse-neu.png)
 
 **Berechnetes Bild, noch nicht gedruckt.** Das Modell `part_spy.scad` ist für [OpenSCAD](https://openscad.org) und in den Maßen verstellbar.
 
-Stand 29.12.2026 sitzt die Kamera 45 mm höher, damit eine Autofokus-Kamera scharf stellen kann. Dieses Bild zeigt die neue Höhe, **die übrigen Bilder noch die alte:**
+**[Zusammenbau in 3D](zusammenbau/index.html):** Datei im Browser öffnen und Schritt für Schritt ansehen, mit den echten Platinen aus KiCad, Schnitt und durchsichtigem Gehäuse. Die Seite braucht Internet, weil sie three.js von jsdelivr lädt. Neu bauen: `py -3.12 zusammenbau/bauen.py`.
 
-![Neue Kamerahöhe](../bilder/gehaeuse-10cm.png)
-
-Kreis, Quadrat, Dreieck, und jede Farbe hat eine Aufgabe:
+![Von oben: spiegelgleich um den Sockel](../bilder/gehaeuse-neu-oben.png)
 
 | Form und Farbe | Aufgabe |
 |---|---|
 | **Gelbes** Rechteck | Hier kommt das Bauteil hin: Platz für den Wechselkopf |
 | **Blauer** Kreis | Start |
-| **Rot und schwarz** | vier Buchsen für Prüfspitzen: links zwei zum Messen, rechts zwei für Kennlinien bis 30 V |
-| Weißer Zylinder | Kamera, 120 mm über der Oberseite, also mindestens 100 mm über dem Bauteil (Annahme bis zum [Vorversuch](../VERSUCH.md)) |
+| **Rot und schwarz** | vier Buchsen für Prüfspitzen in den Seitenwänden: links zwei zum Messen, rechts zwei für Kennlinien bis 30 V |
+| Runder Kopf | Kamera, 109 mm über der Oberseite, also mindestens 100 mm über dem Bauteil (Annahme bis zum [Vorversuch](../VERSUCH.md)) |
 | Leuchtring | acht einzeln schaltbare Felder: Licht zum Fotografieren und Signal. Er sitzt auf der runden [Kopfplatine](../kamerakopf/README.md) |
-| Vier schwarze Säulen | Seitenlicht 48 mm über der Oberseite, innen je eine [kleine Platine](../seitenlicht/README.md) |
-| Weißes Dreieck | 1,54-Zoll-Display für QR-Code, danach Messwert und Ergebnis |
+| Zwei schwarze Säulen mit Armen | vier Seitenlichter 37 mm über der Oberseite, innen je eine [kleine Platine](../seitenlicht/README.md) |
+| Schräge vor dem Sockel | 2,8-Zoll-Display für QR-Code, danach Messwert und Ergebnis |
+
+## Rastfedern und eine einzige Schraube
+
+Alles rastet mit Federn aus Kunststoff ein. Die einzige Schraube im ganzen Gerät ist **M3 × 6 aus Stahl, 13 Stück**. Sie ist nötig, weil die Magnete Eisen brauchen: acht in der Ablage, fünf im [SMD-Kopf](../koepfe/smd/README.md) (dort mit Muttern).
+
+| Verbindung | Wie |
+|---|---|
+| Unterteil und Oberteil | acht Federn. Öffnen: flacher Schraubendreher von unten in die Schlitze |
+| Hauptplatine | liegt auf vier Zapfen, die Säulen des Oberteils halten sie von oben. Vier Stützen tragen sie, drei davon unter dem Sockel |
+| Display | links zwei feste Haken, rechts zwei Federn |
+| Taste | Kappe, darunter ein eingerasteter Halter mit einem üblichen Taster 6 × 6 × 5 mm |
+| Gelbe Platte | vier Federn, lässt sich herausziehen |
+| Kamerasäule | Zapfen 18 mm tief, rastet seitlich ein. Lösen von innen |
+| Kamerakopf | Deckel auf Zapfen, Unterteil mit vier Federn. Lösen: Stift in die seitlichen Schlitze |
+| Lichtsäulen | vorn fester Haken, hinten Feder |
+| Ablage | vier der acht Stahlschrauben |
+| Buchsen | eigene Mutter, liegt bei |
+
+**Material: PETG.** PLA ist für die Federn zu spröde. Die Dehnung liegt rechnerisch bei höchstens etwa 2,5 %, an den Deckeln der Lichtarme am höchsten. Die Federn des Unterteils stehen beim Drucken senkrecht, dort sind sie am schwächsten: zuerst ein Eck als Probe drucken.
+
+Den Weg jedes Teils beim Einbau prüft `einbau.scad`: Unterwegs stoßen nur die Rastnasen an.
 
 ## Ein Prüfplatz, wechselbare Köpfe
 
@@ -35,36 +54,85 @@ Die 32 Kontakte sind mit denselben Bausteinen möglich wie vorher 24. ESP-Boards
 
 ## Ablage für Kopf und Deckel
 
-![Ablage hinten am Gerät, von vorne und von hinten](../bilder/gehaeuse-ablage.png)
+![Neue Ablage von hinten: links der große Deckel, rechts der SMD-Kopf mit dem kleinen Deckel](../bilder/gehaeuse-neu-hinten.png)
 
-Hinten stehen in drei Fächern der SMD-Kopf mit dem kleinen Deckel und der große Deckel, die gelbe Seite nach vorn. Das dritte Fach ist frei. Sechs Stahlschrauben M3 halten die Ablage am Gehäuse. An denselben Schraubenköpfen haften die Magnete der Deckel. Ein Rand schützt die Stifte. Auf dem Bild stehen sie zum Teil hinter Säule und Display, die Hand greift sie von oben.
+Hinten stehen in zwei Fächern der SMD-Kopf mit einem Deckel und der zweite Deckel, die gelbe Seite zum Gerät.
+
+- **Einrasten:** Alle vier Magnete ziehen an vier Stahlschrauben M3. Die Magnetringe sitzen dabei 1,2 mm tief in runden Mulden, so kann nichts verrutschen.
+- **Herausnehmen:** oben anfassen, 1,2 mm nach hinten ziehen, dann nach oben. Die Schrauben liegen 1,2 mm tiefer als der Muldenboden, damit der Deckel eher an seiner Platine bleibt als an der Ablage.
+- **Schrauben:** acht M3 × 6. Die unteren vier halten auch die Ablage am Gehäuse, die oberen vier sitzen nur in der Ablage. Sie müssen aus **magnetischem Stahl** sein, Edelstahl hält meist nicht.
+- **Rand:** Er ist so hoch, dass die Stifte des SMD-Kopfs geschützt sind.
+
+Wie fest die Magnete halten, zeigt der Probedruck. Ändern lässt sich das im Modell mit `haftluft`.
+
+## Display vor dem Bauteil
+
+Bauteil und Anzeige liegen im selben Blick: unten das Display, direkt dahinter und mittig der Sockel. Die Oberkante des Displays ist so hoch wie der Sockel, nach vorn fällt es um 10° ab.
+
+- **Modul:** [Waveshare 2.8inch Capacitive Touch LCD](https://www.waveshare.com/2.8inch-capacitive-touch-lcd.htm), 73,1 × 50,5 mm, Bild 57,6 × 43,2 mm, 240 × 320, ST7789, etwa 17 $. Die Berührfunktion bleibt ungenutzt.
+- **Fast Originalgröße:** Die SMD-Platte (54 × 44 mm) erscheint im Maßstab 0,98. Die Kamera liest den [Code auf dem Deckel](../koepfe/smd/README.md), das Display zeigt denselben Deckel und markiert den Platz des Bauteils. Die Software dafür gibt es noch nicht.
+- **Kabel:** von `J3` nach vorn. Nur VCC, GND, MOSI, SCLK, LCD_CS, LCD_DC, LCD_RST und LCD_BL anschließen, einzeln nach Beschriftung.
+- **Beim Foto schwarz schalten:** Das Display könnte sonst ins Kamerabild spiegeln.
+- **Vor dem Druck messen:** Lage des Bilds auf dem Modul (`fensterversatz`), Dicke und Steckerhöhe. Der Hersteller nennt sie nicht im Text.
+
+## Spiegelgleich und eben
+
+- **Mitte ist der Sockel.** Display, Kamera, Seitenlichter, Schriftzug und Ablage liegen mittig dazu, die Buchsen links und rechts gleich.
+- **Oberseite eben:** Gehäuse, gelbe Platte und Sockel sind gleich hoch. Nur um den Hebel gibt es eine 8 mm tiefe Mulde. Dort liegt er umgelegt flach, daneben sind 17 mm frei, damit ein Finger ihn auch bei aufgesteckter SMD-Platte anheben kann.
+- **Nicht spiegelgleich** sind die Hebelmulde, die Taste rechts, die Aufschrift „30 V“ und der USB-Anschluss hinten.
+- **Hinten genau zwei Fächer:** eins für den SMD-Kopf mit einem Deckel, eins für den zweiten Deckel.
+- **Buchsen:** links Messen, rechts 30 V. Drähte führen zu den Kupferringen `J9`, `J13` (Messen) und `J10`, `J14` (30 V).
+- **Maßstab:** Vorn auf der gelben Platte sind 50 mm eingeteilt, damit kann die Kamera Längen messen. Die Säule trägt eine Teilung alle 10 mm.
+
+Das Gehäuse ist 165 × 131 mm groß. Die Hauptplatine ist dafür rechts bei x = 44,5 mm abgetrennt, die Taste hängt an zwei Drähten. Die [Bestelldateien](../fertigung/LIESMICH.md) enthalten das.
+
+## Seitenlicht an zwei Säulen
+
+Vorn stehen keine Säulen im Weg. Die hinteren tragen je einen Arm, darin sitzen zwei LEDs. Säule und Arm sind zusammen 43,5 mm hoch. **Unter dem Arm sind knapp 31 mm frei**, zwischen den Säulen 85 mm. Neben der aufgesteckten SMD-Platte bleiben links und rechts je 13 mm.
+
+![SMD-Kopf aufgesteckt, Hebel umgelegt in der Mulde, Kamera ausgeblendet](../bilder/gehaeuse-neu-smd.png)
+
+Alle vier LEDs sitzen 37 mm über der Oberseite. Die Platinen stehen um 25° geneigt im Arm, die LEDs schauen also nach unten zum Bauteil (`lichtneigung`).
+
+- **Eine Platine je Seite:** 8 × 35,2 mm mit zwei LEDs im Abstand 30 mm, in der Mitte der Stecker, siehe [Seitenlicht](../seitenlicht/README.md).
+- **Einbau:** Kabel von unten durch die Säule ziehen, anstecken, Platine von oben schräg an die zwei Rippen im Arm lehnen, Deckel eindrücken. Den Fuß vorn einhaken und hinten eindrücken.
 
 ## Kamerahöhe
 
-Autofokus-Kameras werden oft erst ab [10 cm](https://cdn-learn.adafruit.com/assets/assets/000/118/306/original/ov5640_datasheet.pdf) scharf. Im Modell gibt es dafür zwei Maße: `abstand` (Linse bis Bauteil) und `teilhoch` (Platz für Sockel und Bauteil, 20 mm).
+Autofokus-Kameras werden oft erst ab [10 cm](https://cdn-learn.adafruit.com/assets/assets/000/118/306/original/ov5640_datasheet.pdf) scharf. Im Modell gibt es dafür zwei Maße: `abstand` (Linse bis Bauteil) und `teilhoch` (so weit darf ein Bauteil über den Sockel ragen, 9 mm).
 
 | Kamera | `abstand` | Linse bis IC im Sockel | Gerät hoch |
 |---|---|---|---|
-| OV5640 mit Autofokus (eingestellt) | 100 | 105 mm | 180 mm |
-| OV2640, von Hand scharf gestellt | 55 | 60 mm | 135 mm |
+| OV5640 mit Autofokus (eingestellt) | 100 | 105 mm | 169 mm |
+| OV2640, von Hand scharf gestellt | 55 | 60 mm | 124 mm |
 
 **Nur die Säule (Teil `winkel`) ist verschieden**, alle anderen Druckteile sind gleich. Die kurze Säule entsteht mit `openscad -D abstand=55 -D 'teil="winkel"' -o winkel-kurz.stl part_spy.scad`.
 
 Weiter weg heißt kleiner im Bild: Bei 65° Bildwinkel sieht die Kamera aus 105 mm etwa 107 mm Breite. Das sind bei der OV5640 rund 24 Bildpunkte je Millimeter, bei der OV2640 nur 15 statt 26 bei der kurzen Säule. Kleine Aufdrucke liest die OV2640 deshalb besser mit der kurzen Säule.
 
-## Buchsen, Platine und Schrauben
+## Höhe von unten nach oben
 
-- Die Buchsen haben hinten einen Gewindebolzen M4. Er geht durch einen Kupferring der Platine und wird von unten verschraubt. Das spart Kabel und Stecker.
-- Vorlage sind die Maße der Electro-PJP 3265: Körper M12 × 0,75, berührungsgeschützt, Bolzen 10 mm lang. Zwischen Körper und Platine kommen 1,2 mm Beilagscheiben. Übliche Buchsen mit M6 und Lötfahne passen nicht.
-- Der Abstand beträgt 19 mm wie bei Laborgeräten. So passen auch Doppelstecker, und um jede Mutter ist Platz für den Schlüssel. Die Löcher in der Platine sind 4,5 mm groß, damit kleine Druckfehler im Deckel nicht stören.
-- Die Buchse hat am Deckel ihre eigene Mutter. So trägt der Deckel die Kraft beim Stecken.
-- Fünf Schrauben M3 kommen von unten durch Boden und Platine in Säulen des Oberteils. Sie halten Platine und beide Schalen zusammen.
+| Schicht | mm |
+|---|---|
+| Boden | 2,4 |
+| frei für Lötstellen | 4 |
+| Hauptplatine | 1,6 |
+| zwei gesteckte Buchsenleisten, je 8,5 | 17 |
+| Hebelsockel (**angenommen**, am Kaufteil messen) | 10 |
+| **Oberseite** | **35** |
 
-Reihenfolge: Buchsen in den Deckel, Beilagscheiben auf die Bolzen, Platine von unten anschrauben, Boden aufsetzen, fünf Schrauben hinein.
+Vorn ist das Gehäuse 25,5 mm hoch. Viel niedriger geht es mit diesem Sockel nicht. **USB-C** sitzt hinten, der Ausschnitt ist 16 × 8,5 mm groß, damit auch das Gehäuse des Steckers hineinpasst.
+
+## Buchsen
+
+- Vorlage sind die Maße der Electro-PJP 3265: Körper M12 × 0,75, berührungsgeschützt, Bolzen M4 mit 10 mm Länge und eigener Mutter. Übliche Buchsen mit M6 und Lötfahne passen nicht.
+- **Drähte:** an der Buchse mit Ringöse unter die beiliegende Mutter, an der Platine direkt auf den Kupferring löten. So braucht es dort keine M4-Schraube.
+- Der Abstand beträgt 19 mm wie bei Laborgeräten, so passen auch Doppelstecker.
+- Die Buchse hat an der Wand ihre eigene Mutter. So trägt die Wand die Kraft beim Stecken.
 
 ## Dieselben Lichter zeigen das Ergebnis
 
-![Signal grün, gelb, rot](../bilder/gehaeuse-signal.png)
+![Signal grün, gelb, rot, noch am alten Gehäuse](../bilder/gehaeuse-signal.png)
 
 | Farbe | Bedeutung | zusätzlich |
 |---|---|---|
@@ -85,23 +153,21 @@ Die LEDs haben einen eigenen Weißkanal. So bleiben Farben im Foto natürlicher 
 
 Mit einer Autofokus-Kamera läuft die Schärfe im selben Durchgang mit. Zu prüfen ist, ob das Flimmern gedimmter LEDs Streifen im Bild macht.
 
-## Geprüft
+## Geprüft, nur gerechnet
 
-- Grundkörper 186 × 126 mm, mit Ablage 148 mm tief, mit Kamera 180 mm hoch
-- Kamerakopf 72 mm Durchmesser für die runde Platine, Seitenlichter 13 mm
-- Eine Europlatine mit Bauteilen, oben 8 mm und unten 3,5 mm hoch, stößt am Gehäuse nirgends an
+- Grundkörper 165 × 131 mm, mit Ablage 153 mm tief, mit Kamera 169 mm hoch
+- Die Bauteile aller Platinen mit ihren Höhen aus KiCad stoßen nirgends an. Für die USB-C-Buchse fehlt KiCad das 3D-Modell, sie ist als Quader gerechnet
+- Alle Zapfen sitzen in den Löchern der Platinen
+- Jedes Teil lässt sich auf seinem Weg einbauen, unterwegs stoßen nur die Rastnasen an
 - Kopf und Deckel stehen in der Ablage, ohne irgendwo anzustoßen
-- Alle Teile sind geschlossene Körper
-- Der Beispiel-QR-Code lässt sich im berechneten Bild lesen
 
 ## Noch offen
 
-- Halterung von Kamera, Display und Lichtern, Kabelwege
-- Der USB-Ausschnitt ist 13 × 6,8 mm groß. Dickere Stecker passen nicht: mit echtem Kabel prüfen
-- Die Buchsen kosten bei Reichelt 1,99 € je Stück (29.12.2026, Schwarz lagernd). Zum Boden bleiben unter dem Bolzen nur 0,4 mm
+- **Probedruck.** Spiel und Kraft der Rastfedern sind gerechnet, nicht erprobt. Das größte Teil braucht ein Druckbett von mindestens 165 × 131 mm
+- **Vor dem Druck messen:** Displaymodul (Lage des Bilds, Dicke, Stecker) und Hebelsockel (Höhe, Umriss, Hebel). Beides ist teils angenommen
+- Die Kamerasäule ist 134 mm hoch: Beim Probedruck prüfen, ob die Kamera beim Drücken der Taste wackelt. Das Spiel im Zapfen wirkt oben rund siebenmal so stark
+- Die obere Schale liegt beim Drucken auf dem Kopf. Unter der Schräge und den Displayfedern braucht sie Stützen
+- Die Buchsen kosten bei Reichelt 1,99 € je Stück (29.12.2026, Schwarz lagernd)
 - Das Datenblatt nennt für die Mutter am Bolzen einmal höchstens 0,3 Nm und einmal 1,0 Nm. Bis das geklärt ist, gilt 0,3 Nm
-- Die Säule ist jetzt 142 mm hoch: Beim Probedruck prüfen, ob die Kamera beim Drücken der Taste wackelt
-- Probedruck. Das größte Teil braucht ein Druckbett von mindestens 186 × 126 mm
-- Displaymodul nachmessen, die Maße stammen aus einem Angebot
-- Wie die Köpfe einrasten und wie das Gerät sie erkennt
-- Die Positionen von Sockel, Buchsen und Taste sind die Vorgabe für die Platine
+- Wie das Gerät die Köpfe erkennt
+- Die [Signalbilder](../bilder/gehaeuse-signal.png) zeigen noch das alte Gehäuse

@@ -35,8 +35,8 @@ TEILE = [
 ]
 FEST = [('Hebelsockel 32-polig (hochgerechnet)', 25.1*68.8),
         ('Buchsen für Prüfspitzen', 400), ('4 Befestigungslöcher', 200)]
-# Euro je Gerät ohne Umsatzsteuer, alles Annahme (Display: Angebote von 2,41 bis 17,50 Dollar)
-ZUKAUF = [('Hebelsockel ohne Marke', 4), ('Kamera OV2640', 4), ('Display 1,54 Zoll', 4), ('Halter und Kabel für die Lichter', 2),
+# Euro je Gerät ohne Umsatzsteuer, alles Annahme (Display: Waveshare 2,8 Zoll 16,99 Dollar)
+ZUKAUF = [('Hebelsockel ohne Marke', 4), ('Kamera OV2640', 4), ('Display 2,8 Zoll', 15), ('Halter und Kabel für die Lichter', 2),
           ('Buchsenleisten', 1), ('vier Buchsen Electro-PJP 3265, Reichelt 1,99 € mit Steuer', 6.7), ('Gehäusematerial', 3)]
 VERSAND, STEUER = 25, 1.20
 THT = 70
@@ -52,7 +52,7 @@ def vorgabe():
     return [t for t in neu if t[1]]
 
 
-# Aus den Schaltplänen: Hauptplatine 237 Teile, Kopfplatine 53, vier Seitenlichter zu je 4 (Fläche hier nicht gerechnet)
+# Aus den Schaltplänen: Hauptplatine 235 Teile, Kopfplatine 53, zwei Seitenlichter zu je 6 (Fläche hier nicht gerechnet)
 STUECKLISTE = [(n, s, d, 0, l, g) for n, s, d, l, g in [
     ('ESP32-S3-WROOM-1-N16R8 (C2913202)', 1, 5.358, 41, 1), ('74HC4067PW (C179326)', 9, .482, 24, 1), ('MCP23S17 (C128577)', 2, 1.724, 28, 1),
     ('ADS131M02 (C2922448)', 1, 3.293, 20, 1), ('MCP4822 (C16040)', 1, 2.544, 8, 1), ('TLV9062 (C398355)', 3, .120, 8, 1), ('INA219 (C138706)', 1, .956, 8, 1),
@@ -60,8 +60,8 @@ STUECKLISTE = [(n, s, d, 0, l, g) for n, s, d, l, g in [
     ('AMS1117-3.3 (C6186)', 2, .209, 4, 0), ('ME6211C28 (C53099)', 1, .0663, 5, 1), ('ME6211C15 (C53100)', 1, .0663, 5, 1),
     ('AO3400A (C20917)', 22, .0895, 3, 0), ('AO3401A (C15127)', 32, .1025, 3, 0), ('AO3422, Annahme', 1, .10, 3, 1), ('BAT54S (C7420333)', 34, .014, 3, 0),
     ('USB-C (C2765186)', 1, .075, 16, 1), ('USBLC6 (C2827654)', 1, .045, 6, 1), ('Kamerastecker 24-polig (C262669)', 1, .121, 26, 1),
-    ('Kabelstecker 30-polig (C262671)', 2, .117, 32, 1), ('Stecker Seitenlicht (C51940130)', 8, .0394, 6, 1), ('LED SKC6812RGBW-WS (C5378724)', 12, .1315, 4, 1),
-    ('Taster (C318884)', 3, .021, 4, 0), ('Widerstände, Kondensatoren, Annahme', 129, .005, 2, 0), ('Widerstandsnetze, Annahme', 16, .01, 8, 0),
+    ('Kabelstecker 30-polig (C262671)', 2, .117, 32, 1), ('Stecker Seitenlicht (C51940130)', 4, .0394, 6, 1), ('LED SKC6812RGBW-WS (C5378724)', 12, .1315, 4, 1),
+    ('Taster (C318884)', 2, .021, 4, 0), ('Widerstände, Kondensatoren, Annahme', 129, .005, 2, 0), ('Widerstandsnetze, Annahme', 16, .01, 8, 0),
     ('Spule, Tantal, Diode, Messwiderstand, 1210, Sonderwerte, Annahme', 6, .10, 2, 6)]]
 
 
@@ -83,7 +83,7 @@ def geraet(n, form, standard=False, TEILE=TEILE, entwuerfe=1, beidseitig=False):
 
 def anbieter(n):
     """Ganze Bestellung für n Geräte (1 bis 5) in Euro mit Steuer, je Anbieter (von, bis). Quellen und Annahmen stehen in KOSTEN.md."""
-    flaeche, sorten, stueck = 160, 56, 300           # cm², Zahlen aus fertigung/bestellung
+    flaeche, sorten, stueck = 160, 56, 293           # cm², Zahlen aus fertigung/bestellung
     teile = sum(t[1]*t[2] for t in STUECKLISTE)/KURS
     loet = sum(t[1]*t[4] for t in STUECKLISTE)
 

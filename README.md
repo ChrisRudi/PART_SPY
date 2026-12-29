@@ -15,9 +15,9 @@ Das Projekt fängt gerade an. **Bisher gibt es Software, aber noch keine eigene 
 | **[live](live/)** | Kennlinien am Beamer und auf allen Handys, Beitritt per QR-Code | läuft, mit simulierten Bauteilen |
 | **[Probe](probe/)** | misst vom Widerstand bis zum ESP-Modul, mit Kamera über dem Sockel, auf einer Platine | [Umfang festgelegt](UMFANG.md), [Platine gezeichnet](probe/README.md), noch nicht gebaut |
 | **[Kamerakopf](kamerakopf/)** | runde Platine mit ESP32, Kamera und Leuchtring | Platine gezeichnet, noch nicht gebaut |
-| **[Seitenlicht](seitenlicht/)** | vier kleine Platinen für Licht von der Seite | Platine gezeichnet, noch nicht gebaut |
+| **[Seitenlicht](seitenlicht/)** | zwei schmale Platinen für Licht von der Seite | Platine gezeichnet, noch nicht gebaut |
 | **[eye](eye/)** | erkennt Bauteile mit einem USB-Mikroskop | läuft als Chrome-Erweiterung, noch nicht mit allen Bauteilarten getestet |
-| **[gehaeuse](gehaeuse/)** | im Bauhaus-Stil für den 3D-Drucker | Entwurf 3, noch nicht gedruckt |
+| **[gehaeuse](gehaeuse/)** | zum Einrasten, für den 3D-Drucker, mit [Zusammenbau in 3D](gehaeuse/zusammenbau/) | Entwurf 4, noch nicht gedruckt |
 | **[koepfe/smd](koepfe/smd/)** | drückt SMD-Bauteile mit einem Deckel auf die Platine | Platine und Druckteile gezeichnet, noch nicht gebaut |
 | **MCP** | Verbindung zu KI-Assistenten im Heimnetz | geplant |
 
@@ -47,13 +47,13 @@ Unterrichtsblatt: [Kennlinien erraten](unterricht/kennlinien.md)
 
 ## Regeln für die Hardware
 
-- **Leistbar:** etwa 82 € je Gerät bei 25 Stück, grob gerechnet. Die Platine wird fertig bestückt bestellt und nur noch ins Gehäuse eingebaut.
+- **Leistbar:** etwa 95 € je Gerät bei 25 Stück, grob gerechnet. Die Platine wird fertig bestückt bestellt und nur noch ins Gehäuse eingebaut.
 - **Nichts erfunden:** Jede Schaltung stützt sich auf ein Datenblatt oder eine erprobte Quelle, und die steht dabei.
 - **Sicher ohne Software:** Strom und Spannung begrenzt die Schaltung selbst. Nur Kleinspannung, niemals Netzspannung.
 - **Erst gebaut, dann empfohlen:** Eine Bauanleitung gilt als fertig, wenn das Gerät wirklich gebaut und gemessen wurde.
 - **Ehrliche Kennzeichnung:** Simulation und Messung sind immer unterscheidbar.
 
-![Gehäuse-Entwurf](bilder/gehaeuse.png)
+![Gehäuse-Entwurf](bilder/gehaeuse-neu.png)
 
 ## Nächste Schritte
 

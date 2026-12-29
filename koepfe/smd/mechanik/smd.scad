@@ -74,7 +74,13 @@ zeichen = [["0",[[0,0],[1,0],[1,2],[0,2],[0,0]]], ["1",[[.2,1.6],[.6,2],[.6,0]]]
     ["P",[[0,0],[0,2],[1,2],[1,1],[0,1]]], ["A",[[0,0],[0,2],[1,2],[1,0],[1,1],[0,1]]], ["K",[[0,0],[0,2],[0,1],[1,2],[0,1],[1,0]]], ["W",[[0,2],[0,0],[.5,1],[1,0],[1,2]]], ["B",[[0,0],[0,2],[.8,2],[.8,1],[0,1],[1,1],[1,0],[0,0]]], ["9",[[1,1],[0,1],[0,2],[1,2],[1,0],[0,0]]], ["4",[[0,2],[0,1],[1,1],[1,2],[1,0]]], ["N",[[0,0],[0,2],[1,0],[1,2]]], ["i",[[.5,0],[.5,1.2]]], ["n",[[.1,0],[.1,1.2],[.9,1.2],[.9,0]]]];
 module wort(w, g=.95) for (i=[0:len(w)-1]) for (z=zeichen) if (z[0]==w[i]) translate([(i-len(w)/2)*g*1.55+.25*g,0]) for (k=[0:len(z[1])-2]) hull() for (q=[z[1][k],z[1][k+1]]) translate(q*g) circle(d=.45,$fn=12);
 function ort(q) = [0, q[1].y>5 ? -6 : q[1].y<-5 ? -6.4 : -7.6];
-module schriftzug() translate([0,0,dicke-.4]) linear_extrude(.5) for (q=plaetze) translate(q[1]+ort(q)) wort(q[0], .88);
+module schriftzug() translate([0,0,dicke-.4]) linear_extrude(.5) { for (q=plaetze) translate(q[1]+ort(q)) wort(q[0], .88); code(); }
+// Code für die Kamera, links und rechts gleich: oben ein breiter Balken (zeigt, wo oben ist), darunter vier Felder und ein Prüffeld.
+// Gefüllt = 1. Das Prüffeld macht die Zahl der gefüllten Felder gerade, ein verdecktes Feld fällt so auf.
+nummer = (kopf=="klein" ? 1 : 3) + (hoch ? 1 : 0);      // 1 klein, 2 klein für Kondensatoren, 3 groß, 4 groß für Kondensatoren
+bits = [for (i=[3:-1:0]) floor(nummer/pow(2,i))%2];
+felder = concat(bits, [(bits[0]+bits[1]+bits[2]+bits[3])%2]);
+module code() for (s=[-1,1]) translate([s*22.9,0]) { translate([-2.2,6.3]) square([4.4,2.4]); for (i=[0:4]) if (felder[i]==1) translate([-1.2,3.1-i*3.2]) square(2.4); }
 module schrift() klappen() intersection() { schriftzug(); linear_extrude(dicke) voll(); }
 
 // nur zur Ansicht. Sockelmaße in der Ebene nach 3M 232-1285, Höhe angenommen
@@ -110,6 +116,7 @@ if (teil=="musterpins") musterpins();
 if (teil=="sockel") sockel();
 if (teil=="sockelhebel") sockelhebel();
 if (teil=="hebelraum") hebelraum();
+if (teil=="pruef_code") intersection() { translate([0,0,-1]) linear_extrude(9) code(); union() { for (q=plaetze) platz(q) if (auf(q)) tasche_enden(q); else tasche_beine(q); for (s=schrauben) translate([s[0],s[1],-2]) cylinder(d=9,h=12); linear_extrude(9) for (q=plaetze) translate(q[1]+ort(q)) wort(q[0], .88); } }   // muss leer sein
 if (teil=="pruef_frei") intersection() { deckel(); for (q=plaetze) if (!auf(q)) platz(q) gehaeuse(q); }   // muss leer sein
 if (teil=="pruef_druck") intersection() { deckel(); for (q=plaetze) platz(q) if (auf(q)) chip(q); else fuesse(q); }   // zwei Druckstellen je Bauteil
 if (teil=="pruef_dreh") intersection() { translate([0,0,leiterplatte]) rotate(180) deckel(); bolzen(); }   // darf nicht leer sein

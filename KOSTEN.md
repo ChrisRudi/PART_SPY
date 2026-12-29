@@ -4,13 +4,15 @@ Stand: 29.12.2026. Nachrechnen mit `python kosten.py`. Gezählt sind die Teile d
 
 ## Ergebnis
 
-- **Platz:** Alles kommt aus **einer** Europlatine: Hauptplatine, SMD-Adapter, runde Kopfplatine und vier Seitenlichter. Bauteile und Leiterbahnen sind gezeichnet, KiCad meldet keine Fehler.
-- **Kosten:** etwa **82 € bei 25 Stück**, einseitig bestückt. Beidseitig wären es 90 €. Die ursprüngliche Grenze war 65 €.
+- **Platz:** Alles kommt aus **einer** Europlatine: Hauptplatine, SMD-Adapter, runde Kopfplatine und zwei Seitenlichter. Bauteile und Leiterbahnen sind gezeichnet, KiCad meldet keine Fehler.
+- **Kosten:** etwa **95 € bei 25 Stück**, einseitig bestückt. Beidseitig wären es 103 €. Die ursprüngliche Grenze war 65 €.
 
 | Je Gerät, mit 20 % Umsatzsteuer | 5 Stück | 10 Stück | 25 Stück | 50 Stück |
 |---|---|---|---|---|
-| **einseitig bestückt** (jetziger Entwurf) | 112 € | 93 € | 82 € | 78 € |
-| beidseitig bestückt | 153 € | 114 € | 90 € | 82 € |
+| **einseitig bestückt** (jetziger Entwurf) | 125 € | 106 € | 95 € | 91 € |
+| beidseitig bestückt | 166 € | 127 € | 103 € | 95 € |
+
+Seit dem 29.12.2026 ist das größere 2,8-Zoll-Display eingerechnet, das macht rund 13 € je Gerät aus.
 
 **Warum einseitig?** Beidseitig kostet mehr. JLCPCB bietet es nur in der Fertigungsart „Standard“ an. Dort sind Grundgebühr, Schablonen und der Aufschlag für jede weitere Platine in der Tafel höher. Das sind einmalige Beträge je Bestellung, deshalb trifft es kleine Mengen am stärksten.
 
@@ -27,7 +29,7 @@ Stand: 29.12.2026. Nachrechnen mit `python kosten.py`. Gezählt sind die Teile d
 | AISLER | 700–840 € | 790–970 € | 890–1.100 € | 3 Leiterplatten, 1 bestückt | mittel, Bestückungspreise [von 2022](https://community.aisler.net/t/amazing-assembly-gets-radical-price-cuts/905) |
 | Eurocircuits | 810–1.380 € | 950–1.570 € | 1.090–1.770 € | 1 bestückt | sehr schwach, kein Bestückungspreis veröffentlicht |
 
-Dazu kommen je Gerät 30 bis 50 € Zukauf (Hebelsockel, Kamera, Display, Buchsen, Gehäuse) und möglicher Zoll. Fünf bestückte Tafeln kosten bei JLCPCB rund 410 €.
+Dazu kommen je Gerät 40 bis 60 € Zukauf (Hebelsockel, Kamera, Display, Buchsen, Gehäuse) und möglicher Zoll. Fünf bestückte Tafeln kosten bei JLCPCB rund 410 €.
 
 **Warum kosten ein und zwei Geräte bei JLCPCB gleich viel?** Weniger als zwei bestückte Tafeln nimmt JLCPCB nicht an. Bei PCBWay gilt dasselbe für fünf.
 

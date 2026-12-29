@@ -5,7 +5,7 @@
     "source": "led",
     "page": 11,
     "quote": "decoupling capacitance",
-    "text": "Anwendungsschaltung aus dem Datenblatt der LED, hier mit einer einzelnen LED und einem Stecker",
+    "text": "Anwendungsschaltung aus dem Datenblatt der LED, hier mit zwei LEDs hintereinander und einem Stecker",
     "kind": "belegt"
   },
   "sources": {
@@ -54,6 +54,22 @@
       "text": "Kabel 1:1 zu J4 bis J7 der Hauptplatine",
       "kind": "Vorgabe",
       "value": "zur Hauptplatine"
+    },
+    "D2": {
+      "source": "led",
+      "page": 6,
+      "quote": "DIN",
+      "text": "dieselbe LED wie im Lichtring",
+      "kind": "aus der Vorlage",
+      "value": "SKC6812RGBW-WS"
+    },
+    "C2": {
+      "source": "eye",
+      "page": 4,
+      "quote": "0.1uF/10V(10%)",
+      "text": "Kondensator an der LED, verlangt vom Datenblatt der LED auf Seite 11 ohne Wert; Wert wie an den Bausteinen der Vorlage",
+      "kind": "belegt",
+      "value": "0.1u"
     }
   }
 }

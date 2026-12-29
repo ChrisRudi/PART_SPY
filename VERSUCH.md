@@ -12,10 +12,10 @@ Stand: 28.12.2026. Zwei Fragen klären, bevor ein Schaltplan entsteht.
 | ESP32-S3-Kameraboard N16R8 **mit OV2640** | 1 | 12 bis 16 $ | Objektiv drehbar (Gewinde), zwei freie Pins für I²C |
 | Kameramodul **OV5640 mit Autofokus**, 24-polig, zum Vergleich | 1 | 6 bis 10 $ | muss ausdrücklich „Autofokus“ heißen, Stecker muss zum Board passen |
 | Magnete 6 × 2 mm | 8 | offen | vier je Deckel |
-| Schrauben M3 aus Stahl mit flachem Kopf | 5 | offen | Kopf höchstens 5,5 mm breit |
+| Schrauben M3 × 6 aus Stahl mit flachem Kopf | 13 | offen | Kopf höchstens 5,5 mm breit. Fünf für den SMD-Kopf, acht für die Ablage. Die einzige Schraube im Gerät |
 | weiches Filament **TPU** | kleine Rolle | offen | für die Deckel |
 | Modul **MCP23017** | 2 | 5 € je Stück | 3,3 V, Adresse einstellbar |
-| Display 1,54 Zoll, 240 × 240, ST7789, SPI | 1 | 3 bis 9 $ | Modulmaß etwa 44 × 32 mm |
+| Display 2,8 Zoll, 240 × 320, ST7789, SPI, mit CS | 1 | etwa 17 $ | Modulmaß 73,1 × 50,5 mm, Waveshare 2.8inch Capacitive Touch LCD |
 | LED-Streifen oder Module **SK6812 RGBW** | 12 LEDs | offen | mit eigenem Weißkanal, für Licht und Signal |
 | **Hebelsockel 32-polig**, für Reihenabstand 7,62 bis 15,24 mm | 1 | 8 bis 10 € | „universal“, nimmt auch 0,64-mm-Stiftleisten auf |
 | **SOT-23-Klappsockel** auf DIP | 1 | 11 € + 5 € Versand | zum Vergleich mit dem eigenen Kopf, kein Lötadapter |

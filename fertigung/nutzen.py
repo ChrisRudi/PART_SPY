@@ -2,7 +2,7 @@
 
 Aufruf: python nutzen.py   (nach jeder Änderung an einer Platine)
 Hauptplatine und Fugen kommen aus probe.kicad_pcb, die anderen Platinen werden an ihren Platz geschoben.
-Teile der Kopfplatine heißen hier KU1, KC1 ..., die der vier Seitenlichter S1D1 bis S4D1."""
+Teile der Kopfplatine heißen hier KU1, KC1 ..., die der zwei Seitenlichter S1D1 bis S2D2."""
 import csv
 import json
 import os
@@ -39,9 +39,9 @@ TEILE = {
     ('ESP32-S3-WROOM-1-N16R8', ''): ('C2913202', 'ESP32-S3-WROOM-1-N16R8'), ('SKC6812RGBW-WS', ''): ('C5378724', 'SKC6812RGBW-WS'),
     ('*', 'SW_Push_1P1T_XKB'): ('C318884', 'TS-1187A-B-A-B'), ('*', 'JST_SH_SM04B'): ('C51940130', 'XY-SM04B-SRSS-TB'), ('*', 'USB_C_Receptacle_HRO'): ('C2765186', 'TYPE-C 16PIN 2MD(073)'),
     ('*', 'Hirose_FH12-24S'): ('C262669', 'AFC01-S24FCA-00'), ('*', 'Hirose_FH12-30S'): ('C262671', 'AFC01-S30FCA-00')}
-SELBST = {'J3', 'J8'}      # Buchsenleisten, werden selbst eingelötet
+SELBST = {'J3', 'J8', 'SW1'}      # Buchsenleisten und Drähte zur Taste, werden selbst eingelötet
 # Name, Datei, Verschiebung in mm, Umriss übernehmen?
-PLATINEN = [('K', 'kamerakopf/elektronik/kamerakopf.kicad_pcb', 94, 0)]+[(f'S{i+1}', 'seitenlicht/elektronik/seitenlicht.kicad_pcb', 118+10*i, 68) for i in range(4)]+[('A', 'koepfe/smd/elektronik/smd.kicad_pcb', -13, 58)]
+PLATINEN = [('K', 'kamerakopf/elektronik/kamerakopf.kicad_pcb', 94, 0)]+[(f'S{i+1}', 'seitenlicht/elektronik/seitenlicht.kicad_pcb', 142+10*i, 64.8) for i in range(2)]+[('A', 'koepfe/smd/elektronik/smd.kicad_pcb', -13, 58)]
 # Der Sockelhebel braucht am SMD-Adapter eine Kerbe, die im Umriss der Tafel fehlt
 KERBE = '(xy 60.025 145) (xy 65.5 145) (xy 65.5 151.6) (xy 60.025 151.6) '
 

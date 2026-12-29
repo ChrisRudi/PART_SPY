@@ -1,10 +1,10 @@
 # Hauptplatine
 
-**Schaltplan und Platine für KiCad 11 sind vollständig gezeichnet: 237 Bauteile auf einer Seite, alle Leiterbahnen verlegt, KiCad meldet keine Fehler. Nichts ist gebaut oder gemessen.**
+**Schaltplan und Platine für KiCad 11 sind vollständig gezeichnet: 235 Bauteile auf einer Seite, alle Leiterbahnen verlegt, KiCad meldet keine Fehler. Nichts ist gebaut oder gemessen.**
 
 ![Europlatine](../bilder/europlatine.png)
 
-**Alles kommt aus einer Europlatine:** Hauptplatine, SMD-Adapter (vorn links), die runde [Kopfplatine](../kamerakopf/README.md) mit dem Leuchtring und vier [Seitenlichter](../seitenlicht/README.md). Die weißen Schlitze sind Trennfugen, an den Stegen wird gebrochen. Die Hauptplatine ist nur auf der Oberseite bestückt, das hält die Fertigung günstig.
+**Alles kommt aus einer Europlatine:** Hauptplatine, SMD-Adapter (vorn links), die runde [Kopfplatine](../kamerakopf/README.md) mit dem Leuchtring und zwei [Seitenlichter](../seitenlicht/README.md). Die weißen Schlitze sind Trennfugen, an den Stegen wird gebrochen. Die Hauptplatine ist nur auf der Oberseite bestückt, das hält die Fertigung günstig.
 
 ![Leiterbahnen](../bilder/leiterbahnen.png)
 
@@ -40,7 +40,7 @@ Fertige Platinen werden nicht überschrieben. Für einen Neuanfang zuerst die Da
 | 4a Messteil | [messteil.kicad_sch](elektronik/messteil.kicad_sch) | gezeichnet |
 | 4b Buchse für Kennlinien bis 30 V | [kennlinie30.kicad_sch](elektronik/kennlinie30.kicad_sch) | gezeichnet |
 
-**Alles zusammen:** [probe.kicad_sch](elektronik/probe.kicad_sch) verbindet alle zehn Blätter, 237 Bauteile. KiCad meldet dort keine Fehler. `python pruefen.py` prüft zusätzlich jeden der 32 Kontakte, das Messteil und die 30-V-Buchse in der Netzliste. Nach Änderungen an einem Blatt zuerst `python verbinden.py` starten. Einzelne Blätter melden offene Steuerleitungen, weil diese von anderen Blättern kommen.
+**Alles zusammen:** [probe.kicad_sch](elektronik/probe.kicad_sch) verbindet alle zehn Blätter, 235 Bauteile. KiCad meldet dort keine Fehler. `python pruefen.py` prüft zusätzlich jeden der 32 Kontakte, das Messteil und die 30-V-Buchse in der Netzliste. Nach Änderungen an einem Blatt zuerst `python verbinden.py` starten. Einzelne Blätter melden offene Steuerleitungen, weil diese von anderen Blättern kommen.
 
 ## So wird ein Kontakt geschaltet
 
@@ -108,11 +108,13 @@ Zu jedem Blatt gibt es einen Bericht mit der Herkunft jedes Bauteils im Ordner `
 
 - **30-V-Wandler:** Ein eigener Strombegrenzer schaltet ihm die 5 V ganz ab, sonst lägen am Ausgang immer noch knapp 5 V. Im Rückweg regelt ein Transistor den Strom auf höchstens 20 mA. Beide sind beim Einschalten aus. Nach dem Abschalten braucht der Ausgang etwa eine Sekunde, bis er entladen ist.
 - **Rote 30-V-Buchse an Masse gehalten**, etwa am USB-Gehäuse: Dann wirkt die 20-mA-Grenze nicht, nur der Strombegrenzer mit rund 0,27 A bei 5 V. Im Versuch prüfen.
-- **Die vier Buchsen** sind mit ihrem Gewindebolzen M4 auf die Platine geschraubt. Gezeichnet nach den Maßen der Electro-PJP 3265, berührungsgeschützt. Bei Reichelt 1,99 € je Stück (29.12.2026).
+- **Die vier Buchsen** sitzen in den Seitenwänden des Gehäuses. Je ein Draht führt zum Kupferring auf der Platine und wird dort angelötet.
+- **Taste:** `SW1` ist nur noch ein Anschluss für zwei Drähte, die Taste sitzt im Gehäusedeckel.
+- **Buchsen:** Gezeichnet nach den Maßen der Electro-PJP 3265, berührungsgeschützt. Bei Reichelt 1,99 € je Stück (29.12.2026).
 - Rechnerisch liefert der Wandler höchstens 29,7 V, mit Toleranzen 28,6 bis 30,9 V.
 - Der 3,3-V-Regler braucht am Eingang bis zu 1,3 V mehr als am Ausgang. Mit langen, dünnen USB-Kabeln kann das knapp werden: im Versuch messen.
 - **Takt für den Messwandler:** kommt mit 8 MHz vom ESP32 durch das Flachkabel, im Datenblatt so vorgesehen. Im Versuch prüfen, ob er sauber ankommt. Während einer Messung das Licht nicht umschalten.
-- **Display:** Die Reihenfolge der acht Anschlüsse ist eine Annahme und muss zum gekauften Modul passen.
+- **Display:** Die Reihenfolge der acht Anschlüsse an `J3` passt zu vielen einfachen Modulen, beim Waveshare-Modul ist sie anders. Die Drähte einzeln nach Beschriftung anschließen. Im Schaltplan steht noch „1,54 Zoll“, die Belegung gilt auch für das neue 2,8-Zoll-Display.
 - **Startet der ESP32 mitten in einer Messung neu, bleibt die letzte Schalterstellung kurz bestehen**, mit begrenztem Strom. Das Programm muss als Erstes alles abschalten.
 - **Portbausteine:** Beide hängen an derselben Auswahl- und Rückleitung. Das Programm muss zuerst die Adressen einschalten (IOCON.HAEN) und darf erst danach lesen. Im Plan ist die Rückleitung deshalb als abschaltbar gekennzeichnet, abweichend vom KiCad-Symbol.
 - **Wechsel von 5 V auf 3,3 V:** erst abschalten und etwa eine halbe Sekunde warten, bis die Spannung abgebaut ist.

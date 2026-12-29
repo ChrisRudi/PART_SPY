@@ -8,6 +8,19 @@ Für andere Bauformen tauscht man nur den Deckel. Die Platine steckt wie ein 32-
 
 ![Platine, Ober- und Unterseite](../../bilder/smdkopf-platine.png)
 
+## Code für die Kamera
+
+Links und rechts auf jedem Deckel steht derselbe schwarze Code. Der breite Balken zeigt, wo oben ist. Darunter stehen vier Felder für die Nummer und ein Prüffeld. So weiß das Gerät, welcher Deckel liegt, wo jeder Platz ist und was das Display markieren soll.
+
+| Nummer | Deckel |
+|---|---|
+| 1 | klein |
+| 2 | klein, für Kondensatoren |
+| 3 | groß |
+| 4 | groß, für Kondensatoren |
+
+**Der Code braucht eine zweite Farbe**, sonst ist er für die Kamera kaum zu sehen. Ohne zweite Farbe die Vertiefungen schwarz ausmalen. Ob die Kamera ihn sicher liest, zeigt erst der Versuch. Die Bilder auf dieser Seite zeigen die Deckel noch ohne Code.
+
 ## Was hineinpasst
 
 | Deckel klein | Bauteile |
@@ -47,7 +60,7 @@ Die Dateien liegen in [druck](druck/) richtig herum für den Drucker, ohne Stüt
 |---|---|---|
 | `deckel-klein.stl`, `deckel-gross.stl` | weiches TPU | feine Schichten, 0,1 mm |
 | `deckel-…-kondensatoren.stl` | weiches TPU | Kondensatoren sind höher als Widerstände derselben Größe |
-| `deckel-…-schrift.stl` | zweite Farbe, optional | sonst bleibt die Schrift vertieft |
+| `deckel-…-schrift.stl` | zweite Farbe | Schrift und Code, sonst nur vertieft |
 | `magnetringe.stl` | PLA oder PETG | vier Ringe je Deckel, aufkleben, Magnete hinein |
 
 **Erster Versuch ohne Platine:** Deckel drucken, umdrehen, echte Bauteile in die Taschen legen. Passen sie, und ist der Aufdruck lesbar?
@@ -56,7 +69,7 @@ Die Dateien liegen in [druck](druck/) richtig herum für den Drucker, ohne Stüt
 
 1. zwei Stiftleisten, 16-polig, Reihenabstand 15,24 mm
 2. Platine 54 × 44 mm, zweiseitig, **vergoldet (ENIG)**, ohne Lötpaste
-3. fünf Schrauben M3 aus Stahl mit flachem Kopf, Muttern unten
+3. fünf Schrauben M3 × 6 aus Stahl mit flachem Kopf, Muttern unten
 4. gelber Deckel mit vier Magneten 6 × 2 mm, die an den Schraubenköpfen haften
 
 **Verdrehschutz:** Die fünfte Schraube sitzt oben in der Mitte, nur dort hat der Deckel eine Kerbe. Verkehrt herum schließt er nicht.

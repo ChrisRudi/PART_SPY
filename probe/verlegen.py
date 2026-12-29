@@ -77,7 +77,8 @@ def flaeche(name):
     if name == 'kopf':
         n = round(66/FEIN); i, j = np.indices((n, n)); x, y = (j+.5)*FEIN-33, 33-(i+.5)*FEIN
         return ((np.hypot(x, y) < 33) & ~((abs(x) < 5) & (abs(y) < 5))).astype('uint8'), [(x+33, 33-y, 2.6) for x, y in ((-21.2, 21.2), (-21.2, -21.2), (0, -30))], 66, 66
-    return np.ones((round(20/FEIN), round(8/FEIN)), 'uint8'), [], 8, 20
+    b, h = pl.LICHT_MASS
+    return np.ones((round(h/FEIN), round(b/FEIN)), 'uint8'), [], b, h
 
 
 DATEI = dict(haupt=pl.HIER/'elektronik/probe.kicad_pcb', kopf=pl.HIER.parent/'kamerakopf/elektronik/kamerakopf.kicad_pcb', licht=pl.HIER.parent/'seitenlicht/elektronik/seitenlicht.kicad_pcb')
