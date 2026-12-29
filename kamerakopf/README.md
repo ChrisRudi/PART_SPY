@@ -10,7 +10,7 @@ Kleine Platine im Kamerakopf mit ESP32-S3, Kamera und Leuchtring. **Schaltplan u
 
 ## Warum sitzt der ESP32 oben?
 
-Die Kamera überträgt schnelle Signale. Von der Hauptplatine wären es 18 bis 20 cm Kabel, empfohlen sind [höchstens 10 cm](https://blog.mickeyzzc.top/en/posts/iot/embedded-camera-modules-reference/). Im Kopf bleiben 2 bis 3 cm. Durch die Säule laufen nur noch 5 V, USB und einfachere Signale. Die schnellsten sind die Datenleitung zu den Bausteinen und der 8-MHz-Takt des Messwandlers.
+Die Kamera überträgt schnelle Signale. Von der Hauptplatine wären es etwa 23 bis 25 cm Kabel, empfohlen sind [höchstens 10 cm](https://blog.mickeyzzc.top/en/posts/iot/embedded-camera-modules-reference/). Im Kopf bleiben 2 bis 3 cm. Durch die Säule laufen nur noch 5 V, USB und einfachere Signale. Die schnellsten sind die Datenleitung zu den Bausteinen und der 8-MHz-Takt des Messwandlers.
 
 ## Herkunft
 
@@ -34,7 +34,7 @@ Der Fokusmotor braucht eigenen Strom über Kontakt 23 und 24. Die Module sind ab
 | 23 = AF-GND, 24 = STROBE | GND | offen |
 | 23 und 24 = NC | offen | offen |
 
-Das Modul muss außerdem parallel angeschlossen sein („DVP“, nicht „MIPI“), und die Kontakte 1 bis 22 müssen wie im Schaltplan liegen. Gemessen ist noch nichts. Ob ein Modul auf 6 bis 7 cm scharf wird, zeigt erst der [Versuch](../VERSUCH.md).
+Das Modul muss außerdem parallel angeschlossen sein („DVP“, nicht „MIPI“), und die Kontakte 1 bis 22 müssen wie im Schaltplan liegen. Gemessen ist noch nichts. Das [Gehäuse](../gehaeuse/README.md#kamerahöhe) hält 10 cm Abstand zum Bauteil. Ob das gekaufte Modul dort scharf wird, zeigt erst der [Versuch](../VERSUCH.md).
 
 ## Form und Licht
 

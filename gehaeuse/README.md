@@ -4,6 +4,10 @@
 
 **Berechnetes Bild, noch nicht gedruckt.** Das Modell `part_spy.scad` ist für [OpenSCAD](https://openscad.org) und in den Maßen verstellbar.
 
+Stand 29.12.2026 sitzt die Kamera 45 mm höher, damit eine Autofokus-Kamera scharf stellen kann. Dieses Bild zeigt die neue Höhe, **die übrigen Bilder noch die alte:**
+
+![Neue Kamerahöhe](../bilder/gehaeuse-10cm.png)
+
 Kreis, Quadrat, Dreieck, und jede Farbe hat eine Aufgabe:
 
 | Form und Farbe | Aufgabe |
@@ -11,7 +15,7 @@ Kreis, Quadrat, Dreieck, und jede Farbe hat eine Aufgabe:
 | **Gelbes** Rechteck | Hier kommt das Bauteil hin: Platz für den Wechselkopf |
 | **Blauer** Kreis | Start |
 | **Rot und schwarz** | vier Buchsen für Prüfspitzen: links zwei zum Messen, rechts zwei für Kennlinien bis 30 V |
-| Weißer Zylinder | Kamera, 75 mm über der Oberseite (Annahme bis zum [Vorversuch](../VERSUCH.md)) |
+| Weißer Zylinder | Kamera, 120 mm über der Oberseite, also mindestens 100 mm über dem Bauteil (Annahme bis zum [Vorversuch](../VERSUCH.md)) |
 | Leuchtring | acht einzeln schaltbare Felder: Licht zum Fotografieren und Signal. Er sitzt auf der runden [Kopfplatine](../kamerakopf/README.md) |
 | Vier schwarze Säulen | Seitenlicht 48 mm über der Oberseite, innen je eine [kleine Platine](../seitenlicht/README.md) |
 | Weißes Dreieck | 1,54-Zoll-Display für QR-Code, danach Messwert und Ergebnis |
@@ -34,6 +38,19 @@ Die 32 Kontakte sind mit denselben Bausteinen möglich wie vorher 24. ESP-Boards
 ![Ablage hinten am Gerät, von vorne und von hinten](../bilder/gehaeuse-ablage.png)
 
 Hinten stehen in drei Fächern der SMD-Kopf mit dem kleinen Deckel und der große Deckel, die gelbe Seite nach vorn. Das dritte Fach ist frei. Sechs Stahlschrauben M3 halten die Ablage am Gehäuse. An denselben Schraubenköpfen haften die Magnete der Deckel. Ein Rand schützt die Stifte. Auf dem Bild stehen sie zum Teil hinter Säule und Display, die Hand greift sie von oben.
+
+## Kamerahöhe
+
+Autofokus-Kameras werden oft erst ab [10 cm](https://cdn-learn.adafruit.com/assets/assets/000/118/306/original/ov5640_datasheet.pdf) scharf. Im Modell gibt es dafür zwei Maße: `abstand` (Linse bis Bauteil) und `teilhoch` (Platz für Sockel und Bauteil, 20 mm).
+
+| Kamera | `abstand` | Linse bis IC im Sockel | Gerät hoch |
+|---|---|---|---|
+| OV5640 mit Autofokus (eingestellt) | 100 | 105 mm | 180 mm |
+| OV2640, von Hand scharf gestellt | 55 | 60 mm | 135 mm |
+
+**Nur die Säule (Teil `winkel`) ist verschieden**, alle anderen Druckteile sind gleich. Die kurze Säule entsteht mit `openscad -D abstand=55 -D 'teil="winkel"' -o winkel-kurz.stl part_spy.scad`.
+
+Weiter weg heißt kleiner im Bild: Bei 65° Bildwinkel sieht die Kamera aus 105 mm etwa 107 mm Breite. Das sind bei der OV5640 rund 24 Bildpunkte je Millimeter, bei der OV2640 nur 15 statt 26 bei der kurzen Säule. Kleine Aufdrucke liest die OV2640 deshalb besser mit der kurzen Säule.
 
 ## Buchsen, Platine und Schrauben
 
@@ -70,7 +87,7 @@ Mit einer Autofokus-Kamera läuft die Schärfe im selben Durchgang mit. Zu prüf
 
 ## Geprüft
 
-- Grundkörper 186 × 126 mm, mit Ablage 148 mm tief, mit Kamera etwa 135 mm hoch
+- Grundkörper 186 × 126 mm, mit Ablage 148 mm tief, mit Kamera 180 mm hoch
 - Kamerakopf 72 mm Durchmesser für die runde Platine, Seitenlichter 13 mm
 - Eine Europlatine mit Bauteilen, oben 8 mm und unten 3,5 mm hoch, stößt am Gehäuse nirgends an
 - Kopf und Deckel stehen in der Ablage, ohne irgendwo anzustoßen
@@ -83,6 +100,7 @@ Mit einer Autofokus-Kamera läuft die Schärfe im selben Durchgang mit. Zu prüf
 - Der USB-Ausschnitt ist 13 × 6,8 mm groß. Dickere Stecker passen nicht: mit echtem Kabel prüfen
 - Die Buchsen kosten bei Reichelt 1,99 € je Stück (29.12.2026, Schwarz lagernd). Zum Boden bleiben unter dem Bolzen nur 0,4 mm
 - Das Datenblatt nennt für die Mutter am Bolzen einmal höchstens 0,3 Nm und einmal 1,0 Nm. Bis das geklärt ist, gilt 0,3 Nm
+- Die Säule ist jetzt 142 mm hoch: Beim Probedruck prüfen, ob die Kamera beim Drücken der Taste wackelt
 - Probedruck. Das größte Teil braucht ein Druckbett von mindestens 186 × 126 mm
 - Displaymodul nachmessen, die Maße stammen aus einem Angebot
 - Wie die Köpfe einrasten und wie das Gerät sie erkennt

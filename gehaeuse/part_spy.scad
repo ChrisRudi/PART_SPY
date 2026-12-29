@@ -13,7 +13,9 @@ sockelsprung = 5;          // schwarzer Fuß springt zurück
 kopf = [-30, 10];           // Mitte des Wechselkopfs
 kopfmass = [82, 44];
 rechts = 54;               // Mitte von Schirm und Taste
-linse = 75;                // Linse über der Oberseite, Annahme bis zum Vorversuch
+abstand = 100;             // Linse bis Bauteil: Autofokus-Kameras werden oft erst ab 10 cm scharf. Fest eingestellte OV2640: 55, dann ändert sich nur das Teil "winkel"
+teilhoch = 20;             // so hoch dürfen Sockel und Bauteil zusammen sein, ein IC im Hebelsockel liegt bei 15
+linse = abstand+teilhoch;  // Linse über der Oberseite
 // Vier Buchsen im Abstand 19 mm wie bei Laborgeräten: links Messen, rechts 30 V. Dieselben Plätze wie BUCHSEN in probe/platzieren.py
 buchsen = [[-18,-25.5,1], [-18,-44.5,0], [16,-25.5,1], [16,-44.5,0]];    // x, y, 1 = rot (Plus), 0 = schwarz (Minus)
 usb_x = -14;

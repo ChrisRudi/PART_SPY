@@ -29,9 +29,9 @@ Wahrscheinlich vorhanden: Steckbrett, Kabel, USB-Kabel, 3D-Drucker, weiße LED.
 
 ## Autofokus oder nicht? Beide testen
 
-Autofokus-Module stellen oft erst ab [8 oder 15 cm](https://wiki.camthink.ai/docs/hardware-dev-resources/camera-module-ov5640/) scharf. Das Gerät würde zu hoch. Beim OV2640 lässt sich das Objektiv von Hand auf Nähe drehen, der Kleber muss dazu gelöst werden. Dann stimmt aber nur eine Höhe. Deshalb müssen alle Wechselköpfe das Bauteil auf dieselbe Höhe bringen.
+Autofokus-Module stellen oft erst ab [8 oder 15 cm](https://wiki.camthink.ai/docs/hardware-dev-resources/camera-module-ov5640/) scharf. Das Gehäuse ist deshalb auf 10 cm ausgelegt, eine [kürzere Säule](gehaeuse/README.md#kamerahöhe) für den OV2640 lässt sich drucken. Beim OV2640 lässt sich das Objektiv von Hand auf Nähe drehen, der Kleber muss dazu gelöst werden. Dann stimmt aber nur eine Höhe. Deshalb müssen alle Wechselköpfe das Bauteil auf dieselbe Höhe bringen.
 
-Im SMD-Kopf liegen die Bauteile fast so hoch wie ein IC im Hebelsockel. Dafür kann eine fest eingestellte Kamera reichen. Ein Autofokus hilft vor allem bei hohen Teilen wie ESP-Modulen. Im Gerät sind nur etwa 6 bis 7 cm Platz. Ob ein OV5640 dort scharf wird, entscheidet der Versuch.
+Im SMD-Kopf liegen die Bauteile fast so hoch wie ein IC im Hebelsockel. Dafür kann eine fest eingestellte Kamera reichen. Ein Autofokus hilft vor allem bei hohen Teilen wie ESP-Modulen. Ob der gekaufte OV5640 bei 10 cm scharf wird und kleine Aufdrucke lesbar sind, entscheidet der Versuch.
 
 ## Warum kein Feld für jedes Bauteil
 
