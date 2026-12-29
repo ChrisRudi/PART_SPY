@@ -12,7 +12,7 @@ B, H, FPS = 1920, 1080, 30
 TITEL = ['PART_SPY', 'Welches Bauteil ist das, und funktioniert es?']
 # Schritt: Sekunden, Überschrift, Zeile darunter
 SCHRITTE = [
-    [2.8, 'Hauptplatine einlegen', 'Sie sitzt auf vier Zapfen'], [2.6, 'Buchsen einsetzen', 'Links messen, rechts bis 30 Volt'],
+    [2.8, 'Hauptplatine einlegen', 'Sie sitzt auf vier Zapfen'], [2.6, 'Buchsen einsetzen', 'Für Prüfspitzen: links Rot, rechts Schwarz'],
     [2.6, 'Display einrasten', 'Zwei Haken, zwei Federn'], [2.6, 'Taste einrasten', 'Die einzige Taste am Gerät'],
     [2.8, 'Gehäuse schließen', 'Acht Federn aus Kunststoff rasten ein'], [2.6, 'Sockel aufstecken', 'Hier kommt später das Bauteil hinein'],
     [2.6, 'Kamerasäule einstecken', 'Das Kabel läuft innen'], [2.4, 'Kamerakopf aufschieben', 'Er rastet am Zapfen ein'],
@@ -23,7 +23,7 @@ SCHRITTE = [
     [9, 'Messen', 'Jedes Gatter wird geprüft. Grün heißt: in Ordnung'], [6.5, 'Das Ergebnis', 'Typ, Belegung, Gatter und die wichtigsten Daten'],
     [2.6, 'Unterbau einrasten', 'Vier Haken, keine Schraube'], [5.5, 'Die versteckte Schublade', 'Rechts drücken, links kommt sie heraus'],
     [5.5, 'Und zur anderen Seite', 'Platz für Pico-Kopf, ESP-Kopf und Kabel'], [6, 'Biegelehre für Transistoren', 'Einschieben, abschneiden, passt in den Sockel'],
-    [7, 'Widerstand mit Farbringen', 'Die Kamera liest, das Gerät misst nach'], [9, 'Transistor in vier Quadranten', 'Vier Kennlinien und ein wandernder Arbeitspunkt'],
+    [7, 'Widerstand mit Farbringen', 'Die Kamera liest, das Gerät misst nach'], [9, 'Transistor in vier Quadranten bis 30 V', 'Einfach oben einspannen, das Gerät schaltet die Spannung zu'],
     [7.5, 'SPICE-Modell aus dem echten Teil', 'Zum Simulieren in KiCad und LTspice'], [8.5, 'Frequenzgang', 'Operationsverstärker mit Verstärkung 1 bis 1000'],
     [8, 'Röntgenblick', 'Die Gatter schweben über dem echten Chip'], [10, 'Pico programmieren', 'Laden und nachmessen, ob der Pin das Richtige tut'],
     [6.5, 'Und noch mehr', 'Alles offen: Schaltplan, Gehäuse und Software']]

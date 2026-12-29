@@ -108,7 +108,7 @@ Zu jedem Blatt gibt es einen Bericht mit der Herkunft jedes Bauteils im Ordner `
 
 - **30-V-Wandler:** Ein eigener Strombegrenzer schaltet ihm die 5 V ganz ab, sonst lägen am Ausgang immer noch knapp 5 V. Im Rückweg regelt ein Transistor den Strom auf höchstens 20 mA. Beide sind beim Einschalten aus. Nach dem Abschalten braucht der Ausgang etwa eine Sekunde, bis er entladen ist.
 - **Rote 30-V-Buchse an Masse gehalten**, etwa am USB-Gehäuse: Dann wirkt die 20-mA-Grenze nicht, nur der Strombegrenzer mit rund 0,27 A bei 5 V. Im Versuch prüfen.
-- **Die vier Buchsen** sitzen in den Seitenwänden des Gehäuses. Je ein Draht führt zum Kupferring auf der Platine und wird dort angelötet.
+- **Die zwei Messbuchsen** sitzen in den Seitenwänden des Gehäuses, die 30-V-Buchsen sind dort schon entfallen (siehe [Umfang](../UMFANG.md)). Je ein Draht führt zum Kupferring auf der Platine und wird dort angelötet.
 - **Taste:** `SW1` ist nur noch ein Anschluss für zwei Drähte, die Taste sitzt im Gehäusedeckel.
 - **Buchsen:** Gezeichnet nach den Maßen der Electro-PJP 3265, berührungsgeschützt. Bei Reichelt 1,99 € je Stück (29.12.2026).
 - Rechnerisch liefert der Wandler höchstens 29,7 V, mit Toleranzen 28,6 bis 30,9 V.

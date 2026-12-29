@@ -6,7 +6,7 @@
 
 ![Animation: Zusammenbau, Prüfung eines Logikchips, Schublade und geplante Funktionen](bilder/erklaervideo.webp)
 
-Zusammenbau, Prüfung eines Logikchips, versteckte Schublade und geplante Funktionen: vier Quadranten, SPICE, Frequenzgang, Röntgenblick und Pico programmieren. Gut zwei Minuten. **[Video in Full HD herunterladen](https://github.com/ChrisRudi/PART_SPY/raw/main/bilder/erklaervideo.mp4)** (14 MB, ohne Ton). Es ist eine Animation: Das Gerät ist noch nicht gebaut, die Prüfsoftware noch nicht geschrieben, die Messwerte sind simuliert.
+Zusammenbau, Prüfung eines Logikchips, versteckte Schublade und geplante Funktionen: vier Quadranten, SPICE, Frequenzgang, Röntgenblick und Pico programmieren. Gut zwei Minuten. **[Video in Full HD herunterladen](https://github.com/ChrisRudi/PART_SPY/raw/main/bilder/erklaervideo.mp4)** (13 MB, ohne Ton). Es ist eine Animation: Das Gerät ist noch nicht gebaut, die Prüfsoftware noch nicht geschrieben, die Messwerte sind simuliert.
 
 ## Was es messen soll
 

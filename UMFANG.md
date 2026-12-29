@@ -166,7 +166,7 @@ Für Zenerdioden, LED-Ketten und Spannungsregler soll das Gerät die Spannung la
 - **Nur an Kontakt 1 bis 4, nie an den übrigen.** Beim Einschalten immer aus. Zuerst prüft das Gerät mit kleiner Spannung, ob ein passendes Bauteil richtig steckt und die übrigen Kontakte dazu passen. Danach braucht es einen Tastendruck.
 - Eigener Messweg nötig: INA219 (bis 26 V) und Schutzdiode BAT54S (30 V ohne Reserve) sind hier ungeeignet.
 - USB-PD wurde geprüft und gestrichen: höchstens 20 V in festen Stufen, am PC meist nur 5 V. Für Kennlinien muss die Spannung stufenlos steigen.
-- Die Buchsen und der Schaltplan zeigen noch die alte Lösung mit 30 V an eigenen Buchsen.
+- Der Schaltplan zeigt noch die alte Lösung mit 30 V an eigenen Buchsen. Am Gehäuse sind diese Buchsen schon entfernt.
 
 ## Feste Regeln
 

@@ -85,7 +85,7 @@ def main():
         for t in TEILE:
             m = trimesh.load(tmp/f'{t}.stl')
             daten[t] = [packen(m.vertices, m.faces)]
-            if t in ('rote', 'schwarze', 'buchsenkoerper', 'buchsenmuttern', 'leuchten', 'armdeckel'):      # links und rechts getrennt
+            if t in ('buchsenkoerper', 'buchsenmuttern', 'leuchten', 'armdeckel'):      # links und rechts getrennt
                 links = m.triangles_center[:, 0] < KOPF[0]
                 for name, w in (('links', links), ('rechts', ~links)): daten[f'{t}_{name}'] = [packen(m.vertices, m.faces[w])]
                 del daten[t]

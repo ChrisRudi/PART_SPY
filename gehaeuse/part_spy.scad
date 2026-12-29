@@ -23,8 +23,8 @@ taster = [31, -42];        // Mitte der Taste, sitzt im Deckel und hängt an zwe
 abstand = 100;             // Linse bis Bauteil: Autofokus-Kameras werden oft erst ab 10 cm scharf. Fest eingestellte OV2640: 55, dann ändert sich nur das Teil "winkel"
 teilhoch = 9;              // so hoch darf ein Bauteil über den Sockel ragen, ein IC braucht 4
 linse = abstand+teilhoch;  // Linse über der Oberseite
-// Vier Buchsen in den Seitenwänden, je Paar 19 mm Abstand wie bei Laborgeräten: links Messen, rechts 30 V. Drähte mit Ringösen führen zu J9, J13 und J10, J14
-buchsen = [[.5,1,-1], [19.5,0,-1], [.5,1,1], [19.5,0,1]];    // y, 1 = rot (Plus) 0 = schwarz (Minus), Seite
+// Zwei Messbuchsen in den Seitenwänden, auf Höhe der Sockelmitte: links Rot (Plus), rechts Schwarz (Minus). Drähte mit Ringösen führen zu J9 und J13
+buchsen = [[kopf.y,1,-1], [kopf.y,0,1]];    // y, 1 = rot (Plus) 0 = schwarz (Minus), Seite
 buchsenhoch = 24.3;
 usb_x = -14;
 // Display 2,8 Zoll mittig vor dem Sockel: zeigt die SMD-Platte (54 x 44) fast in Originalgröße, Maßstab 0,98
@@ -353,12 +353,10 @@ module bolzen() for (b=buchsenplatz()) an_wand(b) { translate([0,0,-21.2]) cylin
     translate([0,0,-wand-5.05]) cylinder(d=14.5,h=5); translate([0,0,-31.2]) cylinder(d=4,h=11); translate([0,0,-28.1]) cylinder(d=6.93,h=4,$fn=6); translate([-4.5,-4.5,-30]) cube([9,9,3]); }
 module linie(a, b) hull() { translate(a) cylinder(d=d,h=.9,$fn=16); translate(b) cylinder(d=d,h=.9,$fn=16); }
 module zug(p) for (i=[0:len(p)-2]) linie(p[i], p[i+1]);
-module hochschrift() translate([seite-19,7,deck]) {      // "30 V" am Rand über den beiden hinteren Buchsen
-    zug([[0,6],[3.4,6],[1.6,3.6],[3.4,2.4],[2.8,.4],[0,0]]); zug([[5.8,1],[5.8,5],[7.4,6],[9,5],[9,1],[7.4,0],[5.8,1]]); zug([[11.6,6],[13.4,0],[15.2,6]]); }
 module passt() intersection() {   // muss leer sein: Platine samt Bauteilen, oben 8 mm und unten 3,5 mm hoch, gegen das Gehäuse
     difference() { translate([platinenmitte-platine.x/2,-platine.y/2,unterkante-3.5]) cube([platine.x,platine.y,13]); posten(8, 16, 1); for (q=stuetzen) translate([q.x,q.y,1]) cylinder(d=6.1,h=unterkante-1); usb(); } union() { oben(); unten(); } }
 
-if (teil=="alles") { color("#eceff1") oben(); color("#2b3036") { unten(); winkel(); kamerakopf(); kopfdeckel(); leuchten(); armdeckel(); schwarze(); schrift(); hochschrift(); ablage(); } color("#0b0d10") schirmmodul();
+if (teil=="alles") { color("#eceff1") oben(); color("#2b3036") { unten(); winkel(); kamerakopf(); kopfdeckel(); leuchten(); armdeckel(); schwarze(); schrift(); ablage(); } color("#0b0d10") schirmmodul();
     color("#e8b10a") kopfplatte(); color("#c8261c") rote(); color("#1f4e9c") { taste(); sockel(); smdplatte(); } color("#e8b10a") { deckelgelb(); smdstifte(); } color("#1c1c1c") deckelschwarz(); color("#b8b8b8") { magnete(); ablageschrauben(); } ring(); streiflicht(); if (smdauf) { hebelflach(); color("#e8b10a") smdoben(); color("#1c1c1c") translate([kopf.x,kopf.y,deck+4.1]) deckelschrift("gross"); } else { hebel(); ic(); icpins(); } }
 if (teil=="alles" && fach) { color("#2b3036") { unterbau(); schublade(); } color("#e8b10a") psst(); if (kopfdrin) for (w=[["platte","#b98a4a"],["leisten","#191c20"],["stifte","#d9b13b"]]) color(w[1]) { picokopf(w[0]); espkopf(w[0]); } }
 if (teil=="unterbau") unterbau();
@@ -416,7 +414,7 @@ if (teil=="handfrei") intersection() { union() { leuchten(); armdeckel(); } tran
 if (teil=="streiflicht") streiflicht();
 if (teil=="kopfplatte") kopfplatte();
 if (teil=="taste") taste();
-if (teil=="schrift") { schrift(); hochschrift(); }
+if (teil=="schrift") schrift();
 if (teil=="bolzen") bolzen();
 if (teil=="lichtpasst") intersection() { union() { lichtplatine(); kopfplatine(); } union() { leuchten(); streiflicht(); kamerakopf(); winkel(); ring(); kopfdeckel(); } }   // muss leer sein
 if (teil=="bolzenpasst") intersection() { bolzen(); union() { oben(); unten(); kopfplatte(); taste(); } }   // muss leer sein

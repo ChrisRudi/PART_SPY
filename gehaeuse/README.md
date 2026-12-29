@@ -14,7 +14,7 @@ Ab Schritt 13 läuft der **geplante Prüfablauf** als Animation: Taste, Licht ei
 |---|---|
 | **Gelbes** Rechteck | Hier kommt das Bauteil hin: Platz für den Wechselkopf |
 | **Blauer** Kreis | Start |
-| **Rot und schwarz** | vier Buchsen für Prüfspitzen in den Seitenwänden: links zwei zum Messen, rechts zwei für Kennlinien bis 30 V |
+| **Rot und schwarz** | zwei Buchsen für Prüfspitzen in den Seitenwänden: links Rot, rechts Schwarz |
 | Runder Kopf | Kamera, 109 mm über der Oberseite, also mindestens 100 mm über dem Bauteil (Annahme bis zum [Vorversuch](../VERSUCH.md)) |
 | Leuchtring | acht einzeln schaltbare Felder: Licht zum Fotografieren und Signal. Er sitzt auf der runden [Kopfplatine](../kamerakopf/README.md) |
 | Zwei schwarze Säulen mit Armen | vier Seitenlichter 37 mm über der Oberseite, innen je eine [kleine Platine](../seitenlicht/README.md) |
@@ -100,11 +100,11 @@ Bauteil und Anzeige liegen im selben Blick: unten das Display, direkt dahinter u
 
 ## Spiegelgleich und eben
 
-- **Mitte ist der Sockel.** Display, Kamera, Seitenlichter, Schriftzug und Ablage liegen mittig dazu, die Buchsen links und rechts gleich.
+- **Mitte ist der Sockel.** Display, Kamera, Seitenlichter, Schriftzug und Ablage liegen mittig dazu, die Buchsen links und rechts auf gleicher Höhe.
 - **Oberseite eben:** Gehäuse, gelbe Platte und Sockel sind gleich hoch. Nur um den Hebel gibt es eine 8 mm tiefe Mulde. Dort liegt er umgelegt flach, daneben sind 17 mm frei, damit ein Finger ihn auch bei aufgesteckter SMD-Platte anheben kann.
-- **Nicht spiegelgleich** sind die Hebelmulde, die Taste rechts, die Aufschrift „30 V“, die Biegelehre und der USB-Anschluss hinten.
+- **Nicht spiegelgleich** sind die Hebelmulde, die Taste rechts, die Biegelehre und der USB-Anschluss hinten.
 - **Hinten genau zwei Fächer:** eins für den SMD-Kopf mit einem Deckel, eins für den zweiten Deckel.
-- **Buchsen:** links Messen, rechts 30 V. Drähte führen zu den Kupferringen `J9`, `J13` (Messen) und `J10`, `J14` (30 V).
+- **Buchsen:** links Rot (Plus), rechts Schwarz (Minus). Drähte führen zu den Kupferringen `J9` und `J13`. `J10` und `J14` auf der bisherigen Platine bleiben frei, die höhere Spannung kommt mit dem neuen Schaltplan an die Kontakte 1 bis 4.
 - **Maßstab:** Vorn auf der gelben Platte sind 50 mm eingeteilt, damit kann die Kamera Längen messen. Die Säule trägt eine Teilung alle 10 mm.
 
 Das Gehäuse ist 165 × 131 mm groß. Die Hauptplatine ist dafür rechts bei x = 44,5 mm abgetrennt, die Taste hängt an zwei Drähten. Die [Bestelldateien](../fertigung/LIESMICH.md) enthalten das.
@@ -150,7 +150,7 @@ Vorn ist das Gehäuse 25,5 mm hoch. Viel niedriger geht es mit diesem Sockel nic
 
 - Vorlage sind die Maße der Electro-PJP 3265: Körper M12 × 0,75, berührungsgeschützt, Bolzen M4 mit 10 mm Länge und eigener Mutter. Übliche Buchsen mit M6 und Lötfahne passen nicht.
 - **Drähte:** an der Buchse mit Ringöse unter die beiliegende Mutter, an der Platine direkt auf den Kupferring löten. So braucht es dort keine M4-Schraube.
-- Der Abstand beträgt 19 mm wie bei Laborgeräten, so passen auch Doppelstecker.
+- Je eine Buchse links und rechts. Doppelstecker mit 19 mm Abstand passen deshalb nicht.
 - Die Buchse hat an der Wand ihre eigene Mutter. So trägt die Wand die Kraft beim Stecken.
 
 ## Dieselben Lichter zeigen das Ergebnis
