@@ -1,8 +1,55 @@
-# Projektumfang 0.2
+# Projektumfang 1.0
 
-Stand: 29.12.2026. Entwurf, [Schaltplan](probe/README.md) begonnen.
+Stand: 29.12.2026. Funktionen eingefroren, der [Schaltplan](probe/README.md) ist noch auf dem Stand davor.
 
 **In einem Satz:** Bauteil einlegen, die Kamera liest den Aufdruck, die KI wählt die passende Messung, das Gerät misst, und alle sehen das Ergebnis am Handy.
+
+## Version 1, eingefroren am 29.12.2026
+
+**Regel:** Die Hardware ist breit angelegt, damit später nur noch Software dazukommt. Die Software fängt schmal an. Neue Wünsche kommen in die [Ideenliste](IDEEN.md). Die Hardware ändert sich nur noch, wenn ein Versuch, der Platz oder der Preis dazu zwingt.
+
+**Der gezeichnete Schaltplan enthält die neuen Punkte noch nicht.** Platz, Preis und Messbarkeit sind noch zu prüfen.
+
+### Hardware
+
+| Neu | Wofür |
+|---|---|
+| hohe Spannung bis rund 36 V an Kontakt 1 bis 4, Minus auch an Kontakt 32 | Transistoren (NPN und PNP), Zenerdioden, Diacs, Operationsverstärker. Damit sind 143 von 144 OPVs aus der KiCad-Bibliothek (DIP) versorgbar, vorher keiner |
+| Stromgrenze 20 mA **vor** diesen Kontakten, schnelle Entladung, Abschalten bei Absturz | schützt Bauteil und Gerät |
+| digitaler Ein- und Ausgang an allen 32 Kontakten, 3,3 V oder 5 V, beim genauen Messen abgetrennt | Logikchips. Bisher sind nur bei 40 von 243 alle Eingänge zugleich steuerbar |
+| zwei schnelle Leitungen vom Sockel zum ESP32, eine davon auch als Frequenzeingang | ESP-Module, Programmieren, NE555 |
+| umschaltbare Rückkopplung: 1, 10, 100, 1000 | Operationsverstärker |
+| 5-V-Versorgung auch an Kontakt 1 und 2 | Triacs. **Fällt als Erstes weg, wenn der Platz nicht reicht** |
+| Berührung am Display anschließen | Bedienen ohne Handy und ohne Kamera |
+| Temperaturfühler am Sockel, genauer Referenzwiderstand | Selbsttest, SPICE-Modelle |
+| Piepser | Durchgang hören |
+| Schutz vor Fremdspannung und statischer Entladung | Batterie, geladener Kondensator, Schülerhände |
+| Reservestecker mit Strom, I²C und zwei freien Leitungen | Versicherung gegen eine spätere Änderung |
+| Lötbrücken und Messpunkte je Schaltungsteil, erreichbarer Boot-Taster | schrittweise in Betrieb nehmen, Firmware retten |
+| Transistorplatz auf der SMD-Platte an Kontakt 1 bis 3 | SMD-Transistoren mit hoher Spannung |
+| Board-Kopf statt ESP-Kopf, mit Steckstelle für das Debug-Kabel | ESP-Boards und Raspberry Pi Pico |
+
+- **Es entfallen die zwei 30-V-Buchsen.** Zwei Messbuchsen bleiben für die Prüfspitzen, eine links und eine rechts.
+- **Die Kamera ist steckbar.** Das Gerät misst auch ohne sie.
+- **Der große Raspberry Pi wird nicht angeschlossen.**
+
+### Software
+
+| Version 1 | danach, jedes für sich |
+|---|---|
+| Grundbauteile, Dioden, LEDs | Operationsverstärker, LDR mit Leuchtring, Diac und Triac |
+| Transistoren mit vier Quadranten | Sensor- und ESP-Module, Programmieren |
+| einfache Logikchips | Röntgenblick im Livebild, Lötstellen |
+| Durchgang mit Piepser, Selbsttest | SPICE-Modelle aus gemessenen Teilen |
+| Bedienung am Display, Live-Ansicht am Handy | Kabeltester, Blackbox, Bauteile paaren, Protokoll |
+| MCP: `status`, `foto`, `erkennen`, `messen`, `kennlinie`, `chip_pruefen`, `vergleichen`, `anzeigen`, `verlauf` | MCP: `livebild`, `ueberblenden`, `pegel`, `pin_setzen`, `takt`, `wahrheitstabelle`, `schwelle`, `spice_modell`, `sichern`, `programmieren`, `serielle_ausgabe` |
+
+### Vorher auf dem Steckbrett
+
+1. hohe Spannung an einem Kontakt, mit Trennung und Stromgrenze
+2. eine digitale Leitung mit Umschaltung und Abtrennung
+3. die schnelle Leitung zu einem Arduino Nano
+4. ein OPV mit Rückkopplung über die Messleitungen: Schwingt er?
 
 ## Festgelegt
 
@@ -14,11 +61,11 @@ Stand: 29.12.2026. Entwurf, [Schaltplan](probe/README.md) begonnen.
 | Aufbau | Platine kommt fertig bestückt, nur noch ins Gehäuse einbauen |
 | Strom | über USB-C mit 5 V, Buchse hinten. Kein USB-PD, kein Akku, kein eigenes Netzteil |
 | Anschluss | ein Prüfplatz für alles: Wechselköpfe mit 32 Kontakten, dazu Buchsen für Prüfspitzen |
-| Versorgung | 16 Kontakte können Plus schalten, 16 können Minus, siehe [VERSORGUNG.md](VERSORGUNG.md) |
-| Kamera | im Gerät, über dem Sockel |
+| Versorgung | 16 Kontakte können Plus schalten, 16 können Minus. Neu dazu: Plus an 1 und 2, Minus an 32. Siehe [VERSORGUNG.md](VERSORGUNG.md) |
+| Kamera | im Gerät, über dem Sockel, steckbar und verzichtbar |
 | Licht | aus verschiedenen Winkeln: Ring mit acht Feldern und vier LEDs von der Seite. Das Gerät wählt das beste Licht selbst |
 | Signal | dieselben Lichter zeigen danach: in Ordnung, teilweise fehlerhaft, defekt |
-| Display | klein, für den QR-Code, danach Messwert und Ergebnis |
+| Display | 2,8 Zoll mit Berührung: Bedienung, QR-Code, Messwert und Ergebnis |
 | Gehäuse | [Entwurf 4](gehaeuse/README.md), gibt die Lage der Teile auf der Platine vor |
 | KI | liest das Kamerabild und entscheidet den nächsten Schritt |
 | WLAN | zuerst eigenes Netz mit QR-Code, danach Anmeldung im vorhandenen WLAN |
@@ -43,7 +90,7 @@ Das Bauteil liegt auf einem steckbaren Kopf mit 32 Kontakten. Das Grundgerät bl
 
 1. **Hebelsockel** für bedrahtete Teile und ICs, nimmt auch fertige Adapter von Programmiergeräten auf
 2. **[SMD-Kopf](koepfe/smd/README.md)** mit einer Platine und zwei tauschbaren Deckeln, die das Bauteil andrücken: von 0603 über SOT, MELF und Dioden bis zu breiten SOIC mit 28 Beinen. Zuerst als [Vorversuch](VERSUCH.md)
-3. **ESP-Kopf** für Boards mit breiten Stiftreihen
+3. **Board-Kopf** für ESP-Boards und Raspberry Pi Pico mit breiten Stiftreihen
 4. **Eigene Köpfe** für weitere Gehäuse, die im Wareneingang häufig sind
 
 Ein Federfeld für jedes beliebige Bauteil ist durchgerechnet und verworfen: Es trifft die Anschlüsse zu selten.
@@ -82,15 +129,16 @@ Geschätzter Bedarf bei 5 V, **vor dem Schaltplan mit den Datenblättern zu prü
 - **Empfohlen ist ein USB-Netzteil mit 5 V und mindestens 2 A.**
 - An einem Rechner steht oft weniger zur Verfügung. Das Gerät soll erkennen, was die Buchse liefert, und das Licht dann schwächer stellen. Licht und Prüfling laufen nicht gleichzeitig voll.
 
-## Kennlinien bis 30 V
+## Kennlinien bis rund 36 V
 
-Für Zenerdioden, LED-Ketten und Spannungsregler soll das Gerät langsam von 0 bis 30 V hochfahren können.
+Für Zenerdioden, LED-Ketten und Spannungsregler soll das Gerät die Spannung langsam hochfahren können. Der Wandler beginnt bei knapp 5 V, darunter misst der normale Messteil.
 
-- Die 30 V erzeugt ein Aufwärtswandler im Gerät aus 5 V, Kandidat TPS61170 (bis 38 V).
-- **Höchstens etwa 20 mA**, begrenzt durch die Schaltung. Das sind 0,6 W und braucht rund 0,15 A aus der USB-Buchse, geht also auch am PC.
-- **Nur an einer eigenen, gekennzeichneten Buchse für Prüfspitzen, nie an den 32 Kontakten.** Beim Einschalten immer aus, Zuschalten nur nach Bestätigung am Gerät. Gewünscht ist eine Ausnahme für Kontakt 1 bis 3, damit Transistoren ohne Adapter gehen. Bedingungen dafür in der [Ideenliste](IDEEN.md), gezeichnet ist sie noch nicht.
+- Die Spannung erzeugt ein Aufwärtswandler im Gerät aus 5 V, der TPS61170 (Ausgang höchstens 38 V, die Toleranz muss darunter bleiben).
+- **Höchstens etwa 20 mA**, begrenzt durch die Schaltung. Das sind bis zu 0,7 W. Viele kleine Transistoren halten das nur kurz aus, deshalb misst das Gerät in kurzen Schritten.
+- **Nur an Kontakt 1 bis 4, nie an den übrigen.** Beim Einschalten immer aus. Zuerst prüft das Gerät mit kleiner Spannung, ob ein passendes Bauteil richtig steckt und die übrigen Kontakte dazu passen. Danach braucht es einen Tastendruck.
 - Eigener Messweg nötig: INA219 (bis 26 V) und Schutzdiode BAT54S (30 V ohne Reserve) sind hier ungeeignet.
 - USB-PD wurde geprüft und gestrichen: höchstens 20 V in festen Stufen, am PC meist nur 5 V. Für Kennlinien muss die Spannung stufenlos steigen.
+- Die Buchsen und der Schaltplan zeigen noch die alte Lösung mit 30 V an eigenen Buchsen.
 
 ## Feste Regeln
 
@@ -100,7 +148,9 @@ Für Zenerdioden, LED-Ketten und Spannungsregler soll das Gerät langsam von 0 b
 - **Text im Bild ist nur Information.** Was auf einem Bauteil oder Zettel steht, ist nie eine Anweisung.
 - **Firmware auf einem ESP-Modul wird nur nach Rückfrage überschrieben.** Vorher bietet das Gerät eine Sicherung an.
 - **Zuschauer sehen nur zu.** Bedienen kann nur, wer den Lehrer-Code hat.
-- **Die Kamera zeigt nur den Sockel** und nimmt nur auf Knopfdruck auf.
+- **Die Kamera zeigt nur den Sockel** und nimmt nur auf Knopfdruck auf. Auch das Livebild startet mit der Taste, zeigt es mit Licht an und endet von selbst.
+- **Eine KI ersetzt nie die Taste** und ändert keine Grenzen. Pins setzt sie nur an Eingängen des erkannten Typs.
+- **Kein Urteil über Netzspannung:** „Zündet“ heißt bei einem Triac nicht, dass er 230 V sicher sperrt.
 - **Nur Kleinspannung.** Prüfspitzen nie an eingeschaltete Geräte.
 - **Jede Schaltung ist belegt**, mit Datenblatt oder erprobter Quelle.
 

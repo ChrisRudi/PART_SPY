@@ -15,7 +15,8 @@ Erst der Zusammenbau, dann die Prüfung eines Logikchips, gut eine Minute. **[Vi
 - 🔲 **Logikchips (74xx, 40xx):** in Ordnung oder defekt, mit Angabe des Pins
 - 🌡️ **Sensormodule (I²C):** Stromaufnahme, Adresse und vermuteter Typ
 - 📡 **ESP-Module:** Stromaufnahme, Chip, Speicher und jeder Pin
-- ⚡ **Kennlinien bis 30 V:** für Zenerdioden und LED-Ketten, auf etwa 20 mA begrenzt
+- 🔺 **Operationsverstärker:** Übertragung, Verstärkung, Grenzen
+- ⚡ **Kennlinien bis rund 36 V:** für Transistoren, Zenerdioden und LED-Ketten, auf etwa 20 mA begrenzt
 
 ## Was es sonst können soll
 

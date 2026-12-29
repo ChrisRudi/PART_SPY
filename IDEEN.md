@@ -6,32 +6,7 @@ Stand: 29.12.2026. Sammlung, **nichts davon ist gebaut oder getestet**. Was fest
 
 ## Kommt auf die Platine
 
-Diese Punkte betreffen die Hardware und müssen **vor der Bestellung** in den Schaltplan.
-
-| Punkt | Wozu | Stand |
-|---|---|---|
-| Selbsttest | genauer Referenzwiderstand an Bord, das Gerät merkt, wenn es falsch misst | gewünscht, noch nicht gezeichnet |
-| Schutz vor Fremdspannung | Batterie oder geladener Kondensator am Eingang | gewünscht, noch zu klären, wie viel Spannung |
-| Schutz vor statischer Entladung | Sockel und Buchsen werden ständig angefasst | gewünscht, noch nicht gezeichnet |
-| Piepser | Durchgang hören, während man auf die Messspitzen schaut | gewünscht, noch nicht gezeichnet |
-| Hebelsockel tauschbar | er verschleißt als Erstes | schon so geplant: gesteckt, nicht gelötet |
-| 30 V an Kontakt 1 bis 3 | Transistoren ohne Adapter, jeder Kontakt kann Kollektor, Basis oder Emitter sein | gewünscht, Bedingungen unten |
-
-**Bedingungen für die 30 V an den Kontakten**
-
-- Die Grenze von 20 mA sitzt vor den drei Kontakten, nicht erst im Rückweg.
-- Erst mit kleiner Spannung prüfen: Steckt wirklich nur ein passendes Bauteil drin, sind die anderen 29 Kontakte leer?
-- Danach Tastendruck. Nach einem Absturz geht die Spannung von selbst aus, nach der Messung wird schnell entladen.
-- Kurze Messungen: 30 V mal 20 mA sind 0,6 W, zu viel für viele kleine Transistoren.
-
-**Ebenfalls gewünscht**, falls Platz und Preis es zulassen:
-
-- **Etwa 36 V statt 30 V:** Der gängige Diac DB3 zündet erst bei 28 bis 36 V. Der Wandler TPS61170 darf höchstens 38 V liefern, die Toleranz muss darunter bleiben.
-- **PNP mit hoher Spannung:** Die Basis bekommt einen eigenen Stromweg.
-- **Mehr Strom für Triacs:** die 5-V-Versorgung auch an Kontakt 1 und 2.
-- **SMD-Transistoren an Kontakt 1 bis 3:** eigener Platz auf der [SMD-Platte](koepfe/smd/README.md), heute liegen sie an anderen Kontakten.
-
-**Noch offen:** Können dafür die zwei 30-V-Buchsen entfallen? Die zwei Messbuchsen bleiben für Prüfspitzen nötig.
+Entschieden und eingefroren, siehe [Projektumfang, Version 1](UMFANG.md#version-1-eingefroren-am-29122026). Alles hier darunter braucht nach heutigem Wissen **keine** weitere Platinenänderung.
 
 ## Weitere Bauteile
 
@@ -42,8 +17,34 @@ Diese Punkte betreffen die Hardware und müssen **vor der Bestellung** in den Sc
 | NTC, PTC | Widerstand, Änderung beim Anfassen |
 | Diac, Triac, Thyristor | zündet er, hält er, löscht er? **Sagt nichts über Sicherheit bei Netzspannung** |
 | Optokoppler | Verhältnis von Ausgang zu Eingang |
+| Operationsverstärker, Komparator | Übertragung, Verstärkung 1 bis 1000, Bode-Diagramm, Offset, Hysterese |
+| 7-Segment-Anzeige | welches Segment an welchem Pin, die Kamera sieht, ob es leuchtet |
+| Servo, Summer, kleiner Motor | dreht er, tönt er, wie viel Strom? |
+| ESP-Boards, Pico, Nano, ATtiny | jeder Pin, programmieren und nachmessen |
 | Spannungsregler, kleine Varistoren | Spannung, ab der sie regeln oder leiten |
 | Kabel und Stecker | Unterbrechung, Kurzschluss, vertauschte Adern |
+
+## Röntgenblick: das Livebild mit Überblendung
+
+Wie die Bauteil-Fächer in Electronics Workbench, nur mit echten Teilen auf dem Tisch.
+
+- **Chip wird durchsichtig:** Gatter oder Verstärker liegen über dem echten Chip, Leitungen leuchten nach dem **gemessenen** Pegel.
+- **Pin im Bild antippen:** Der Eingang schaltet um, das Gatter reagiert.
+- **Zeitlupe:** Zähler und Flipflops Takt für Takt.
+- **Schaltschwelle suchen:** Die Spannung fährt langsam hoch, im Bild kippt das Gatter.
+- **Widerstand:** jeder Farbring mit Ziffer, Sollwert und Messwert. `eye` kann Farbringe, Pinbilder und Schaltzeichen schon.
+- **Boards:** Name und Funktion an jedem Pin, defekte Pins in Rot.
+- **Logik-Umwandler:** unbekannter Chip → Wahrheitstabelle → Formel → Schaltbild.
+
+## SPICE aus echten Teilen
+
+- Modell von genau diesem Transistor oder OPV, für KiCad und LTspice. Gilt nur im gemessenen Bereich, ohne Kapazitäten von wenigen pF und ohne Schaltzeiten in ns.
+- Zehn Stück messen: Die echte Streuung geht in die Simulation.
+- Der Assistent misst über das eine MCP und setzt das Modell über das KiCad-MCP in den Schaltplan ein.
+
+## Programmieren und nachmessen
+
+Der Assistent schreibt das Programm, das Gerät lädt es nach Tastendruck und **misst nach, ob der Pin wirklich tut, was er soll**. Vorher wird der alte Inhalt gesichert, wenn der Chip das zulässt. Fuses bleiben tabu.
 
 ## Mit Kamera und Licht
 
