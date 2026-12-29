@@ -88,7 +88,7 @@ Für Zenerdioden, LED-Ketten und Spannungsregler soll das Gerät langsam von 0 b
 
 - Die 30 V erzeugt ein Aufwärtswandler im Gerät aus 5 V, Kandidat TPS61170 (bis 38 V).
 - **Höchstens etwa 20 mA**, begrenzt durch die Schaltung. Das sind 0,6 W und braucht rund 0,15 A aus der USB-Buchse, geht also auch am PC.
-- **Nur an einer eigenen, gekennzeichneten Buchse für Prüfspitzen, nie an den 32 Kontakten.** Beim Einschalten immer aus, Zuschalten nur nach Bestätigung am Gerät.
+- **Nur an einer eigenen, gekennzeichneten Buchse für Prüfspitzen, nie an den 32 Kontakten.** Beim Einschalten immer aus, Zuschalten nur nach Bestätigung am Gerät. Gewünscht ist eine Ausnahme für Kontakt 1 bis 3, damit Transistoren ohne Adapter gehen. Bedingungen dafür in der [Ideenliste](IDEEN.md), gezeichnet ist sie noch nicht.
 - Eigener Messweg nötig: INA219 (bis 26 V) und Schutzdiode BAT54S (30 V ohne Reserve) sind hier ungeeignet.
 - USB-PD wurde geprüft und gestrichen: höchstens 20 V in festen Stufen, am PC meist nur 5 V. Für Kennlinien muss die Spannung stufenlos steigen.
 

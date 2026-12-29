@@ -82,7 +82,7 @@ Unterrichtsblatt: [Kennlinien erraten](unterricht/kennlinien.md)
 2. Messteil mit fertigen Modulen ausprobieren
 3. Schaltplan, Platine und Gehäuse
 
-Der genaue Plan steht im [Projektumfang](UMFANG.md). Angeregt durch [component-tester-esp32](https://github.com/szmidtpiotr/component-tester-esp32) und [vi-tester](https://github.com/Vectaro/vi-tester).
+Der genaue Plan steht im [Projektumfang](UMFANG.md). Was noch kommen könnte, sammelt die [Ideenliste](IDEEN.md). Angeregt durch [component-tester-esp32](https://github.com/szmidtpiotr/component-tester-esp32) und [vi-tester](https://github.com/Vectaro/vi-tester).
 
 ## Eigene Messquelle anschließen
 
