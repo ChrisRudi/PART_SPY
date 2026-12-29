@@ -14,6 +14,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 import auswertung
+import logik
 import qr
 import quelle
 import usb
@@ -97,11 +98,14 @@ def handler(live, address):
                 return self.reply(qr.svg(address), 'image/svg+xml')
             if self.path == '/info':
                 return self.reply(json.dumps(dict(teacher=self.teacher(), address=address, parts={k: v[0] for k, v in [*quelle.PARTS.items(), *TRANSISTORS.items()]}, ranges=list(quelle.RANGES),
-                                                  kinds=getattr(quelle, 'KIND', {}), cables={k: v[0] for k, v in usb.CABLES.items()}, supplies={k: v[0] for k, v in usb.SUPPLIES.items()})))
-            if self.path.startswith('/usb/'):
+                                                  kinds=getattr(quelle, 'KIND', {}), cables={k: v[0] for k, v in usb.CABLES.items()}, supplies={k: v[0] for k, v in usb.SUPPLIES.items()},
+                                                  chips={k: f'{k}, {len(g)} × {r}' for k, (r, g, _) in logik.TYPES.items()}, samples=logik.SAMPLES,
+                                                  places={k: [p for p in logik.PLACES if logik.fits(k, p)] for k in logik.TYPES})))
+            tool = {'usb': usb.check, 'logik': logik.check}.get(self.path.split('/')[1])
+            if tool:
                 try:
-                    return self.reply(json.dumps(usb.check(*self.path.split('/')[2:])))
-                except (KeyError, TypeError):
+                    return self.reply(json.dumps(tool(*self.path.split('/')[2:])))
+                except (KeyError, TypeError, ValueError):
                     return self.reply('{}', code=404)
             if self.path == '/live':
                 return self.stream()

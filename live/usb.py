@@ -4,8 +4,8 @@ Die SMD-Platte hat zwei USB-C-Buchsen mit je 16 Kontakten: VBUS, GND, CC1, CC2, 
 """
 LINES = ['VBUS', 'GND', 'CC1', 'CC2', 'DP', 'DM', 'SBU1', 'SBU2']
 LIMIT = 20                                         # Volt; mehr fordert das Gerät nie an
-DROP = dict(VBUS=.5, GND=.25)                      # Volt, die am Kabel höchstens verloren gehen dürfen (USB-C-Norm)
-TOLERANCE = .05
+DROP = dict(VBUS=.5, GND=.25)                      # Volt, die am Kabel beim Nennstrom höchstens verloren gehen dürfen: USB-C-Norm 1.3, Abschnitt 4.4.1
+TOLERANCE = .05                                    # Annahme: ±5 % je Stufe, in der USB-PD-Norm noch nachzuschlagen
 
 POWER2 = {('VBUS', 'VBUS'), ('GND', 'GND'), ('CC1', 'CC1')}
 DATA = {('DP', 'DP'), ('DM', 'DM')}

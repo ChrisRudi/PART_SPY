@@ -8,7 +8,7 @@ const WERKZEUGE = [
     ['spule', 'Spule', P('Misst die Induktivität und den Widerstand des Drahts.')],
     ['diode', 'Diode / LED', {kurve: 1}],
     ['transistor', 'Transistor', {kurve: 1, unter: [['quadranten', 'Vier Quadranten'], ['kennlinien', 'Ausgangskennlinien'], ['pins', 'Pins', 'Findet Basis, Kollektor und Emitter in jeder Lage im Sockel.']]}],
-    ['logikchip', 'Logikchip', P('Prüft jedes Gatter gegen die Wahrheitstabelle und nennt den defekten Pin.')],
+    ['logikchip', 'Logikchip', {malen: logikchip}],
     ['durchgang', 'Durchgang', {kurve: 1}],
     ['info', 'Info', {text: '<p>„Automatisch“ erkennt die Art allein aus der Messung. Mit den anderen Reitern wählst du die Art selbst.</p><p>Die Bauteile sind derzeit <b>simuliert</b>, mit typischen Werten. Echte Bauteile weichen davon ab.</p>'}]]],
   ['usb', 'USB-Tester', 'USB-C-Kabel und Netzteile Ader für Ader prüfen', '<path d="M12 21V4m-3 3 3-4 3 4M12 17l-5-3v-3m5 3 5-3V8"/><circle cx="12" cy="21" r="1"/>', [
@@ -121,12 +121,24 @@ function afterShow(state) {                             // aus kennlinie.js, nac
   wanted = false; if (!ready) { ready = true; measure(true); }
 }
 
+const table = rows => `<table><tbody>${rows.map(([name, mark, text]) => `<tr><td class="${mark}" aria-label="${WORT[mark]}">${ZEICHEN[mark]}</td><th scope="row">${name}</th><td>${text}</td></tr>`).join('')}</tbody></table>`;
+const chip = {typ: null, probe: 'gut', platz: null};
+let asked = 0;                                            // nur die Antwort auf die letzte Anfrage zählt
+async function logikchip() {
+  chip.typ ||= Object.keys(info.chips)[0]; chip.platz ??= info.places[chip.typ][0];
+  const here = tab, mine = ++asked, r = await (await fetch(`/logik/${chip.typ}/${chip.probe}/${chip.platz}`)).json();
+  if (tab !== here || mine !== asked) return;
+  const places = Object.fromEntries([...Array(10).keys()].map(p => [p, `Pin 1 in Kontakt ${p + 1}`]));
+  const marks = Object.fromEntries(Object.entries(r.pins).map(([k, p]) => [k, [r.bad.includes(+k) ? 'var(--rot)' : r.power.includes(+k) ? 'var(--gruen)' : 'var(--blau)', +k === r.power[0] ? 'Plus' : +k === r.power[1] ? 'Minus' : 'Pin ' + p]]));
+  $('inhalt').innerHTML = `<div class="zeile"><label>Typ<select id="typ">${options(info.chips, chip.typ)}</select></label><label>Zustand (simuliert)<select id="probe">${options(info.samples, chip.probe)}</select></label><label>Steckplatz<select id="platz">${options(places, String(chip.platz))}</select></label></div>${verdict(r.signal, r.title)}${socket(marks)}${table(r.rows)}`;
+  for (const id of ['typ', 'probe', 'platz']) $(id).onchange = e => { chip[id] = id === 'platz' ? +e.target.value : e.target.value; if (id === 'typ') chip.platz = null; logikchip().then(() => $(id)?.focus()); };
+}
+
 async function usb(kind) {
   const list = kind === 'kabel' ? info.cables : info.supplies, pick = usbPick[kind] ||= Object.keys(list)[0], here = tab;
-  const r = await (await fetch(`/usb/${kind}/${pick}`)).json();
-  if (tab !== here) return;                             // inzwischen weitergeblättert
-  $('inhalt').innerHTML = `<label>${kind === 'kabel' ? 'In beiden Buchsen steckt' : 'In der rechten Buchse steckt'} (simuliert)<select id="usbwahl">${options(list, pick)}</select></label>${verdict(r.signal, r.title)}
-<table><tbody>${r.rows.map(([name, mark, text]) => `<tr><td class="${mark}" aria-label="${WORT[mark]}">${ZEICHEN[mark]}</td><th scope="row">${name}</th><td>${text}</td></tr>`).join('')}</tbody></table>`;
+  const mine = ++asked, r = await (await fetch(`/usb/${kind}/${pick}`)).json();
+  if (tab !== here || mine !== asked) return;                             // inzwischen weitergeblättert
+  $('inhalt').innerHTML = `<label>${kind === 'kabel' ? 'In beiden Buchsen steckt' : 'In der rechten Buchse steckt'} (simuliert)<select id="usbwahl">${options(list, pick)}</select></label>${verdict(r.signal, r.title)}${table(r.rows)}`;
   $('usbwahl').onchange = e => { usbPick[kind] = e.target.value; usb(kind).then(() => $('usbwahl')?.focus()); };
 }
 

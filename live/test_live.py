@@ -6,6 +6,8 @@ import urllib.error
 import urllib.request
 
 import auswertung
+import geraet
+import logik
 import qr
 import quelle
 import start
@@ -50,6 +52,73 @@ class Recognise(unittest.TestCase):
 
     def test_every_part_has_a_place_in_the_menu(self):
         self.assertEqual(set(quelle.KIND), {*quelle.PARTS, *quelle.TRANSISTORS})
+
+
+class Device(unittest.TestCase):
+    def refused(self, call, *a, **k):
+        with self.assertRaises(geraet.Refused):
+            call(*a, **k)
+
+    def test_limits(self):
+        d = geraet.Device()
+        self.refused(d.supply, 25, 8, 3.3)           # ohne Vorprüfung
+        d.precheck(25, 8)
+        for bad in ((1, 8, 5), (25, 1, 5), (25, 8, 12), (28, 8, 5)):
+            self.refused(d.supply, *bad)
+        self.refused(d.drive, {1: 1})                # ohne Versorgung
+        d.supply(25, 8, 5)
+        self.refused(d.supply, 25, 8, 3.3)
+        self.refused(d.drive, {25: 0})
+        self.refused(d.high_voltage, 1, 30, pressed=True)
+        self.refused(d.drive, {13: 1, 14: 1, 16: 1})  # nur zwei Messleitungen dafür frei
+        d.off()
+        for bad in ((5, 30, True), (1, 40, True), (1, 30, False)):
+            self.refused(d.high_voltage, *bad)
+        d.high_voltage(1, 30, pressed=True)
+        d.precheck(25, 8)
+        self.refused(d.supply, 25, 8, 5)
+
+    def test_same_contacts_as_the_plan(self):
+        plan = start.HERE.parent/'versorgung.py'
+        if plan.exists():
+            text = plan.read_text(encoding='utf-8')
+            wanted = [frozenset(map(int, text.split(name+' = frozenset({')[1].split('}')[0].split(','))) for name in ('VORGABE_PLUS', 'VORGABE_MINUS')]
+            self.assertEqual([geraet.PLUS, geraet.MINUS], [wanted[0], wanted[1] | {30, 32}])
+
+
+class Logic(unittest.TestCase):
+    def results(self, sample):
+        return {k: logik.check(k, sample, next(p for p in logik.PLACES if logik.fits(k, p))) for k in logik.TYPES}
+
+    def test_good_and_broken(self):
+        for sample, want in (('gut', {'ok'}), ('kurz', {'defekt'}), ('ausgang', {'teil'}), ('eingang', {'teil'})):
+            self.assertEqual({r['signal'] for r in self.results(sample).values()}, want, sample)
+        self.assertIn('Pin 11', logik.check('74HC00', 'ausgang', self.results('gut')['74HC00']['power'][1]-7)['title'])
+
+    def test_wrong_label(self):
+        for kind, r in self.results('falsch').items():
+            several = len({rule for rule, gates, _ in logik.TYPES.values() if gates is logik.TYPES[kind][1]}) > 1
+            self.assertEqual(r['title'], 'Falsch beschriftet' if several else 'Chip in Ordnung', kind)
+
+    def test_wrong_place_switches_nothing(self):
+        bad = next(p for p in logik.PLACES if not logik.fits('74HC00', p))
+        r = logik.check('74HC00', 'gut', bad)
+        self.assertEqual((r['signal'], r['title'].startswith('Bitte')), ('teil', True))
+
+    def test_every_pin_used_once(self):
+        for kind, (_, gates, _) in logik.TYPES.items():
+            pins = [p for ins, out in gates for p in (*ins, out)]
+            self.assertEqual(len(pins), len(set(pins)), kind)
+            self.assertFalse({7, 14} & set(pins))
+
+    def test_all_off_afterwards(self):
+        for sample in logik.SAMPLES:
+            d = geraet.Device(logik.Chip('74HC00', 1, sample))
+            try:
+                logik.measure(d, '74HC00', 1)
+            except geraet.Refused:
+                pass
+            self.assertEqual((d.volt, d.power, d.levels, d.high), (0, {}, {}, None))
 
 
 class Usb(unittest.TestCase):
@@ -146,11 +215,11 @@ class Server(unittest.TestCase):
         self.assertEqual(self.code('/set', [1]), 400)
 
     def test_pages(self):
-        for path, kind in (('/', 'text/html'), ('/stil.css', 'text/css'), ('/kennlinie.js', 'text/javascript'), ('/oberflaeche.js', 'text/javascript'), ('/belegung.json', 'application/json'), ('/usb/kabel/daten', 'application/json')):
+        for path, kind in (('/', 'text/html'), ('/stil.css', 'text/css'), ('/kennlinie.js', 'text/javascript'), ('/oberflaeche.js', 'text/javascript'), ('/belegung.json', 'application/json'), ('/usb/kabel/daten', 'application/json'), ('/logik/74HC00/gut/1', 'application/json')):
             with self.ask(path) as r:
                 self.assertTrue(r.headers['Content-Type'].startswith(kind))
                 self.assertTrue(r.read())
-        for bad in ('/usb/kabel/nix', '/usb/nix/daten', '/usb/', '/usb/kabel/daten/x', '/quelle.py'):
+        for bad in ('/usb/kabel/nix', '/usb/nix/daten', '/usb/', '/usb/kabel/daten/x', '/logik/74HC00/gut/99', '/logik/74HC00/gut/x', '/logik/nix/gut/1', '/quelle.py'):
             self.assertEqual(self.code(bad), 404)
 
     def test_only_the_teacher_sets(self):
