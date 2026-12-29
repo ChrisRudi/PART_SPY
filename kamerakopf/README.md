@@ -6,7 +6,7 @@ Kleine Platine im Kamerakopf mit ESP32-S3, Kamera und Leuchtring. **Schaltplan u
 
 ![Schaltplan](../bilder/kamerakopf.png)
 
-[Schaltplan für KiCad 11](elektronik/kamerakopf.kicad_sch), 52 Teile, KiCad meldet keine Fehler. Die Herkunft jedes Bauteils steht im Bericht im Ordner `elektronik/nachweis`.
+[Schaltplan für KiCad 11](elektronik/kamerakopf.kicad_sch), 53 Teile und zwei Lötbrücken, KiCad meldet keine Fehler. Die Herkunft jedes Bauteils steht im Bericht im Ordner `elektronik/nachweis`.
 
 ## Warum sitzt der ESP32 oben?
 
@@ -15,6 +15,26 @@ Die Kamera überträgt schnelle Signale. Von der Hauptplatine wären es 18 bis 2
 ## Herkunft
 
 Kamera, Kameraversorgung und Taster folgen dem Schaltplan des ESP32-S3-EYE von Espressif. Neu sind das Kabel zur Hauptplatine, der eigene 3,3-V-Regler und der Leuchtring nach dem Datenblatt der LED.
+
+## Welche Kamera?
+
+Die Platine passt für zwei 24-polige Kameras:
+
+| Kamera | Schärfe | Lötbrücken JP1 und JP2 |
+|---|---|---|
+| OV2640 | einmal von Hand am Objektiv | **beide offen lassen**, so wird geliefert |
+| OV5640 mit Autofokus | Motor im Modul | nach dem Datenblatt des Moduls schließen |
+
+Der Fokusmotor braucht eigenen Strom über Kontakt 23 und 24. Die Module sind aber nicht gleich belegt. Deshalb lässt sich jeder der beiden Kontakte mit einem Tropfen Lötzinn auf 2,8 V oder auf Masse legen. **Erst das Datenblatt des gekauften Moduls lesen, dann löten.** Falsch herum kann es einen Kurzschluss geben.
+
+| Belegung laut Datenblatt | JP1 (Kontakt 23) | JP2 (Kontakt 24) |
+|---|---|---|
+| 23 = AF-VCC, 24 = AF-GND, zum Beispiel [Leopard Imaging, Seite 5](https://cdn-learn.adafruit.com/assets/assets/000/118/306/original/ov5640_datasheet.pdf) | 2V8 | GND |
+| 23 = AF-GND, 24 = AF-VCC | GND | 2V8 |
+| 23 = AF-GND, 24 = STROBE | GND | offen |
+| 23 und 24 = NC | offen | offen |
+
+Das Modul muss außerdem parallel angeschlossen sein („DVP“, nicht „MIPI“), und die Kontakte 1 bis 22 müssen wie im Schaltplan liegen. Gemessen ist noch nichts. Ob ein Modul auf 6 bis 7 cm scharf wird, zeigt erst der [Versuch](../VERSUCH.md).
 
 ## Form und Licht
 

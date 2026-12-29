@@ -5,7 +5,7 @@ Stand: 29.12.2026. Alles aus einer Tafel, 160 × 100 mm, 4 Lagen, nur oben best�
 | Datei | Wofür |
 |---|---|
 | `bestellung/part_spy-gerber.zip` | Leiterplatte (Gerber und Bohrdaten) |
-| `bestellung/part_spy-stueckliste.csv` | Stückliste: 299 Teile, 56 Sorten, mit JLCPCB-Nummern |
+| `bestellung/part_spy-stueckliste.csv` | Stückliste: 300 Teile, 56 Sorten, mit JLCPCB-Nummern |
 | `bestellung/part_spy-bestueckung.csv` | Lage und Drehung jedes Teils |
 | `nutzen.kicad_pcb` | die Tafel in KiCad |
 
@@ -19,7 +19,7 @@ Nach einer Änderung an einer Platine: `python nutzen.py` baut alles neu. Bei Fe
 4. **Drehung jedes Bausteins in der Vorschau prüfen.** KiCad und JLCPCB zählen die Drehung bei manchen Gehäusen verschieden. Punkt 1 muss auf der Markierung der Platine liegen, bei Dioden und dem Tantalkondensator der Strich.
 5. Maße der Nachbau-Stecker mit dem Footprint vergleichen: USB-C C2765186, Flachkabel C262669 und C262671, Lichtstecker C51940130.
 
-`J3` und `J8` (Buchsenleisten) fehlen mit Absicht, sie werden selbst eingelötet.
+`J3` und `J8` (Buchsenleisten) fehlen mit Absicht, sie werden selbst eingelötet. Auch die Lötbrücken `KJP1` und `KJP2` bleiben offen, siehe [Kopfplatine](../kamerakopf/README.md#welche-kamera).
 
 ## Vor dem Bestellen
 

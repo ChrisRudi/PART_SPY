@@ -336,6 +336,7 @@ def kopfplatine():
         x, y = 27*np.cos(np.radians(grad)), 27*np.sin(np.radians(grad))
         p.fest(f'D{k+1}', round(x, 2), round(y, 2))
     p.fest('J2', 0, 15, 180); p.fest('J1', -14, 0, 90)
+    p.fest('JP1', -19.35, 2.8); p.fest('JP2', -19.35, 6.28); p.fest('C28', -19.875, .7)      # Lötbrücken für Autofokus neben Kontakt 23 und 24
     p.rest(lambda ref, t: (0, -14))
     p.datei([(-5, -5, 5, 5)], loecher=[(0, 0, 2*r)]+[(x, y, 2.7) for x, y in loecher])
     return p

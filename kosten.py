@@ -52,7 +52,7 @@ def vorgabe():
     return [t for t in neu if t[1]]
 
 
-# Aus den Schaltplänen: Hauptplatine 237 Teile, Kopfplatine 52, vier Seitenlichter zu je 4 (Fläche hier nicht gerechnet)
+# Aus den Schaltplänen: Hauptplatine 237 Teile, Kopfplatine 53, vier Seitenlichter zu je 4 (Fläche hier nicht gerechnet)
 STUECKLISTE = [(n, s, d, 0, l, g) for n, s, d, l, g in [
     ('ESP32-S3-WROOM-1-N16R8 (C2913202)', 1, 5.358, 41, 1), ('74HC4067PW (C179326)', 9, .482, 24, 1), ('MCP23S17 (C128577)', 2, 1.724, 28, 1),
     ('ADS131M02 (C2922448)', 1, 3.293, 20, 1), ('MCP4822 (C16040)', 1, 2.544, 8, 1), ('TLV9062 (C398355)', 3, .120, 8, 1), ('INA219 (C138706)', 1, .956, 8, 1),
@@ -83,7 +83,7 @@ def geraet(n, form, standard=False, TEILE=TEILE, entwuerfe=1, beidseitig=False):
 
 def anbieter(n):
     """Ganze Bestellung für n Geräte (1 bis 5) in Euro mit Steuer, je Anbieter (von, bis). Quellen und Annahmen stehen in KOSTEN.md."""
-    flaeche, sorten, stueck = 160, 56, 299           # cm², Zahlen aus fertigung/bestellung
+    flaeche, sorten, stueck = 160, 56, 300           # cm², Zahlen aus fertigung/bestellung
     teile = sum(t[1]*t[2] for t in STUECKLISTE)/KURS
     loet = sum(t[1]*t[4] for t in STUECKLISTE)
 
