@@ -66,7 +66,7 @@ schlitze = [32:4:52];
 module oben() difference() {
     union() {
         difference() { korpus(); korpus(wand); }
-        rastleiste();
+        rastleiste(); lehrenblock();
         intersection() { union() { posten(6.5, deck, auflage+.1); translate([-79,-9.5,auflage+8.2]) cube([6,5,deck]); translate([-79,-9.5,auflage+8.2]) cube([6,9.5,7]);
             for (q=schraubort) translate([q.x,hinten-wand-3,q.y]) rotate([-90,0,0]) cylinder(d=8,h=4);            // Gewinde für die Ablage
             for (x=[-25,25],y=[-1,1]) translate([kopf.x+x-6,kopf.y+(y>0?22.1:-23.2),deck-12]) cube([12,1.1,11]);     // hier rastet die gelbe Platte ein
@@ -84,7 +84,7 @@ module oben() difference() {
     auf_schirm() translate([fensterversatz.x,fensterversatz.y,0]) hull() { translate([0,0,-4.5]) linear_extrude(4) eck(fenster.x,fenster.y,1); translate([0,0,.5]) linear_extrude(.01) eck(fenster.x+5,fenster.y+3,3); }   // Fenster mit schrägem Rand
     translate([kopf.x-12.15,saeule_y-4.65,deck-30]) cube([24.3,9.3,50]);      // Zapfen der Kamerasäule, innen das Flachkabel
     for (s=[-1,1]) translate([kopf.x+s*13.2-2,saeule_y-3.5,deck-17.9]) cube([4,7,3.8]);
-    schraublocher(2.6);
+    schraublocher(2.6); lehre();
     fussschlitze();
     for (s=[links,seite], y=schlitze) translate([s-5,y,23]) hull() { translate([0,0,.9]) rotate([0,90,0]) cylinder(d=1.8,h=10,$fn=24); translate([0,0,8]) rotate([0,90,0]) cylinder(d=1.8,h=10,$fn=24); }   // Lüftung
     difference() { auf_schraege([mitte.x,-41]) translate([0,0,-.5]) linear_extrude(5) difference() { eck(aussen.x-10,50,5); eck(aussen.x-11.2,48.8,4.4); } }     // feine Linie um das Bedienfeld
@@ -97,6 +97,7 @@ module unten() { difference() {
         difference() { klotz(gurt-1.6, gurt, fase); klotz(gurt-3, gurt+1, sockelsprung+wand); }   // Auflage der oberen Schale
     }
     rastschlitz();
+    an_haken() translate([-4.5,54.3-1.2,-1]) cube([9,3.9,wand+2]);      // hier rastet der Unterbau mit der Schublade ein
     usb();
     for (x=[links+18,seite-18],y=[hinten-18,mitte.y-aussen.y/2+18]) translate([x,y,-1]) cylinder(d=10.4,h=1.8);        // Klebefüße 10 mm
 } rastfeder(); for (q=platinenloch) translate([q.x,q.y,unterkante-1]) { cylinder(d=2.9,h=4,$fn=32); translate([0,0,4]) cylinder(d1=2.9,d2=1.9,h=.8,$fn=32); } }
@@ -268,6 +269,44 @@ module deckelschwarz() { im_fach(faecher[0]) deckelschrift("klein"); im_fach(fae
 module smdplatte() im_fach(faecher[0]) translate([-27,-22,-1.6]) cube([54,44,1.6]);
 module smdstifte() im_fach(faecher[0]) for (y=[-7.62,7.62],i=[0:15]) translate([-19.37+i*2.54,y-.32,-9.6]) cube([.64,.64,8]);
 
+// Biegelehre für TO-92, in die Oberseite versenkt: Transistor mit der flachen Seite nach unten einlegen und nach hinten schieben.
+// Die Beinchen laufen von 1,27 auf 2,54 mm auseinander. An der Querlinie abschneiden, dann passen sie in den Hebelsockel
+lehrenort = [41, 39.5]; lehrenrille = .8;
+module an_lehre() translate([lehrenort.x,lehrenort.y,deck]) children();
+module lehrenblock() an_lehre() translate([-5.5,-12,-5.8]) cube([11,30,5]);
+module lehre() an_lehre() {
+    hull() { translate([-2.9,-5.6,-3.4]) cube([5.8,5.6,5]); translate([-2.9,-11,-.01]) cube([5.8,11,2]); }
+    translate([0,0,-2.4]) linear_extrude(4) for (s=[-1:1]) { w=[[1.27*s,-.1],[1.27*s,1],[2.54*s,6],[2.54*s,17]]; for (i=[0:2]) hull() { translate(w[i]) circle(d=lehrenrille,$fn=16); translate(w[i+1]) circle(d=lehrenrille,$fn=16); } }
+    translate([-4.6,12.2,-.6]) cube([9.2,.6,2]);
+}
+
+// Unterbau mit Schublade für den Board-Kopf. Rastet mit vier Haken im Boden ein, das Gerät geht auch ohne.
+// Kein Griff: links hineindrücken, dann kommt die Schublade rechts heraus, und umgekehrt
+fach = true; auszug = 0; kopfdrin = true;
+fachhoch = 23; breit = 106.8; lang = aussen.x-2*sockelsprung;      // Schublade so lang wie das Gerät
+boardkopf = [62, 46]; stiftlang = 8.6;                              // angenommen, die Platine ist noch nicht gezeichnet: 8,6 Stifte + 1,6 Platine + 8,5 Buchsenleiste
+module an_haken() for (s=[0,180], x=[-30,30]) translate([mitte.x,mitte.y,0]) rotate(s) translate([x,0,0]) children();
+module unterbau() {
+    difference() { klotz(-fachhoch, 0, sockelsprung);
+        translate([mitte.x-100,mitte.y-53.8,-fachhoch+1.6]) cube([200,107.6,40]);
+        for (s=[0,180]) translate([mitte.x,mitte.y,0]) rotate(s) translate([-lang/2+2.4,55,-fachhoch+1.6]) cube([lang-4.8,3.1,40]);
+        an_haken() translate([-7,50,-fachhoch+1.6]) cube([14,8.1,40]);
+        for (s=[0,180]) translate([mitte.x,mitte.y,0]) rotate(s) { translate([-10.4,53,-fachhoch+1.6]) cube([20.8,3,40]); }
+        for (x=[-1,1],y=[-1,1]) translate([mitte.x+x*(lang/2-13),mitte.y+y*47.5,-fachhoch-1]) cylinder(d=10.4,h=1.8); }       // Klebefüße
+    an_haken() { translate([-4,54.4,-fachhoch+1]) cube([8,1.6,fachhoch+4.2]); translate([-4,0,0]) rotate([90,0,90]) linear_extrude(8) polygon([[54.7,wand+.2],[53.5,wand+.4],[53.5,wand+.9],[54.7,wand+2.6]]); }
+    for (s=[0,180]) translate([mitte.x,mitte.y,0]) rotate(s) { translate([-10.5,53.8,-fachhoch+2]) cube([20,1.2,fachhoch-3]); translate([-10.5,53.8,-fachhoch+1]) cube([2,1.2,fachhoch-2]);     // Feder, hält die Schublade in der Mitte
+        translate([7,53.9,-fachhoch+4]) rotate([0,0,0]) linear_extrude(14) polygon([[-1.6,0],[-.4,-.95],[.4,-.95],[1.6,0]]); }
+}
+module schublade() translate([mitte.x+auszug,mitte.y,-fachhoch+2]) { h=fachhoch-2.4; difference() {
+        translate([0,0,0]) linear_extrude(h) eck(lang,breit,1.5);
+        translate([0,0,1.6]) linear_extrude(h) { translate([-lang/2+2+(boardkopf.x+1)/2,-breit/2+2+(boardkopf.y+1)/2]) eck(boardkopf.x+1,boardkopf.y+1,1);     // Board-Kopf
+            translate([(boardkopf.x+1+1.6)/2,-breit/2+2+(boardkopf.y+1)/2]) eck(lang-4-boardkopf.x-1-1.6,boardkopf.y+1,3);           // Kleinteile
+            translate([0,(boardkopf.y+1+1.6)/2]) eck(lang-4,breit-4-boardkopf.y-1-1.6,3); }                                          // Klemmkabel und Prüfspitzen
+        for (s=[0,180]) rotate(s) for (x=[7,7-62,7+62]) translate([x,breit/2,-1]) linear_extrude(40) polygon([[-2,.1],[-.5,-.8],[.5,-.8],[2,.1]]); }
+    for (x=[0,boardkopf.x-2]) translate([-lang/2+2+x,-breit/2+2,1]) cube([3,boardkopf.y+1,stiftlang+.6]); }       // Auflage, die Stifte hängen frei
+module psst() translate([mitte.x+auszug-lang/2+2+(boardkopf.x+1)/2,mitte.y-breit/2+2+boardkopf.y/2,-fachhoch+3.55]) scale([1.8,1.8,.6]) translate([-11.2,-1.8,0]) { b_p(); translate([8,0,0]) b_s(); translate([13,0,0]) b_s(); translate([17.6,0,0]) b_t(); }
+module boardkopfprobe() translate([mitte.x+auszug-lang/2+2.5,mitte.y-breit/2+2.5,-fachhoch+3.6+stiftlang+.05]) { cube([boardkopf.x,boardkopf.y,1.6]); for (y=[(boardkopf.y-25.4)/2,(boardkopf.y+25.4)/2]) translate([5.6,y-1.27,1.6]) cube([50.8,2.54,8.5]); for (y=[-7.62,7.62]) translate([10.7,boardkopf.y/2+y-1.27,-8.5]) cube([40.64,2.54,8.5]); }
+
 // Schriftzug aus Kreisen und Strichen, ohne Schriftart
 d = 1.3;
 module bogen(r, a, b) rotate(a) rotate_extrude(angle=b-a) translate([r-d,0]) square([d,.9]);
@@ -305,6 +344,13 @@ module passt() intersection() {   // muss leer sein: Platine samt Bauteilen, obe
 
 if (teil=="alles") { color("#eceff1") oben(); color("#2b3036") { unten(); winkel(); kamerakopf(); kopfdeckel(); leuchten(); armdeckel(); schwarze(); schrift(); hochschrift(); ablage(); } color("#0b0d10") schirmmodul();
     color("#e8b10a") kopfplatte(); color("#c8261c") rote(); color("#1f4e9c") { taste(); sockel(); smdplatte(); } color("#e8b10a") { deckelgelb(); smdstifte(); } color("#1c1c1c") deckelschwarz(); color("#b8b8b8") { magnete(); ablageschrauben(); } ring(); streiflicht(); if (smdauf) { hebelflach(); color("#e8b10a") smdoben(); color("#1c1c1c") translate([kopf.x,kopf.y,deck+4.1]) deckelschrift("gross"); } else { hebel(); ic(); icpins(); } }
+if (teil=="alles" && fach) { color("#2b3036") { unterbau(); schublade(); } color("#e8b10a") psst(); if (auszug!=0 && kopfdrin) color("#1f4e9c") boardkopfprobe(); }
+if (teil=="unterbau") unterbau();
+if (teil=="schublade") schublade();
+if (teil=="psst") psst();
+if (teil=="lehrenprobe") intersection() { oben(); an_lehre() translate([-6,-13,-6]) cube([12,32,7]); }     // zuerst dieses kleine Stück drucken
+if (teil=="fachfrei") { intersection() { unterbau(); union() { unten(); oben(); platinenraum(); bolzen(); } } intersection() { schublade(); union() { unterbau(); unten(); } } intersection() { boardkopfprobe(); union() { schublade(); unterbau(); unten(); } } }   // muss leer sein
+if (teil=="lehrenfrei") intersection() { union() { lehrenblock(); an_lehre() translate([-3,-11,0]) cube([6,28,4]); } union() { bolzen(); leuchten(); armdeckel(); platinenraum(); rastfeder(); ablage(); } }   // muss leer sein
 if (teil=="oben") oben();
 if (teil=="unten") unten();
 if (teil=="smdfrei") intersection() { union() { smdoben("gross"); smdoben("klein"); } union() { leuchten(); armdeckel(); oben(); kopfplatte(); hebelflach(); sockel(); winkel(); } }   // muss leer sein

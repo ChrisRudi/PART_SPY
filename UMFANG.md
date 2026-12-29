@@ -33,6 +33,22 @@ Stand: 29.12.2026. Funktionen eingefroren, der [Schaltplan](probe/README.md) ist
 - **Die Kamera ist steckbar.** Das Gerät misst auch ohne sie.
 - **Der große Raspberry Pi wird nicht angeschlossen.**
 
+### Welche Teile man einspannen kann
+
+Der Hebelsockel hat 2,54 mm Raster und nimmt Reihen von 7,62 bis 15,24 mm. Ein [Marken-Hebelsockel von Aries](https://www.batronix.com/files/Aries/aries_zif.pdf) nimmt Beinchen von 0,38 bis 1,14 mm Breite und 2,8 bis 7,1 mm Länge. **Wir kaufen einen guten Sockel** und messen ihn, bevor gezeichnet wird.
+
+| Bauteil | Einspannen |
+|---|---|
+| DIP-ICs, TO-220, LEDs, 7-Segment-Anzeigen | direkt |
+| Widerstände, kleine Dioden, Kondensatoren | direkt, Drähte biegen |
+| TO-126 | direkt, minimal spreizen |
+| TO-92 | mit der [Biegelehre](gehaeuse/README.md#biegelehre-für-to-92) in der Oberseite |
+| Potis, Relais, Quarze, Taster | je nach Modell |
+| TO-247, TO-218, TO-3, dicke Dioden | mit drei kurzen Klemmkabeln: Klemme am Bauteil, Stift in Kontakt 1, 2, 3 |
+| ESP-Boards, Pico | mit dem Board-Kopf |
+
+Der **Board-Kopf** passt nicht mehr auf die Europlatine. Vorschlag: auf Lochraster selbst löten. Er liegt in der [versteckten Schublade](gehaeuse/README.md#die-versteckte-schublade).
+
 ### Gewählte Kompromisse
 
 Gerechnet mit [messplan.py](probe/messplan.py) gegen die Netzliste. Geprüft ist nur, ob Leitungen und Schalter reichen, nicht die Genauigkeit.

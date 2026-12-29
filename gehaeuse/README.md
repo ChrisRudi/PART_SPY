@@ -67,6 +67,25 @@ Hinten stehen in zwei Fächern der SMD-Kopf mit einem Deckel und der zweite Deck
 
 Wie fest die Magnete halten, zeigt der Probedruck. Ändern lässt sich das im Modell mit `haftluft`.
 
+## Die versteckte Schublade
+
+![Schublade nach links herausgeschoben, der Board-Kopf ist herausgenommen](../bilder/gehaeuse-fach.png)
+
+Unter dem Gerät sitzt ein flacher Unterbau mit einer Schublade für Board-Kopf, Klemmkabel, Prüfspitzen und Kleinteile. **Sie hat keinen Griff:** links hineindrücken, dann kommt sie rechts heraus, und umgekehrt. Wer den Board-Kopf herausnimmt, findet darunter eine Überraschung.
+
+- **Teile:** `unterbau` und `schublade`, gedruckt ohne Stützen. Der Schriftzug `psst` in Gelb per Farbwechsel.
+- **Befestigung:** vier Rasthaken greifen durch den Boden des Geräts. Lösen: Schublade herausziehen, Haken innen nach außen drücken. Erst danach kommt man an die Schlitze zum Öffnen des Gehäuses.
+- **Höhe:** 23 mm mehr, mit Kamera 192 mm. Ohne Unterbau geht das Gerät genauso.
+- **Angenommen:** Der Board-Kopf ist 62 × 46 mm groß. Er ist noch nicht gezeichnet (`boardkopf`, `stiftlang`).
+
+## Biegelehre für TO-92
+
+![Biegelehre in der Oberseite](../bilder/gehaeuse-lehre.png)
+
+Die Beinchen von BC547 und ähnlichen stehen meist 1,27 mm auseinander, der Hebelsockel braucht 2,54 mm. Dafür ist rechts hinten eine Lehre in die Oberseite versenkt: Transistor mit der flachen Seite nach unten einlegen, nach hinten schieben, an der Querlinie abschneiden.
+
+**Zuerst nur `lehrenprobe` drucken**, das kleine Stück mit der Lehre (12 × 32 mm). Rillenbreite 0,8 mm (`lehrenrille`), ob die Beinchen gut hineinlaufen, zeigt der Druck.
+
 ## Display vor dem Bauteil
 
 Bauteil und Anzeige liegen im selben Blick: unten das Display, direkt dahinter und mittig der Sockel. Die Oberkante des Displays ist so hoch wie der Sockel, nach vorn fällt es um 10° ab.
@@ -81,7 +100,7 @@ Bauteil und Anzeige liegen im selben Blick: unten das Display, direkt dahinter u
 
 - **Mitte ist der Sockel.** Display, Kamera, Seitenlichter, Schriftzug und Ablage liegen mittig dazu, die Buchsen links und rechts gleich.
 - **Oberseite eben:** Gehäuse, gelbe Platte und Sockel sind gleich hoch. Nur um den Hebel gibt es eine 8 mm tiefe Mulde. Dort liegt er umgelegt flach, daneben sind 17 mm frei, damit ein Finger ihn auch bei aufgesteckter SMD-Platte anheben kann.
-- **Nicht spiegelgleich** sind die Hebelmulde, die Taste rechts, die Aufschrift „30 V“ und der USB-Anschluss hinten.
+- **Nicht spiegelgleich** sind die Hebelmulde, die Taste rechts, die Aufschrift „30 V“, die Biegelehre und der USB-Anschluss hinten.
 - **Hinten genau zwei Fächer:** eins für den SMD-Kopf mit einem Deckel, eins für den zweiten Deckel.
 - **Buchsen:** links Messen, rechts 30 V. Drähte führen zu den Kupferringen `J9`, `J13` (Messen) und `J10`, `J14` (30 V).
 - **Maßstab:** Vorn auf der gelben Platte sind 50 mm eingeteilt, damit kann die Kamera Längen messen. Die Säule trägt eine Teilung alle 10 mm.
