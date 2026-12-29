@@ -7,9 +7,11 @@ Stand: 29.12.2026. Alles aus einer Tafel, 160 × 100 mm, 4 Lagen, nur oben best�
 | `bestellung/part_spy-gerber.zip` | Leiterplatte (Gerber und Bohrdaten) |
 | `bestellung/part_spy-stueckliste.csv` | Stückliste: 419 Teile, 88 Sorten, mit JLCPCB-Nummern |
 | `bestellung/part_spy-bestueckung.csv` | Lage und Drehung jedes Teils |
+| `bestellung/nextpcb-bom.xlsx` | dieselbe Stückliste für NextPCB, mit Herstellernummern |
+| `bestellung/nextpcb-centroid.xlsx` | Lage und Drehung für NextPCB |
 | `nutzen.kicad_pcb` | die Tafel in KiCad |
 
-Nach einer Änderung an einer Platine: `python nutzen.py` baut alles neu. Bei Fehlern werden keine Dateien geschrieben.
+Nach einer Änderung an einer Platine: `python nutzen.py` baut alles neu, danach `python nextpcb.py` die zwei Dateien für NextPCB (braucht `openpyxl`). Bei Fehlern werden keine Dateien geschrieben.
 
 **Rechts bleibt ein leeres Reststück** mit dem Schriftzug, es hält die zwei Seitenlichter und wird weggebrochen.
 
@@ -23,6 +25,17 @@ Nach einer Änderung an einer Platine: `python nutzen.py` baut alles neu. Bei Fe
 6. **Die USB-C-Buchsen der SMD-Platte stehen 0,7 mm über den unteren Rand der Tafel.** Fragt JLCPCB nach, ist das so gewollt.
 
 `J3`, `J8` und `J15` (Buchsenleisten), `J16` (Reserve), `J17` (Summer) und `SW1` (zwei Drähte zur Taste) fehlen mit Absicht, sie werden selbst eingelötet. Auch die Lötbrücken `KJP1` und `KJP2` bleiben offen, siehe [Kopfplatine](../kamerakopf/README.md#welche-kamera).
+
+## Bei NextPCB bestellen
+
+Gelesen auf der [Angebotsseite](https://www.nextpcb.com/pcb-assembly-quote) am 29.12.2026, noch nicht ausprobiert:
+
+- **Bei 4 bis 20 Lagen sind höchstens 4 verschiedene Entwürfe je Tafel erlaubt, wir haben 5.** Vor dem Bestellen mit dem Support klären oder die Tafel aufteilen.
+- Für die Bestückung wird ein Rand zum Abbrechen empfohlen, sonst kann eine eigene Halterung Geld kosten. Unsere Tafel hat keinen.
+- Einstellungen: 4 Lagen, 1,6 mm, ENIG, Leiterbahn 4/4 mil (unsere schmalste ist 0,12 mm), kleinste Bohrung 0,2 mm.
+- Hochladen: `part_spy-gerber.zip`, `nextpcb-centroid.xlsx`, `nextpcb-bom.xlsx`.
+- In der Stückliste steht bei jedem Teil, ob es getauscht werden darf: Widerstände und Keramikkondensatoren gleichwertig, Halbleiter und der Tantalkondensator nur nach Rückfrage, Stecker, ESP32, LED, Taster und Spule nicht.
+- Punkt 4 bis 6 von oben gelten auch hier. Ob NextPCB alle 88 Sorten beschaffen kann, zeigt erst das Angebot.
 
 ## Flachkabel dazu, bei LCSC
 
