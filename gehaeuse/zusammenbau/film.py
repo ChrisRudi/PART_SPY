@@ -52,12 +52,11 @@ def webp(film):
                     '-quality', '55', '-compression_level', '4', '-loop', '0', '-an', str(film.with_suffix('.webp'))], check=True)
 
 
-def main():
-    ziel = BILDER/'erklaervideo.mp4'; ende = threading.Event(); meldung = []; erstes = []; anzahl = [0]
+def drehen(seite, ziel):
+    """Öffnet die Seite unsichtbar in Chrome, nimmt ihre Bilder entgegen und schreibt MP4, JPG und WebP."""
+    ende = threading.Event(); meldung = []; erstes = []; anzahl = [0]
     ff = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', str(FPS), '-c:v', 'mjpeg', '-i', '-',
                            '-c:v', 'libx264', '-preset', 'slow', '-crf', '28', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', str(ziel)], stdin=subprocess.PIPE)
-    seite = (HIER/'index.html').read_text(encoding='utf-8').replace('</body>', SKRIPT+'</body>').encode()
-
     class Antwort(http.server.BaseHTTPRequestHandler):
         protocol_version = 'HTTP/1.1'
         def log_message(self, *a): pass
@@ -80,8 +79,13 @@ def main():
         ok = ende.wait(2400); chrome.terminate(); chrome.wait()
     ff.stdin.close(); ff.wait(); server.shutdown()
     if not ok or meldung != ['ok']: sys.exit(f'Abgebrochen: {meldung or "Zeit abgelaufen"}')
-    (BILDER/'erklaervideo.jpg').write_bytes(erstes[0]); webp(ziel)
+    ziel.with_suffix('.jpg').write_bytes(erstes[0]); webp(ziel)
     print(ziel.name, anzahl[0], 'Bilder', round(anzahl[0]/FPS, 1), 's', round(ziel.stat().st_size/1e6, 1), 'MB')
+
+
+def main():
+    seite = (HIER/'index.html').read_text(encoding='utf-8').replace('</body>', SKRIPT+'</body>').encode()
+    drehen(seite, BILDER/'erklaervideo.mp4')
 
 
 if __name__ == '__main__': main()

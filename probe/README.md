@@ -2,6 +2,10 @@
 
 **Schaltplan und Platine für KiCad 11 sind vollständig gezeichnet: 356 Bauteile auf einer Seite, alle Leiterbahnen verlegt, KiCad meldet keine Fehler. Nichts ist gebaut oder gemessen.**
 
+![Animation: Bauteile, vier Kupferlagen und zwölf Funktionsgruppen](../bilder/platine.webp)
+
+**[Video in Full HD herunterladen](https://github.com/ChrisRudi/PART_SPY/raw/main/bilder/platine.mp4)**, knapp eineinhalb Minuten: alle Bauteile, die vier Kupferlagen und zwölf Funktionsgruppen. Neu schreiben: `py -3.12 film_platine.py`. Die Seitenlicht-Stecker sind darin nur Kästen, und die USB-C-Buchse ist ein ähnliches Modell.
+
 ![Europlatine](../bilder/europlatine.png)
 
 **Alles kommt aus einer Europlatine:** Hauptplatine, SMD-Adapter (vorn links), die runde [Kopfplatine](../kamerakopf/README.md) mit dem Leuchtring und zwei [Seitenlichter](../seitenlicht/README.md). Die weißen Schlitze sind Trennfugen, an den Stegen wird gebrochen. Die Hauptplatine ist nur auf der Oberseite bestückt, das hält die Fertigung günstig.

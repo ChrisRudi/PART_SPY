@@ -8,6 +8,8 @@
 
 Zusammenbau, Prüfung eines Logikchips, versteckte Schublade und geplante Funktionen: vier Quadranten, SPICE, Frequenzgang, Röntgenblick und Pico programmieren. Gut zwei Minuten. **[Video in Full HD herunterladen](https://github.com/ChrisRudi/PART_SPY/raw/main/bilder/erklaervideo.mp4)** (13 MB, ohne Ton). Es ist eine Animation: Das Gerät ist noch nicht gebaut, die Prüfsoftware noch nicht geschrieben, die Messwerte sind simuliert.
 
+**Das Innenleben:** Ein [zweites Video](https://github.com/ChrisRudi/PART_SPY/raw/main/bilder/platine.mp4) zeigt die Hauptplatine mit allen 356 Bauteilen und ihren zwölf Funktionsgruppen. Als Animation steht es bei der [Hauptplatine](probe/README.md).
+
 ## Was es messen soll
 
 - 📏 **Widerstand, Kondensator, Spule:** Art und Wert, kleine Widerstände mit Vierleiter-Messung
