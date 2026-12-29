@@ -5,3 +5,6 @@ __pycache__/
 **/elektronik/quellen/
 **/elektronik/**/*.pdf
 **/.history/
+
+# Fotos und Ergebnisse des Vorversuchs bleiben am eigenen Rechner
+versuch/ergebnisse/

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vorversuch | PART_SPY</title>
+<link rel="stylesheet" href="/stil.css">
+<style>
+section{padding:1rem;margin-bottom:1rem}section h1{margin-bottom:.5rem}
+#bilder{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:.6rem;margin:.8rem 0}#bilder figure{margin:0}#bilder img{width:100%;border-radius:8px;cursor:zoom-in}#bilder figcaption{font-size:.85rem;color:var(--leise)}
+#live{max-width:640px}#wert{font-size:1.6rem;font-weight:700;font-variant-numeric:tabular-nums}
+.haken{display:flex;align-items:center;gap:.6rem;min-height:44px;color:var(--tinte)}.haken input{width:24px;min-height:24px;margin:0}
+#meldung{padding:.8rem 1rem;margin-bottom:1rem;border-color:var(--rot);color:var(--rot);font-weight:600}
+dialog{max-width:96vw;max-height:96vh;padding:0;border:0;border-radius:8px}dialog img{display:block;max-width:none;cursor:zoom-out}
+</style>
+<header><strong id="titel">PART_SPY Vorversuch</strong><span class="marke" id="probe" hidden>Ohne Hardware</span><span id="stand">verbinde…</span></header>
+<main>
+<p id="meldung" class="tafel" role="alert" hidden></p>
+<section class="tafel">
+  <h1>1. Scharfstellen</h1>
+  <p class="leise">Ein IC auflegen und das Objektiv langsam drehen, bis der Wert am höchsten ist. Mit OV5640: Autofokus drücken.</p>
+  <div class="zeile"><label>Licht<select id="licht"></select></label><label>Helligkeit<select id="hell"><option value="30">schwach</option><option value="80" selected>mittel</option><option value="160">stark</option></select></label><label>Bild<select id="groesse"><option value="klein">klein und schnell</option><option value="gross">volle Auflösung</option></select></label></div>
+  <button class="knopf" id="an">Livebild starten</button> <button class="knopf" id="fokus">Autofokus</button>
+  <img id="live" class="foto" alt="Livebild der Kamera" hidden>
+  <p><span id="wert"></span> <span class="leise" id="hoch"></span></p>
+</section>
+<section class="tafel">
+  <h1>2. Aufdruck fotografieren</h1>
+  <p class="leise">Zehn verschiedene ICs, jedes mit zehn Lichteinstellungen. Danach ein Bild antippen und ehrlich entscheiden: Könntest du es lesen, ohne den Typ zu kennen?</p>
+  <div class="zeile"><label>Welcher IC?<input id="name" maxlength="60" placeholder="z. B. 74HC00 SOIC, graviert"></label></div>
+  <button class="knopf" id="serie">Zehn Fotos machen</button> <span id="lauf" class="leise" role="status"></span>
+  <div id="bilder"></div>
+  <div id="urteil" hidden><label class="haken"><input type="checkbox" id="oben">Mit Licht von oben (Ring) lesbar</label><label class="haken"><input type="checkbox" id="seite">Mit Licht von der Seite lesbar</label><button class="knopf" id="merken">Ergebnis merken</button></div>
+</section>
+<section class="tafel">
+  <h1>3. Kopf-Code lesen</h1>
+  <p class="leise">Ein Lineal unter die Kamera legen und ablesen, wie viele Millimeter das Bild breit ist. Dann einen Deckel nach dem anderen auflegen.</p>
+  <div class="zeile"><label>Bildbreite in mm<input id="breite" type="number" min="50" max="300"></label><label>Deckel<select id="deckel"></select></label></div>
+  <button class="knopf" id="lesen">Mit allen Lichtern lesen</button> <span id="lauf2" class="leise" role="status"></span>
+  <table><tbody id="gelesen"></tbody></table>
+</section>
+<section class="tafel"><h1>Ergebnis</h1><div id="ergebnis"></div></section>
+</main>
+<dialog id="gross"><img alt="Foto in voller Größe"></dialog>
+<script src="/versuch.js"></script>
+</html>

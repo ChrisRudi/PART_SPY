@@ -38,6 +38,7 @@ Das Projekt fängt gerade an. **Bisher gibt es Software, aber noch keine gebaute
 | Baustein | Aufgabe | Stand |
 |---|---|---|
 | **[live](live/)** | Oberfläche mit acht Werkzeugen: Prüfen, Bauteil-Decoder, USB-Tester, Module, Kamera, Unterricht, Verlauf, Gerät. Bedient wird am Rechner oder mit dem Code vom Gerät | läuft. Decoder und Unterricht sind fertig nutzbar, **alle Messungen und Kamerabilder sind simuliert** |
+| **[versuch](versuch/)** | Vorversuch: Kameraboard macht Fotos mit zehn Lichtern, die Seite am PC wertet aus | Seite läuft mit nachgebildetem Board, Sketch noch nicht auf Hardware erprobt |
 | **[Probe](probe/)** | misst vom Widerstand bis zum ESP-Modul, mit Kamera über dem Sockel, auf einer Platine | [Umfang festgelegt](UMFANG.md), [Platine gezeichnet](probe/README.md), noch nicht gebaut |
 | **[Kamerakopf](kamerakopf/)** | runde Platine mit ESP32, Kamera und Leuchtring | Platine gezeichnet, noch nicht gebaut |
 | **[Seitenlicht](seitenlicht/)** | zwei schmale Platinen für Licht von der Seite | Platine gezeichnet, noch nicht gebaut |
