@@ -81,6 +81,28 @@ def geraet(n, form, standard=False, TEILE=TEILE, entwuerfe=1, beidseitig=False):
     return (summe/n + teile + (loet*.0017 + THT*.0164)/KURS + sum(z[1] for z in ZUKAUF))*STEUER
 
 
+def anbieter(n):
+    """Ganze Bestellung für n Geräte (1 bis 5) in Euro mit Steuer, je Anbieter (von, bis). Quellen und Annahmen stehen in KOSTEN.md."""
+    flaeche, sorten, stueck = 160, 56, 299           # cm², Zahlen aus fertigung/bestellung
+    teile = sum(t[1]*t[2] for t in STUECKLISTE)/KURS
+    loet = sum(t[1]*t[4] for t in STUECKLISTE)
+
+    def platte(m1, p1, m2, p2, m):                   # aus zwei Mengen einer Vergleichsplatine mit 80 cm²
+        je = (p2-p1)/((m2-m1)*80)
+        return p1-je*m1*80+je*m*flaeche
+    jlc = max(n, 2)                                  # mindestens 2 bestückt, 5 Leiterplatten
+    a = platte(5, 25.5, 10, 32.4, 5)/KURS + (8.18+1.53+.45+3*8.18+27*3.07)/KURS + jlc*(teile+(loet*.0016+1.64)/KURS) + VERSAND
+    p = platte(5, 55.93, 10, 81.36, 5)/KURS + 28     # mindestens 5 Stück
+    ais = 14+flaeche*.13*3*-(-n//3)                  # Leiterplatten nur in Dreiersätzen
+    je_stueck = n*(flaeche*.01+stueck*.04)
+    e = platte(2, 168.08, 10, 327, n)
+    return {k: tuple(x*STEUER for x in v) for k, v in {
+        'JLCPCB': (a, a),
+        'PCBWay': (p+142/KURS+5*teile, p+142*5*stueck/810/KURS+10*teile),
+        'AISLER': (ais+sorten*7.5+je_stueck+2*n*teile+10, ais+(sorten-10)*7.5+150+je_stueck+3*n*teile+15),
+        'Eurocircuits': (e+sorten*7.5+je_stueck+2*n*teile+10, e+2*(sorten*7.5+je_stueck)+3*n*teile+15)}.items()}
+
+
 if __name__ == '__main__':
     print(f'Bauteile je Platine: {sum(t[1]*t[2] for t in TEILE)/KURS:.2f} €, Zukauf {sum(z[1] for z in ZUKAUF)} €, '
           f'{sum(t[1] for t in TEILE)} Teile, {sum(t[5] for t in TEILE)} Arten mit Ladegebühr')
@@ -93,3 +115,5 @@ if __name__ == '__main__':
     a, b = sum(t[1]*t[3] for t in TEILE), sum(f[1] for f in FEST)
     for form, (_, _, q) in PLATINE.items():
         print(f'{form}: Elektronik {a:.0f} mm² + feste Flächen {b:.0f} mm² = {100*(a+b)/q:.0f} % belegt')
+    for n in (1, 2, 3, 5):
+        print(f'Bestellung für {n}:', ', '.join(f'{k} {v:.0f} bis {b:.0f} €' for k, (v, b) in anbieter(n).items()))

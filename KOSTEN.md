@@ -16,19 +16,55 @@ Stand: 29.12.2026. Nachrechnen mit `python kosten.py`. Gezählt sind die Teile d
 
 **Warum mehr als die früheren 71 €?** Die alte Zahl war eine Schätzung vor dem Zeichnen. Es fehlten der 30-V-Teil, der Pegelwandler, die Regler für die Kamera und mehrere Ladegebühren. Die vier Buchsen kosten zusammen 8 €.
 
-## Ein einziges Gerät
+## Ein, zwei oder drei Geräte: alle Anbieter
 
-Bei JLCPCB geht es nicht unter 5 Leiterplatten und 2 bestückten Tafeln ([Mindestmenge](https://jlcpcb.com/solutions/pcb-prototype-assembly)). Die feste Gebühr macht den größten Teil aus.
+**Schätzungen vom 29.12.2026, keine Angebote.** Verbindlich ist erst der Preis nach dem Hochladen der Dateien aus [fertigung](fertigung/LIESMICH.md). Preis der ganzen Bestellung mit 20 % Umsatzsteuer und angenommenem Versand:
+
+| Anbieter | 1 Gerät | 2 Geräte | 3 Geräte | Mindestmenge | Verlässlichkeit |
+|---|---|---|---|---|---|
+| **JLCPCB** | **285 €** | **285 €** | **325 €** | 5 Leiterplatten, 2 bestückt | gut, aktuelle [Preisliste](https://jlcpcb.com/help/article/pcb-assembly-price) |
+| PCBWay | 480–800 € | 480–800 € | 480–800 € | 5 bestückt | schwach, [Erfahrungsbericht von 2019](https://forum.contextualelectronics.com/t/pcbway-assembly-service-my-experience/2541) |
+| AISLER | 700–840 € | 790–970 € | 890–1.100 € | 3 Leiterplatten, 1 bestückt | mittel, Bestückungspreise [von 2022](https://community.aisler.net/t/amazing-assembly-gets-radical-price-cuts/905) |
+| Eurocircuits | 810–1.380 € | 950–1.570 € | 1.090–1.770 € | 1 bestückt | sehr schwach, kein Bestückungspreis veröffentlicht |
+
+Dazu kommen je Gerät 30 bis 50 € Zukauf (Hebelsockel, Kamera, Display, Buchsen, Gehäuse) und möglicher Zoll. Fünf bestückte Tafeln kosten bei JLCPCB rund 410 €.
+
+**Warum kosten ein und zwei Geräte bei JLCPCB gleich viel?** Weniger als zwei bestückte Tafeln nimmt JLCPCB nicht an. Bei PCBWay gilt dasselbe für fünf.
+
+**Warum ist AISLER teurer?** Jede der 56 Bauteilsorten kostete dort 7,50 €, zusammen 420 €. JLCPCB verlangt nur für 27 Sorten eine Gebühr, je 3,07 $.
+
+So setzt sich der Preis bei JLCPCB für ein oder zwei Geräte zusammen:
 
 | Posten | Betrag |
 |---|---|
-| Feste Gebühren: Einrichtung, Schablone, 27 Teilesorten mit Ladegebühr, 4 Entwürfe | 118 $ |
-| Bauteile und Löten für 2 Tafeln | 76 $ |
-| 5 Leiterplatten, hochgerechnet | 33 € |
+| Feste Gebühren: Einrichtung, Schablone, 27 Teilesorten, 4 Entwürfe | 110 € |
+| Bauteile und Löten für 2 Tafeln | 71 € |
+| 5 Leiterplatten, vergoldet, hochgerechnet | 30 € |
 | Versand, Annahme | 25 € |
-| **Summe mit 20 % Umsatzsteuer** | **rund 290 €** |
+| **Summe mit 20 % Umsatzsteuer** | **rund 285 €** |
 
-Dazu kommen der Zukauf für ein Gerät (rund 30 bis 50 €), Zoll und der Aufpreis für die Vergoldung. Alle 5 Tafeln bestücken zu lassen kostet rund 415 € statt 290 €. Die Bestelldateien liegen in [fertigung](fertigung/LIESMICH.md).
+Annahmen für die anderen:
+
+- **Leiterplatten:** aus einem [Vergleich vom Oktober 2026](https://deltaproto.com/pcb-assembly-netherlands-compared) (4 Lagen, 100 × 80 mm, vergoldet) auf unsere Größe hochgerechnet, AISLER nach der eigenen [Preisformel](https://community.aisler.net/t/our-simple-pricing/102).
+- **Bauteile:** AISLER und Eurocircuits das Zwei- bis Dreifache des JLCPCB-Preises, PCBWay das Ein- bis Zweifache.
+- **AISLER:** bis zu zehn Sorten müssen beigestellt werden, für je 15 €.
+- **PCBWay, Arbeit:** 142 $ bis 262 $ für 5 Tafeln, nach dem Bericht von 2019 und unserer Teilezahl.
+- **Eurocircuits, Bestückung:** das Ein- bis Zweifache von AISLER, frei angenommen.
+- **Vier Entwürfe in einer Tafel:** Der Aufpreis ist nur bei JLCPCB und nur für die Bestückung enthalten.
+
+### Nur die leere Tafel
+
+Mit 20 % Umsatzsteuer, ohne Versand, hochgerechnet wie oben:
+
+| Anbieter | Menge | Preis |
+|---|---|---|
+| JLCPCB | 5 | 36 € |
+| PCBWay | 5 | 91 € |
+| AISLER | 3 | 92 € |
+| Multi-CB (nur Firmen) | 2 | 159 € |
+| WEdirekt (nur Firmen) | 2 | 176 € |
+| Eurocircuits | 2 | 249 € |
+| Beta Layout | 2 | 266 € |
 
 ## Günstigere Teile
 
@@ -51,4 +87,4 @@ Dazu kommen der Zukauf für ein Gerät (rund 30 bis 50 €), Zoll und der Aufpre
 
 Enthalten ist nur der Kopf mit Hebelsockel. Nicht enthalten: weitere Köpfe und Adapter, Zoll, Ausschuss, Arbeitszeit und mögliche Zulassung. Ein Marken-Hebelsockel kostet etwa 13 £ statt der angenommenen 4 €.
 
-**Noch nicht eingerechnet:** Aufpreis, wenn die ganze Platine für den SMD-Adapter vergoldet wird, und ein möglicher Aufpreis für mehrere verschiedene Platinen in einer Tafel. Für die Bestückung ist er enthalten: je weiterem Entwurf und Bestellung 8,18 $ einseitig oder 51,12 $ beidseitig ([Preisliste](https://jlcpcb.com/help/article/pcb-assembly-price), gelesen am 29.12.2026). Die Art „Standard“ braucht außerdem Ränder an der Tafel.
+**In der Tabelle für 5 bis 50 Stück noch nicht eingerechnet:** Aufpreis, wenn die ganze Platine für den SMD-Adapter vergoldet wird, und ein möglicher Aufpreis für mehrere verschiedene Platinen in einer Tafel. Für die Bestückung ist er enthalten: je weiterem Entwurf und Bestellung 8,18 $ einseitig oder 51,12 $ beidseitig ([Preisliste](https://jlcpcb.com/help/article/pcb-assembly-price), gelesen am 29.12.2026). Die Art „Standard“ braucht außerdem Ränder an der Tafel.
