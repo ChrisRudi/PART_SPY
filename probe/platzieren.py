@@ -1,8 +1,10 @@
-"""Erster Entwurf der Platinen: ordnet die Bauteile maßstäblich an, noch ohne Leiterbahnen.
+"""Erster Entwurf der Platinen: ordnet die Bauteile maßstäblich an, ohne Leiterbahnen.
 
-Aufruf: python platzieren.py   schreibt die Platinen von Hauptplatine, Kopfplatine und Seitenlicht
+Aufruf: python platzieren.py [haupt] [kopf] [licht] [ruecken]   (ohne Angabe alle drei)
+Die Plätze der Hauptplatine stehen in plaetze.json; mit "ruecken" werden sie neu gerechnet, das dauert einige Minuten. Danach verlegen.py.
 Überschreibt eine vorhandene Datei nur, solange darin keine Leiterbahn liegt. Koordinaten wie im Gehäuse: Mitte der Europlatine, y nach hinten."""
 import os
+import json
 import re
 import subprocess
 import tempfile
@@ -164,6 +166,20 @@ class Platine:
                 z = np.mean(orte, 0)
             self.setze(ref, *(z if z is not None else (0, 0)))
 
+    def stuetzen(self):
+        """Jeder Stützkondensator gehört zu einem Baustein desselben Blattes mit derselben Versorgung: Paare von Anschlüssen."""
+        strom, paare, voll = {'"+5V"', '"+3V3"', '"HV_5V"', '"DUT_ROH"'}, [], {}
+        zahl = lambda r: int(re.sub(r'\D', '', r))
+        for c in sorted((r for r in self.teile if r[0] == 'C'), key=zahl):
+            n = next((self.netze.get((c, p)) for p in '12' if self.netze.get((c, p)) in strom), None)
+            if n is None or '"GND"' not in (self.netze.get((c, '1')), self.netze.get((c, '2'))):
+                continue
+            nah = sorted((voll.get((u, n), 0), zahl(u), u, p) for (u, p), m in self.netze.items() if m == n and u[0] == 'U' and self.teile[u]['blatt'] == self.teile[c]['blatt'])
+            if nah:
+                _, _, u, p = nah[0]; voll[u, n] = voll.get((u, n), 0)+1
+                paare.append(((c, '1' if self.netze[c, '1'] == n else '2'), (u, p), 7.))
+        return paare
+
     def datei(self, kanten, texte=(), loecher=(), ringe=()):
         if self.ziel.exists() and '(segment' in self.ziel.read_text(encoding='utf-8'):
             raise SystemExit(f'{self.ziel.name} enthält schon Leiterbahnen und wird nicht überschrieben.')
@@ -218,10 +234,27 @@ ADAPTER, KOPF, LICHT = (-80, -50, -26, -6), (47, 17, 33), [(38+10*i+4, -28) for 
 FUGE, STEG = 2, 4
 LOECHER = [(-76, 46), (-2, 46), (76, -46), (-76, 0), (28, -20)]   # im Gehäuse gleich; (-2, 46) stützt die USB-Buchse
 BUCHSEN = {'J9': (-18, -25.5), 'J13': (-18, -44.5), 'J10': (16, -25.5), 'J14': (16, -44.5)}   # links Messen, rechts 30 V, je 19 mm Abstand. Buchsen im Deckel, ihr Bolzen M4 geht durch die Platine
-UNTEN = ('Plus schalten', 'Minus schalten', 'Hebelsockel und Schutz')       # diese Blätter kommen auf die Unterseite, unter den Wechselkopf
+BEIDSEITIG = False      # einseitig ist bei JLCPCB deutlich billiger, siehe KOSTEN.md
+UNTEN = ('Plus schalten', 'Minus schalten', 'Hebelsockel und Schutz') if BEIDSEITIG else ()       # Blätter auf der Unterseite, unter dem Wechselkopf
 
 
 FEIN = .05   # Raster der Umrisse in mm
+
+
+NEU, START = False, None
+RUECKEN = dict(luft=.25, laeufe=6, schritte=7_000_000)
+# Wo kurze Wege nicht nur Platz sparen, sondern die Schaltung davon abhängt
+NAH = [(('C6', '1'), ('D1', '1'), 8.), (('C6', '2'), ('U3', '3'), 8.),                # Ausgangskreis des 30-V-Wandlers
+       (('R41', '1'), ('U27', '8'), 5.), (('R41', '2'), ('U27', '7'), 5.)]             # Messwiderstand am Strommesser
+
+
+def gewicht(netz):
+    name = netz.rsplit('/', 1)[-1]
+    if name == 'SW':
+        return 8.                    # Schaltknoten des Wandlers
+    if name.startswith(('HV_FB', 'HV_COMP', 'LIM', 'ADC_0', 'ADC_1', 'ADC_CAP', 'FREI', 'HV_GATE')):
+        return 4.                    # empfindliche Regel- und Messleitungen
+    return 2. if name.startswith(('HV_5V', 'PUF_', 'BER', 'USB_', 'CC', 'DUT_ROH', 'ADC_CLK')) else 1.
 
 
 def flaechen():
@@ -269,9 +302,21 @@ def hauptplatine():
         p.fest(r, x, y, w)
     for r, (x, y) in BUCHSEN.items():
         p.fest(r, x, y, 0, (x-6.5, max(y-6.5, -50), x+6.5, y+6.5))   # der Körper M12 endet 1,2 mm über der Platine
-    orte = {'Strom aus USB-C': (-10, 34), 'Spannung bis 30 V': (28, -28), 'Kamerakopf, Display, Licht': (-28, 36), 'Versorgung des Prüflings': (4, 12), 'Messteil': (6, -2), 'Kennlinien bis 30 V': (24, -34),
-            'Plus schalten': (-34, 32), 'Minus schalten': (-30, 9), 'Hebelsockel und Schutz': (-30, 9), 'Messleitungen': (-42, 16)}
+    orte = {'Strom aus USB-C': (-10, 34), 'Spannung bis 30 V': (28, -28), 'Kamerakopf, Display, Licht': (-28, 36), 'Versorgung des Prüflings': (4, 12), 'Messteil': (6, -4), 'Kennlinien bis 30 V': (24, -34),
+            'Plus schalten': (-60, 34), 'Minus schalten': (-30, 10), 'Hebelsockel und Schutz': (-30, 9), 'Messleitungen': (-40, 28)}
+    leer, fest = p.frei.copy(), set(p.lage)
     p.rest(lambda ref, t: orte.get(t['blatt']))
+    plaetze = HIER/'plaetze.json'      # das Rücken dauert Minuten, deshalb liegt das beste Ergebnis hier; mit "ruecken" wird neu gerechnet
+    if plaetze.exists() and not NEU:
+        gemerkt = json.loads(plaetze.read_text(encoding='utf-8'))
+        if set(gemerkt) != set(p.lage):
+            raise SystemExit('plaetze.json passt nicht mehr zum Schaltplan: python platzieren.py ruecken')
+        p.lage = {k: tuple(v) for k, v in gemerkt.items()}
+    elif not BEIDSEITIG:
+        import ruecken
+        if START:
+            p.lage.update({k: tuple(v) for k, v in START.items()})
+        ruecken.ruecken(__import__(__name__) if __name__ != '__main__' else __import__('sys').modules['__main__'], p, leer, fest, p.stuetzen()+NAH, gewicht=gewicht, **RUECKEN)
     p.datei([], [('PART_SPY', 65.5, -44.5, 1.6)], [(x, y, 3.2) for x, y in LOECHER], umrisse(tafel))
     return p
 
@@ -302,4 +347,8 @@ def seitenlicht():
 
 
 if __name__ == '__main__':
-    hauptplatine(); kopfplatine(); seitenlicht()
+    import sys
+    NEU = 'ruecken' in sys.argv
+    wahl = [a for a in sys.argv[1:] if a != 'ruecken'] or ['haupt', 'kopf', 'licht']
+    for a in wahl:
+        dict(haupt=hauptplatine, kopf=kopfplatine, licht=seitenlicht)[a]()

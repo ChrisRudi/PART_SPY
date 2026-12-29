@@ -82,12 +82,17 @@ module traeger() translate([kopf.x,kopf.y,deck+linse]) difference() { cylinder(r
 // Auflicht: acht einzeln schaltbare Felder rund um die Linse, bis zum Rand des Kamerakopfs.
 // Zum Fotografieren weiß, danach als Signal: grün = in Ordnung, gelb = teilweise, rot = defekt
 module ring() translate([kopf.x,kopf.y,deck+linse]) for (i=[0:7]) rotate(i*45+.6) rotate_extrude(angle=43.8) translate([20,0]) square([13,3.7]);
-// Streiflicht: vier Zylinder, Licht knapp über der Oberkante des Bauteils
+// Seitenlicht: vier Säulen, die LED sitzt 48 mm über der Oberseite. Tiefer werfen die Deckel des SMD-Kopfs Schatten auf ihre eigenen Bauteile:
+// bei 16,7 mm kam bei keiner SMD-Bauform Licht an, bei 48 mm bei allen außer den kleinsten Chips (0603 bis 1210), für die das Ringlicht genügt.
+lichthub = 31.3;           // so viel höher als dicht über dem Bauteil
 module leuchten() for (l=leuchtort) translate([l.x,l.y,deck]) rotate(l.z) difference() {
-    cylinder(d=13,h=21); translate([0,0,-1]) cylinder(d=10.4,h=20.5); translate([2.6,-4,14.4]) cube([6,8,4.6]); }
-module streiflicht() for (l=leuchtort) translate([l.x,l.y,deck]) rotate(l.z) translate([4.2,-3.9,14.5]) cube([1.1,7.8,4.4]);
+    cylinder(d=13,h=21+lichthub);
+    translate([0,0,lichthub]) cylinder(d=10.4,h=19.5);      // Kammer der Platine, unten eine Stufe als Auflage
+    translate([0,0,-1]) cylinder(d=8.5,h=lichthub+2);       // Kabel, breit genug für den Stecker
+    translate([2.6,-4,14.4+lichthub]) cube([6,8,4.6]); }
+module streiflicht() for (l=leuchtort) translate([l.x,l.y,deck+lichthub]) rotate(l.z) translate([4.2,-3.9,14.5]) cube([1.1,7.8,4.4]);
 // Seitenlicht-Platinchen 8 x 20 mm, LED hinter dem Fenster, Stecker unten
-module lichtplatine() for (l=leuchtort) translate([l.x,l.y,deck]) rotate(l.z) { translate([-1.6,-4,.4]) cube([1.6,8,18.9]); translate([0,-2.5,14.2]) cube([1.6,5,5]); translate([0,-3.6,.4]) cube([2.95,7.2,4.3]); }
+module lichtplatine() for (l=leuchtort) translate([l.x,l.y,deck+lichthub]) rotate(l.z) { translate([-1.6,-4,.4]) cube([1.6,8,18.9]); translate([0,-2.5,14.2]) cube([1.6,5,5]); translate([0,-3.6,.4]) cube([2.95,7.2,4.3]); }
 // Rechteck: Wechselkopf
 module kopfplatte() translate([kopf.x,kopf.y,0]) difference() {
     translate([0,0,deck-6]) linear_extrude(8) eck(kopfmass.x-.6,kopfmass.y-.6,1);

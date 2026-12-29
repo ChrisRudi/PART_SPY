@@ -1,6 +1,6 @@
 # Kopfplatine
 
-Kleine Platine im Kamerakopf mit ESP32-S3, Kamera und Leuchtring. **Schaltplan fertig, Bauteile angeordnet, noch keine Leiterbahnen. Nichts gebaut oder gemessen.**
+Kleine Platine im Kamerakopf mit ESP32-S3, Kamera und Leuchtring. **Schaltplan und Leiterbahnen fertig, KiCad meldet keine Fehler. Nichts gebaut oder gemessen.**
 
 ![Kopfplatine](../bilder/kopfplatine-3d.png)
 
@@ -29,4 +29,5 @@ Die Platine kommt aus derselben [Europlatine](../probe/README.md) wie alles ande
 - **USB durch das Flachkabel** und den Strom für die Lichter im Versuch messen.
 - **Wärme:** Der Regler sitzt mit dem ESP32 im geschlossenen Kopf.
 - **WLAN:** Zwei LEDs sitzen in der Nähe der Antenne. Reichweite im Versuch messen.
+- **Leiterbahnen:** automatisch verlegt, vier Lagen, die zweite ist Masse. Die schnellen Kameraleitungen sind nicht auf gleiche Länge gebracht, das zeigt erst der Versuch.
 - **Bohrungen unter dem ESP32:** 0,3 mm statt 0,2 mm wie in der KiCad-Bibliothek, das ist leichter zu fertigen. Beim Löten kann etwas mehr Zinn hineinfließen.

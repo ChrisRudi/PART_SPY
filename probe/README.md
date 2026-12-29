@@ -1,14 +1,30 @@
 # Hauptplatine
 
-**Der Schaltplan für KiCad 11 ist vollständig gezeichnet. Die Bauteile sind auf der Platine angeordnet, Leiterbahnen fehlen noch. Nichts ist gebaut oder gemessen.**
+**Schaltplan und Platine für KiCad 11 sind vollständig gezeichnet: 237 Bauteile auf einer Seite, alle Leiterbahnen verlegt, KiCad meldet keine Fehler. Nichts ist gebaut oder gemessen.**
 
 ![Europlatine](../bilder/europlatine.png)
 
-**Alles kommt aus einer Europlatine:** Hauptplatine, SMD-Adapter (vorn links), die runde [Kopfplatine](../kamerakopf/README.md) mit dem Leuchtring und vier [Seitenlichter](../seitenlicht/README.md). Die weißen Schlitze sind Trennfugen, an den Stegen wird gebrochen. Die Hauptplatine ist auf beiden Seiten bestückt: unten 97 Teile, vor allem die Schalter direkt am Wechselkopf, oben der Rest. Ob alle Leiterbahnen Platz finden, zeigt erst das Verlegen.
+**Alles kommt aus einer Europlatine:** Hauptplatine, SMD-Adapter (vorn links), die runde [Kopfplatine](../kamerakopf/README.md) mit dem Leuchtring und vier [Seitenlichter](../seitenlicht/README.md). Die weißen Schlitze sind Trennfugen, an den Stegen wird gebrochen. Die Hauptplatine ist nur auf der Oberseite bestückt, das hält die Fertigung günstig.
 
-![Unterseite](../bilder/europlatine-unten.png)
+![Leiterbahnen](../bilder/leiterbahnen.png)
 
-`python platzieren.py` erzeugt diesen Entwurf neu, solange noch keine Leiterbahn gezogen ist.
+Rot ist die Oberseite, grün die 5-V-Lage, blau die Unterseite. Die vierte Lage ist durchgehend Masse und hier nicht gezeigt.
+
+## Wie die Platine entsteht
+
+1. `python platzieren.py` setzt die Bauteile. Die Plätze stehen in `plaetze.json`. Mit `ruecken` werden sie neu gerechnet, auf kurze Wege und mit den Kondensatoren nahe an ihrem Baustein.
+2. `python verlegen.py haupt 170 280` zieht die Leiterbahnen, das dauert einige Minuten. Mehrere Versuche mit anderem Zufallsstart (`SAAT`) lohnen sich, nicht jeder wird fertig. Nötig ist der Ordner des KiCad-Servers MINT KiCad11, dessen Verleger die Grundlage ist.
+3. KiCad prüft Abstände, Verbindungen und den Vergleich mit dem Schaltplan.
+
+Fertige Platinen werden nicht überschrieben. Für einen Neuanfang zuerst die Datei `.kicad_pcb` löschen.
+
+`verleger.py` kennt nur Rechenraster und Netze und ist deshalb für andere Platinen verwendbar.
+
+**Regeln:** Bahnen und Abstände ab 0,15 mm, Durchkontaktierungen 0,45 mm mit 0,2-mm-Bohrung. Das ist bei [JLCPCB](https://jlcpcb.com/capabilities/pcb-capabilities) die kleinste Größe ohne Aufpreis (gelesen am 29.12.2026).
+
+**Vor dem Bestellen ansehen:** Die Bahnen hat ein Programm gezogen, kein Mensch. Eine erfahrene Person sollte den 30-V-Wandler, den Messteil und die Stromwege prüfen. Die 5-V-Lage teilen sich Fläche und Signale. Zwei Umschalter haben ihren Kondensator 7 und 9 mm entfernt.
+
+## Stand der Schaltpläne
 
 | Teil | Blatt | Stand |
 |---|---|---|

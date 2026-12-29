@@ -4,16 +4,15 @@ Stand: 29.12.2026. Nachrechnen mit `python kosten.py`. Gezählt sind die Teile d
 
 ## Ergebnis
 
-- **Platz:** Alles kommt aus **einer** Europlatine: Hauptplatine, SMD-Adapter, runde Kopfplatine und vier Seitenlichter. Die Bauteile sind angeordnet, die Leiterbahnen fehlen noch.
-- **Kosten:** etwa **90 € bei 25 Stück**, wenn beide Seiten bestückt werden. Einseitig wären es 82 €. Die ursprüngliche Grenze war 65 €.
+- **Platz:** Alles kommt aus **einer** Europlatine: Hauptplatine, SMD-Adapter, runde Kopfplatine und vier Seitenlichter. Bauteile und Leiterbahnen sind gezeichnet, KiCad meldet keine Fehler.
+- **Kosten:** etwa **82 € bei 25 Stück**, einseitig bestückt. Beidseitig wären es 90 €. Die ursprüngliche Grenze war 65 €.
 
 | Je Gerät, mit 20 % Umsatzsteuer | 5 Stück | 10 Stück | 25 Stück | 50 Stück |
 |---|---|---|---|---|
-| **beidseitig bestückt** (jetziger Entwurf) | 153 € | 114 € | 90 € | 82 € |
-| einseitig bestückt | 112 € | 93 € | 82 € | 78 € |
-| beidseitig, mit günstigeren Teilen, noch zu prüfen | 148 € | 109 € | 85 € | 77 € |
+| **einseitig bestückt** (jetziger Entwurf) | 112 € | 93 € | 82 € | 78 € |
+| beidseitig bestückt | 153 € | 114 € | 90 € | 82 € |
 
-**Warum kostet beidseitig mehr?** JLCPCB bietet es nur in der Fertigungsart „Standard“ an. Dort sind Grundgebühr, Schablonen und der Aufschlag für jede weitere Platine in der Tafel höher. Das sind einmalige Beträge je Bestellung, deshalb trifft es kleine Mengen am stärksten.
+**Warum einseitig?** Beidseitig kostet mehr. JLCPCB bietet es nur in der Fertigungsart „Standard“ an. Dort sind Grundgebühr, Schablonen und der Aufschlag für jede weitere Platine in der Tafel höher. Das sind einmalige Beträge je Bestellung, deshalb trifft es kleine Mengen am stärksten.
 
 **Warum mehr als die früheren 71 €?** Die alte Zahl war eine Schätzung vor dem Zeichnen. Es fehlten der 30-V-Teil, der Pegelwandler, die Regler für die Kamera und mehrere Ladegebühren. Die vier Buchsen kosten zusammen 8 €.
 

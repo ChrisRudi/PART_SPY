@@ -13,7 +13,7 @@ Kreis, Quadrat, Dreieck, und jede Farbe hat eine Aufgabe:
 | **Rot und schwarz** | vier Buchsen für Prüfspitzen: links zwei zum Messen, rechts zwei für Kennlinien bis 30 V |
 | Weißer Zylinder | Kamera, 75 mm über der Oberseite (Annahme bis zum [Vorversuch](../VERSUCH.md)) |
 | Leuchtring | acht einzeln schaltbare Felder: Licht zum Fotografieren und Signal. Er sitzt auf der runden [Kopfplatine](../kamerakopf/README.md) |
-| Vier schwarze Zylinder | Streiflicht knapp über dem Bauteil, innen je eine [kleine Platine](../seitenlicht/README.md) |
+| Vier schwarze Säulen | Seitenlicht 48 mm über der Oberseite, innen je eine [kleine Platine](../seitenlicht/README.md) |
 | Weißes Dreieck | 1,54-Zoll-Display für QR-Code, danach Messwert und Ergebnis |
 
 ## Ein Prüfplatz, wechselbare Köpfe
