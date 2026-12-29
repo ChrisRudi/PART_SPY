@@ -66,7 +66,7 @@ def lesen(datei, ox, oy):
             if pl.kinder(z, 'keepout'):
                 pts = pl.kinder(pl.kinder(pl.kinder(z, 'polygon')[0], 'pts')[0], 'xy')
                 q = np.array([(float(i[1]), float(i[2])) for i in pts])
-                sperren.append(dreh(q, w)+(fx, fy))
+                sperren.append(q-(ox, oy))       # in Koordinaten der Platine, siehe platzieren.py
     return netze, pads, sperren
 
 

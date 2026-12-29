@@ -16,6 +16,20 @@ Stand: 29.12.2026. Nachrechnen mit `python kosten.py`. Gezählt sind die Teile d
 
 **Warum mehr als die früheren 71 €?** Die alte Zahl war eine Schätzung vor dem Zeichnen. Es fehlten der 30-V-Teil, der Pegelwandler, die Regler für die Kamera und mehrere Ladegebühren. Die vier Buchsen kosten zusammen 8 €.
 
+## Ein einziges Gerät
+
+Bei JLCPCB geht es nicht unter 5 Leiterplatten und 2 bestückten Tafeln ([Mindestmenge](https://jlcpcb.com/solutions/pcb-prototype-assembly)). Die feste Gebühr macht den größten Teil aus.
+
+| Posten | Betrag |
+|---|---|
+| Feste Gebühren: Einrichtung, Schablone, 27 Teilesorten mit Ladegebühr, 4 Entwürfe | 118 $ |
+| Bauteile und Löten für 2 Tafeln | 76 $ |
+| 5 Leiterplatten, hochgerechnet | 33 € |
+| Versand, Annahme | 25 € |
+| **Summe mit 20 % Umsatzsteuer** | **rund 290 €** |
+
+Dazu kommen der Zukauf für ein Gerät (rund 30 bis 50 €), Zoll und der Aufpreis für die Vergoldung. Alle 5 Tafeln bestücken zu lassen kostet rund 415 € statt 290 €. Die Bestelldateien liegen in [fertigung](fertigung/LIESMICH.md).
+
 ## Günstigere Teile
 
 | Teil | Ersatz | Ersparnis bei 25 Stück | Vorher prüfen |

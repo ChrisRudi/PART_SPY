@@ -214,6 +214,9 @@ class Platine:
                         kinder(g, 'drill')[0][1] = '0.3'       # Wärmebohrungen unter dem ESP32: 0,3 mm fertigt jeder Hersteller ohne Aufpreis
                     if g[0] == 'pad' and (ref, g[1].strip('"')) in self.netze:
                         n = self.netze[ref, g[1].strip('"')]; g.append(['net', str(nr[n]), n])
+            for g in kinder(f, 'zone'):       # Sperrflächen stehen in diesem Dateiformat in Koordinaten der Platine, nicht des Bauteils
+                for q in kinder(kinder(kinder(g, 'polygon')[0], 'pts')[0], 'xy'):
+                    a, b = dreh(float(q[1]), float(q[2]), w); q[1:3] = [f'{ox+x+a:.4f}', f'{oy-y+b:.4f}']
             f[3:3] = [['uuid', neu(ref)], ['at', f'{ox+x:.3f}', f'{oy-y:.3f}', str(w)], ['path', f'"{t["pfad"]}"']]
             aus.append(schreib(f))
         for i, (x0, y0, x1, y1) in enumerate(kanten):
