@@ -41,7 +41,7 @@ def stueckliste():
 
 def plan():
     mm = lambda t: float(t.removesuffix('mm'))
-    return [[z['Designator'], mm(z['Mid X']), mm(z['Mid Y']), float(z['Rotation']), z['Layer']] for z in lesen(ORDNER/'part_spy-bestueckung.csv')]
+    return [[z['Designator'], mm(z['Mid X']), mm(z['Mid Y']), float(z['Rotation']), z['Layer']] for z in lesen(ORDNER/'part_spy-lage-kicad.csv')]
 
 
 def schreiben(name, titel, breiten, zeilen):

@@ -5,6 +5,7 @@ Hauptplatine und Fugen kommen aus probe.kicad_pcb, die anderen Platinen werden a
 Teile der Kopfplatine heißen hier KU1, KC1 ..., die der zwei Seitenlichter S1D1 bis S2D2."""
 import csv
 import json
+import math
 import os
 import re
 import shutil
@@ -50,6 +51,12 @@ TEILE = {
     ('1N4148W', ''): ('C81598', '1N4148W'), ('INA168', ''): ('C134294', 'INA168NA/3K'), ('TPS3823-33DBV', ''): ('C7719', 'TPS3823-33DBVR'), ('SN74LV4T125PW', ''): ('C90755', 'SN74LV4T125PWR'),
     ('CD74HC4066PW', ''): ('C111285', 'CD74HC4066PWR'), ('MCP9700AT-E/TT', ''): ('C127949', 'MCP9700AT-E/TT'), ('SMAJ5.0A', ''): ('C2925443', 'SMAJ5.0A'), ('SMAJ40A', ''): ('C22378367', 'SMAJ40A')}
 SELBST = {'J3', 'J8', 'J15', 'J16', 'J17', 'SW1'}      # Buchsenleisten, Drähte zur Taste und zum Summer, werden selbst eingelötet
+# JLCPCB zählt Drehung und Mittelpunkt bei diesen Gehäusen anders als KiCad, an der Vorschau dort abgelesen (30.12.2026).
+# Anfang des Footprints -> Grad dazu, Verschiebung in mm im Footprint
+KORREKTUR = {
+    'TSSOP-': (270, 0, 0), 'SSOP-': (270, 0, 0), 'SOIC-': (270, 0, 0), 'WQFN-': (270, 0, 0),
+    'SOT-223': (180, 0, 0), 'SOT-23': (180, 0, 0), 'SOT-363': (180, 0, 0), 'LED_SK6812': (180, 0, 0), 'CP_EIA-3528': (180, 0, 0),
+    'R_Array_Convex': (90, 0, 0), 'ESP32-S3-WROOM-1': (0, 0, 3.62), 'USB_C_Receptacle_HRO': (0, 0, -1.46), 'Molex_200528': (0, 0, .515)}
 # Name, Datei, Verschiebung in mm, Umriss übernehmen?
 PLATINEN = [('K', 'kamerakopf/elektronik/kamerakopf.kicad_pcb', 94, 0)]+[(f'S{i+1}', f'seitenlicht/elektronik/seitenlicht{r}.kicad_pcb', 142+10*i, 64.8) for i, r in enumerate(('', '_rechts'))]+[('A', 'koepfe/smd/elektronik/smd.kicad_pcb', 0, 56)]
 # Der Sockelhebel braucht am SMD-Adapter eine Kerbe, die im Umriss der Tafel fehlt
@@ -122,6 +129,12 @@ def nummer(wert, fp):
     return next((v for (w, f), v in TEILE.items() if w in (wert, '*') and f in fp), None)
 
 
+def fuer_jlcpcb(fp, x, y, grad):
+    """Lage aus KiCad (y nach oben) so, wie JLCPCB sie erwartet."""
+    dreh, u, v = next((k for anfang, k in KORREKTUR.items() if fp.startswith(anfang)), (0, 0, 0)); a = math.radians(grad)
+    return x+u*math.cos(a)+v*math.sin(a), y+u*math.sin(a)-v*math.cos(a), (grad+dreh)%360
+
+
 def listen(ziel, tmp):
     text = ziel.read_text(encoding='utf-8')
     teile = {}
@@ -145,10 +158,12 @@ def listen(ziel, tmp):
     plan = {z['Ref']: z for z in csv.DictReader(open(tmp/'pos.csv', encoding='utf-8'))}
     if fehlt := set(teile)-set(plan):
         raise SystemExit(f'Nicht im Bestückungsplan: {sorted(fehlt)}')
-    with open(LIEFERUNG/'part_spy-bestueckung.csv', 'w', encoding='utf-8', newline='') as f:
-        w = csv.writer(f); w.writerow(['Designator', 'Mid X', 'Mid Y', 'Layer', 'Rotation'])
-        for ref in sorted(teile, key=zahl):
-            z = plan[ref]; w.writerow([ref, f'{float(z["PosX"]):.4f}mm', f'{float(z["PosY"]):.4f}mm', 'Top', f'{float(z["Rot"])%360:g}'])
+    lage = {ref: (float(plan[ref]['PosX']), float(plan[ref]['PosY']), float(plan[ref]['Rot'])%360) for ref in sorted(teile, key=zahl)}
+    for datei, umrechnen in (('part_spy-bestueckung.csv', fuer_jlcpcb), ('part_spy-lage-kicad.csv', lambda fp, *l: l)):
+        with open(LIEFERUNG/datei, 'w', encoding='utf-8', newline='') as f:
+            w = csv.writer(f); w.writerow(['Designator', 'Mid X', 'Mid Y', 'Layer', 'Rotation'])
+            for ref, l in lage.items():
+                x, y, grad = umrechnen(teile[ref][1], *l); w.writerow([ref, f'{x:.4f}mm', f'{y:.4f}mm', 'Top', f'{grad:g}'])
     return len(teile), len(gruppen)
 
 
