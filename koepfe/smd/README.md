@@ -19,7 +19,9 @@ Links und rechts auf jedem Deckel steht derselbe schwarze Code. Der breite Balke
 | 3 | groß |
 | 4 | groß, für Kondensatoren |
 
-**Der Code braucht eine zweite Farbe**, sonst ist er für die Kamera kaum zu sehen. Ohne zweite Farbe die Vertiefungen schwarz ausmalen. Ob die Kamera ihn sicher liest, zeigt erst der Versuch. Die Bilder auf dieser Seite zeigen die Deckel noch ohne Code.
+Die Nummern ab 5 sind für [andere Köpfe](../../gehaeuse/README.md#so-erkennt-das-gerät-den-kopf) vorgesehen.
+
+**Der Code braucht eine zweite Farbe**, sonst ist er für die Kamera kaum zu sehen. Ohne zweite Farbe die Vertiefungen schwarz ausmalen. Ob die Kamera ihn sicher liest, zeigt erst der Versuch.
 
 ## Was hineinpasst
 

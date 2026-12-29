@@ -2,7 +2,7 @@
 
 Kleine Platine im Kamerakopf mit ESP32-S3, Kamera und Leuchtring. **Schaltplan und Leiterbahnen fertig, KiCad meldet keine Fehler. Nichts gebaut oder gemessen.**
 
-![Kopfplatine](../bilder/kopfplatine-3d.png)
+![Kopfplatine, daneben die zwei Seitenlichter](../bilder/kopfplatine-3d.png)
 
 ![Schaltplan](../bilder/kamerakopf.png)
 

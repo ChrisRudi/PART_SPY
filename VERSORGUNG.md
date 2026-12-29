@@ -9,6 +9,8 @@ Stand: 28.12.2026. Nachrechnen mit `python versorgung.py`.
 | Plus schaltbar | 3, 4, 5, 7, 9, 10, 17, 18, 19, 21, 22, 24, 25, 26, 28, 30 |
 | Minus schaltbar | 2, 3, 6, 7, 8, 9, 10, 16, 20, 21, 22, 23, 26, 27, 28, 29 |
 
+Auf der Platine kommt Minus an 30 und 32 dazu, für den Arduino Nano, die hohe Spannung und die USB-C-Prüfung. Die Rechnung hier zählt sie nicht mit.
+
 Damit lassen sich **alle 62 typischen ICs** unserer Liste richtig herum versorgen, bedrahtet und als SMD. Über alle 2860 ICs der KiCad-Bibliotheken, jede passende Bauform einzeln gezählt, sind es 94 %, mit umgedrehtem Einstecken 96 %.
 
 | Bauform | richtig herum versorgbar |

@@ -16,7 +16,7 @@ Eingerechnet sind alle Zusätze der [Umfangsliste](UMFANG.md): hohe Spannung im 
 
 **Warum einseitig?** Beidseitig kostet mehr. JLCPCB bietet es nur in der Fertigungsart „Standard“ an. Dort sind Grundgebühr, Schablonen und der Aufschlag für jede weitere Platine in der Tafel höher. Das sind einmalige Beträge je Bestellung, deshalb trifft es kleine Mengen am stärksten.
 
-**Warum mehr als die früheren 71 €?** Die alte Zahl war eine Schätzung vor dem Zeichnen. Es fehlten der 30-V-Teil, der Pegelwandler, die Regler für die Kamera und mehrere Ladegebühren.
+**Warum mehr als die früheren 71 €?** Die alte Zahl war eine Schätzung vor dem Zeichnen. Es fehlten der 36-V-Teil, der Pegelwandler, die Regler für die Kamera und mehrere Ladegebühren.
 
 ## Ein, zwei oder drei Geräte: alle Anbieter
 

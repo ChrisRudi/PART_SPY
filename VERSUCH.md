@@ -1,8 +1,8 @@
 # Vorversuch: Kamera und SMD-Kopf
 
-Stand: 28.12.2026. Zwei Fragen klären, bevor ein Schaltplan entsteht.
+Stand: 29.12.2026. Die Platinen sind gezeichnet, aber noch nicht bestellt. Zwei Fragen vorher klären:
 
-1. Liest eine günstige Kamera im Gerät die Aufdrucke?
+1. Liest eine günstige Kamera im Gerät die Aufdrucke und den [Code der Köpfe](gehaeuse/README.md#so-erkennt-das-gerät-den-kopf)?
 2. Drückt ein Deckel kleine SMD-Teile zuverlässig auf die Platine?
 
 ## Einkaufsliste
@@ -14,7 +14,7 @@ Stand: 28.12.2026. Zwei Fragen klären, bevor ein Schaltplan entsteht.
 | Magnete 6 × 2 mm | 8 | offen | vier je Deckel |
 | Schrauben M3 × 6 aus Stahl mit flachem Kopf | 13 | offen | Kopf höchstens 5,5 mm breit. Fünf für den SMD-Kopf, acht für die Ablage. Die einzige Schraube im Gerät |
 | weiches Filament **TPU** | kleine Rolle | offen | für die Deckel |
-| Modul **MCP23017** | 2 | 5 € je Stück | 3,3 V, Adresse einstellbar |
+| Modul **MCP23017** | 2 | 5 € je Stück | 3,3 V, Adresse einstellbar. Nur für den Versuch, auf der Platine sitzt der MCP23S17 mit SPI |
 | Display 2,8 Zoll, 240 × 320, ST7789, SPI, mit CS | 1 | etwa 17 $ | Modulmaß 73,1 × 50,5 mm, Waveshare 2.8inch Capacitive Touch LCD |
 | LED-Streifen oder Module **SK6812 RGBW** | 12 LEDs | offen | mit eigenem Weißkanal, für Licht und Signal |
 | **Hebelsockel 32-polig**, für Reihenabstand 7,62 bis 15,24 mm | 1 | 8 bis 10 € | „universal“, nimmt auch 0,64-mm-Stiftleisten auf |
@@ -46,6 +46,7 @@ Auch Federstifte an festen Plätzen waren bei 0603 und SOT-23 zu ungenau. Stattd
 ## Bestanden, wenn
 
 - **Kamera:** 9 von 10 verschiedenen IC-Aufdrucken sind im Bild für einen Menschen lesbar. Jeder Aufdruck wird mit Licht von oben und flach von der Seite aufgenommen. Danach prüfen wir die KI mit denselben Bildern.
+- **Kopf erkennen:** Die vier Deckel-Codes werden bei jeder Lichteinstellung richtig gelesen oder als unlesbar gemeldet, nie verwechselt.
 - **Kontakt:** Jeder Platz hat bei 100-mal Einlegen mindestens 98-mal an allen Anschlüssen Kontakt.
 
-Fällt etwas durch, wird es geändert, bevor die große Platine gezeichnet wird.
+Fällt etwas durch, wird es geändert, bevor die Platinen bestellt werden.

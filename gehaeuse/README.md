@@ -54,6 +54,24 @@ Den Weg jedes Teils beim Einbau prüft `einbau.scad`: Unterwegs stoßen nur die 
 
 **Verfügbarkeit, Suche am 28.12.2026:** Hebelsockel 32-polig etwa 8 bis 10 € (eBay.de), SOP-Adapter einzeln oder als Satz um 27 $, SOT-23 mit Klappsockel um 11 €, jeweils plus Versand und meist aus China. Lagerbestand und Lieferung nach Österreich sind nicht bestätigt. Nicht jeder Adapter ist 1:1 verdrahtet, das Gerät braucht je Adapter eine Zuordnung. Einfache Lötadapter ohne Klappsockel sind ungeeignet.
 
+### So erkennt das Gerät den Kopf
+
+Festgelegt am 29.12.2026: **optisch, mit der Kamera.** Die Software dafür gibt es noch nicht.
+
+| Aufgesteckt | Woran die Kamera es erkennt |
+|---|---|
+| nur der Hebelsockel | Sockel sichtbar, kein Code |
+| SMD-Kopf mit Deckel | [Code auf dem Deckel](../koepfe/smd/README.md#code-für-die-kamera), Nummer 1 bis 4 |
+| SMD-Kopf ohne Deckel, für den USB-Test | Platine mit goldenen Flächen, kein Code |
+| ESP-Kopf, Pico-Kopf | derselbe Code als Aufkleber, vorgesehen sind Nummer 5 und 6 |
+| fertige Adapter, eigene Köpfe | Aufkleber mit Nummer 7 bis 15 |
+
+- **Unlesbar heißt unbekannt:** Stimmt das Prüffeld nicht oder widersprechen sich die zwei Codes links und rechts, fragt das Gerät am Display nach.
+- **Das Bild allein schaltet nichts ein.** Die Versorgung kommt erst, wenn auch die [Messung mit kleinem Strom](../VERSORGUNG.md#falsch-gesteckt-die-kamera-sieht-es) passt.
+- **Ohne Kamera** wählt man den Kopf am Display.
+
+### Reichen 32 Kontakte?
+
 Die 32 Kontakte sind mit denselben Bausteinen möglich wie vorher 24. ESP-Boards haben oft 38 oder 44 Pins. Mehrfache Masse- und Versorgungspins lassen sich zusammenlegen, ob 32 dann für jedes Board reichen, ist offen.
 
 ## Ablage für Kopf und Deckel
@@ -102,9 +120,9 @@ Unter dem Gerät sitzt ein flacher Unterbau mit einer Schublade: links der Pico-
 
 Bauteil und Anzeige liegen im selben Blick: unten das Display, direkt dahinter und mittig der Sockel. Die Oberkante des Displays ist so hoch wie der Sockel, nach vorn fällt es um 10° ab.
 
-- **Modul:** [Waveshare 2.8inch Capacitive Touch LCD](https://www.waveshare.com/2.8inch-capacitive-touch-lcd.htm), 73,1 × 50,5 mm, Bild 57,6 × 43,2 mm, 240 × 320, ST7789, etwa 17 $. Die Berührfunktion bleibt ungenutzt.
+- **Modul:** [Waveshare 2.8inch Capacitive Touch LCD](https://www.waveshare.com/2.8inch-capacitive-touch-lcd.htm), 73,1 × 50,5 mm, Bild 57,6 × 43,2 mm, 240 × 320, ST7789, etwa 17 $. Die Berührung wird mit angeschlossen, damit man auch ohne Handy bedienen kann.
 - **Fast Originalgröße:** Die SMD-Platte (54 × 44 mm) erscheint im Maßstab 0,98. Die Kamera liest den [Code auf dem Deckel](../koepfe/smd/README.md), das Display zeigt denselben Deckel und markiert den Platz des Bauteils. Die Software dafür gibt es noch nicht.
-- **Kabel:** von `J3` nach vorn. Nur VCC, GND, MOSI, SCLK, LCD_CS, LCD_DC, LCD_RST und LCD_BL anschließen, einzeln nach Beschriftung.
+- **Kabel:** von `J3` nach vorn. Nur VCC, GND, MOSI, SCLK, LCD_CS, LCD_DC, LCD_RST und LCD_BL anschließen, einzeln nach Beschriftung. Die Berührung kommt an `J15`: SDA, SCL, INT und RST.
 - **Beim Foto schwarz schalten:** Das Display könnte sonst ins Kamerabild spiegeln.
 - **Vor dem Druck messen:** Lage des Bilds auf dem Modul (`fensterversatz`), Dicke und Steckerhöhe. Der Hersteller nennt sie nicht im Text.
 
@@ -114,7 +132,7 @@ Bauteil und Anzeige liegen im selben Blick: unten das Display, direkt dahinter u
 - **Oberseite eben:** Gehäuse, gelbe Platte und Sockel sind gleich hoch. Nur um den Hebel gibt es eine 8 mm tiefe Mulde. Dort liegt er umgelegt flach, daneben sind 17 mm frei, damit ein Finger ihn auch bei aufgesteckter SMD-Platte anheben kann.
 - **Nicht spiegelgleich** sind die Hebelmulde, die Taste rechts, die Biegelehre links neben dem Sockel und der USB-Anschluss hinten.
 - **Hinten genau zwei Fächer:** eins für den SMD-Kopf mit einem Deckel, eins für den zweiten Deckel.
-- **Buchsen:** links Rot (Plus), rechts Schwarz (Minus). Drähte führen zu den Kupferringen `J9` und `J13`. `J10` und `J14` auf der bisherigen Platine bleiben frei, die höhere Spannung kommt mit dem neuen Schaltplan an die Kontakte 1 bis 4.
+- **Buchsen:** links Rot (Plus), rechts Schwarz (Minus). Drähte führen zu den Kupferringen `J9` und `J13`. Die hohe Spannung liegt nur im Sockel an Kontakt 1 bis 4, nie an den Buchsen.
 - **Maßstab:** Vorn auf der gelben Platte sind 50 mm eingeteilt, damit kann die Kamera Längen messen. Die Säule trägt eine Teilung alle 10 mm.
 
 Das Gehäuse ist 165 × 131 mm groß. Die Hauptplatine ist dafür rechts bei x = 44,5 mm abgetrennt, die Taste hängt an zwei Drähten. Die [Bestelldateien](../fertigung/LIESMICH.md) enthalten das.
@@ -166,13 +184,15 @@ Vorn ist das Gehäuse 25,5 mm hoch. Viel niedriger geht es mit diesem Sockel nic
 
 ## Dieselben Lichter zeigen das Ergebnis
 
-![Signal grün, gelb, rot, noch am alten Gehäuse](../bilder/gehaeuse-signal.png)
+![Signal grün, gelb und rot, mit Zeichen am Display](../bilder/gehaeuse-signal.png)
+
+Berechnetes Bild aus der 3D-Ansicht, neu schreiben mit `py -3.12 zusammenbau/signalbild.py`.
 
 | Farbe | Bedeutung | zusätzlich |
 |---|---|---|
 | Weiß | Foto wird gemacht | |
 | Grün, kreist kurz, dann ruhig | erkannt und in Ordnung | ✓ am Schirm |
-| Gelb, pulsierend | teilweise fehlerhaft | betroffene Pins am Schirm |
+| Gelb, pulsierend | teilweise fehlerhaft | ! und betroffene Pins am Schirm |
 | Rot, blinkend | defekt | ✗ am Schirm |
 
 Farbe allein genügt nicht, weil manche Menschen Rot und Grün schlecht unterscheiden. Deshalb gibt es auch Takt und Zeichen.
@@ -203,5 +223,4 @@ Mit einer Autofokus-Kamera läuft die Schärfe im selben Durchgang mit. Zu prüf
 - Die obere Schale liegt beim Drucken auf dem Kopf. Unter der Schräge und den Displayfedern braucht sie Stützen
 - Die Buchsen kosten bei Reichelt 1,99 € je Stück (29.12.2026, Schwarz lagernd)
 - Das Datenblatt nennt für die Mutter am Bolzen einmal höchstens 0,3 Nm und einmal 1,0 Nm. Bis das geklärt ist, gilt 0,3 Nm
-- Wie das Gerät die Köpfe erkennt
-- Die [Signalbilder](../bilder/gehaeuse-signal.png) zeigen noch das alte Gehäuse
+- Der Platz für den Code auf ESP-Kopf und Pico-Kopf. Er muss sichtbar bleiben, wenn ein Board steckt

@@ -23,7 +23,7 @@ Zusammenbau, Prüfung eines Logikchips, versteckte Schublade und geplante Funkti
 
 ## Was es sonst können soll
 
-- 🔍 **Erkennt das Bauteil:** Die Kamera liest den Aufdruck, das Licht stellt sich selbst ein.
+- 🔍 **Erkennt das Bauteil:** Die Kamera liest den Aufdruck und erkennt den aufgesteckten Kopf, das Licht stellt sich selbst ein.
 - 🚦 **Zeigt das Ergebnis sofort:** Grünes Licht heißt in Ordnung, Typ und Belegung stehen am Display.
 - 📱 **Alle sehen mit:** Kennlinien live auf jedem Handy, Beitritt per QR-Code. *Läuft schon, mit simulierten Bauteilen.*
 - 🛡️ **Sicher ohne Software:** Strom und Spannung begrenzt die Schaltung selbst.
@@ -82,9 +82,11 @@ Unterrichtsblatt: [Kennlinien erraten](unterricht/kennlinien.md)
 
 ## Nächste Schritte
 
-1. [Vorversuch](VERSUCH.md): Kamera und SMD-Kopf ausprobieren
-2. Messteil mit fertigen Modulen ausprobieren
-3. Schaltplan, Platine und Gehäuse
+Schaltplan, Platinen und Gehäuse sind gezeichnet. Jetzt geht es zweigleisig weiter:
+
+1. **Prüfsoftware** beginnen, zuerst mit simulierten Messwerten
+2. [Vorversuch](VERSUCH.md): Kamera und SMD-Kopf ausprobieren, dazu Messteil mit fertigen Modulen
+3. Gehäuse zur Probe drucken, Platinen bestellen, ein Gerät bauen und messen
 
 Der genaue Plan steht im [Projektumfang](UMFANG.md). Was noch kommen könnte, sammelt die [Ideenliste](IDEEN.md). Angeregt durch [component-tester-esp32](https://github.com/szmidtpiotr/component-tester-esp32) und [vi-tester](https://github.com/Vectaro/vi-tester).
 

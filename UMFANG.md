@@ -12,7 +12,7 @@ Stand: 29.12.2026. Funktionen eingefroren und im [Schaltplan](probe/README.md) g
 
 | Neu | Wofür |
 |---|---|
-| hohe Spannung bis rund 36 V an Kontakt 1 bis 4, Minus auch an Kontakt 32 | Transistoren (NPN und PNP), Zenerdioden, Diacs, Operationsverstärker. Damit sind 143 von 144 OPVs aus der KiCad-Bibliothek (DIP) versorgbar, vorher keiner |
+| hohe Spannung bis rund 36 V an Kontakt 1 bis 4, Minus auch an Kontakt 32 | Transistoren (NPN und PNP), Zenerdioden, Diacs, Operationsverstärker. Damit sind 146 von 154 OPVs aus der KiCad-Bibliothek (DIP) versorgbar |
 | Stromgrenze 20 mA **vor** diesen Kontakten, schnelle Entladung, Abschalten bei Absturz | schützt Bauteil und Gerät |
 | digitaler Ein- und Ausgang an 12 Kontakten: 1, 2, 4, 5, 6, 8, 11, 12, 15, 27, 29, 31, mit 3,3 V oder 5 V | Logikchips. Zusammen mit den vorhandenen Schaltern sind bei allen 292 gezählten Typen alle Eingänge zugleich steuerbar, bisher bei 59 |
 | Minus auch an Kontakt 30 | Arduino Nano direkt im Sockel, sonst hat er keine Masse |
@@ -29,7 +29,7 @@ Stand: 29.12.2026. Funktionen eingefroren und im [Schaltplan](probe/README.md) g
 | ESP-Kopf und Pico-Kopf, der Pico-Kopf mit Steckstelle für das Debug-Kabel | ESP-Boards und Raspberry Pi Pico |
 
 - **Es entfallen die zwei 30-V-Buchsen.** Zwei Messbuchsen bleiben für die Prüfspitzen, eine links und eine rechts.
-- **Die Kamera ist steckbar.** Das Gerät misst auch ohne sie.
+- **Die Kamera ist steckbar.** Das Gerät misst auch ohne sie, den aufgesteckten Kopf wählt man dann am Display.
 - **Der große Raspberry Pi wird nicht angeschlossen.**
 
 ### Welche Teile man einspannen kann
@@ -94,6 +94,7 @@ Kein Versuchsaufbau, die vier heiklen Punkte sind gerechnet. Die hohe Spannung i
 | Anschluss | ein Prüfplatz für alles: Wechselköpfe mit 32 Kontakten, dazu Buchsen für Prüfspitzen |
 | Versorgung | 16 Kontakte können Plus schalten, 16 können Minus. Neu dazu: Minus an 30 und 32. Siehe [VERSORGUNG.md](VERSORGUNG.md) |
 | Kamera | im Gerät, über dem Sockel, steckbar und verzichtbar |
+| Köpfe erkennen | **optisch**, mit der Kamera, siehe [So erkennt das Gerät den Kopf](gehaeuse/README.md#so-erkennt-das-gerät-den-kopf). Keine Leitung und kein Bauteil dafür nötig |
 | Licht | aus verschiedenen Winkeln: Ring mit acht Feldern und vier LEDs von der Seite. Das Gerät wählt das beste Licht selbst |
 | Signal | dieselben Lichter zeigen danach: in Ordnung, teilweise fehlerhaft, defekt |
 | Display | 2,8 Zoll mit Berührung: Bedienung, QR-Code, Messwert und Ergebnis |
@@ -140,7 +141,7 @@ Alle Stufen sind auf derselben Platine vorgesehen. Die Software kommt der Reihe 
 
 ## Ablauf
 
-1. **Sehen:** Die Kamera erkennt Bauteil, Stelle und Richtung. Steckt es ungünstig, zeigt das Display, was zu tun ist, siehe [VERSORGUNG.md](VERSORGUNG.md).
+1. **Sehen:** Die Kamera erkennt den aufgesteckten Kopf, dann Bauteil, Stelle und Richtung. Steckt es ungünstig, zeigt das Display, was zu tun ist, siehe [VERSORGUNG.md](VERSORGUNG.md).
 2. **Vorprüfen:** Das Gerät sucht mit sehr kleinem Strom nach Kurzschlüssen, noch bevor die KI etwas entscheidet.
 3. **Entscheiden:** Die KI liest den Aufdruck und schlägt die Messung vor.
 4. **Messen:** Das Gerät führt nur Messungen aus, die es kennt und die in seinen Grenzen liegen.
@@ -148,7 +149,7 @@ Alle Stufen sind auf derselben Platine vorgesehen. Die Software kommt der Reihe 
 
 ## Strom über USB
 
-Geschätzter Bedarf bei 5 V, **vor dem Schaltplan mit den Datenblättern zu prüfen**:
+Geschätzter Bedarf bei 5 V, **am ersten Gerät nachzumessen**:
 
 | Verbraucher | Spitze, Annahme |
 |---|---|
@@ -213,19 +214,20 @@ Die KI liefert nur Typ und Lage. Gezeichnet wird im Browser, damit es flüssig b
 
 | Risiko | Wie wir es klären |
 |---|---|
-| 65 € werden überschritten | ja: rund 107 € bei 25 Stück, mit den gezeichneten Schaltplänen gerechnet und einseitig bestückt. Günstigere Teile könnten weitere 5 € bringen, siehe [KOSTEN.md](KOSTEN.md) |
+| Die ursprüngliche Grenze von 65 € wird überschritten | ja: rund 107 € bei 25 Stück, mit den gezeichneten Schaltplänen gerechnet und einseitig bestückt. Günstigere Teile könnten weitere 5 € bringen, siehe [KOSTEN.md](KOSTEN.md) |
 | SMD-Kopf kontaktiert nicht sicher | [Vorversuch](VERSUCH.md) mit 100-mal Einlegen |
-| Die Gerätekamera liest IC-Aufdrucke nicht | Versuch mit fertigem Kameramodul, bevor es auf die Platine kommt |
+| Die Gerätekamera liest IC-Aufdrucke oder den Code der Köpfe nicht | Versuch mit fertigem Kameramodul, bevor die Platinen bestellt werden |
 | 32 frei schaltbare Pins vertragen sich schlecht mit genauer Messung | eigener Messweg für kleine Widerstände, Versuchsaufbau |
 | Das eigene WLAN schafft keine ganze Klasse | mit echten Handys testen, sonst über Schul-WLAN oder Router |
 
 ## Reihenfolge
 
 1. ~~Kosten und Fläche grob rechnen~~ erledigt: [KOSTEN.md](KOSTEN.md)
-2. [Vorversuch](VERSUCH.md) mit Kamera und SMD-Kopf, danach Messteil mit fertigen Modulen
-3. Gehäuse festlegen, dann Schaltplan mit Belegen und Platine
-4. Ein Gerät bauen, messen, im Unterricht testen
-5. Erst dann als Bauanleitung empfehlen
+2. ~~Gehäuse festlegen, Schaltplan mit Belegen und Platine zeichnen~~ erledigt, noch nicht gebaut
+3. Prüfsoftware beginnen, zuerst mit simulierten Messwerten
+4. [Vorversuch](VERSUCH.md) mit Kamera und SMD-Kopf, danach Messteil mit fertigen Modulen. **Erst danach die Platinen bestellen**
+5. Ein Gerät bauen, messen, im Unterricht testen
+6. Erst dann als Bauanleitung empfehlen
 
 ## Fertig ist Version 1, wenn
 
