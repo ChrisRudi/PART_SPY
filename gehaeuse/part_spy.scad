@@ -66,10 +66,10 @@ schlitze = [32:4:52];
 module oben() difference() {
     union() {
         difference() { korpus(); korpus(wand); }
-        rastleiste(); lehrenblock();
+        rastleiste(); intersection() { lehrenblock(); profil(1); }
         intersection() { union() { posten(6.5, deck, auflage+.1); translate([-79,-9.5,auflage+8.2]) cube([6,5,deck]); translate([-79,-9.5,auflage+8.2]) cube([6,9.5,7]);
             for (q=schraubort) translate([q.x,hinten-wand-3,q.y]) rotate([-90,0,0]) cylinder(d=8,h=4);            // Gewinde für die Ablage
-            for (x=[-25,25],y=[-1,1]) translate([kopf.x+x-6,kopf.y+(y>0?22.1:-23.2),deck-12]) cube([12,1.1,11]);     // hier rastet die gelbe Platte ein
+            for (x=[-rastort,rastort],y=[-1,1]) translate([kopf.x+x-6,kopf.y+(y>0?22.1:-23.2),deck-12]) cube([12,1.1,11]);     // hier rastet die gelbe Platte ein
             translate([kopf.x-14.2,saeule_y-6.7,deck-19]) cube([28.4,13.4,18]);                                    // Schacht der Kamerasäule
         } profil(1); }
         intersection() { union() { schirmhalter(); tastenkragen(); } profil(1); einlauf(1); }
@@ -84,7 +84,7 @@ module oben() difference() {
     auf_schirm() translate([fensterversatz.x,fensterversatz.y,0]) hull() { translate([0,0,-4.5]) linear_extrude(4) eck(fenster.x,fenster.y,1); translate([0,0,.5]) linear_extrude(.01) eck(fenster.x+5,fenster.y+3,3); }   // Fenster mit schrägem Rand
     translate([kopf.x-12.15,saeule_y-4.65,deck-30]) cube([24.3,9.3,50]);      // Zapfen der Kamerasäule, innen das Flachkabel
     for (s=[-1,1]) translate([kopf.x+s*13.2-2,saeule_y-3.5,deck-17.9]) cube([4,7,3.8]);
-    schraublocher(2.6); lehre();
+    schraublocher(2.6); lehre();                                // die Biegelehre reicht hinten in die weiße Schale
     fussschlitze();
     for (s=[links,seite], y=schlitze) translate([s-5,y,23]) hull() { translate([0,0,.9]) rotate([0,90,0]) cylinder(d=1.8,h=10,$fn=24); translate([0,0,8]) rotate([0,90,0]) cylinder(d=1.8,h=10,$fn=24); }   // Lüftung
     difference() { auf_schraege([mitte.x,-41]) translate([0,0,-.5]) linear_extrude(5) difference() { eck(aussen.x-10,50,5); eck(aussen.x-11.2,48.8,4.4); } }     // feine Linie um das Bedienfeld
@@ -213,17 +213,19 @@ module lichtplatine(raus=0) geneigt() translate([0,0,raus]) { translate([-1.6,-a
 mulde = [[-45.5,-13.2], [-22,2]]; muldentief = 8; fingerplatz = 9;   // neben dem Sockel reicht die Mulde bis hierher nach hinten: 17 mm neben dem Hebel für den Finger
 module kopfumriss(i) offset(delta=-i) { eck(kopfmass.x,kopfmass.y,1.3); translate([-46.5,-14]) square([10,fingerplatz+15]); }
 ansatztief = 10.5;         // so tief reicht der Ansatz links, darunter sitzt eine Schraubsäule der Platine
+rastort = 23;              // hier rasten die Federn der gelben Platte ein, von der Mitte aus
 falz = 1.2;                // so dick ist der Rand der gelben Platte, der auf dem Deckel aufliegt, eben mit der Oberseite
 module kopfkoerper(i, oben, tief) { translate([0,0,deck-tief]) linear_extrude(tief+oben) offset(delta=-i) eck(kopfmass.x,kopfmass.y,1.3); translate([0,0,deck-ansatztief-(i>0?0:.3)]) linear_extrude(ansatztief+.3+oben-(i>0?.3:0)) kopfumriss(i); }
 module kopfplatte() translate([kopf.x,kopf.y,0]) { difference() {
-    union() { kopfkoerper(.3, 0, 12); translate([0,0,deck-falz+.05]) linear_extrude(falz-.05) kopfumriss(-1.2); }
+    union() { kopfkoerper(.3, 0, 12); translate([lehrenmitte-5-kopf.x,lehrenkante-6-kopf.y,deck-14.7]) cube([9.6,8,10]); translate([0,0,deck-falz+.05]) linear_extrude(falz-.05) kopfumriss(-1.2); }
     translate([-30,-11.8,deck-10]) cube([56.3,23.6,20]);          // Sockel
     translate([-27,-10,deck-20]) cube([50,20,20]);                // Kontakte nach unten
     translate([(mulde[0].x+mulde[1].x)/2,(mulde[0].y+mulde[1].y)/2,deck-muldentief]) linear_extrude(20) eck(mulde[1].x-mulde[0].x,mulde[1].y-mulde[0].y,2.5);
     translate([mulde[0].x,mulde[0].y,deck-muldentief]) linear_extrude(20) offset(2.5) offset(-2.5) square([14.7,fingerplatz-mulde[0].y]);
-    for (x=[-25,25],s=[0,180]) rotate(s) translate([x-6,19.1,deck-20]) cube([12,3.5,17]);
+    for (x=[-rastort,rastort],s=[0,180]) rotate(s) translate([x-6,19.1,deck-20]) cube([12,3.5,17]);
+    translate([-kopf.x,-kopf.y,0]) lehre();
     for (i=[0:10]) translate([-25+5*i-.25,-22,deck-.5]) cube([.5,i%2==0?6:4,1]); }                                    // Maßstab 50 mm, Teilung 5 mm: damit misst die Kamera
-    for (x=[-25,25],s=[0,180]) rotate(s) translate([x,0,0]) { translate([-5,20.2,deck-16]) cube([10,1.5,13.5]); keil(10, [[21.6,deck-12.1],[22.5,deck-12.9],[22.5,deck-13.4],[21.6,deck-15.8]]); } }
+    for (x=[-rastort,rastort],s=[0,180]) rotate(s) translate([x,0,0]) { translate([-5,20.2,deck-16]) cube([10,1.5,13.5]); keil(10, [[21.6,deck-12.1],[22.5,deck-12.9],[22.5,deck-13.4],[21.6,deck-15.8]]); } }
 module hebelflach(w=90) translate([kopf.x-25.4,kopf.y-10.3,deck-2.5]) rotate([0,-w,0]) { translate([-1,-.8,0]) cube([2,1.6,12]); translate([-1.6,-2.3,11]) cube([3.2,4.6,5]); }
 // nur zur Ansicht und zum Prüfen: SMD-Kopf im Sockel, Platine 2,5 mm über der Oberseite
 smdauf = false;
@@ -269,16 +271,22 @@ module deckelschwarz() { im_fach(faecher[0]) deckelschrift("klein"); im_fach(fae
 module smdplatte() im_fach(faecher[0]) translate([-27,-22,-1.6]) cube([54,44,1.6]);
 module smdstifte() im_fach(faecher[0]) for (y=[-7.62,7.62],i=[0:15]) translate([-19.37+i*2.54,y-.32,-9.6]) cube([.64,.64,8]);
 
-// Biegelehre für TO-92, in die Oberseite versenkt: Transistor mit der flachen Seite nach unten einlegen und nach hinten schieben.
-// Die Beinchen laufen von 1,27 auf 2,54 mm auseinander. An der Querlinie abschneiden, dann passen sie in den Hebelsockel
-lehrenort = [41, 39.5]; lehrenrille = .8;
-module an_lehre() translate([lehrenort.x,lehrenort.y,deck]) children();
-module lehrenblock() an_lehre() translate([-5.5,-12,-5.8]) cube([11,30,5]);
-module lehre() an_lehre() {
-    hull() { translate([-2.9,-5.6,-3.4]) cube([5.8,5.6,5]); translate([-2.9,-11,-.01]) cube([5.8,11,2]); }
-    translate([0,0,-2.4]) linear_extrude(4) for (s=[-1:1]) { w=[[1.27*s,-.1],[1.27*s,1],[2.54*s,6],[2.54*s,17]]; for (i=[0:2]) hull() { translate(w[i]) circle(d=lehrenrille,$fn=16); translate(w[i+1]) circle(d=lehrenrille,$fn=16); } }
-    translate([-4.6,12.2,-.6]) cube([9.2,.6,2]);
-}
+// Biegelehre: Mulde hinter der Hebelmulde, zur Kamerasäule hin. Bauteil flach mit der Schrift nach oben einlegen, Beinchen in den Kamm, vorn nach unten biegen.
+// Am Boden der Hebelmulde bündig abschneiden. Danach liegt das Bauteil an Kontakt 1 bis 3 auf dem Sockel, immer gleich weit von der Kamera
+lehrenkante = 19;          // hier werden die Beinchen gebogen, zugleich das hintere Ende der Hebelmulde
+lehrenweg = 4.5;           // vom Knick bis zum Gehäuse des Bauteils, dort laufen die Beinchen von 1,27 auf 2,54 mm auseinander
+lehrentief = 3.5;          // Bett für den Körper. Die Beinchen kommen bei TO-92 und TO-220 rund 2,4 mm über der Unterseite heraus
+bett = [-70.1, -59.6, lehrenkante+lehrenweg, 39.6];      // links, rechts (Wand des Sockels), vorn, hinten: ein TO-220 mit 10,4 x 16 mm passt hinein
+lehrenmitte = (bett[0]+bett[1])/2;
+module lehrenblock() translate([bett[0]-1.6,kopf.y+22.5,deck-lehrentief-2]) cube([bett[1]-bett[0]+3.2,bett[3]+1.6-kopf.y-22.5,lehrentief+1]);
+module lehre() { translate([0,0,deck]) {
+    translate([bett[0],bett[2],-lehrentief]) cube([bett[1]-bett[0],bett[3]-bett[2],10]);
+    translate([lehrenmitte-3.9,lehrenkante+1.6,-1.5]) cube([7.8,lehrenweg,10]);                    // Auflage der Beinchen, ihre Stufe ist der Anschlag für den Körper
+    for (s=[-1:1]) translate([lehrenmitte+2.54*s,lehrenkante+2,0]) rotate([90,0,0]) linear_extrude(3) polygon([[-.3,-1.9],[.3,-1.9],[.85,.1],[-.85,.1]]);      // Kamm
+    translate([lehrenmitte-3.9,lehrenkante-4.5,-13.5]) cube([7.8,4.5,20]); } }                     // Tasche für die Beinchen, tiefer als die Hebelmulde
+// nur zum Prüfen: Körper und Beinchen, y=0 am Austritt der Beinchen, Schrift oben. wo = Mitte, Unterseite
+module pruefling(b, l, h, raster, bein) { translate([-b/2,0,0]) cube([b,l,h]); for (s=[-1:1]) { hull() { translate([raster*s-.25,-.1,2.1]) cube([.5,.2,.5]); translate([2.54*s-.25,1.6-lehrenweg,2.1]) cube([.5,.2,.5]); }
+    translate([2.54*s-.25,-lehrenweg-.6,2.1]) cube([.5,2.5,.5]); translate([2.54*s-.25,-lehrenweg-.6,2.6-bein]) cube([.5,.5,bein]); } }
 
 // Unterbau mit Schublade für Pico-Kopf und ESP-Kopf. Rastet mit vier Haken im Boden ein, das Gerät geht auch ohne.
 // Kein Griff: links hineindrücken, dann kommt die Schublade rechts heraus, und umgekehrt
@@ -368,9 +376,13 @@ if (teil=="picostifte") picokopf("stifte");
 if (teil=="espplatte") espkopf("platte");
 if (teil=="espleisten") espkopf("leisten");
 if (teil=="espstifte") espkopf("stifte");
-if (teil=="lehrenprobe") intersection() { oben(); an_lehre() translate([-6,-13,-6]) cube([12,32,7]); }     // zuerst dieses kleine Stück drucken
+if (teil=="lehrenprobe") intersection() { kopfplatte(); translate([-80,-5,deck-14.7]) cube([22.5,40,20]); }     // zuerst dieses kleine Stück drucken
 if (teil=="fachfrei") { intersection() { unterbau(); union() { unten(); oben(); platinenraum(); bolzen(); } } intersection() { schublade(); union() { unterbau(); unten(); } } intersection() { kopfprobe(); union() { schublade(); unterbau(); unten(); } } }   // muss leer sein
-if (teil=="lehrenfrei") intersection() { union() { lehrenblock(); an_lehre() translate([-3,-11,0]) cube([6,28,4]); } union() { bolzen(); leuchten(); armdeckel(); platinenraum(); rastfeder(); ablage(); } }   // muss leer sein
+if (teil=="lehrenfrei") {      // muss leer sein
+    intersection() { union() { translate([lehrenmitte,bett[2]+.05,deck-lehrentief+.05]) { pruefling(5.2,5.2,4.2,1.27,11); pruefling(10.4,15.9,4.8,2.54,9); } translate([-72.5,-2.5,deck-muldentief+.1]) cube([10.5,20.5,7]); }     // in der Lehre, dazu der Platz für die Zange
+        union() { oben(); kopfplatte(); sockel(); leuchten(); winkel(); } }
+    intersection() { translate([kopf.x-16.51,kopf.y-5.8+lehrenweg+.35,deck+.05]) { pruefling(5.2,5.2,4.2,1.27,2.5); pruefling(10.4,15.9,4.8,2.54,2.5); } union() { oben(); kopfplatte(); sockel(); hebel(); leuchten(); winkel(); } }      // im Sockel, Beinchen in Kontakt 1 bis 3
+    intersection() { lehrenblock(); union() { leuchten(); bolzen(); winkel(); ablage(); platinenraum(); } } }
 if (teil=="oben") oben();
 if (teil=="unten") unten();
 if (teil=="smdfrei") intersection() { union() { smdoben("gross"); smdoben("klein"); } union() { leuchten(); armdeckel(); oben(); kopfplatte(); hebelflach(); sockel(); winkel(); } }   // muss leer sein

@@ -42,7 +42,7 @@ Der Hebelsockel hat 2,54 mm Raster und nimmt Reihen von 7,62 bis 15,24 mm. Ein [
 | DIP-ICs, TO-220, LEDs, 7-Segment-Anzeigen | direkt |
 | Widerstände, kleine Dioden, Kondensatoren | direkt, Drähte biegen |
 | TO-126 | direkt, minimal spreizen |
-| TO-92 | mit der [Biegelehre](gehaeuse/README.md#biegelehre-für-to-92) in der Oberseite |
+| TO-92, PTC und andere seitlich beschriftete Teile | mit der [Biegelehre](gehaeuse/README.md#biegelehre-neben-dem-sockel) neben dem Sockel. Sie liegen dann flach, die Kamera liest die Schrift |
 | Potis, Relais, Quarze, Taster | je nach Modell |
 | TO-247, TO-218, TO-3, dicke Dioden | mit drei kurzen Klemmkabeln: Klemme am Bauteil, Stift in Kontakt 1, 2, 3 |
 | ESP-Boards, Pico | mit ESP-Kopf oder Pico-Kopf |

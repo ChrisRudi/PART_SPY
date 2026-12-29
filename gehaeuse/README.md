@@ -80,13 +80,22 @@ Unter dem Gerät sitzt ein flacher Unterbau mit einer Schublade: links der Pico-
 - **Höhe:** 23 mm mehr, mit Kamera 192 mm. Ohne Unterbau geht das Gerät genauso.
 - **Angenommen:** Beide Köpfe sind 62 × 46 mm groß. Sie sind noch nicht gebaut (`boardkopf`, `stiftlang`).
 
-## Biegelehre für TO-92
+## Biegelehre neben dem Sockel
 
-![Biegelehre in der Oberseite](../bilder/gehaeuse-lehre.png)
+![Biegelehre hinter der Hebelmulde, daneben ein Transistor im Sockel](../bilder/gehaeuse-lehre.png)
 
-Die Beinchen von BC547 und ähnlichen stehen meist 1,27 mm auseinander, der Hebelsockel braucht 2,54 mm. Dafür ist rechts hinten eine Lehre in die Oberseite versenkt: Transistor mit der flachen Seite nach unten einlegen, nach hinten schieben, an der Querlinie abschneiden.
+**Wozu:** Transistoren, PTCs und ähnliche Teile sind seitlich beschriftet. Stehend könnte die Kamera sie nicht lesen. Mit der Lehre liegen sie flach mit der Schrift nach oben, immer an derselben Stelle und gleich weit von der Kamera entfernt.
 
-**Zuerst nur `lehrenprobe` drucken**, das kleine Stück mit der Lehre (12 × 32 mm). Rillenbreite 0,8 mm (`lehrenrille`), ob die Beinchen gut hineinlaufen, zeigt der Druck.
+1. **Einlegen:** Schrift nach oben, Beinchen nach vorn in den Kamm. Er spreizt sie von 1,27 auf 2,54 mm.
+2. **Biegen:** an der Kante nach unten, in die Hebelmulde hinein.
+3. **Abschneiden:** bündig am Boden der Hebelmulde. Dann ragen die Beinchen rund 4,5 mm in den Sockel.
+4. **Einstecken:** direkt daneben in Kontakt 1 bis 3. Der Körper liegt auf dem Sockel auf.
+
+- **Passt für** TO-92 und TO-220 (bis 10,4 × 16 mm) sowie Scheiben mit 2,54 oder 5,08 mm Beinabstand.
+- **Lange Drähte** über etwa 17 mm vorher grob kürzen, sonst stoßen sie unten an.
+- **Schnittreste** fallen in eine geschlossene Tasche, 5,5 mm tief. Gerät kippen, dann fallen sie heraus.
+- **Zuerst nur `lehrenprobe` drucken**, das Stück mit Hebelmulde und Kamm (23 × 38 mm).
+- **Maße** stehen bei `lehrenweg`, `lehrentief` und `bett`. Sie gelten für übliche Gehäuse, die Beinchen kommen dort rund 2,4 mm über der Unterseite heraus.
 
 ## Display vor dem Bauteil
 
@@ -102,7 +111,7 @@ Bauteil und Anzeige liegen im selben Blick: unten das Display, direkt dahinter u
 
 - **Mitte ist der Sockel.** Display, Kamera, Seitenlichter, Schriftzug und Ablage liegen mittig dazu, die Buchsen links und rechts auf gleicher Höhe.
 - **Oberseite eben:** Gehäuse, gelbe Platte und Sockel sind gleich hoch. Nur um den Hebel gibt es eine 8 mm tiefe Mulde. Dort liegt er umgelegt flach, daneben sind 17 mm frei, damit ein Finger ihn auch bei aufgesteckter SMD-Platte anheben kann.
-- **Nicht spiegelgleich** sind die Hebelmulde, die Taste rechts, die Biegelehre und der USB-Anschluss hinten.
+- **Nicht spiegelgleich** sind die Hebelmulde, die Taste rechts, die Biegelehre links neben dem Sockel und der USB-Anschluss hinten.
 - **Hinten genau zwei Fächer:** eins für den SMD-Kopf mit einem Deckel, eins für den zweiten Deckel.
 - **Buchsen:** links Rot (Plus), rechts Schwarz (Minus). Drähte führen zu den Kupferringen `J9` und `J13`. `J10` und `J14` auf der bisherigen Platine bleiben frei, die höhere Spannung kommt mit dem neuen Schaltplan an die Kontakte 1 bis 4.
 - **Maßstab:** Vorn auf der gelben Platte sind 50 mm eingeteilt, damit kann die Kamera Längen messen. Die Säule trägt eine Teilung alle 10 mm.

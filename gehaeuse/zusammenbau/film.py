@@ -10,7 +10,7 @@ HIER = Path(__file__).resolve().parent; BILDER = HIER.parents[1]/'bilder'
 CHROME = shutil.which('chrome') or r'C:\Program Files\Google\Chrome\Application\chrome.exe'
 B, H, FPS = 1920, 1080, 30
 TITEL = ['PART_SPY', 'Welches Bauteil ist das, und funktioniert es?']
-# Schritt: Sekunden, Überschrift, Zeile darunter
+# Schritt: Sekunden, Überschrift, Zeile darunter. Oder mehrere Texte nacheinander, jeder mit dem Anteil, bis zu dem er steht
 SCHRITTE = [
     [2.8, 'Hauptplatine einlegen', 'Sie sitzt auf vier Zapfen'], [2.6, 'Buchsen einsetzen', 'Für Prüfspitzen: links Rot, rechts Schwarz'],
     [2.6, 'Display einrasten', 'Zwei Haken, zwei Federn'], [2.6, 'Taste einrasten', 'Die einzige Taste am Gerät'],
@@ -22,7 +22,8 @@ SCHRITTE = [
     [9, 'Das Licht stellt sich selbst ein', 'Aus zehn Einstellungen gewinnt die schärfste'], [5, 'Foto', 'Die Kamera liest den Aufdruck'],
     [9, 'Messen', 'Jedes Gatter wird geprüft. Grün heißt: in Ordnung'], [6.5, 'Das Ergebnis', 'Typ, Belegung, Gatter und die wichtigsten Daten'],
     [2.6, 'Unterbau einrasten', 'Vier Haken, keine Schraube'], [5.5, 'Die versteckte Schublade', 'Rechts drücken, links kommt sie heraus'],
-    [5.5, 'Und zur anderen Seite', 'Platz für Pico-Kopf, ESP-Kopf und Kabel'], [6, 'Biegelehre für Transistoren', 'Einschieben, abschneiden, passt in den Sockel'],
+    [5.5, 'Und zur anderen Seite', 'Platz für Pico-Kopf, ESP-Kopf und Kabel'], [11, [[.22, 'Bauteil einlegen', 'Schrift nach oben'], [.45, 'Beinchen nach unten biegen', 'Die Mulde gibt die Länge vor'],
+          [.66, 'Abschneiden', 'Am Boden der Mulde'], [1, 'Daneben einstecken', 'Immer gleich weit zur Kamera, die Schrift ist lesbar']]],
     [7, 'Widerstand mit Farbringen', 'Die Kamera liest, das Gerät misst nach'], [9, 'Transistor in vier Quadranten bis 30 V', 'Einfach oben einspannen, das Gerät schaltet die Spannung zu'],
     [7.5, 'SPICE-Modell aus dem echten Teil', 'Zum Simulieren in KiCad und LTspice'], [8.5, 'Frequenzgang', 'Operationsverstärker mit Verstärkung 1 bis 1000'],
     [8, 'Röntgenblick', 'Die Gatter schweben über dem echten Chip'], [10, 'Pico programmieren', 'Laden und nachmessen, ob der Pin das Richtige tut'],
@@ -39,7 +40,7 @@ const HINWEIS='Animation, die Prüfsoftware entsteht noch', ENDE=S.length, BILD=
 try {
  filmbild(BILD,1,60); filmbild(BILD,0,60); malen(TITEL[0],TITEL[1],'github.com/ChrisRudi/PART_SPY',1,HINWEIS); const erstes=x.getImageData(0,0,B,H); for(let i=0;i<FPS*2.2;i++) await ab();
  filmbild(.001,1); filmbild(.001,0); let hoch=60;      // so viele Punkte höher sitzt das Bild, damit der Text das Display frei lässt
- for(let s=0;s<ENDE;s++){ const n=Math.round(S[s][0]*FPS); for(let i=1;i<=n;i++){ hoch+=((s===26?95:s>12&&s<17||s>21?150:60)-hoch)*.08; filmbild(Math.min(ENDE,s+Math.max(.001,i/n)),1/FPS,hoch); malen(S[s][1],S[s][2],s<12?`Zusammenbau ${s+1} von 12`:s<18?'Prüfung':s<22?'Versteckt und praktisch':'Geplante Funktion',Math.min(1,i/8,(n-i+1)/6),s<12||s>17&&s<22?'':s>21?'Animation mit simulierten Werten':HINWEIS); await ab(); } }
+ for(let s=0;s<ENDE;s++){ const n=Math.round(S[s][0]*FPS); for(let i=1;i<=n;i++){ hoch+=((s===26?95:s>12&&s<17||s>21?150:60)-hoch)*.08; filmbild(Math.min(ENDE,s+Math.max(.001,i/n)),1/FPS,hoch); const [titel,zeile]=Array.isArray(S[s][1])?S[s][1].find(q=>i/n<=q[0]).slice(1):S[s].slice(1); malen(titel,zeile,s<12?`Zusammenbau ${s+1} von 12`:s<18?'Prüfung':s<22?'Versteckt und praktisch':'Geplante Funktion',Math.min(1,i/8,(n-i+1)/6),s<12||s>17&&s<22?'':s>21?'Animation mit simulierten Werten':HINWEIS); await ab(); } }
  x.putImageData(erstes,0,0); for(let i=0;i<FPS*2.5;i++) await ab();
  await fetch('/fertig',{method:'POST',body:'ok'});
 } catch(e) { await fetch('/fertig',{method:'POST',body:String(e.stack||e)}); }
