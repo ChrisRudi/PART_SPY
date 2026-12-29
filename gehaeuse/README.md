@@ -66,9 +66,9 @@ Festgelegt am 29.12.2026: **optisch, mit der Kamera.** Die Software dafür gibt 
 | ESP-Kopf, Pico-Kopf | derselbe Code als Aufkleber, vorgesehen sind Nummer 5 und 6 |
 | fertige Adapter, eigene Köpfe | Aufkleber mit Nummer 7 bis 15 |
 
-- **Unlesbar heißt unbekannt:** Stimmt das Prüffeld nicht oder widersprechen sich die zwei Codes links und rechts, fragt das Gerät am Display nach.
+- **Unlesbar heißt unbekannt:** Stimmt das Prüffeld nicht oder widersprechen sich die zwei Codes links und rechts, meldet das Display das, und man wählt den Kopf am Handy oder PC.
 - **Das Bild allein schaltet nichts ein.** Die Versorgung kommt erst, wenn auch die [Messung mit kleinem Strom](../VERSORGUNG.md#falsch-gesteckt-die-kamera-sieht-es) passt.
-- **Ohne Kamera** wählt man den Kopf am Display.
+- **Ohne Kamera** wählt man den Kopf am Handy oder PC.
 
 ### Reichen 32 Kontakte?
 
@@ -120,9 +120,9 @@ Unter dem Gerät sitzt ein flacher Unterbau mit einer Schublade: links der Pico-
 
 Bauteil und Anzeige liegen im selben Blick: unten das Display, direkt dahinter und mittig der Sockel. Die Oberkante des Displays ist so hoch wie der Sockel, nach vorn fällt es um 10° ab.
 
-- **Modul:** [Waveshare 2.8inch Capacitive Touch LCD](https://www.waveshare.com/2.8inch-capacitive-touch-lcd.htm), 73,1 × 50,5 mm, Bild 57,6 × 43,2 mm, 240 × 320, ST7789, etwa 17 $. Die Berührung wird mit angeschlossen, damit man auch ohne Handy bedienen kann.
+- **Modul:** [Waveshare 2.8inch Capacitive Touch LCD](https://www.waveshare.com/2.8inch-capacitive-touch-lcd.htm), 73,1 × 50,5 mm, Bild 57,6 × 43,2 mm, 240 × 320, ST7789, etwa 17 $. Die Berührung bleibt ungenutzt, bedient wird nur mit der einen Taste.
 - **Fast Originalgröße:** Die SMD-Platte (54 × 44 mm) erscheint im Maßstab 0,98. Die Kamera liest den [Code auf dem Deckel](../koepfe/smd/README.md), das Display zeigt denselben Deckel und markiert den Platz des Bauteils. Die Software dafür gibt es noch nicht.
-- **Kabel:** von `J3` nach vorn. Nur VCC, GND, MOSI, SCLK, LCD_CS, LCD_DC, LCD_RST und LCD_BL anschließen, einzeln nach Beschriftung. Die Berührung kommt an `J15`: SDA, SCL, INT und RST.
+- **Kabel:** von `J3` nach vorn. Nur VCC, GND, MOSI, SCLK, LCD_CS, LCD_DC, LCD_RST und LCD_BL anschließen, einzeln nach Beschriftung. Die Berührung könnte an `J15` (SDA, SCL, INT und RST), sie wird nicht gebraucht.
 - **Beim Foto schwarz schalten:** Das Display könnte sonst ins Kamerabild spiegeln.
 - **Vor dem Druck messen:** Lage des Bilds auf dem Modul (`fensterversatz`), Dicke und Steckerhöhe. Der Hersteller nennt sie nicht im Text.
 

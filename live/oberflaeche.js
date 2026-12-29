@@ -33,7 +33,8 @@ const WERKZEUGE = [
   ['verlauf', 'Verlauf', 'Was seit dem Öffnen gemessen wurde', '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/>', [
     ['messungen', 'Messungen', {malen: messungen}], ['protokoll', 'Protokoll', P('Schreibt Artikel, Datum, Messwerte und Foto in eine Datei.')],
     ['info', 'Info', {text: '<p>Die Liste steht nur auf dieser Seite. Beim Neuladen ist sie leer.</p>'}]]],
-  ['geraet', 'Gerät', 'Belegung, Selbsttest und WLAN', '<circle cx="12" cy="12" r="3"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4M5 5l3 3m8 8 3 3M19 5l-3 3m-8 8-3 3"/>', [
+  ['geraet', 'Gerät', 'Taste, Belegung, KI-Zugang und WLAN', '<circle cx="12" cy="12" r="3"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4M5 5l3 3m8 8 3 3M19 5l-3 3m-8 8-3 3"/>', [
+    ['taste', 'Display und Taste', {malen: geraetetaste}], ['ki', 'KI (MCP)', {malen: kiZugang}],
     ['belegung', 'Belegung', {malen: belegung, unter: [['sockel', 'Hebelsockel'], ['smd', 'SMD-Kopf']]}],
     ['selbsttest', 'Selbsttest', P('Misst den eingebauten Referenzwiderstand und den Nullpunkt.')], ['wlan', 'WLAN', P('Eigenes Netz mit QR-Code oder Anmeldung im vorhandenen WLAN.')],
     ['info', 'Info', {text: '<p>PART_SPY ist offen: <a href="https://github.com/ChrisRudi/PART_SPY">Schaltplan, Gehäuse und Software auf GitHub</a>. Das Gerät ist noch nicht gebaut.</p><p>Der Browser merkt sich auf diesem Rechner nur Hell oder Dunkel und deine Sterne.</p>'}]]]];
@@ -112,6 +113,7 @@ function afterShow(state) {                             // aus kennlinie.js, nac
     else log.unshift({nr: state.nr, part: state.part, range: state.range, time: new Date().toLocaleTimeString('de', {hour: '2-digit', minute: '2-digit', second: '2-digit'}), result: state.result});
     log.length = Math.min(log.length, 50);
   }
+  if (tab?.[0] === 'taste' && wanted) { wanted = false; return anzeige('ergebnis', state.result); }
   if (tab?.[0] !== 'automatisch') return;
   $('name').textContent = state.result ? state.result.title : state.name;
   if (!wanted) return;
@@ -147,6 +149,45 @@ function socket(marks, note = '') {                     // 32-poliger Sockel von
   return `<svg class="sockel" viewBox="0 0 720 160" role="img" aria-label="Sockel mit 32 Kontakten. ${Object.entries(marks).map(([k, m]) => `Kontakt ${k}: ${m[1]}`).join(', ')}"><rect x="4" y="28" width="712" height="104" rx="10" fill="none" stroke="var(--linie)"/>${Array.from({length: 32}, (_, i) => pin(i + 1)).join('')}</svg>${note}`;
 }
 const loadPins = async () => pins ||= await (await fetch('/belegung.json')).json();
+// Das Gerät hat nur eine Taste: kurz = prüfen, lang = QR-Code und Adresse. Alles andere geht am Handy oder PC
+const LANG = 1000;                                      // ms
+function anzeige(what, r) {
+  const d = $('display'); if (!d) return;
+  d.dataset.zeigt = what;
+  const open = ['offen', 'unklar'].includes(r?.kind);
+  d.innerHTML = what === 'bereit' ? '<b>Bauteil einlegen</b><span>Taste drücken</span><small>lang drücken: Handy oder PC verbinden</small>'
+    : what === 'misst' ? '<b>Messe …</b>'
+    : what === 'qr' ? `<img src="/qr.svg" alt="QR-Code"><span><b>Handy:</b> scannen<br><b>PC:</b> eintippen<br>${info.address.replace(/^http:\/\/|\/$/g, '').replace(':', ':<wbr>')}</span>`
+    : `<b class="${open ? 'teil' : 'ok'}">${ZEICHEN[open ? 'teil' : 'ok']} ${r.kind === 'offen' ? 'Kein Bauteil gefunden' : r.kind === 'unklar' ? 'Nicht erkannt' : r.title}</b>${(r.fields || []).slice(0, 3).map(f => `<span>${f.join(': ')}</span>`).join('')}`;
+}
+function geraetetaste() {
+  const alone = info.address.includes('127.0.0.1');
+  $('inhalt').innerHTML = `<label>Im Sockel liegt (simuliert)<select id="sockel">${options(info.parts, now?.part)}</select></label><div class="geraet"><div id="display" role="status"></div><button id="taste" aria-label="Taste am Gerät: kurz drücken prüft, lang drücken zeigt den QR-Code"></button></div>
+<table><tbody><tr><th scope="row">Kurz drücken</th><td>prüft das Bauteil. Beim QR-Code: zurück</td></tr><tr><th scope="row">Lang drücken (1 Sekunde)</th><td>zeigt QR-Code und Adresse</td></tr></tbody></table>${alone ? '<p class="leise">Diese Adresse gilt nur auf diesem Rechner. Für Handys mit <code>--wlan</code> starten.</p>' : ''}`;
+  anzeige('bereit');
+  $('sockel').onchange = () => { wanted = false; anzeige('bereit'); };
+  const b = $('taste'); let timer = null;
+  const down = () => { if (timer) return; b.classList.add('unten'); timer = setTimeout(() => { timer = 'lang'; wanted = false; anzeige('qr'); }, LANG); };
+  const up = act => {
+    const was = timer; timer = null; b.classList.remove('unten');
+    if (!was || was === 'lang') return;
+    clearTimeout(was);
+    if (!act) return;
+    if ($('display').dataset.zeigt === 'qr') return anzeige('bereit');
+    wanted = true; anzeige('misst'); send(undefined, $('sockel').value, info.ranges.includes('1k') ? '1k' : info.ranges[0]);
+  };
+  b.onpointerdown = e => { if (e.button === 0) { b.setPointerCapture(e.pointerId); down(); } }; b.onpointerup = () => up(true); b.onpointercancel = b.onblur = () => up(false);
+  b.oncontextmenu = e => e.preventDefault();            // langes Tippen am Handy
+  b.onkeydown = e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (!e.repeat) down(); } }; b.onkeyup = e => { if (e.key === ' ' || e.key === 'Enter') up(true); };
+}
+function kiZugang() {
+  const url = `http://localhost:${location.port || 80}/mcp`, line = `claude mcp add --transport http part-spy ${url}`;
+  const rows = [...Object.entries(info.mcp).map(([k, t]) => [`<code>${k}</code>`, 'ok', t]), ...Object.entries(info.mcp_planned).map(([k, t]) => [`<code>${k}</code>`, 'normal', `<span class="schild">geplant</span> ${t}`])];
+  $('inhalt').innerHTML = `<p>Über MCP liest ein KI-Assistent wie Claude deine Messungen mit und erklärt sie.</p><h2>Verbinden</h2><p>In Claude Code einmal im Terminal eingeben:</p><p class="befehl"><code>${line}</code><button class="knopf" id="kopieren">Kopieren</button></p><p>Andere Programme: MCP-Server vom Typ HTTP mit der Adresse <code>${url}</code></p>
+<h2>Was die KI kann</h2>${table(rows)}<h2>Grenzen</h2><ul><li>Die KI liest nur. Sie kann keine Messung starten und nichts verstellen.</li><li>Der Zugang geht nur von diesem Rechner aus, auch mit <code>--wlan</code>.</li><li>Fragst du die KI, gehen die Messwerte an ihren Anbieter. Namen von Schülern kennt PART_SPY nicht.</li></ul>`;
+  $('kopieren').onclick = async e => { try { await navigator.clipboard.writeText(line); e.target.textContent = 'Kopiert'; } catch { e.target.textContent = 'Bitte von Hand markieren'; } };
+}
+
 const FAEHIG = {   // aus dem Schaltplan, siehe VERSORGUNG.md und UMFANG.md
   plus: ['Plus', [3, 4, 5, 7, 9, 10, 17, 18, 19, 21, 22, 24, 25, 26, 28, 30]], minus: ['Minus', [2, 3, 6, 7, 8, 9, 10, 16, 20, 21, 22, 23, 26, 27, 28, 29, 30, 32]],
   digital: ['Digital', [1, 2, 4, 5, 6, 8, 11, 12, 15, 27, 29, 31]], hoch: ['Bis 36 V', [1, 2, 3, 4]]};

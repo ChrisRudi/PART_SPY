@@ -44,7 +44,7 @@ Das Projekt fängt gerade an. **Bisher gibt es Software, aber noch keine gebaute
 | **[eye](eye/)** | erkennt Bauteile mit einem USB-Mikroskop | läuft als Chrome-Erweiterung, noch nicht mit allen Bauteilarten getestet |
 | **[gehaeuse](gehaeuse/)** | zum Einrasten, für den 3D-Drucker, mit [Zusammenbau in 3D](gehaeuse/zusammenbau/) | Entwurf 4, noch nicht gedruckt |
 | **[koepfe/smd](koepfe/smd/)** | drückt SMD-Bauteile mit einem Deckel auf die Platine | Platine und Druckteile gezeichnet, noch nicht gebaut |
-| **MCP** | Verbindung zu KI-Assistenten im Heimnetz | geplant |
+| **MCP** | Ein KI-Assistent liest die Messungen mit, Anleitung unter **Gerät → KI (MCP)** | lesen geht, nur vom selben Rechner. Messen und Fotos geplant |
 
 Jeder Baustein soll für sich allein nützlich sein. Ein Ordner entsteht erst, wenn etwas darin funktioniert.
 

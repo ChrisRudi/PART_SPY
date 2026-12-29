@@ -9,11 +9,14 @@ import argparse
 import json
 import socket
 import threading
+import time
 import webbrowser
+from collections import deque
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 import auswertung
+import ki
 import logik
 import qr
 import quelle
@@ -32,6 +35,7 @@ class Live:
 
     def __init__(self):
         self.news, self.number, self.viewers = threading.Condition(), 0, 0
+        self.history = deque(maxlen=50)              # neueste zuerst, für die KI
         self.point = [15, 2.]                        # Arbeitspunkt: Basisstrom in µA, UCE in V
         self.set('diode', '1k')
 
@@ -52,7 +56,8 @@ class Live:
             extra = dict(result=auswertung.two_pins(points, getattr(quelle, 'FREQ', 100)))
         with self.news:
             self.number += 1
-            self.state = dict(nr=self.number, part=part, name=name, range=area, simulated=True, points=points, **extra)
+            self.state = dict(nr=self.number, time=time.strftime('%H:%M:%S'), part=part, name=name, range=area, simulated=True, points=points, **extra)
+            self.history.appendleft(self.state)
             self.news.notify_all()
 
     def after(self, number, patience=15):
@@ -100,13 +105,16 @@ def handler(live, address):
                 return self.reply(json.dumps(dict(teacher=self.teacher(), address=address, parts={k: v[0] for k, v in [*quelle.PARTS.items(), *TRANSISTORS.items()]}, ranges=list(quelle.RANGES),
                                                   kinds=getattr(quelle, 'KIND', {}), cables={k: v[0] for k, v in usb.CABLES.items()}, supplies={k: v[0] for k, v in usb.SUPPLIES.items()},
                                                   chips={k: f'{k}, {len(g)} × {r}' for k, (r, g, _) in logik.TYPES.items()}, samples=logik.SAMPLES,
-                                                  places={k: [p for p in logik.PLACES if logik.fits(k, p)] for k in logik.TYPES})))
+                                                  places={k: [p for p in logik.PLACES if logik.fits(k, p)] for k in logik.TYPES},
+                                                  mcp={k: v[0] for k, v in ki.TOOLS.items()}, mcp_planned=ki.PLANNED)))
             tool = {'usb': usb.check, 'logik': logik.check}.get(self.path.split('/')[1])
             if tool:
                 try:
                     return self.reply(json.dumps(tool(*self.path.split('/')[2:])))
                 except (KeyError, TypeError, ValueError):
                     return self.reply('{}', code=404)
+            if self.path == '/mcp':                  # hier kommt nichts von selbst, nur Antworten auf POST
+                return self.reply('{}', code=405)
             if self.path == '/live':
                 return self.stream()
             self.reply('{}', code=404)
@@ -136,11 +144,18 @@ def handler(live, address):
                     live.viewers -= 1
 
         def do_POST(self):
+            most = 20000 if self.path == '/mcp' else 500
             try:
                 self.connection.settimeout(5)
-                body = self.rfile.read(max(0, min(int(self.headers.get('Content-Length', 0)), 500)))
+                body = self.rfile.read(max(0, min(int(self.headers.get('Content-Length', 0)), most)))
             except (ValueError, OSError):
                 body = b''
+            if self.path == '/mcp' and self.teacher():
+                try:
+                    back = ki.answer(json.loads(body), live)
+                except ValueError:
+                    return self.reply('{"jsonrpc": "2.0", "id": null, "error": {"code": -32700, "message": "kein JSON"}}', code=400)
+                return self.reply(json.dumps(back)) if back else self.reply('', code=202)
             if self.path != '/set' or not self.teacher():
                 return self.reply('{"error": "nur am Lehrerrechner"}', code=403)
             try:

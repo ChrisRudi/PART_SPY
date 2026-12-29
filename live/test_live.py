@@ -7,6 +7,7 @@ import urllib.request
 
 import auswertung
 import geraet
+import ki
 import logik
 import qr
 import quelle
@@ -221,6 +222,29 @@ class Server(unittest.TestCase):
                 self.assertTrue(r.read())
         for bad in ('/usb/kabel/nix', '/usb/nix/daten', '/usb/', '/usb/kabel/daten/x', '/logik/74HC00/gut/99', '/logik/74HC00/gut/x', '/logik/nix/gut/1', '/quelle.py'):
             self.assertEqual(self.code(bad), 404)
+
+    def mcp(self, method, params=None, **headers):
+        with self.ask('/mcp', dict(jsonrpc='2.0', id=7, method=method, params=params or {}), **headers) as r:
+            return json.load(r)
+
+    def test_mcp(self):
+        self.assertEqual(self.mcp('initialize', dict(protocolVersion='2025-06-18'))['result']['protocolVersion'], '2025-06-18')
+        self.assertEqual(self.mcp('initialize', dict(protocolVersion='1999'))['result']['protocolVersion'], ki.VERSIONS[0])
+        self.assertEqual({t['name'] for t in self.mcp('tools/list')['result']['tools']}, set(ki.TOOLS))
+        self.ask('/set', dict(part='diode', range='1k')).close()
+        read = lambda name, **a: json.loads(self.mcp('tools/call', dict(name=name, arguments=a))['result']['content'][0]['text'])
+        self.assertEqual((read('status')['result']['kind'], read('status')['simulated']), ('diode', True))
+        self.assertTrue(read('kennlinie')['points'])
+        self.assertEqual(len(read('verlauf', anzahl=1)['messungen']), 1)
+        self.assertTrue(self.mcp('tools/call', dict(name='verlauf', arguments=dict(anzahl=0)))['result']['isError'])
+        for name in (*ki.PLANNED, 'x', ['x']):               # Geplantes und Unbekanntes tut nichts
+            self.assertIn('error', self.mcp('tools/call', dict(name=name)))
+        self.assertIn('error', self.mcp('gibtsnicht'))
+        with self.ask('/mcp', dict(jsonrpc='2.0', method='notifications/initialized')) as r:
+            self.assertEqual(r.status, 202)
+        self.assertEqual(self.code('/mcp'), 405)
+        self.assertEqual(self.code('/mcp', {}, Host='192.168.0.5:8088'), 403)
+        self.assertEqual(self.code('/mcp', {}, Origin='http://fremd.example'), 403)
 
     def test_only_the_teacher_sets(self):
         wish = dict(part='kurz', range='1k')

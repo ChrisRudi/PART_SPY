@@ -18,7 +18,7 @@ Stand: 29.12.2026. Funktionen eingefroren und im [Schaltplan](probe/README.md) g
 | Minus auch an Kontakt 30 | Arduino Nano direkt im Sockel, sonst hat er keine Masse |
 | zwei schnelle Leitungen vom Sockel zum ESP32, eine davon auch als Frequenzeingang | ESP-Module, Programmieren, NE555 |
 | umschaltbare Rückkopplung: 1, 10, 100, 1000 | Operationsverstärker |
-| Berührung am Display anschließen | Bedienen ohne Handy und ohne Kamera |
+| Berührung am Display anschließen | Reserve, wird nicht gebraucht: Bedient wird nur mit der einen Taste |
 | Temperaturfühler am Sockel, genauer Referenzwiderstand | Selbsttest, SPICE-Modelle |
 | Piepser | Durchgang hören |
 | Schutz vor Fremdspannung und statischer Entladung | Batterie, geladener Kondensator, Schülerhände |
@@ -29,7 +29,7 @@ Stand: 29.12.2026. Funktionen eingefroren und im [Schaltplan](probe/README.md) g
 | ESP-Kopf und Pico-Kopf, der Pico-Kopf mit Steckstelle für das Debug-Kabel | ESP-Boards und Raspberry Pi Pico |
 
 - **Es entfallen die zwei 30-V-Buchsen.** Zwei Messbuchsen bleiben für die Prüfspitzen, eine links und eine rechts.
-- **Die Kamera ist steckbar.** Das Gerät misst auch ohne sie, den aufgesteckten Kopf wählt man dann am Display.
+- **Die Kamera ist steckbar.** Das Gerät misst auch ohne sie, den aufgesteckten Kopf wählt man dann am Handy oder PC.
 - **Der große Raspberry Pi wird nicht angeschlossen.**
 
 ### Welche Teile man einspannen kann
@@ -68,7 +68,7 @@ Gerechnet mit [messplan.py](probe/messplan.py) gegen die Netzliste. Geprüft ist
 | Transistoren mit vier Quadranten | Sensor- und ESP-Module, Programmieren |
 | einfache Logikchips | Röntgenblick im Livebild, Lötstellen |
 | Durchgang mit Piepser, Selbsttest | SPICE-Modelle aus gemessenen Teilen |
-| Bedienung am Display, Live-Ansicht am Handy | Kabeltester, Blackbox, Bauteile paaren, Protokoll |
+| Eine Taste am Gerät, Ergebnis am Display, Live-Ansicht am Handy | Kabeltester, Blackbox, Bauteile paaren, Protokoll |
 | MCP: `status`, `foto`, `erkennen`, `messen`, `kennlinie`, `chip_pruefen`, `vergleichen`, `anzeigen`, `verlauf` | MCP: `livebild`, `ueberblenden`, `pegel`, `pin_setzen`, `takt`, `wahrheitstabelle`, `schwelle`, `spice_modell`, `sichern`, `programmieren`, `serielle_ausgabe` |
 
 ### Mit Datenblättern belegt
@@ -97,8 +97,9 @@ Kein Versuchsaufbau, die vier heiklen Punkte sind gerechnet. Die hohe Spannung i
 | Köpfe erkennen | **optisch**, mit der Kamera, siehe [So erkennt das Gerät den Kopf](gehaeuse/README.md#so-erkennt-das-gerät-den-kopf). Keine Leitung und kein Bauteil dafür nötig |
 | Licht | aus verschiedenen Winkeln: Ring mit acht Feldern und vier LEDs von der Seite. Das Gerät wählt das beste Licht selbst |
 | Signal | dieselben Lichter zeigen danach: in Ordnung, teilweise fehlerhaft, defekt |
-| Display | 2,8 Zoll mit Berührung: Bedienung, QR-Code, Messwert und Ergebnis |
-| Oberfläche | Karten, darin Reiter und runde Untermenüs: Prüfen, USB-Tester, Module, Kamera, Unterricht, Verlauf, Gerät. Am Rechner [begonnen](live/), am Display dieselben Karten mit größeren Knöpfen |
+| Bedienung | **nur eine Taste.** Kurz drücken prüft, lang drücken (1 Sekunde) zeigt QR-Code und Adresse. Alles andere geht am Handy oder PC |
+| Display | 2,8 Zoll, zeigt nur an: Messwert, Ergebnis, QR-Code fürs Handy und Adresse für den PC |
+| Oberfläche | Karten, darin Reiter und runde Untermenüs: Prüfen, USB-Tester, Module, Kamera, Unterricht, Verlauf, Gerät. Am Rechner [begonnen](live/), das Display am Gerät zeigt kein Menü |
 | Gehäuse | [Entwurf 4](gehaeuse/README.md), gibt die Lage der Teile auf der Platine vor |
 | KI | liest das Kamerabild und entscheidet den nächsten Schritt |
 | WLAN | zuerst eigenes Netz mit QR-Code, danach Anmeldung im vorhandenen WLAN |
