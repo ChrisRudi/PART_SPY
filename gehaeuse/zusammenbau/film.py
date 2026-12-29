@@ -20,7 +20,13 @@ SCHRITTE = [
     [2.8, 'Ablage anschrauben', 'Die einzige Schraubenart: M3 × 6'], [2.8, 'SMD-Köpfe', 'Halten mit Magneten'],
     [4, 'Bauteil einlegen', 'Zum Beispiel ein Logikchip'], [4, 'Taste drücken', 'Der Rest läuft allein'],
     [9, 'Das Licht stellt sich selbst ein', 'Aus zehn Einstellungen gewinnt die schärfste'], [5, 'Foto', 'Die Kamera liest den Aufdruck'],
-    [9, 'Messen', 'Jedes Gatter wird geprüft. Grün heißt: in Ordnung'], [6.5, 'Das Ergebnis', 'Typ, Belegung, Gatter und die wichtigsten Daten']]
+    [9, 'Messen', 'Jedes Gatter wird geprüft. Grün heißt: in Ordnung'], [6.5, 'Das Ergebnis', 'Typ, Belegung, Gatter und die wichtigsten Daten'],
+    [2.6, 'Unterbau einrasten', 'Vier Haken, keine Schraube'], [5.5, 'Die versteckte Schublade', 'Rechts drücken, links kommt sie heraus'],
+    [5.5, 'Und zur anderen Seite', 'Platz für Pico-Kopf, ESP-Kopf und Kabel'], [6, 'Biegelehre für Transistoren', 'Einschieben, abschneiden, passt in den Sockel'],
+    [7, 'Widerstand mit Farbringen', 'Die Kamera liest, das Gerät misst nach'], [9, 'Transistor in vier Quadranten', 'Vier Kennlinien und ein wandernder Arbeitspunkt'],
+    [7.5, 'SPICE-Modell aus dem echten Teil', 'Zum Simulieren in KiCad und LTspice'], [8.5, 'Frequenzgang', 'Operationsverstärker mit Verstärkung 1 bis 1000'],
+    [8, 'Röntgenblick', 'Die Gatter schweben über dem echten Chip'], [10, 'Pico programmieren', 'Laden und nachmessen, ob der Pin das Richtige tut'],
+    [6.5, 'Und noch mehr', 'Alles offen: Schaltplan, Gehäuse und Software']]
 SKRIPT = '''<script type="module">
 const B=%d,H=%d,FPS=%d,TITEL=%s,S=%s;
 while(!window.fertig) await new Promise(r=>setTimeout(r,100));
@@ -29,11 +35,11 @@ function malen(titel,zeile,klein,a,hinweis){ x.globalAlpha=1; x.drawImage(gl,0,0
  x.textAlign='left'; x.fillStyle='#fff'; x.font='650 50px "Segoe UI",sans-serif'; x.fillText(titel,80,H-76); x.fillStyle='#d3dce2'; x.font='400 32px "Segoe UI",sans-serif'; x.fillText(zeile,80,H-30);
  x.textAlign='right'; x.fillStyle='#aebbc4'; x.font='400 26px "Segoe UI",sans-serif'; x.fillText(klein,B-80,H-76); if(hinweis) x.fillText(hinweis,B-80,H-32); x.globalAlpha=1; }
 async function ab(){ const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.95)); for(let v=0;;v++) try { await fetch('/bild/'+nr,{method:'POST',body:b}); break; } catch(e) { if(v>5) throw e; await new Promise(r=>setTimeout(r,200)); } nr++; }
-const HINWEIS='Animation, die Prüfsoftware entsteht noch', ENDE=S.length;
+const HINWEIS='Animation, die Prüfsoftware entsteht noch', ENDE=S.length, BILD=18;      // Schritt 18 ist das Titelbild
 try {
- filmbild(ENDE,1,60); filmbild(ENDE,0,60); malen(TITEL[0],TITEL[1],'github.com/ChrisRudi/PART_SPY',1,HINWEIS); const erstes=x.getImageData(0,0,B,H); for(let i=0;i<FPS*2.2;i++) await ab();
+ filmbild(BILD,1,60); filmbild(BILD,0,60); malen(TITEL[0],TITEL[1],'github.com/ChrisRudi/PART_SPY',1,HINWEIS); const erstes=x.getImageData(0,0,B,H); for(let i=0;i<FPS*2.2;i++) await ab();
  filmbild(.001,1); filmbild(.001,0); let hoch=60;      // so viele Punkte höher sitzt das Bild, damit der Text das Display frei lässt
- for(let s=0;s<ENDE;s++){ const n=Math.round(S[s][0]*FPS); for(let i=1;i<=n;i++){ hoch+=((s>12&&s<17?150:60)-hoch)*.08; filmbild(Math.min(ENDE,s+Math.max(.001,i/n)),1/FPS,hoch); malen(S[s][1],S[s][2],s<12?`Zusammenbau ${s+1} von 12`:'Prüfung',Math.min(1,i/8,(n-i+1)/6),s<12?'':HINWEIS); await ab(); } }
+ for(let s=0;s<ENDE;s++){ const n=Math.round(S[s][0]*FPS); for(let i=1;i<=n;i++){ hoch+=((s===26?95:s>12&&s<17||s>21?150:60)-hoch)*.08; filmbild(Math.min(ENDE,s+Math.max(.001,i/n)),1/FPS,hoch); malen(S[s][1],S[s][2],s<12?`Zusammenbau ${s+1} von 12`:s<18?'Prüfung':s<22?'Versteckt und praktisch':'Geplante Funktion',Math.min(1,i/8,(n-i+1)/6),s<12||s>17&&s<22?'':s>21?'Animation mit simulierten Werten':HINWEIS); await ab(); } }
  x.putImageData(erstes,0,0); for(let i=0;i<FPS*2.5;i++) await ab();
  await fetch('/fertig',{method:'POST',body:'ok'});
 } catch(e) { await fetch('/fertig',{method:'POST',body:String(e.stack||e)}); }
@@ -70,7 +76,7 @@ def main():
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as profil:
         chrome = subprocess.Popen([CHROME, '--headless=new', f'--user-data-dir={profil}', '--no-first-run', '--window-size=1280,800', f'http://127.0.0.1:{server.server_port}/'],
                                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        ok = ende.wait(1500); chrome.terminate(); chrome.wait()
+        ok = ende.wait(2400); chrome.terminate(); chrome.wait()
     ff.stdin.close(); ff.wait(); server.shutdown()
     if not ok or meldung != ['ok']: sys.exit(f'Abgebrochen: {meldung or "Zeit abgelaufen"}')
     (BILDER/'erklaervideo.jpg').write_bytes(erstes[0]); webp(ziel)

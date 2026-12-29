@@ -27,7 +27,7 @@ Stand: 29.12.2026. Funktionen eingefroren, der [Schaltplan](probe/README.md) ist
 | Reservestecker mit Strom, I²C und zwei freien Leitungen | Versicherung gegen eine spätere Änderung |
 | Lötbrücken und Messpunkte je Schaltungsteil, erreichbarer Boot-Taster | schrittweise in Betrieb nehmen, Firmware retten |
 | Transistorplatz auf der SMD-Platte an Kontakt 1 bis 3 | SMD-Transistoren mit hoher Spannung |
-| Board-Kopf statt ESP-Kopf, mit Steckstelle für das Debug-Kabel | ESP-Boards und Raspberry Pi Pico |
+| ESP-Kopf und Pico-Kopf, der Pico-Kopf mit Steckstelle für das Debug-Kabel | ESP-Boards und Raspberry Pi Pico |
 
 - **Es entfallen die zwei 30-V-Buchsen.** Zwei Messbuchsen bleiben für die Prüfspitzen, eine links und eine rechts.
 - **Die Kamera ist steckbar.** Das Gerät misst auch ohne sie.
@@ -45,9 +45,9 @@ Der Hebelsockel hat 2,54 mm Raster und nimmt Reihen von 7,62 bis 15,24 mm. Ein [
 | TO-92 | mit der [Biegelehre](gehaeuse/README.md#biegelehre-für-to-92) in der Oberseite |
 | Potis, Relais, Quarze, Taster | je nach Modell |
 | TO-247, TO-218, TO-3, dicke Dioden | mit drei kurzen Klemmkabeln: Klemme am Bauteil, Stift in Kontakt 1, 2, 3 |
-| ESP-Boards, Pico | mit dem Board-Kopf |
+| ESP-Boards, Pico | mit ESP-Kopf oder Pico-Kopf |
 
-Der **Board-Kopf** passt nicht mehr auf die Europlatine. Vorschlag: auf Lochraster selbst löten. Er liegt in der [versteckten Schublade](gehaeuse/README.md#die-versteckte-schublade).
+**ESP-Kopf und Pico-Kopf sind zwei Platinen**, weil die Masse an verschiedenen Stellen liegt. Beim Pico werden die acht Masse-Pins zusammengelegt und VBUS weggelassen, dann reichen 32 Kontakte. Bei ESP-Boards mit 38 Pins fallen einige weg. Beide passen nicht mehr auf die Europlatine und werden auf Lochraster selbst gelötet. Sie liegen in der [versteckten Schublade](gehaeuse/README.md#die-versteckte-schublade).
 
 ### Gewählte Kompromisse
 
@@ -118,7 +118,7 @@ Das Bauteil liegt auf einem steckbaren Kopf mit 32 Kontakten. Das Grundgerät bl
 
 1. **Hebelsockel** für bedrahtete Teile und ICs, nimmt auch fertige Adapter von Programmiergeräten auf
 2. **[SMD-Kopf](koepfe/smd/README.md)** mit einer Platine und zwei tauschbaren Deckeln, die das Bauteil andrücken: von 0603 über SOT, MELF und Dioden bis zu breiten SOIC mit 28 Beinen. Zuerst als [Vorversuch](VERSUCH.md)
-3. **Board-Kopf** für ESP-Boards und Raspberry Pi Pico mit breiten Stiftreihen
+3. **ESP-Kopf** und **Pico-Kopf** für Boards mit breiten Stiftreihen
 4. **Eigene Köpfe** für weitere Gehäuse, die im Wareneingang häufig sind
 
 Ein Federfeld für jedes beliebige Bauteil ist durchgerechnet und verworfen: Es trifft die Anschlüsse zu selten.

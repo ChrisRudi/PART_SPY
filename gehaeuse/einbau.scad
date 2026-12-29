@@ -23,5 +23,7 @@ pruef("armdeckel") { hoch() armdeckel(); leuchten(); }
 pruef("tastenhalter") { schraeg_raus(taster) tastenhalter(); oben(); }
 pruef("taste") { schraeg_raus(taster) taste(); oben(); }
 pruef("ablage") { translate([0,s,0]) { ablage(); } union() { oben(); unten(); winkel(); } }
+pruef("unterbau") { tief() unterbau(); unten(); }
+pruef("schublade") { translate([s,0,0]) { schublade(); kopfprobe(); } union() { unterbau(); unten(); } }
 pruef("smdkopf") { hoch() smdoben("gross"); union() { oben(); kopfplatte(); sockel(); hebelflach(); leuchten(); } }
 pruef("display") { an_schirm() translate([-modul.x/2,0,-6.5]) rotate([0,s,0]) translate([modul.x/2,0,6.5]) an_schirm(-1) schirmmodul(); oben(); }      // s in Grad: links einhaken, rechts hochdrücken

@@ -48,7 +48,8 @@ Den Weg jedes Teils beim Einbau prüft `einbau.scad`: Unterwegs stoßen nur die 
 | Hebelsockel 32-polig | bedrahtete Teile, ICs, fertige Adapter | Kaufteil |
 | fertige Adapter im Hebelsockel | SSOP, TSSOP, einige QFN | Kaufteil, wie bei Programmiergeräten |
 | SMD-Kopf mit zwei Deckeln | von 0603 bis zu breiten SOIC mit 28 Beinen | [selbst gebaut](../koepfe/smd/README.md), im Vorversuch |
-| ESP-Kopf | ESP-Boards mit 22,86 und 25,4 mm Reihenabstand | selbst gebaut |
+| ESP-Kopf | ESP-Boards mit 22,86 und 25,4 mm Reihenabstand | selbst gebaut, Lochraster |
+| Pico-Kopf | Raspberry Pi Pico mit 17,78 mm Reihenabstand | selbst gebaut, Lochraster |
 
 **Verfügbarkeit, Suche am 28.12.2026:** Hebelsockel 32-polig etwa 8 bis 10 € (eBay.de), SOP-Adapter einzeln oder als Satz um 27 $, SOT-23 mit Klappsockel um 11 €, jeweils plus Versand und meist aus China. Lagerbestand und Lieferung nach Österreich sind nicht bestätigt. Nicht jeder Adapter ist 1:1 verdrahtet, das Gerät braucht je Adapter eine Zuordnung. Einfache Lötadapter ohne Klappsockel sind ungeeignet.
 
@@ -69,14 +70,15 @@ Wie fest die Magnete halten, zeigt der Probedruck. Ändern lässt sich das im Mo
 
 ## Die versteckte Schublade
 
-![Schublade nach links herausgeschoben, der Board-Kopf ist herausgenommen](../bilder/gehaeuse-fach.png)
+![Schublade nach links herausgeschoben, die Köpfe sind herausgenommen](../bilder/gehaeuse-fach.png)
 
-Unter dem Gerät sitzt ein flacher Unterbau mit einer Schublade für Board-Kopf, Klemmkabel, Prüfspitzen und Kleinteile. **Sie hat keinen Griff:** links hineindrücken, dann kommt sie rechts heraus, und umgekehrt. Wer den Board-Kopf herausnimmt, findet darunter eine Überraschung.
+Unter dem Gerät sitzt ein flacher Unterbau mit einer Schublade: links der Pico-Kopf, rechts der ESP-Kopf, dazwischen Kleinteile, hinten Klemmkabel und Prüfspitzen. **Sie hat keinen Griff:** links hineindrücken, dann kommt sie rechts heraus, und umgekehrt. Wer den Pico-Kopf herausnimmt, findet darunter eine Überraschung.
 
 - **Teile:** `unterbau` und `schublade`, gedruckt ohne Stützen. Der Schriftzug `psst` in Gelb per Farbwechsel.
 - **Befestigung:** vier Rasthaken greifen durch den Boden des Geräts. Lösen: Schublade herausziehen, Haken innen nach außen drücken. Erst danach kommt man an die Schlitze zum Öffnen des Gehäuses.
+- **In der 3D-Ansicht:** Schritt 19 bis 21, die Biegelehre in Schritt 22.
 - **Höhe:** 23 mm mehr, mit Kamera 192 mm. Ohne Unterbau geht das Gerät genauso.
-- **Angenommen:** Der Board-Kopf ist 62 × 46 mm groß. Er ist noch nicht gezeichnet (`boardkopf`, `stiftlang`).
+- **Angenommen:** Beide Köpfe sind 62 × 46 mm groß. Sie sind noch nicht gebaut (`boardkopf`, `stiftlang`).
 
 ## Biegelehre für TO-92
 

@@ -35,7 +35,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--akzent);outline
 #lade{position:absolute;inset:0;display:grid;place-items:center;color:var(--leise);text-align:center;padding:20px}
 @media(max-width:760px){#app{grid-template:minmax(0,1fr) 30dvh auto/1fr;grid-template-areas:"bild" "liste" "leiste"}#liste{border-right:0;border-top:1px solid var(--linie)}#schalter{top:52px;left:12px;right:auto;justify-content:flex-start;max-width:none}#info{display:none}#leiste{padding:8px}#leiste .lang{display:none}}
 </style></head><body><div id="app">
-<nav id="liste"><h1>PART_SPY Zusammenbau und Prüfung</h1><p>Alles rastet mit Kunststofffedern ein. Einzige Schraube: M3 × 6 aus Stahl, 13 Stück, weil daran die Magnete halten. Ab Schritt 13 folgt der geplante Prüfablauf als Animation. Die Software dafür und die gezeigten Schärfewerte sind noch erfunden, die Chipdaten stammen aus dem Datenblatt von TI (SCLS181H).</p><ol id="schritte"></ol></nav>
+<nav id="liste"><h1>PART_SPY Zusammenbau und Prüfung</h1><p>Alles rastet mit Kunststofffedern ein. Einzige Schraube: M3 × 6 aus Stahl, 13 Stück, weil daran die Magnete halten. Ab Schritt 13 folgt der geplante Prüfablauf als Animation, ab Schritt 19 die versteckte Schublade und die Biegelehre, ab Schritt 23 weitere geplante Funktionen mit simulierten Werten. Die Software dafür und die gezeigten Schärfewerte sind noch erfunden, die Chipdaten stammen aus dem Datenblatt von TI (SCLS181H).</p><ol id="schritte"></ol></nav>
 <main id="bild"><div id="lade">Lade 3D-Modell …</div>
 <div id="ansichten"></div><div id="schalter"><label class="k"><input type="checkbox" id="glasig">Gehäuse durchsichtig</label><label class="k"><input type="checkbox" id="schnitt">Schnitt</label><label class="k"><input type="checkbox" id="folgt" checked>Blick folgt</label></div>
 <div id="info"><b>Teil anklicken</b><span>zeigt Name und Befestigung</span></div></main>
@@ -49,6 +49,7 @@ import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 const $=q=>document.getElementById(q), HELL='#e6eaed', DUNKEL='#343b43', GELB='#e8b10a', BLAU='#1f4e9c', ROT='#c8261c', STAHL='#b9c0c6', GOLD='#d9b13b', SCHWARZ='#191c20';
 
 // Schritte: Titel, Anleitung, Blick [von, auf]
+const NAH=[[-30,-118,135],[-30,-20,35]];
 const S=[
  ['Hauptplatine in den Boden legen','Die Platine sitzt auf vier Zapfen. Vier Stützen tragen sie von unten, drei davon unter dem Sockel. USB-C zeigt nach hinten.',[[150,-230,190],[-30,0,15]]],
  ['Buchsen ins Oberteil','Von außen durch die Seitenwände stecken, innen die beiliegende Mutter aufdrehen. Links messen, rechts 30 V.',[[170,-330,190],[-30,0,75]]],
@@ -67,8 +68,19 @@ const S=[
  ['Licht einstellen','Das Gerät probiert Richtungen und Helligkeiten durch und merkt sich, wo der Aufdruck am schärfsten ist.',[[25,-275,112],[-30,0,82]],10],
  ['Foto','Das Display wird dunkel, damit es nicht spiegelt. Dann nimmt die Kamera das beste Licht und macht das Bild.',[[25,-275,112],[-30,0,82]],5],
  ['Messen und Signal','Der Aufdruck verrät den Typ. Danach misst das Gerät alle vier Gatter durch. Grün kreist: erkannt und in Ordnung.',[[25,-275,112],[-30,0,82]],9],
- ['Ergebnis am Display','Typ, Belegung, Gatter und die wichtigsten Daten. Die Gatter schalten live durch: gelbe Leitungen führen Spannung.',[[-30,-57,121],[-30,-40.4,28.5]],10]];
-const BAU=12;      // ab hier läuft die Prüfung
+ ['Ergebnis am Display','Typ, Belegung, Gatter und die wichtigsten Daten. Die Gatter schalten live durch: gelbe Leitungen führen Spannung.',[[-30,-57,121],[-30,-40.4,28.5]],10],
+ ['Unterbau einrasten','Vier Haken rasten von unten im Boden ein, ohne Schrauben. Das Gerät wird 23 mm höher und geht auch ohne den Unterbau.',[[150,-330,60],[-30,0,20]]],
+ ['Die versteckte Schublade','Kein Griff: rechts hineindrücken, dann kommt sie links heraus. Hier liegt der Pico-Kopf. Und darunter …',[[-215,-215,235],[-135,-25,-8]],6],
+ ['Und zur anderen Seite','Links hineindrücken: rechts liegt der ESP-Kopf, für beide üblichen Reihenabstände. Hinten ist Platz für Klemmkabel und Prüfspitzen.',[[155,-215,235],[75,-25,-8]],7],
+ ['Biegelehre für TO-92','Transistor flach einlegen und nach hinten schieben. Die Beinchen gehen von 1,27 auf 2,54 mm auseinander. An der Querlinie abschneiden, dann passen sie in den Hebelsockel.',[[62,-2,96],[41,42,35]],7],
+ ['Widerstand mit Farbringen','Die Kamera liest die Ringe, das Gerät misst nach. Beides steht nebeneinander.',NAH,7],
+ ['Transistor mit vier Quadranten','Alle vier Kennlinien zugleich, der Arbeitspunkt wandert durch alle vier. Berechnet mit denselben Formeln wie die Live-Ansicht.',NAH,9],
+ ['SPICE-Modell aus dem echten Teil','Aus den Messpunkten entsteht ein Modell von genau diesem Transistor, für KiCad und LTspice.',NAH,8],
+ ['Frequenzgang eines Operationsverstärkers','Verstärkung 1000, 100, 10 und 1: Je mehr Verstärkung, desto weniger Bandbreite. Reicht bis in den kHz-Bereich.',NAH,9],
+ ['Röntgenblick','Die Gatter liegen über dem echten Chip, gelbe Leitungen führen Spannung. Am PC oder Handy liegt das über dem Livebild.',[[-30,-165,190],[-30,-11,44]],9],
+ ['Pico programmieren und nachmessen','Alten Inhalt sichern, neues Programm laden, dann prüft das Gerät, ob der Pin wirklich tut, was er soll.',[[-30,-140,168],[-30,-21,40]],10],
+ ['Und noch mehr','Diese Funktionen kommen nach Version 1, jede für sich. Die Hardware dafür ist vorgesehen.',[[-30,-75,125],[-30,-38,30]],7]];
+const EXTRA=18, BAU=12;      // ab hier läuft die Prüfung
 // Bewegliche Gruppen: Abstand vor dem Einbau, Schritt, Anfang, Ende im Schritt, Kippwinkel um einen Punkt
 const G={oben:{v:[0,0,105],s:5,a:.25,b:.9}, tasse:{v:[0,0,-48],s:9,a:.55,b:.95},
  armL:{v:[0,0,38],s:10,a:.55,b:.95,w:25,um:[0,11.5,35]}, armR:{v:[0,0,38],s:10,a:.55,b:.95,w:25,um:[0,11.5,35]},
@@ -104,7 +116,9 @@ const T=[
  ['smd','SMD-Platine','fünf Schrauben M3 × 6 mit Muttern',0,12,-.02,0,[0,0,0],'smd'],['smdstifte','Stiftleisten','eingelötet',GOLD,12,-.02,0,[0,0,0],'smd'],['stifteisolator','Stiftleisten','eingelötet',SCHWARZ,12,-.02,0,[0,0,0],'smd'],
  ['smdschrauben','5 Schrauben M3 × 6 mit Muttern','Gegenstück für die Magnete',STAHL,12,0,.45,[0,0,0],'smd'],
  ['deckelgelb','Deckel für SMD-Bauteile','vier Magnete 6 × 2 mm je Deckel',GELB,12,-.02,0,[0,0,0],'smd2'],['deckelschrift','Beschriftung','aufgedruckt',SCHWARZ,12,-.02,0,[0,0,0],'smd2'],['magnete','Magnete 6 × 2 mm','eingeklebt',STAHL,12,-.02,0,[0,0,0],'smd2'],
- ['ic','Beispiel: Logikchip 74HC00','klemmt im Hebelsockel',SCHWARZ,13,.02,.55,[0,0,45]],['icpins','Beinchen','klemmen im Hebelsockel',STAHL,13,.02,.55,[0,0,45]]];
+ ['ic','Beispiel: Logikchip 74HC00','klemmt im Hebelsockel',SCHWARZ,13,.02,.55,[0,0,45]],['icpins','Beinchen','klemmen im Hebelsockel',STAHL,13,.02,.55,[0,0,45]],
+ ['unterbau','Unterbau','vier Rasthaken greifen durch den Boden',DUNKEL,19,0,.9,[0,0,-75],0,1],['schublade','Schublade','ohne Griff, zwei Federn halten sie in der Mitte',DUNKEL,19,0,.9,[0,0,-75]],['psst','psst','aufgedruckt',GELB,19,0,.9,[0,0,-75]],
+ ...[['pico','Pico-Kopf'],['esp','ESP-Kopf']].flatMap(([k,n])=>[[k+'platte',n,'Lochrasterplatine, selbst gelötet','#b98a4a'],[k+'leisten',n+', Buchsenleisten','eingelötet',SCHWARZ],[k+'stifte',n+', Stifte für den Hebelsockel','eingelötet',GOLD]].map(t=>[...t,19,0,.9,[0,0,-75]]))];
 
 const szene=new THREE.Scene(), r=new THREE.WebGLRenderer({antialias:true}); szene.background=new THREE.Color('#e9edf0');
 r.setPixelRatio(Math.min(devicePixelRatio,2)); r.toneMapping=THREE.NeutralToneMapping; r.localClippingEnabled=true; $('bild').prepend(r.domElement);
@@ -162,7 +176,7 @@ const aufdruck=new THREE.Mesh(new THREE.PlaneGeometry(17,5.6),new THREE.MeshBasi
 // Display: gezeichnet in 320 x 240 Punkten wie das echte, nur feiner gerastert
 const D=tafel(1280,960), schirm=new THREE.Mesh(new THREE.PlaneGeometry(57.6,43.2),new THREE.MeshBasicMaterial({map:D.t,toneMapped:false})); schirm.rotation.x=NEIG; schirm.position.set(-30,-40,35-27*Math.tan(NEIG)).addScaledVector(NORM,-2.38); schirm.raycast=()=>{}; szene.add(schirm);
 const F={grund:'#0c1318',text:'#f2f5f7',leise:'#a9b7c0',gruen:'#3ddc84',gelb:'#ffc928',linie:'#3a4a55',chip:'#1c2830'};
-let Q=0; const K=D.x; const schrift=(t,x,y,g=12,f=F.text,a='left',w=500)=>{K.fillStyle=f;K.textAlign=a;K.font=`${w} ${g}px "Segoe UI",sans-serif`;K.fillText(t,x,y)}, strich=(f,b,...p)=>{K.strokeStyle=f;K.lineWidth=b;K.beginPath();p.forEach(([x,y],i)=>i?K.lineTo(x,y):K.moveTo(x,y));K.stroke()};
+let Q=0, K=D.x; const schrift=(t,x,y,g=12,f=F.text,a='left',w=500)=>{K.fillStyle=f;K.textAlign=a;K.font=`${w} ${g}px "Segoe UI",sans-serif`;K.fillText(t,x,y)}, strich=(f,b,...p)=>{K.strokeStyle=f;K.lineWidth=b;K.beginPath();p.forEach(([x,y],i)=>i?K.lineTo(x,y):K.moveTo(x,y));K.stroke()};
 function kopfzeile(t,f=F.text){ schrift(t,12,26,18,f,'left',650); strich(F.linie,1,[12,36],[308,36]); }
 const STELLEN=[['alle Felder',[1,1,1,1,1,1,1,1],0,.45],['Ring, volle Kraft',[1,1,1,1,1,1,1,1],0,1],['von links',[0,0,0,1,1,0,0,0],0,1],['von rechts',[1,0,0,0,0,0,0,1],0,1],['von vorn',[0,0,0,0,0,1,1,0],0,1],['von hinten',[0,1,1,0,0,0,0,0],0,1],['Arm links',[0,0,0,0,0,0,0,0],1,1],['Arm rechts',[0,0,0,0,0,0,0,0],2,1],['beide Arme',[0,0,0,0,0,0,0,0],3,1],['Arme und Ring',[1,1,1,1,1,1,1,1],3,.3]], WERT=[.46,.31,.55,.52,.6,.49,.71,.68,.83,.94], BEST=9;
 // Vier NAND-Gatter: Eingang, Eingang, Ausgang als Stelle in der Pinreihe, oben oder unten. Belegung: TI SCLS181H, Tabelle 5-1
@@ -185,19 +199,82 @@ function anzeige(){ const n=Math.floor(P), f=P-n, takt=Math.floor(Q*1.1)%4; let 
  if(s.startsWith('daten')){ schrift('74HC00',12,26,20,F.text,'left',700); schrift('4 × NAND mit 2 Eingängen',94,25,13,F.leise); K.fillStyle=F.gruen; K.beginPath(); K.roundRect(264,9,44,21,5); K.fill(); schrift('✓ OK',286,24.5,13,'#06230f','center',700); chip(52,166,+s.slice(5));
   [['Versorgung','2–6 V'],['Laufzeit','9 ns'],['Ausgang','±4 mA'],['Temperatur','−40 … 85 °C']].forEach(([a,b],i)=>{ const x=[12,88,152,218][i]; schrift(a,x,205,11,F.leise); schrift(b,x,224,14.5,F.text,'left',650); }); }
  D.t.needsUpdate=true; }
-function betrieb(){ const n=Math.floor(P), f=P-n, an=P>=13;
+// Schublade, Köpfe und Biegelehre ab Schritt 19
+const to92=new THREE.Group(), beine=[-1,0,1].map(()=>new THREE.Mesh(new THREE.BufferGeometry(),stoff(STAHL,1)));
+{ const f=new THREE.Shape(); f.moveTo(-2.1,0); f.lineTo(2.1,0); f.absarc(0,1.35,2.35,-.45,Math.PI+.45,false); const g=new THREE.ExtrudeGeometry(f,{depth:5.2,bevelEnabled:false,curveSegments:20}); g.rotateX(Math.PI/2); const m=new THREE.Mesh(g,stoff('#17191c')); to92.add(m,...beine); to92.userData={name:'Transistor im TO-92-Gehäuse',halt:'Beispiel BC547'}; szene.add(to92); }
+function helfer(){ const s=P<=19?0:P<=20?-100*weich((P-19)/.35):P<=21?-100+200*weich((P-20.2)/.4):100*(1-weich((P-21)/.15)), hub=[P<=20?45*weich((P-19.45)/.25):45*(1-weich((P-20)/.18)), P<=21?45*weich((P-20.65)/.25):45*(1-weich((P-21)/.06))];
+ for(const t of teile){ const k=t.k; if(k==='schublade'||k==='psst'||/^(pico|esp)/.test(k)) t.gr.position.x+=s; if(k.startsWith('pico')) t.gr.position.z+=hub[0]; if(k.startsWith('esp')) t.gr.position.z+=hub[1]; }
+ tisch.position.z=-.2-23*weich((P-18)/.25);
+ to92.visible=P>21.12; if(!to92.visible) return; const f=P-21, rein=1-weich((f-.3)/.3), hoch=18*(1-weich((f-.14)/.14))+16*weich((f-.82)/.15), lang=f>.72?12.2:14.5, zurueck=13*rein, heben=3.2*rein;
+ to92.position.set(41,39.5-zurueck,31.6+heben+hoch);
+ to92.rotation.x=0; beinform(lang,zurueck,heben,f>.8); }
+function beinform(lang,zurueck,heben,fertig){ beine.forEach((b,i)=>{ const p=[]; for(let j=0;j<=24;j++){ const y=lang*j/24, q=fertig?y:y-zurueck, a=1.27+1.27*Math.min(1,Math.max(0,(q-1)/5)); p.push(new THREE.Vector3((i-1)*a,y,1.35-heben*Math.min(1,y/9)*.8)); } b.geometry.dispose(); b.geometry=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p),30,.24,6); }); }
+// Was das Gerät noch können soll, ab Schritt 23. Alle Messwerte sind simuliert
+const FUNK=EXTRA+4, V1='#5cc8ff', V2='#ff9d5c';
+// NPN nach Ebers und Moll wie in live/quelle.py: Strom in mA und UBE bei Basisstrom in µA
+function npn(ib,u){ const sat=2e-14,g=300,r=5,h=.02585,k=Math.exp(-u/h), e=(ib*1e-6/sat+1/g+1/r)/(1/g+k/r); return [Math.max(0,sat*(e*(1-k)*(1+u/70)-(e*k-1)/r)*1e3), h*Math.log(e)+2e-4*u]; }
+const grenze=ib=>{ let a=0,b=4.1; for(let i=0;i<30;i++){ const m=(a+b)/2; m+npn(ib,m)[0]*.28<4.1?a=m:b=m; } return a; };
+const KURVEN=[5,10,15,20,25].map(ib=>{ const e=grenze(ib), p=[]; for(let i=0;i<=60;i++){ const u=e*(i/60)**2; p.push([u,...npn(ib,u)]); } return {ib,p}; });
+const punkt=(x,y,r,f)=>{K.fillStyle=f;K.beginPath();K.arc(x,y,r,0,7);K.fill()}, kasten=(x,y,b,h,f,r=4)=>{K.fillStyle=f;K.beginPath();K.roundRect(x,y,b,h,r);K.fill()};
+const RINGE=[['#e8c81a','4','gelb'],['#7a3fa0','7','violett'],['#c8261c','× 100','rot'],['#c9a227','± 5 %','gold']];
+function seiteWiderstand(f){ kopfzeile('Widerstand'); strich('#b9c0c6',4,[14,88],[306,88]); kasten(52,62,216,52,'#d8bf94',16);
+ RINGE.forEach(([c,z,n],i)=>{ const x=[82,122,162,226][i], an=f>.1+i*.11; kasten(x,62,14,52,c,1); if(an){ strich(F.gelb,1.4,[x+7,116],[x+7,128]); schrift(z,x+7,144,i>1?12:18,F.text,'center',700); schrift(n,x+7,158,10.5,F.leise,'center'); } });
+ if(f>.56){ schrift('Farbringe',14,188,13,F.leise); schrift('4,70 kΩ ± 5 %',14,212,21,F.text,'left',650); } if(f>.7){ schrift('gemessen',176,188,13,F.leise); schrift('4,66 kΩ',176,212,21,F.gruen,'left',700); schrift('✓ in der Toleranz (−0,9 %)',176,230,11.5,F.gruen); } }
+function seiteTransistor(f){ const X=172,Y=138,bx=134/4.2,by=96/8,ib=138/27,uy=76/.8, w=f*2*Math.PI*1.5, i=14.5-7.5*Math.cos(w), e=grenze(i), u=Math.min(e,2.3+1.5*Math.sin(w*.67)), [ic,ube]=npn(i,u);
+ schrift('NPN, vier Quadranten',12,20,16,F.text,'left',650); schrift('1 = C   2 = B   3 = E',308,20,12,F.leise,'right');
+ strich(F.linie,1.2,[X,34],[X,222]); strich(F.linie,1.2,[24,Y],[312,Y]);
+ KURVEN.forEach(k=>{ const h=Math.abs(k.ib-i)<2.5; strich(h?V1:'#2f6f92',h?2.2:1.4,...k.p.map(([u,c])=>[X+u*bx,Y-c*by])); });
+ const q2=[],q3=[],q4=[]; for(let j=0;j<=40;j++){ const b=.2+j*24.8/40, v=Math.min(u,grenze(b)), [c,s]=npn(b,v); q2.push([X-b*ib,Y-c*by]); q3.push([X-b*ib,Y+s*uy]); } for(let j=1;j<=40;j++){ const v=e*j/40; q4.push([X+v*bx,Y+npn(i,v)[1]*uy]); }
+ strich(V2,1.8,...q2); strich(F.gruen,1.8,...q3); strich('#c9a2ff',1.8,...q4);
+ const A=[X+u*bx,Y-ic*by],B=[X-i*ib,Y-ic*by],C=[X-i*ib,Y+ube*uy],D4=[X+u*bx,Y+ube*uy]; K.setLineDash([3,3]); strich(F.gelb,1,A,B,C,D4,A); K.setLineDash([]); [A,B,C,D4].forEach(p=>punkt(...p,3.6,F.gelb));
+ schrift('IC',X+4,42,11,F.leise); schrift('UCE',312,Y-4,11,F.leise,'right'); schrift('IB',24,Y-4,11,F.leise); schrift('UBE',X+4,222,11,F.leise);
+ const k=(z,n)=>z.toFixed(n).replace('.',','); schrift(`UCE ${k(u,1)} V   IC ${k(ic,1)} mA   IB ${k(i,0)} µA   Verstärkung ${Math.round(ic*1e3/i)}`,160,236,11.5,F.gelb,'center',600); }
+function seiteSpice(f){ kopfzeile('Modell aus deinem Transistor'); const X=34,Y=158,bx=270/4.2,by=112/8; strich(F.linie,1.2,[X,44],[X,Y],[310,Y]); schrift('IC',X-6,52,11,F.leise,'right'); schrift('UCE',310,Y+13,11,F.leise,'right');
+ const n=weich(f/.45)*5, m=weich((f-.45)/.25); KURVEN.forEach((k,j)=>{ if(m>0) strich(V1,1.8,...k.p.slice(0,2+Math.floor(59*m)).map(([u,c])=>[X+u*bx,Y-c*by])); const e=k.p.at(-1)[0]; for(let q=0;q<14;q++) if(j+q/14<n){ const u=e*(q+.6)/14.6, c=npn(k.ib,u)[0]*(1+.018*Math.sin(q*5.3+j*2)); punkt(X+u*bx,Y-c*by,2.1,F.gelb); } });
+ punkt(60,178,3,F.gelb); schrift('gemessen',68,182,12,F.leise); if(m>0){ strich(V1,2,[142,178],[156,178]); schrift('Modell',162,182,12,F.leise); }
+ if(f>.72){ kasten(10,190,300,42,F.chip); K.font='600 12.5px Consolas,monospace'; K.textAlign='left'; K.fillStyle=F.gruen; K.fillText('.model MEIN_T1 NPN(IS=20f BF=300',18,207); K.fillText('+ VAF=70 BR=5)',18,224); schrift('für KiCad und LTspice',302,224,11.5,F.text,'right',600); } }
+function seiteOpv(f){ kopfzeile('Operationsverstärker: Frequenzgang'); const X0=42,X1=308,lx=q=>X0+(Math.log10(q)-1)/3.301*(X1-X0), dy=d=>196-d*2.1; for(const [q,t] of [[10,'10 Hz'],[100,'100'],[1e3,'1 kHz'],[1e4,'10 kHz']]){ strich(F.linie,.8,[lx(q),58],[lx(q),200]); schrift(t,lx(q),214,11,F.leise,'center'); } for(const d of [0,20,40,60]){ strich(F.linie,.8,[X0,dy(d)],[X1,dy(d)]); schrift('× '+10**(d/20),X0-4,dy(d)+4,11,F.leise,'right'); }
+ const g=[1e3,100,10,1], n=Math.min(3.999,f/.86*4), j=Math.floor(n), farbe=[F.gelb,V1,V2,F.gruen], db=(v,q)=>20*Math.log10(v/Math.hypot(1,q*v/1e6)); g.forEach((v,i)=>{ if(i>j) return; const bis=i<j||f>.86?1:n-j, p=[]; for(let a=0;a<=60*bis+.01;a++){ const q=10**(1+3.301*a/60); p.push([lx(q),dy(db(v,q))]); } if(p.length>1) strich(farbe[i],2.2,...p); if(i===j&&f<=.86) punkt(...p.at(-1),4,farbe[i]); });
+ if(n>1){ K.setLineDash([3,3]); strich(F.text,1,[lx(1e3),dy(57)],[lx(1e3),dy(0)]); K.setLineDash([]); punkt(lx(1e3),dy(57),3.5,F.text); }
+ schrift(f>.86?'Mehr Verstärkung kostet Bandbreite: 1000 × 1 kHz = 1 MHz':`Verstärkung ${g[j]}: Ton von 10 Hz bis 20 kHz`,160,232,11.8,f>.86?F.gruen:farbe[j],'center',600); }
+function seitePico(f){ kopfzeile('Pico programmieren'); const h=(y,t,an,fertig)=>{ schrift(fertig?'✓':an?'▸':'·',14,y,15,fertig?F.gruen:F.gelb,'left',700); schrift(t,34,y,14.5,an||fertig?F.text:'#5d6f7b'); };
+ h(60,'Alten Inhalt sichern',f>.2,f>.32); h(82,'Neues Programm laden',f>.32,f>.58); h(104,'Nachmessen: Was tut der Pin?',f>.58,f>.86); kasten(34,114,252,7,F.chip,3); const l=Math.min(1,Math.max(0,(f-.32)/.26)); if(l>0) kasten(34,114,Math.max(4,252*l),7,F.gelb,3);
+ if(f>.58){ const z=(f-.58)/.42, p=[]; strich(F.linie,.8,[30,200],[306,200]); schrift('3,3 V',30,142,10.5,F.leise,'right'.slice(0,0)||'left'); for(let i=0;i<=276*Math.min(1,z/.62);i++){ const an=Math.floor(i/34.5)%2===0; p.push([30+i,an?152:200]); } if(p.length>1) strich(V1,2.2,...p); schrift('GP15',304,142,11,F.leise,'right'); }
+ if(f>.86) schrift('✓ GP15 blinkt wie programmiert: 1 Hz',160,226,14,F.gruen,'center',650); else if(f>.2) schrift('Startet nur mit der blauen Taste',160,226,12.5,F.leise,'center'); }
+const MEHR=['Lötstellen ansehen','Kabel und Stecker prüfen','LDR mit dem Leuchtring testen','Bauteile paarweise auswählen','Sensoren am I²C-Bus erkennen','Fragen in normaler Sprache'];
+function seiteMehr(f){ kopfzeile('Und das ist noch geplant'); MEHR.forEach((t,i)=>{ const a=weich((f-.05-i*.1)/.1); K.globalAlpha=a; kasten(12+(1-a)*20,46+i*31,296,26,F.chip); punkt(28+(1-a)*20,59+i*31,4,[F.gelb,V1,V2,F.gruen,'#c9a2ff',F.gelb][i]); schrift(t,42+(1-a)*20,64+i*31,14.5); K.globalAlpha=1; }); }
+const X4=(f)=>Math.floor(f*8)%4;
+function seiteXray(f){ schrift('Röntgenblick',12,26,18,F.text,'left',650); schrift('gemessene Pegel',308,26,12.5,F.leise,'right'); strich(F.linie,1,[12,36],[308,36]); chip(52,166,X4(f)); const t=X4(f), a=t&1, b=t>>1; schrift(`A = ${a}   B = ${b}`,24,204,18,F.text,'left',650); schrift(`Y = ${a&&b?0:1}`,190,204,18,a&&b?F.leise:F.gelb,'left',700); schrift('Pin im Bild antippen: Der Eingang schaltet um',160,228,12.5,F.leise,'center'); }
+const SEITEN=[seiteWiderstand,seiteTransistor,seiteSpice,seiteOpv,seiteXray,seitePico,seiteMehr];
+// Bauteile dazu im Hebelsockel
+const probe=new THREE.Group(), opv=new THREE.Group(), board=new THREE.Group(), klotz=(g,b,t,h,x,y,z,f,m)=>{ const n=new THREE.Mesh(new THREE.BoxGeometry(b,t,h),stoff(f,m)); n.position.set(x,y,z); g.add(n); return n; };
+{ const rolle=(r,l,y,f)=>{ const n=new THREE.Mesh(new THREE.CylinderGeometry(r,r,l,28),stoff(f)); n.position.set(0,y,0); probe.add(n); return n; }; rolle(1.15,6.4,0,'#d8bf94'); rolle(1.3,1.3,-2.6,'#d8bf94'); rolle(1.3,1.3,2.6,'#d8bf94'); [-1.75,-.75,.25,2.6].forEach((y,i)=>rolle(i===3?1.34:1.19,.55,-y,RINGE[i][0]));
+ const w=new THREE.CatmullRomCurve3([[0,-6,-9],[0,-6,-1.2],[0,-5.2,0],[0,0,0],[0,5.2,0],[0,6,-1.2],[0,6,-9]].map(p=>new THREE.Vector3(...p)),false,'catmullrom',.2); probe.add(new THREE.Mesh(new THREE.TubeGeometry(w,60,.3,8),stoff(STAHL,1))); probe.position.set(-46.5,10,41); probe.userData={name:'Widerstand 4,7 kΩ',halt:'klemmt im Hebelsockel'};
+ klotz(opv,9.6,6.4,3.6,-45.2,10,37.4,'#191c20'); for(let i=0;i<4;i++) for(const s of [-1,1]) klotz(opv,.6,.4,4.5,-49.05+i*2.54,10+s*3.9,36,STAHL,1); opv.userData={name:'Operationsverstärker, DIP-8',halt:'klemmt im Hebelsockel'};
+ klotz(board,51,21,1,0,0,.5,'#1f7a46'); klotz(board,7.5,8,2.7,-23.5,0,2.3,STAHL,1); klotz(board,7,7,.9,3,0,1.4,'#17191c'); klotz(board,3,5,1,-8,3,1.5,'#17191c'); for(let i=0;i<20;i++) for(const s of [-1,1]) klotz(board,1.5,1.5,.15,-24.13+i*2.54,s*8.89,1.05,GOLD,1); board.userData={name:'Raspberry Pi Pico',halt:'steckt im Pico-Kopf, vereinfacht gezeichnet'}; szene.add(probe,opv,board); }
+const led=new THREE.Mesh(new THREE.SphereGeometry(.9,16,12),new THREE.MeshBasicMaterial({color:'#39ff7d',toneMapped:false})), schein=new THREE.Mesh(new THREE.SphereGeometry(3.2,20,14),leuchten({color:'#39ff7d',...dunst})); led.position.set(-17,-6.5,1.6); schein.position.copy(led.position); board.add(led,schein);
+const R4=tafel(1280,528), roentgen=new THREE.Mesh(new THREE.PlaneGeometry(54,22.3),new THREE.MeshBasicMaterial({map:R4.t,transparent:true,opacity:.95,side:THREE.DoubleSide,toneMapped:false})); roentgen.raycast=()=>{}; roentgen.rotation.x=.42; szene.add(roentgen);
+const faden=new THREE.LineSegments(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:GELB,transparent:true,opacity:.7})); faden.raycast=()=>{}; szene.add(faden);
+function szenen(){ const an=P>FUNK, i=an?Math.min(6,Math.ceil(P-1e-9)-FUNK-1):-1, f=an?P-FUNK-i:0, ein=45*(1-weich(f/.14)); probe.visible=i===0; opv.visible=i===3; board.visible=i===5; roentgen.visible=faden.visible=i===4; schirm.material.color.set('#fff');
+ for(const t of teile){ if(an&&(t.k==='ic'||t.k==='icpins')){ t.gr.visible=i===4; t.gr.position.z+=i===4?ein:0; if(t.k==='ic'){ aufdruck.visible=i===4; aufdruck.position.z=39.03+ein; } } if(i===5&&t.k.startsWith('pico')){ t.gr.position.x+=44; t.gr.position.y+=44.21; t.gr.position.z+=48.25+ein; } }
+ if(!an) return; probe.position.z=41+ein; opv.position.z=ein; to92.visible=i===1||i===2; if(to92.visible){ beinform(12.2,0,0,1); to92.position.set(-46.51,3.6,43+(i===1?ein:0)); to92.rotation.x=-Math.PI/2; }
+ if(i===5){ board.position.set(-30,13.81,47.7+ein+30*(1-weich((f-.08)/.1))); led.visible=schein.visible=f>.58&&Math.floor((f-.58)/.42*13)%2===0; schein.material.opacity=.35; }
+ if(i===4){ const h=weich((f-.14)/.12), alt=K; roentgen.position.set(-30,14,38+19*h); roentgen.scale.setScalar(.35+.65*h); K=R4.x; K.setTransform(4,0,0,4,0,-4*43); K.clearRect(0,0,320,240); chip(52,166,X4(f)); K=alt; R4.t.needsUpdate=true;
+  const p=[]; for(let q=0;q<7;q++) for(const s of [-1,1]){ const o=new THREE.Vector3((40+q*40-160)/320*54,-s*-9.2,0).multiplyScalar(roentgen.scale.x).applyEuler(roentgen.rotation).add(roentgen.position); p.push(new THREE.Vector3(-49.05+q*2.54,10+s*3.9,37.5),o); } faden.geometry.dispose(); faden.geometry=new THREE.BufferGeometry().setFromPoints(p); }
+ K.setTransform(4,0,0,4,0,0); K.fillStyle=F.grund; K.fillRect(0,0,320,240); SEITEN[i](f); D.t.needsUpdate=true; bildschluessel=''; }
+function betrieb(){ helfer(); const n=Math.floor(P), f=P-n, an=P>=13;
  for(const t of teile){ if(t.k==='hebel'){ const w=weich((P-12-.62)/.3)*Math.PI/2, u=new THREE.Vector3(-55.4,-.3,32.5); t.gr.rotation.y=-w; t.gr.position.add(u).sub(u.clone().applyAxisAngle(new THREE.Vector3(0,1,0),-w)); } if(t.k==='ic'){ aufdruck.visible=t.gr.visible; aufdruck.position.set(-41.4,10,39.03).add(t.gr.position); } }
  const druckt=n===13?weich(f/.42)-weich((f-.62)/.3):0; for(const t of teile) if(t.k==='taste') t.gr.position.addScaledVector(NORM,-.9*Math.max(0,druckt-.8)*5);
  const taste0=new THREE.Vector3(31,-42,35-29*Math.tan(NEIG)); druecker.visible=n===13&&f>.02&&f<.96; druecker.position.copy(taste0).addScaledVector(NORM,3.7-.9*Math.max(0,druckt-.8)*5+30*(1-Math.min(1,druckt/.8)));
  const ww=(f-.42)/.4; welle.visible=n===13&&ww>0&&ww<1; welle.position.copy(taste0).addScaledVector(NORM,.6); welle.scale.setScalar(12+16*ww); welle.material.opacity=1-ww;
  const feld=Array(8).fill(0), arm=[0,0]; let farbe='#fff6e6', blitz=0;
  if(P>=14&&P<16){ const k=n===14?Math.min(BEST,Math.floor(f*12)):BEST, [,r,a,h]=STELLEN[k]; r.forEach((v,i)=>feld[i]=v*h); arm[0]=a&1?1:0; arm[1]=a&2?1:0; if(n===15) blitz=Math.max(0,1-Math.abs(f-.5)/.07); }
- if(P>=16){ farbe='#2dff7a'; if(f<.42&&n===16){ farbe='#fff6e6'; feld.fill(.18); } else { const q=n===16?(f-.42)/.58:1, w=q*4*8; if(q<.8) feld.forEach((_,i)=>{ const d=((w-i)%8+8)%8; feld[i]=Math.max(.04,1-d/4); }); else feld.fill(.75); if(n>16) feld.fill(.55); arm.fill(q<.8?.15:.4); } }
+ if(P>=16&&P<=EXTRA){ farbe='#2dff7a'; if(f<.42&&n===16){ farbe='#fff6e6'; feld.fill(.18); } else { const q=n===16?(f-.42)/.58:1, w=q*4*8; if(q<.8) feld.forEach((_,i)=>{ const d=((w-i)%8+8)%8; feld[i]=Math.max(.04,1-d/4); }); else feld.fill(.75); if(n>16) feld.fill(.55); arm.fill(q<.8?.15:.4); } }
  const c=new THREE.Color(farbe); feld.forEach((h,i)=>{ const v=Math.min(1,h+blitz); licht.feld[i].visible=licht.strahl[i].visible=an&&v>0; licht.feld[i].material.color.copy(c); licht.feld[i].material.opacity=.25+.75*v; licht.strahl[i].material.color.copy(c); licht.strahl[i].material.opacity=v*.085+blitz*.05; });
  licht.arm.forEach((m,i)=>{ const v=Math.min(1,arm[i>>1]+blitz); m.visible=licht.armstrahl[i].visible=an&&v>0; m.material.color.copy(c); m.material.opacity=.3+.7*v; licht.armstrahl[i].material.color.copy(c); licht.armstrahl[i].material.opacity=v*.13; });
  let sx=0,sy=0,su=0; feld.forEach((h,i)=>{ const w=(i+.5)*Math.PI/4; sx+=h*Math.cos(w); sy+=h*Math.sin(w); su+=h; }); lampe[0].position.set(-30+(su?sx/su:0)*30,10+(su?sy/su:0)*30,138); lampe[0].intensity=an?su*380+blitz*4500:0; lampe[1].position.set(-76,12,70); lampe[2].position.set(16,12,70); lampe[1].intensity=an?arm[0]*650:0; lampe[2].intensity=an?arm[1]*650:0; lampe.forEach(l=>l.color.copy(c));
- const dunkel=weich((P-13.6)/.5)*(1-weich((P-17)/.3)*.5); szene.environmentIntensity=.55-.33*dunkel; sonne.intensity=1.7-1.25*dunkel; szene.background.set('#e9edf0').lerp(new THREE.Color('#39444c'),dunkel); 
- tisch.material.opacity=1-.86*dunkel; sicht.visible=n===15&&f<.8; sicht.material.opacity=.9; anzeige(); }
+ const dunkel=weich((P-13.6)/.5)*(1-weich((P-17)/.3)*.5)*(1-weich((P-EXTRA)/.2)); szene.environmentIntensity=.55-.33*dunkel; sonne.intensity=1.7-1.25*dunkel; szene.background.set('#e9edf0').lerp(new THREE.Color('#39444c'),dunkel); 
+ tisch.material.opacity=1-.86*dunkel; sicht.visible=n===15&&f<.8; sicht.material.opacity=.9; anzeige(); szenen(); }
 
 const weich=x=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x)}, N=S.length; let P=0,ziel=0,spielt=false,blick=null,aktiv=-1;
 function lage(){
@@ -212,7 +289,7 @@ function lage(){
 function schau([v,z]){ const eng=Math.max(1,1.25/kam.aspect), a=new THREE.Vector3(...z); blick={v:new THREE.Vector3(...v).sub(a).multiplyScalar(eng*1.12).add(a),z:a}; }
 const dauer=()=>S[Math.min(N-1,Math.floor(P+1e-6))][3]||3.3;
 function gehe(x){ ziel=Math.max(0,Math.min(N,x)); }
-S.forEach(([t,text],i)=>{ const l=document.createElement('li'); if(i===BAU) l.dataset.teil='Prüfung, so ist es geplant'; l.innerHTML=`<button><i>${i+1}</i><b></b><div></div></button>`; l.querySelector('b').textContent=t; l.querySelector('div').textContent=text; l.firstChild.onclick=()=>{spielt=false;P=i+.001;gehe(i+1);knopf()}; $('schritte').append(l); });
+S.forEach(([t,text],i)=>{ const l=document.createElement('li'); if(i===BAU) l.dataset.teil='Prüfung, so ist es geplant'; if(i===EXTRA) l.dataset.teil='Versteckt und praktisch'; if(i===FUNK) l.dataset.teil='Geplant, mit simulierten Werten'; l.innerHTML=`<button><i>${i+1}</i><b></b><div></div></button>`; l.querySelector('b').textContent=t; l.querySelector('div').textContent=text; l.firstChild.onclick=()=>{spielt=false;P=i+.001;gehe(i+1);knopf()}; $('schritte').append(l); });
 for(const [n,v,z] of [['Vorn',[-30,-420,190],[-30,0,65]],['Schräg',[190,-300,230],[-30,0,65]],['Hinten',[130,340,220],[-30,0,65]],['Oben',[-30,-20,520],[-30,0,40]],['Unten',[60,-220,-300],[-30,0,20]]]){ const b=document.createElement('button'); b.className='k'; b.textContent=n; b.onclick=()=>schau([v,z]); $('ansichten').append(b); }
 const knopf=()=>$('los').textContent=spielt?'Pause':'Abspielen';
 $('los').onclick=()=>{ spielt=!spielt; if(spielt&&P>=N-.001) P=0; if(!spielt) ziel=P; knopf(); };
@@ -229,7 +306,7 @@ let alt=performance.now(); const ruhig=matchMedia('(prefers-reduced-motion: redu
 function takt(j){ if(window.film) return; bild(Math.min(.05,(j-alt)/1000)); alt=j; requestAnimationFrame(takt); }
 function bild(dt){ let neu=false;
  if(spielt){ P=Math.min(N,P+dt/dauer()); ziel=P; neu=true; if(P>=N){spielt=false;knopf();} } else if(Math.abs(ziel-P)>1e-4){ const v=ruhig?99:Math.abs(ziel-P)>1.01?Math.max(.55,Math.abs(ziel-P)):dauer()>3.4?1/dauer():Math.max(.55,Math.abs(ziel-P)); P=ziel>P?Math.min(ziel,P+dt*v):Math.max(ziel,P-dt*v*2); neu=true; }
- Q+=dt; if(neu) lage(); else if(P>=17) anzeige(); if(blick){ const f=ruhig?1:1-Math.exp(-dt*4); kam.position.lerp(blick.v,f); o.target.lerp(blick.z,f); if(kam.position.distanceTo(blick.v)<.3) blick=null; }
+ Q+=dt; if(neu) lage(); else if(P>=17&&P<=FUNK) anzeige(); if(blick){ const f=ruhig?1:1-Math.exp(-dt*4); kam.position.lerp(blick.v,f); o.target.lerp(blick.z,f); if(kam.position.distanceTo(blick.v)<.3) blick=null; }
  o.update(); r.render(szene,kam); }
 // Für film.py: feste Bildgröße, ein Aufruf je Bild
 window.filmstart=(b,h)=>{ window.film=true; r.setPixelRatio(1); r.setSize(b,h,false); kam.aspect=b/h; kam.updateProjectionMatrix(); return r.domElement; };

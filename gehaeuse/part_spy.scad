@@ -97,7 +97,7 @@ module unten() { difference() {
         difference() { klotz(gurt-1.6, gurt, fase); klotz(gurt-3, gurt+1, sockelsprung+wand); }   // Auflage der oberen Schale
     }
     rastschlitz();
-    an_haken() translate([-4.5,54.3-1.2,-1]) cube([9,3.9,wand+2]);      // hier rastet der Unterbau mit der Schublade ein
+    an_haken() translate([-4.5,54.2,-1]) cube([9,3,wand+2]);      // hier rastet der Unterbau mit der Schublade ein
     usb();
     for (x=[links+18,seite-18],y=[hinten-18,mitte.y-aussen.y/2+18]) translate([x,y,-1]) cylinder(d=10.4,h=1.8);        // Klebefüße 10 mm
 } rastfeder(); for (q=platinenloch) translate([q.x,q.y,unterkante-1]) { cylinder(d=2.9,h=4,$fn=32); translate([0,0,4]) cylinder(d1=2.9,d2=1.9,h=.8,$fn=32); } }
@@ -280,7 +280,7 @@ module lehre() an_lehre() {
     translate([-4.6,12.2,-.6]) cube([9.2,.6,2]);
 }
 
-// Unterbau mit Schublade für den Board-Kopf. Rastet mit vier Haken im Boden ein, das Gerät geht auch ohne.
+// Unterbau mit Schublade für Pico-Kopf und ESP-Kopf. Rastet mit vier Haken im Boden ein, das Gerät geht auch ohne.
 // Kein Griff: links hineindrücken, dann kommt die Schublade rechts heraus, und umgekehrt
 fach = true; auszug = 0; kopfdrin = true;
 fachhoch = 23; breit = 106.8; lang = aussen.x-2*sockelsprung;      // Schublade so lang wie das Gerät
@@ -299,13 +299,29 @@ module unterbau() {
 }
 module schublade() translate([mitte.x+auszug,mitte.y,-fachhoch+2]) { h=fachhoch-2.4; difference() {
         translate([0,0,0]) linear_extrude(h) eck(lang,breit,1.5);
-        translate([0,0,1.6]) linear_extrude(h) { translate([-lang/2+2+(boardkopf.x+1)/2,-breit/2+2+(boardkopf.y+1)/2]) eck(boardkopf.x+1,boardkopf.y+1,1);     // Board-Kopf
-            translate([(boardkopf.x+1+1.6)/2,-breit/2+2+(boardkopf.y+1)/2]) eck(lang-4-boardkopf.x-1-1.6,boardkopf.y+1,3);           // Kleinteile
+        translate([0,0,1.6]) linear_extrude(h) { for (s=[-1,1]) translate([s*fachmitte,-breit/2+2+(boardkopf.y+1)/2]) eck(boardkopf.x+1,boardkopf.y+1,1);     // links Pico-Kopf, rechts ESP-Kopf
+            translate([0,-breit/2+2+(boardkopf.y+1)/2]) eck(2*fachmitte-boardkopf.x-1-3.2,boardkopf.y+1,3);           // Kleinteile
             translate([0,(boardkopf.y+1+1.6)/2]) eck(lang-4,breit-4-boardkopf.y-1-1.6,3); }                                          // Klemmkabel und Prüfspitzen
         for (s=[0,180]) rotate(s) for (x=[7,7-62,7+62]) translate([x,breit/2,-1]) linear_extrude(40) polygon([[-2,.1],[-.5,-.8],[.5,-.8],[2,.1]]); }
-    for (x=[0,boardkopf.x-2]) translate([-lang/2+2+x,-breit/2+2,1]) cube([3,boardkopf.y+1,stiftlang+.6]); }       // Auflage, die Stifte hängen frei
-module psst() translate([mitte.x+auszug-lang/2+2+(boardkopf.x+1)/2,mitte.y-breit/2+2+boardkopf.y/2,-fachhoch+3.55]) scale([1.8,1.8,.6]) translate([-11.2,-1.8,0]) { b_p(); translate([8,0,0]) b_s(); translate([13,0,0]) b_s(); translate([17.6,0,0]) b_t(); }
-module boardkopfprobe() translate([mitte.x+auszug-lang/2+2.5,mitte.y-breit/2+2.5,-fachhoch+3.6+stiftlang+.05]) { cube([boardkopf.x,boardkopf.y,1.6]); for (y=[(boardkopf.y-25.4)/2,(boardkopf.y+25.4)/2]) translate([5.6,y-1.27,1.6]) cube([50.8,2.54,8.5]); for (y=[-7.62,7.62]) translate([10.7,boardkopf.y/2+y-1.27,-8.5]) cube([40.64,2.54,8.5]); }
+    for (s=[-1,1], x=[-(boardkopf.x+1)/2,(boardkopf.x+1)/2-3]) translate([s*fachmitte+x,-breit/2+2,1]) cube([3,boardkopf.y+1,stiftlang+.6]); }       // Auflage, die Stifte hängen frei
+fachmitte = lang/2-2-(boardkopf.x+1)/2;
+module im_kopffach(s) translate([mitte.x+auszug+s*fachmitte,mitte.y-breit/2+2+(boardkopf.y+1)/2,0]) children();
+module b_i() { strich(0,0,d,6); strich(0,7.3,d,d); }
+module b_c() translate([3,3,0]) bogen(3,45,315);
+module b_o() translate([3,3,0]) bogen(3,0,360);
+module b_e() { translate([3,3,0]) bogen(3,0,310); strich(.6,2.35,4.8,d); }
+module psst() translate([0,0,-fachhoch+3.55]) { im_kopffach(-1) { translate([0,5,0]) scale([1.8,1.8,.6]) translate([-11.2,-2.8,0]) { b_p(); translate([8,0,0]) b_s(); translate([13,0,0]) b_s(); translate([17.6,0,0]) b_t(); }
+        translate([-10.6,-17,0]) scale([1,1,.6]) { b_p(); translate([7.6,0,0]) b_i(); translate([10.6,0,0]) b_c(); translate([17,0,0]) b_o(); } }
+    im_kopffach(1) translate([-9.2,-17,0]) scale([1,1,.6]) { b_e(); translate([7.6,0,0]) b_s(); translate([12.8,0,0]) b_p(); } }
+// Board-Köpfe auf Lochraster, nur zur Ansicht. Reihen in Rasterlöchern von 2,54 mm, Stifte für den Hebelsockel sechs auseinander
+module lochkopf(s, reihen, stifte, n, was) im_kopffach(s) translate([0,0,-fachhoch+3.6+stiftlang+.05]) { m=reihen[1]/2;
+    if (was=="platte") translate([-boardkopf.x/2,-boardkopf.y/2,0]) cube([boardkopf.x,boardkopf.y,1.6]);
+    if (was=="leisten") { for (r=reihen) translate([-n*1.27,(r-m)*2.54-1.27,1.6]) difference() { cube([n*2.54,2.54,8.5]); for (i=[0:n-1]) translate([i*2.54+.87,.87,3]) cube([.8,.8,9]); }
+        for (r=stifte) translate([-20.32,(r-m)*2.54-1.27,-2.5]) cube([40.64,2.54,2.5]); }
+    if (was=="stifte") for (r=stifte,i=[0:15]) translate([-19.37+i*2.54,(r-m)*2.54-.32,-8.5]) cube([.64,.64,6.1]); }
+module picokopf(was) lochkopf(-1, [0,7], [-1,5], 20, was);
+module espkopf(was) lochkopf(1, [0,9,10], [2,8], 19, was);
+module kopfprobe() for (w=["platte","leisten","stifte"]) { picokopf(w); espkopf(w); }
 
 // Schriftzug aus Kreisen und Strichen, ohne Schriftart
 d = 1.3;
@@ -344,12 +360,18 @@ module passt() intersection() {   // muss leer sein: Platine samt Bauteilen, obe
 
 if (teil=="alles") { color("#eceff1") oben(); color("#2b3036") { unten(); winkel(); kamerakopf(); kopfdeckel(); leuchten(); armdeckel(); schwarze(); schrift(); hochschrift(); ablage(); } color("#0b0d10") schirmmodul();
     color("#e8b10a") kopfplatte(); color("#c8261c") rote(); color("#1f4e9c") { taste(); sockel(); smdplatte(); } color("#e8b10a") { deckelgelb(); smdstifte(); } color("#1c1c1c") deckelschwarz(); color("#b8b8b8") { magnete(); ablageschrauben(); } ring(); streiflicht(); if (smdauf) { hebelflach(); color("#e8b10a") smdoben(); color("#1c1c1c") translate([kopf.x,kopf.y,deck+4.1]) deckelschrift("gross"); } else { hebel(); ic(); icpins(); } }
-if (teil=="alles" && fach) { color("#2b3036") { unterbau(); schublade(); } color("#e8b10a") psst(); if (auszug!=0 && kopfdrin) color("#1f4e9c") boardkopfprobe(); }
+if (teil=="alles" && fach) { color("#2b3036") { unterbau(); schublade(); } color("#e8b10a") psst(); if (kopfdrin) for (w=[["platte","#b98a4a"],["leisten","#191c20"],["stifte","#d9b13b"]]) color(w[1]) { picokopf(w[0]); espkopf(w[0]); } }
 if (teil=="unterbau") unterbau();
 if (teil=="schublade") schublade();
 if (teil=="psst") psst();
+if (teil=="picoplatte") picokopf("platte");
+if (teil=="picoleisten") picokopf("leisten");
+if (teil=="picostifte") picokopf("stifte");
+if (teil=="espplatte") espkopf("platte");
+if (teil=="espleisten") espkopf("leisten");
+if (teil=="espstifte") espkopf("stifte");
 if (teil=="lehrenprobe") intersection() { oben(); an_lehre() translate([-6,-13,-6]) cube([12,32,7]); }     // zuerst dieses kleine Stück drucken
-if (teil=="fachfrei") { intersection() { unterbau(); union() { unten(); oben(); platinenraum(); bolzen(); } } intersection() { schublade(); union() { unterbau(); unten(); } } intersection() { boardkopfprobe(); union() { schublade(); unterbau(); unten(); } } }   // muss leer sein
+if (teil=="fachfrei") { intersection() { unterbau(); union() { unten(); oben(); platinenraum(); bolzen(); } } intersection() { schublade(); union() { unterbau(); unten(); } } intersection() { kopfprobe(); union() { schublade(); unterbau(); unten(); } } }   // muss leer sein
 if (teil=="lehrenfrei") intersection() { union() { lehrenblock(); an_lehre() translate([-3,-11,0]) cube([6,28,4]); } union() { bolzen(); leuchten(); armdeckel(); platinenraum(); rastfeder(); ablage(); } }   // muss leer sein
 if (teil=="oben") oben();
 if (teil=="unten") unten();
