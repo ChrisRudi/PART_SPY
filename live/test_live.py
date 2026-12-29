@@ -5,9 +5,11 @@ import unittest
 import urllib.error
 import urllib.request
 
+import auswertung
 import qr
 import quelle
 import start
+import usb
 
 
 class Curves(unittest.TestCase):
@@ -30,6 +32,42 @@ class Curves(unittest.TestCase):
     def test_capacitor_is_a_loop(self):
         points = quelle.measure('kondensator', '1k')
         self.assertGreater(max(abs(i) for v, i in points if abs(v) < .2), 1)
+
+
+class Recognise(unittest.TestCase):
+    def test_every_part_in_every_range(self):
+        want = dict(offen='offen', kurz='kurz', widerstand='widerstand', diode='diode', led_rot='led', led_blau='led', zener='zener', kondensator='kondensator')
+        for part in quelle.PARTS:
+            for area in quelle.RANGES:
+                self.assertEqual(auswertung.two_pins(quelle.measure(part, area), quelle.FREQ)['kind'], want[part], (part, area))
+
+    def test_values(self):
+        value = lambda part: auswertung.two_pins(quelle.measure(part, '1k'), quelle.FREQ)['fields'][0][1]
+        self.assertEqual((value('widerstand'), value('kondensator')), ('1,00 kΩ', '1,00 µF'))
+        turned = [(-v, -i) for v, i in quelle.measure('diode', '1k')]
+        self.assertEqual(auswertung.two_pins(turned, 100)['fields'][1][1], 'Anode an Minus')
+        self.assertEqual([auswertung.number(v, 'Ω') for v in (0, .047, 9.999, 999.9999, 4700, 1e6)], ['0 Ω', '47,0 mΩ', '10,0 Ω', '1,00 kΩ', '4,70 kΩ', '1,00 MΩ'])
+
+    def test_every_part_has_a_place_in_the_menu(self):
+        self.assertEqual(set(quelle.KIND), {*quelle.PARTS, *quelle.TRANSISTORS})
+
+
+class Usb(unittest.TestCase):
+    def test_cables(self):
+        want = dict(daten='ok', fuenf='ok', voll='ok', laden='teil', duenn='teil', bruch='defekt', tausch='defekt')
+        self.assertEqual({k: usb.check('kabel', k)['signal'] for k in usb.CABLES}, want)
+
+    def test_turned_plug_and_short(self):
+        base = usb.CABLES['daten'][1]
+        turned = (base-{('CC1', 'CC1')}) | {('CC1', 'CC2')}
+        self.assertEqual(usb.check_cable(turned, (95, 45), None)['signal'], 'ok')
+        self.assertEqual(usb.check_cable(base | {('VBUS', 'GND')}, (95, 45), None)['signal'], 'defekt')
+        self.assertEqual(usb.check_cable(base | {('DP', 'DM')}, (95, 45), None)['signal'], 'defekt')
+        self.assertEqual(usb.check_cable(base-{('GND', 'GND')}, (95, 45), None)['signal'], 'defekt')
+
+    def test_supplies(self):
+        self.assertEqual({k: usb.check('netzteil', k)['signal'] for k in usb.SUPPLIES}, dict(handy='ok', laptop='ok', gross='ok', defekt='defekt'))
+        self.assertEqual(usb.check_supply([(28, 5, 28.0)])['rows'][0][1], 'normal')      # über 20 V zählt nie als gemessen
 
 
 class Transistor(unittest.TestCase):
@@ -106,6 +144,14 @@ class Server(unittest.TestCase):
         for bad in ([20, 99], [3, 1], [20, 'x'], 5, [1], [20, float('nan')]):
             self.assertEqual(self.code('/set', dict(part='npn_300', range='1k', point=bad)), 400)
         self.assertEqual(self.code('/set', [1]), 400)
+
+    def test_pages(self):
+        for path, kind in (('/', 'text/html'), ('/stil.css', 'text/css'), ('/kennlinie.js', 'text/javascript'), ('/oberflaeche.js', 'text/javascript'), ('/belegung.json', 'application/json'), ('/usb/kabel/daten', 'application/json')):
+            with self.ask(path) as r:
+                self.assertTrue(r.headers['Content-Type'].startswith(kind))
+                self.assertTrue(r.read())
+        for bad in ('/usb/kabel/nix', '/usb/nix/daten', '/usb/', '/usb/kabel/daten/x', '/quelle.py'):
+            self.assertEqual(self.code(bad), 404)
 
     def test_only_the_teacher_sets(self):
         wish = dict(part='kurz', range='1k')

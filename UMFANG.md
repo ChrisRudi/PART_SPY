@@ -98,6 +98,7 @@ Kein Versuchsaufbau, die vier heiklen Punkte sind gerechnet. Die hohe Spannung i
 | Licht | aus verschiedenen Winkeln: Ring mit acht Feldern und vier LEDs von der Seite. Das Gerät wählt das beste Licht selbst |
 | Signal | dieselben Lichter zeigen danach: in Ordnung, teilweise fehlerhaft, defekt |
 | Display | 2,8 Zoll mit Berührung: Bedienung, QR-Code, Messwert und Ergebnis |
+| Oberfläche | Karten, darin Reiter und runde Untermenüs: Prüfen, USB-Tester, Module, Kamera, Unterricht, Verlauf, Gerät. Am Rechner [begonnen](live/), am Display dieselben Karten mit größeren Knöpfen |
 | Gehäuse | [Entwurf 4](gehaeuse/README.md), gibt die Lage der Teile auf der Platine vor |
 | KI | liest das Kamerabild und entscheidet den nächsten Schritt |
 | WLAN | zuerst eigenes Netz mit QR-Code, danach Anmeldung im vorhandenen WLAN |

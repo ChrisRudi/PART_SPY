@@ -1,0 +1,45 @@
+"""Aus einer Kennlinie erkennen, welches Bauteil es ist. Kennt nur die Messpunkte, nicht den Namen des Teils."""
+import math
+
+
+def number(value, unit):
+    """1234.5, 'Ω' -> '1,23 kΩ'"""
+    if not value:
+        return '0 '+unit
+    value = float(f'{value:.3g}')
+    step = min(3, max(-4, math.floor(math.log10(abs(value))/3+1e-9)))
+    scaled = value/1000**step
+    digits = max(0, 2-math.floor(math.log10(abs(scaled))+1e-9))
+    return f'{scaled:.{digits}f}'.replace('.', ',')+' '+{-4: 'p', -3: 'n', -2: 'µ', -1: 'm', 0: '', 1: 'k', 2: 'M', 3: 'G'}[step]+unit
+
+
+def two_pins(points, freq):
+    """points: (Volt, Milliampere) über eine Sinusperiode"""
+    volt, amp = max(abs(v) for v, _ in points), max(abs(i) for _, i in points)
+    if amp < 5e-4:
+        return dict(kind='offen', title='Kein Durchgang', fields=[['Strom', 'unter 0,5 µA']])
+    if volt < 5e-3:
+        return dict(kind='kurz', title='Durchgang', fields=[['Spannung am Bauteil', 'unter 5 mV'], ['Strom', number(amp/1e3, 'A')]])
+    if max((abs(i) for v, i in points if abs(v) < .1*volt), default=0) > .5*amp:     # Strom, wenn die Spannung null ist
+        return dict(kind='kondensator', title='Kondensator', fields=[['Kapazität', number(amp/1e3/(2*math.pi*freq*volt), 'F')]])
+    slope = sum(v*i for v, i in points)/sum(v*v for v, _ in points)
+    if max(abs(i-slope*v) for v, i in points) < .02*amp:
+        return dict(kind='widerstand', title='Widerstand', fields=[['Widerstand', number(1e3/slope, 'Ω')]])
+    (up, there), (down, back) = max(points), min(points)
+    down, back = -down, -back
+    if min(there, back) < .02*max(there, back):
+        forward, flow = (up, there) if there > back else (down, back)
+        led = forward > 1.4
+        return dict(kind='led' if led else 'diode', title='LED' if led else 'Diode', fields=[
+            ['Flussspannung', f"{number(forward, 'V')} bei {number(flow/1e3, 'A')}"], ['Richtung', 'Anode an Plus' if there > back else 'Anode an Minus']])
+    if min(up, down) < 1.2 and max(up, down) > 1.5*min(up, down):
+        return dict(kind='zener', title='Z-Diode', fields=[['Flussspannung', number(min(up, down), 'V')], ['Leitet rückwärts ab rund', number(max(up, down), 'V')]])
+    return dict(kind='unklar', title='Unklar', fields=[['Hinweis', 'Die Kurve passt zu keinem einfachen Bauteil']])
+
+
+def three_pins(field, volt=2):
+    """field: je Basisstrom eine Kurve aus (UCE, IC in mA, UBE). Verstärkung bei etwa 2 V"""
+    curve = field[len(field)//2]
+    uce, ic, ube = min(curve['points'], key=lambda p: abs(p[0]-volt))
+    return dict(kind='transistor', title='Transistor NPN', fields=[
+        ['Stromverstärkung', f"{ic*1e3/curve['ib']:.0f} bei {number(ic/1e3, 'A')}"], ['UBE', number(ube, 'V')]])

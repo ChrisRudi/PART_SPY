@@ -5,7 +5,7 @@
 ## Vorbereitung
 
 1. Im Ordner `live` starten: `python start.py --wlan`
-2. Die Klasse scannt den QR-Code.
+2. **Unterricht → Live-Ansicht** öffnen. Die Klasse scannt den QR-Code.
 
 Der Name des Bauteils steht über der Kurve. Zum Raten den Beamer kurz abdecken und die Handys weglegen, dann die Kurve an die Tafel zeichnen.
 

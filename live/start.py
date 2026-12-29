@@ -1,4 +1,4 @@
-"""PART_SPY live: Kennlinien am Beamer und auf allen Handys im selben WLAN.
+"""PART_SPY live: die Oberfläche am Lehrerrechner, Kennlinien am Beamer und auf allen Handys im selben WLAN.
 
     python start.py          nur dieser Rechner, zum Ausprobieren
     python start.py --wlan   Handys dürfen zusehen (QR-Code auf der Seite)
@@ -13,12 +13,16 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+import auswertung
 import qr
 import quelle
+import usb
 
 HERE = Path(__file__).resolve().parent
 LOCAL = {'127.0.0.1', '::1'}
 TRANSISTORS = getattr(quelle, 'TRANSISTORS', {})      # eine eigene Messquelle darf ohne auskommen
+FILES = {'/': ('seite.html', 'text/html'), '/stil.css': ('stil.css', 'text/css'), '/kennlinie.js': ('kennlinie.js', 'text/javascript'),
+         '/oberflaeche.js': ('oberflaeche.js', 'text/javascript'), '/belegung.json': ('../koepfe/smd/belegung.json', 'application/json')}
 MOST = 80                                            # gleichzeitige Zuschauer
 
 
@@ -40,9 +44,11 @@ class Live:
                 self.point = [base, float(uce)]
             points, name = [], TRANSISTORS[part][0]
             quelle.RANGES[area]
-            extra = dict(field=quelle.transistor(part), shown=quelle.SHOWN, point=self.point)
+            field = quelle.transistor(part)
+            extra = dict(field=field, shown=quelle.SHOWN, point=self.point, result=auswertung.three_pins(field))
         else:
             points, name = quelle.measure(part, area), quelle.PARTS[part][0]     # wirft KeyError bei unbekannten Namen
+            extra = dict(result=auswertung.two_pins(points, getattr(quelle, 'FREQ', 100)))
         with self.news:
             self.number += 1
             self.state = dict(nr=self.number, part=part, name=name, range=area, simulated=True, points=points, **extra)
@@ -84,12 +90,19 @@ def handler(live, address):
             self.wfile.write(body)
 
         def do_GET(self):
-            if self.path == '/':
-                return self.reply((HERE/'seite.html').read_bytes(), 'text/html')
+            if self.path in FILES:
+                name, kind = FILES[self.path]
+                return self.reply((HERE/name).read_bytes(), kind)
             if self.path == '/qr.svg':
                 return self.reply(qr.svg(address), 'image/svg+xml')
             if self.path == '/info':
-                return self.reply(json.dumps(dict(teacher=self.teacher(), address=address, parts={k: v[0] for k, v in [*quelle.PARTS.items(), *TRANSISTORS.items()]}, ranges=list(quelle.RANGES))))
+                return self.reply(json.dumps(dict(teacher=self.teacher(), address=address, parts={k: v[0] for k, v in [*quelle.PARTS.items(), *TRANSISTORS.items()]}, ranges=list(quelle.RANGES),
+                                                  kinds=getattr(quelle, 'KIND', {}), cables={k: v[0] for k, v in usb.CABLES.items()}, supplies={k: v[0] for k, v in usb.SUPPLIES.items()})))
+            if self.path.startswith('/usb/'):
+                try:
+                    return self.reply(json.dumps(usb.check(*self.path.split('/')[2:])))
+                except (KeyError, TypeError):
+                    return self.reply('{}', code=404)
             if self.path == '/live':
                 return self.stream()
             self.reply('{}', code=404)

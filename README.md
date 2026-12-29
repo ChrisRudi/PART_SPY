@@ -29,7 +29,7 @@ Zusammenbau, Prüfung eines Logikchips, versteckte Schublade und geplante Funkti
 - 🛡️ **Sicher ohne Software:** Strom und Spannung begrenzt die Schaltung selbst.
 - 🧩 **Zum Nachbauen:** Platinen, Gehäuse und Software sind offen, das Gehäuse rastet ein.
 
-![Kennlinie am Lehrerrechner mit QR-Code](bilder/live.png)
+![Oberfläche am Lehrerrechner: Kennlinie mit vier Quadranten, darüber die Reiter](bilder/live.png)
 
 ## Stand
 
@@ -37,7 +37,7 @@ Das Projekt fängt gerade an. **Bisher gibt es Software, aber noch keine gebaute
 
 | Baustein | Aufgabe | Stand |
 |---|---|---|
-| **[live](live/)** | Kennlinien am Beamer und auf allen Handys, Beitritt per QR-Code | läuft, mit simulierten Bauteilen |
+| **[live](live/)** | Oberfläche mit Prüfen, USB-Tester, Belegung und Live-Ansicht auf allen Handys | läuft, mit simulierten Bauteilen. Geplante Funktionen sind so gekennzeichnet |
 | **[Probe](probe/)** | misst vom Widerstand bis zum ESP-Modul, mit Kamera über dem Sockel, auf einer Platine | [Umfang festgelegt](UMFANG.md), [Platine gezeichnet](probe/README.md), noch nicht gebaut |
 | **[Kamerakopf](kamerakopf/)** | runde Platine mit ESP32, Kamera und Leuchtring | Platine gezeichnet, noch nicht gebaut |
 | **[Seitenlicht](seitenlicht/)** | zwei schmale Platinen für Licht von der Seite | Platine gezeichnet, noch nicht gebaut |
@@ -58,15 +58,15 @@ cd PART_SPY/live
 python start.py --wlan
 ```
 
-1. Am Rechner öffnet sich die Seite mit der Bauteil-Auswahl.
-2. Die Klasse scannt den QR-Code. Die Handys müssen im selben WLAN sein.
+1. Am Rechner öffnet sich die Übersicht mit sieben Werkzeugen. Unter **Prüfen** die blaue Taste drücken.
+2. Unter **Unterricht** steht der QR-Code, die Klasse scannt ihn. Die Handys müssen im selben WLAN sein.
 3. Bauteil wechseln: Die Kurve ändert sich auf allen Handys gleichzeitig.
 
 Ohne `--wlan` läuft alles nur auf dem eigenen Rechner. Windows fragt beim ersten Start mit `--wlan` nach der Firewall: nur für **private Netzwerke** erlauben.
 
 **Klappt es im Schul-WLAN nicht?** Viele Schulnetze trennen die Geräte voneinander. Dann hilft ein eigener Router oder der Hotspot des Rechners.
 
-Zuschauer können nichts verstellen. Es gibt keine Anmeldung, keine Namen, keine Cookies, und es wird nichts gespeichert.
+Zuschauer können nichts verstellen. Es gibt keine Anmeldung, keine Namen, keine Cookies, und es wird nichts gespeichert. Nur am Lehrerrechner merkt sich der Browser Hell oder Dunkel und die Favoriten.
 
 Unterrichtsblatt: [Kennlinien erraten](unterricht/kennlinien.md)
 
@@ -92,10 +92,10 @@ Der genaue Plan steht im [Projektumfang](UMFANG.md). Was noch kommen könnte, sa
 
 ## Eigene Messquelle anschließen
 
-`live/quelle.py` ist die Vorlage. Eine Messquelle braucht nur `PARTS`, `RANGES` und `measure(part, range)`; zurück kommt eine Liste aus Spannung (V) und Strom (mA). Für das Transistor-Kennlinienfeld mit vier Quadranten kommen `TRANSISTORS` und `transistor(part)` dazu, beides darf fehlen.
+`live/quelle.py` ist die Vorlage. Eine Messquelle braucht nur `PARTS`, `RANGES` und `measure(part, range)`; zurück kommt eine Liste aus Spannung (V) und Strom (mA). Für das Transistor-Kennlinienfeld mit vier Quadranten kommen `TRANSISTORS` und `transistor(part)` dazu, beides darf fehlen. `KIND` ordnet jedes Bauteil einem Reiter zu, ohne Eintrag steht es nur unter „Automatisch“ und in der Live-Ansicht. Welche Art es ist, erkennt `auswertung.py` allein aus den Messpunkten.
 
 Tests: im Ordner `live` mit `python -m unittest`
 
 ## Mitmachen
 
-Ideen, Fehler und Erfahrungen aus dem Unterricht bitte als [Issue](https://github.com/ChrisRudi/PART_SPY/issues). Lizenz: [GPL-3.0](LICENSE), KiCad-Symbole in `eye` CC BY-SA 4.0.
+Ideen, Fehler und Erfahrungen aus dem Unterricht bitte als [Issue](https://github.com/ChrisRudi/PART_SPY/issues). Lizenz: [GPL-3.0](LICENSE), KiCad-Symbole in `eye` CC BY-SA 4.0. Der Aufbau der Oberfläche lehnt sich an die Workbench Toolbox von [TheMakersWorkbench.com](https://themakersworkbench.com) an, der Code ist eigener.

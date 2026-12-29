@@ -25,6 +25,8 @@ PARTS = {   # Name: (Anzeige, Strom bei Spannung v); typische Werte zum Zeigen, 
     'kondensator': ('Kondensator 1 µF', 1e-6),
 }
 
+KIND = {'offen': 'durchgang', 'kurz': 'durchgang', 'widerstand': 'widerstand', 'diode': 'diode', 'led_rot': 'diode', 'led_blau': 'diode',
+        'zener': 'diode', 'kondensator': 'kondensator', 'npn_300': 'transistor', 'npn_120': 'transistor'}     # Reiter in der Oberfläche
 
 # Transistoren (NPN) für das Kennlinienfeld mit vier Quadranten: Anzeige, Stromverstärkung, Early-Spannung
 TRANSISTORS = {
