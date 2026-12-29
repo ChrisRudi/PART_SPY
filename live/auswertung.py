@@ -20,11 +20,17 @@ def two_pins(points, freq):
         return dict(kind='offen', title='Kein Durchgang', fields=[['Strom', 'unter 0,5 µA']])
     if volt < 5e-3:
         return dict(kind='kurz', title='Durchgang', fields=[['Spannung am Bauteil', 'unter 5 mV'], ['Strom', number(amp/1e3, 'A')]])
+    turn = [2*math.pi*k/(len(points)-1) for k in range(len(points)-1)]                # Wechselstromwiderstand aus der Grundwelle
+    wave = lambda n: complex(sum(p[n]*math.sin(t) for p, t in zip(points, turn)), sum(p[n]*math.cos(t) for p, t in zip(points, turn)))
+    z = wave(0)/wave(1)*1e3 if abs(wave(1)) > 0 else 0
+    if z and z.imag > .05*abs(z) and z.real > 0:
+        coil = z.imag/(2*math.pi*freq)
+        return dict(kind='spule', title='Spule', value=coil, fields=[['Induktivität', number(coil, 'H')], ['Widerstand des Drahts', number(z.real, 'Ω')]])
     if max((abs(i) for v, i in points if abs(v) < .1*volt), default=0) > .5*amp:     # Strom, wenn die Spannung null ist
-        return dict(kind='kondensator', title='Kondensator', fields=[['Kapazität', number(amp/1e3/(2*math.pi*freq*volt), 'F')]])
+        return dict(kind='kondensator', title='Kondensator', value=amp/1e3/(2*math.pi*freq*volt), fields=[['Kapazität', number(amp/1e3/(2*math.pi*freq*volt), 'F')]])
     slope = sum(v*i for v, i in points)/sum(v*v for v, _ in points)
     if max(abs(i-slope*v) for v, i in points) < .02*amp:
-        return dict(kind='widerstand', title='Widerstand', fields=[['Widerstand', number(1e3/slope, 'Ω')]])
+        return dict(kind='widerstand', title='Widerstand', value=1e3/slope, fields=[['Widerstand', number(1e3/slope, 'Ω')]])
     (up, there), (down, back) = max(points), min(points)
     down, back = -down, -back
     if min(there, back) < .02*max(there, back):

@@ -4,8 +4,10 @@ import threading
 import unittest
 import urllib.error
 import urllib.request
+from itertools import permutations
 
 import auswertung
+import beine
 import geraet
 import ki
 import kopf
@@ -41,14 +43,17 @@ class Curves(unittest.TestCase):
 
 class Recognise(unittest.TestCase):
     def test_every_part_in_every_range(self):
-        want = dict(offen='offen', kurz='kurz', widerstand='widerstand', diode='diode', led_rot='led', led_blau='led', zener='zener', kondensator='kondensator')
+        want = dict(offen='offen', kurz='kurz', widerstand='widerstand', diode='diode', led_rot='led', led_blau='led', zener='zener', kondensator='kondensator', spule='spule')
         for part in quelle.PARTS:
             for area in quelle.RANGES:
-                self.assertEqual(auswertung.two_pins(quelle.measure(part, area), quelle.FREQ)['kind'], want[part], (part, area))
+                self.assertEqual(auswertung.two_pins(quelle.measure(part, area), quelle.FREQ)['kind'], 'kurz' if part == 'spule' and area == '100k' else want[part], (part, area))     # 12 Ω sind dort zu wenig
 
     def test_values(self):
         value = lambda part: auswertung.two_pins(quelle.measure(part, '1k'), quelle.FREQ)['fields'][0][1]
         self.assertEqual((value('widerstand'), value('kondensator')), ('1,00 kΩ', '1,00 µF'))
+        coil = auswertung.two_pins(quelle.measure('spule', '1k'), quelle.FREQ)
+        self.assertEqual([f[1] for f in coil['fields']], ['10,0 mH', '12,0 Ω'])
+        self.assertAlmostEqual(auswertung.two_pins(quelle.measure('widerstand', '1k'), quelle.FREQ)['value'], 1000, delta=1)
         turned = [(-v, -i) for v, i in quelle.measure('diode', '1k')]
         self.assertEqual(auswertung.two_pins(turned, 100)['fields'][1][1], 'Anode an Minus')
         self.assertEqual([auswertung.number(v, 'Ω') for v in (0, .047, 9.999, 999.9999, 4700, 1e6)], ['0 Ω', '47,0 mΩ', '10,0 Ω', '1,00 kΩ', '4,70 kΩ', '1,00 MΩ'])
@@ -179,6 +184,16 @@ class Head(unittest.TestCase):
             self.assertIn('translate([s*22.9,0]) { translate([-2.2,6.3]) square([4.4,2.4]); for (i=[0:4]) if (felder[i]==1) translate([-1.2,3.1-i*3.2]) square(2.4);', model.read_text(encoding='utf-8'))
 
 
+class Legs(unittest.TestCase):
+    def test_every_order(self):
+        for kind, letters in beine.ORDERS.items():
+            for order in permutations(letters):
+                r = beine.check(kind, ''.join(order), 'gut')
+                self.assertEqual(r['title'], beine.KINDS[kind])
+                self.assertEqual([r['pins'][i] for i in (1, 2, 3)], [beine.NAMES[x] for x in order])
+                self.assertEqual(beine.check(kind, ''.join(order), 'defekt')['signal'], 'defekt')
+
+
 class Usb(unittest.TestCase):
     def test_cables(self):
         want = dict(daten='ok', fuenf='ok', voll='ok', laden='teil', duenn='teil', bruch='defekt', tausch='defekt')
@@ -273,11 +288,11 @@ class Server(unittest.TestCase):
         self.assertEqual(self.code('/set', [1]), 400)
 
     def test_pages(self):
-        for path, kind in (('/', 'text/html'), ('/stil.css', 'text/css'), ('/kennlinie.js', 'text/javascript'), ('/oberflaeche.js', 'text/javascript'), ('/belegung.json', 'application/json'), ('/usb/kabel/daten', 'application/json'), ('/logik/74HC00/gut/1', 'application/json'), ('/kopf/1/gut', 'application/json')):
+        for path, kind in (('/', 'text/html'), ('/stil.css', 'text/css'), ('/kennlinie.js', 'text/javascript'), ('/oberflaeche.js', 'text/javascript'), ('/belegung.json', 'application/json'), ('/usb/kabel/daten', 'application/json'), ('/logik/74HC00/gut/1', 'application/json'), ('/kopf/1/gut', 'application/json'), ('/decoder.js', 'text/javascript'), ('/beine/npn/CBE/gut', 'application/json')):
             with self.ask(path) as r:
                 self.assertTrue(r.headers['Content-Type'].startswith(kind))
                 self.assertTrue(r.read())
-        for bad in ('/usb/kabel/nix', '/usb/nix/daten', '/usb/', '/usb/kabel/daten/x', '/logik/74HC00/gut/99', '/logik/74HC00/gut/x', '/logik/nix/gut/1', '/kopf/0/gut', '/kopf/16/gut', '/kopf/1/nix', '/quelle.py'):
+        for bad in ('/usb/kabel/nix', '/usb/nix/daten', '/usb/', '/usb/kabel/daten/x', '/logik/74HC00/gut/99', '/logik/74HC00/gut/x', '/logik/nix/gut/1', '/kopf/0/gut', '/kopf/16/gut', '/kopf/1/nix', '/beine/npn/BBE/gut', '/quelle.py'):
             self.assertEqual(self.code(bad), 404)
 
     def test_operate_with_the_code(self):

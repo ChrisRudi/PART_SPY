@@ -99,7 +99,7 @@ Kein Versuchsaufbau, die vier heiklen Punkte sind gerechnet. Die hohe Spannung i
 | Signal | dieselben Lichter zeigen danach: in Ordnung, teilweise fehlerhaft, defekt |
 | Bedienung | **nur eine Taste.** Kurz drücken prüft, lang drücken (1 Sekunde) zeigt QR-Code, Adresse und Code zum Bedienen, er gilt einmal und zwei Minuten. Alles andere geht am Handy oder PC |
 | Display | 2,8 Zoll, zeigt nur an: Messwert, Ergebnis, QR-Code fürs Handy und Adresse für den PC |
-| Oberfläche | Karten, darin Reiter und runde Untermenüs: Prüfen, USB-Tester, Module, Kamera, Unterricht, Verlauf, Gerät. Am Rechner [begonnen](live/), das Display am Gerät zeigt kein Menü |
+| Oberfläche | Karten, darin Reiter und runde Untermenüs: Prüfen, Bauteil-Decoder, USB-Tester, Module, Kamera, Unterricht, Verlauf, Gerät. Am Rechner [begonnen](live/), das Display am Gerät zeigt kein Menü |
 | Gehäuse | [Entwurf 4](gehaeuse/README.md), gibt die Lage der Teile auf der Platine vor |
 | KI | liest das Kamerabild und entscheidet den nächsten Schritt |
 | WLAN | zuerst eigenes Netz mit QR-Code, danach Anmeldung im vorhandenen WLAN |

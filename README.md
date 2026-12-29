@@ -37,7 +37,7 @@ Das Projekt fängt gerade an. **Bisher gibt es Software, aber noch keine gebaute
 
 | Baustein | Aufgabe | Stand |
 |---|---|---|
-| **[live](live/)** | Oberfläche mit Prüfen, Logikchips, USB-Tester, Kopf-Erkennung, Belegung und Live-Ansicht auf allen Handys. Bedient wird am Rechner oder mit dem Code vom Gerät | läuft, mit simulierten Bauteilen. Geplante Funktionen sind so gekennzeichnet |
+| **[live](live/)** | Oberfläche mit Prüfen, Logikchips, Bauteil-Decoder (14 Aufdrucke und Farbcodes), USB-Tester, Kopf-Erkennung, Belegung und Live-Ansicht auf allen Handys. Bedient wird am Rechner oder mit dem Code vom Gerät | läuft, mit simulierten Bauteilen. Geplante Funktionen sind so gekennzeichnet |
 | **[Probe](probe/)** | misst vom Widerstand bis zum ESP-Modul, mit Kamera über dem Sockel, auf einer Platine | [Umfang festgelegt](UMFANG.md), [Platine gezeichnet](probe/README.md), noch nicht gebaut |
 | **[Kamerakopf](kamerakopf/)** | runde Platine mit ESP32, Kamera und Leuchtring | Platine gezeichnet, noch nicht gebaut |
 | **[Seitenlicht](seitenlicht/)** | zwei schmale Platinen für Licht von der Seite | Platine gezeichnet, noch nicht gebaut |
@@ -58,7 +58,7 @@ cd PART_SPY/live
 python start.py --wlan
 ```
 
-1. Am Rechner öffnet sich die Übersicht mit sieben Werkzeugen. Unter **Prüfen** die blaue Taste drücken.
+1. Am Rechner öffnet sich die Übersicht mit acht Werkzeugen. Unter **Prüfen** die blaue Taste drücken.
 2. Unter **Unterricht** steht der QR-Code, die Klasse scannt ihn. Die Handys müssen im selben WLAN sein.
 3. Bauteil wechseln: Die Kurve ändert sich auf allen Handys gleichzeitig.
 

@@ -23,10 +23,11 @@ PARTS = {   # Name: (Anzeige, Strom bei Spannung v); typische Werte zum Zeigen, 
     'led_blau': ('LED blau', blue),
     'zener': ('Z-Diode 2,7 V', lambda v: silicon(v)-1e-6*(math.exp(min((-v-2.3)/.09, 200))-math.exp(-2.3/.09))),
     'kondensator': ('Kondensator 1 µF', 1e-6),
+    'spule': ('Spule 10 mH', (12., 10e-3)),            # Ohm des Drahts, Henry
 }
 
 KIND = {'offen': 'durchgang', 'kurz': 'durchgang', 'widerstand': 'widerstand', 'diode': 'diode', 'led_rot': 'diode', 'led_blau': 'diode',
-        'zener': 'diode', 'kondensator': 'kondensator', 'npn_300': 'transistor', 'npn_120': 'transistor'}     # Reiter in der Oberfläche
+        'zener': 'diode', 'kondensator': 'kondensator', 'spule': 'spule', 'npn_300': 'transistor', 'npn_120': 'transistor'}     # Reiter in der Oberfläche
 
 # Transistoren (NPN) für das Kennlinienfeld mit vier Quadranten: Anzeige, Stromverstärkung, Early-Spannung
 TRANSISTORS = {
@@ -71,6 +72,9 @@ def measure(part, area):
         elif isinstance(law, float):               # Kondensator: Strom eilt vor
             shift = 2*math.pi*FREQ*law*series
             volt = PEAK/math.hypot(1, shift)*math.sin(turn-math.atan(shift))
+        elif isinstance(law, tuple):               # Spule: Strom eilt nach
+            wire, wave = law[0], 2*math.pi*FREQ*law[1]
+            volt = PEAK*math.hypot(wire, wave)/math.hypot(series+wire, wave)*math.sin(turn+math.atan2(wave, wire)-math.atan2(wave, series+wire))
         else:                                      # Strom durch Bauteil = Strom durch Vorwiderstand
             low, high = -PEAK, PEAK
             for _ in range(40):

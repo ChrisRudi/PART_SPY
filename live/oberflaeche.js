@@ -5,12 +5,13 @@ const WERKZEUGE = [
   ['pruefen', 'Prüfen', 'Bauteil einlegen, Taste drücken, Ergebnis ablesen', '<path d="M2 12h5l3-8 4 16 3-8h5"/>', [
     ['automatisch', 'Automatisch', {malen: automatisch}],
     ['widerstand', 'Widerstand', {kurve: 1}], ['kondensator', 'Kondensator', {kurve: 1}],
-    ['spule', 'Spule', P('Misst die Induktivität und den Widerstand des Drahts.')],
+    ['spule', 'Spule', {kurve: 1}],
     ['diode', 'Diode / LED', {kurve: 1}],
-    ['transistor', 'Transistor', {kurve: 1, unter: [['quadranten', 'Vier Quadranten'], ['kennlinien', 'Ausgangskennlinien'], ['pins', 'Pins', 'Findet Basis, Kollektor und Emitter in jeder Lage im Sockel.']]}],
+    ['transistor', 'Transistor', {kurve: 1, unter: [['quadranten', 'Vier Quadranten'], ['kennlinien', 'Ausgangskennlinien'], ['pins', 'Pins']], eigen: {pins: transistorPins}}],
     ['logikchip', 'Logikchip', {malen: logikchip}],
     ['durchgang', 'Durchgang', {kurve: 1}],
     ['info', 'Info', {text: '<p>„Automatisch“ erkennt die Art allein aus der Messung. Mit den anderen Reitern wählst du die Art selbst.</p><p>Die Bauteile sind derzeit <b>simuliert</b>, mit typischen Werten. Echte Bauteile weichen davon ab.</p>'}]]],
+  DECODER,
   ['usb', 'USB-Tester', 'USB-C-Kabel und Netzteile Ader für Ader prüfen', '<path d="M12 21V4m-3 3 3-4 3 4M12 17l-5-3v-3m5 3 5-3V8"/><circle cx="12" cy="21" r="1"/>', [
     ['kabel', 'Kabel', {malen: () => usb('kabel')}], ['netzteil', 'Netzteil', {malen: () => usb('netzteil')}], ['buchsen', 'Buchsen', {malen: buchsen}],
     ['info', 'Info', {text: '<p><b>Kabel:</b> beide Enden in die SMD-Platte stecken. <b>Netzteil:</b> in die rechte Buchse (USB 1). Vorher den gelben Deckel abnehmen und kein Bauteil auf der Platte liegen lassen.</p><p>Das Gerät fordert höchstens 20 V an.</p><p><b>Nicht prüfbar:</b> die schnellen Adern für 10 oder 40 Gbit/s und ein Netzteil unter Last.</p><p>Kabel und Netzteile sind derzeit <b>simuliert</b>.</p>'}]]],
@@ -86,10 +87,11 @@ function route() {
     const t = el('button', {className: plan ? 'geplant' : '', onclick: () => go(tool[0], tab[0], key)}, name + (plan ? '<small>geplant</small>' : ''));
     t.setAttribute('aria-pressed', key === sub[0]); return t;
   }));
-  const plan = o.plan || own && sub[2];
+  const plan = o.plan || own && sub[2], draws = o.eigen?.[sub?.[0]];      // eigen: Untermenü mit eigenem Inhalt statt Kurve
   $('inhalt').innerHTML = plan ? soon(plan) : o.text || '';
   onlyOutput = tab[0] === 'transistor' && sub?.[0] === 'kennlinien';
-  measure(!!o.kurve && !plan);
+  measure(!!o.kurve && !plan && !draws);
+  if (draws) return draws();
   if (o.kurve && !plan) {
     const mine = partsOf(tab[0]), want = own ? (mine.length && !mine.includes(now?.part) ? mine[0] : null) : list.length ? sub[0] : null;
     if (want && want !== now?.part) send(undefined, want);
@@ -149,6 +151,17 @@ async function kopfcode() {
   if (tab !== here || mine !== asked) return;
   $('inhalt').innerHTML = `<div class="zeile"><label>Aufgesteckt (gezeichnet)<select id="nummer">${options(info.heads, kopf.nummer)}</select></label><label>Bild<select id="bild">${options(info.pictures, kopf.bild)}</select></label></div>${verdict(r.signal, r.title)}<img class="foto" src="${r.image}" alt="Gezeichnetes Testbild vom Deckel mit dem Code links und rechts">${table(r.rows)}<p class="leise">Links und rechts steht derselbe Code: oben ein Balken, darunter vier Felder für die Nummer und ein Prüffeld. Es sind Testbilder, noch keine Kamerafotos.</p>`;
   for (const id of ['nummer', 'bild']) $(id).onchange = e => { kopf[id] = e.target.value; kopfcode().then(() => $(id)?.focus()); };
+}
+
+const bein = {art: 'npn', lage: 'BCE', zustand: 'gut'};
+async function transistorPins() {
+  const here = tab, mine = ++asked, letters = [...info.legs[bein.art][1]];
+  if ([...bein.lage].sort().join() !== [...letters].sort().join()) bein.lage = letters.join('');
+  const r = await (await ask(`/beine/${bein.art}/${bein.lage}/${bein.zustand}`)).json();
+  if (tab !== here || mine !== asked) return;
+  const all = letters.flatMap(a => letters.filter(b => b !== a).map(b => a + b + letters.find(c => c !== a && c !== b)));
+  $('inhalt').innerHTML = `<div class="zeile"><label>Im Sockel (simuliert)<select id="art">${options(Object.fromEntries(Object.entries(info.legs).map(([k, v]) => [k, v[0]])), bein.art)}</select></label><label>Reihenfolge an Kontakt 1, 2, 3<select id="lage">${options(Object.fromEntries(all.map(x => [x, [...x].join(' ')])), bein.lage)}</select></label><label>Zustand<select id="zustand">${options({gut: 'In Ordnung', defekt: 'Defekt'}, bein.zustand)}</select></label></div>${verdict(r.signal, r.title)}${socket(Object.fromEntries(Object.entries(r.pins).map(([k, n]) => [k, ['var(--blau)', n]])))}${table(r.rows)}<p class="leise">Das Gerät probiert alle Reihenfolgen durch. Du kannst das Teil also beliebig einstecken.</p>`;
+  for (const id of ['art', 'lage', 'zustand']) $(id).onchange = e => { bein[id] = e.target.value; transistorPins().then(() => $(id)?.focus()); };
 }
 
 async function usb(kind) {

@@ -15,7 +15,7 @@
 <main>
   <form id="anmelden" class="zeile" hidden><label>Bedienen: Taste am Gerät lang drücken, dann den Code eingeben<input id="ziffern" inputmode="numeric" autocomplete="off" maxlength="6" pattern="[0-9]{6}" required></label><button class="knopf">Bedienen</button><p id="falsch" role="alert"></p></form>
   <section id="start" hidden><h2>Werkzeuge</h2><div id="karten"></div>
-    <p class="leise">Tasten 1 bis 7 öffnen ein Werkzeug, Esc führt zurück. Der Stern reiht es nach vorn.</p></section>
+    <p class="leise">Tasten 1 bis 8 öffnen ein Werkzeug, Esc führt zurück. Der Stern reiht es nach vorn.</p></section>
   <section id="werkzeug" class="tafel" hidden>
     <div id="reiter" role="tablist" aria-label="Funktionen"></div>
     <div class="innen">
@@ -50,5 +50,6 @@ const ask = async (url, o = {}) => {
 };
 </script>
 <script src="/kennlinie.js"></script>
+<script src="/decoder.js"></script>
 <script src="/oberflaeche.js"></script>
 </html>

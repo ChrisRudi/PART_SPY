@@ -17,6 +17,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 import auswertung
+import beine
 import ki
 import kopf
 import logik
@@ -29,7 +30,7 @@ HERE = Path(__file__).resolve().parent
 LOCAL = {'127.0.0.1', '::1'}
 TRANSISTORS = getattr(quelle, 'TRANSISTORS', {})      # eine eigene Messquelle darf ohne auskommen
 FILES = {'/': ('seite.html', 'text/html'), '/stil.css': ('stil.css', 'text/css'), '/kennlinie.js': ('kennlinie.js', 'text/javascript'),
-         '/oberflaeche.js': ('oberflaeche.js', 'text/javascript'), '/belegung.json': ('../koepfe/smd/belegung.json', 'application/json')}
+         '/decoder.js': ('decoder.js', 'text/javascript'), '/oberflaeche.js': ('oberflaeche.js', 'text/javascript'), '/belegung.json': ('../koepfe/smd/belegung.json', 'application/json')}
 MOST = 80                                            # gleichzeitige Zuschauer
 
 
@@ -114,9 +115,9 @@ def handler(live, address):
                                                   kinds=getattr(quelle, 'KIND', {}), cables={k: v[0] for k, v in usb.CABLES.items()}, supplies={k: v[0] for k, v in usb.SUPPLIES.items()},
                                                   chips={k: f'{k}, {len(g)} × {r}' for k, (r, g, _) in logik.TYPES.items()}, samples=logik.SAMPLES,
                                                   places={k: [p for p in logik.PLACES if logik.fits(k, p)] for k in logik.TYPES},
-                                                  heads=kopf.HEADS, pictures=kopf.SAMPLES,
+                                                  heads=kopf.HEADS, legs={k: [v, beine.ORDERS[k]] for k, v in beine.KINDS.items()}, pictures=kopf.SAMPLES,
                                                   mcp={k: v[0] for k, v in ki.TOOLS.items()}, mcp_planned=ki.PLANNED)))
-            tool = {'usb': usb.check, 'logik': logik.check, 'kopf': kopf.check}.get(self.path.split('/')[1])
+            tool = {'usb': usb.check, 'logik': logik.check, 'kopf': kopf.check, 'beine': beine.check}.get(self.path.split('/')[1])
             if tool and not self.may():              # am echten Gerät schaltet das etwas ein
                 return self.reply('{}', code=403)
             if tool:
