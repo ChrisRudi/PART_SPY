@@ -4,9 +4,9 @@
 
 *Open, modular component tester for classrooms: a microscope recognises a part, a tester measures it, and everyone watches live on their phone. Documentation is in German for now.*
 
-[![Erklärvideo ansehen: Zusammenbau und Prüfung](bilder/erklaervideo.jpg)](bilder/erklaervideo.mp4)
+![Animation: Zusammenbau, dann die Prüfung eines Logikchips](bilder/erklaervideo.webp)
 
-**[▶ Erklärvideo ansehen](bilder/erklaervideo.mp4)** (gut eine Minute, ohne Ton): Zusammenbau, dann die Prüfung eines Logikchips. Es ist eine Animation. Das Gerät ist noch nicht gebaut, die Prüfsoftware noch nicht geschrieben.
+Erst der Zusammenbau, dann die Prüfung eines Logikchips, gut eine Minute. **[Video in Full HD herunterladen](https://github.com/ChrisRudi/PART_SPY/raw/main/bilder/erklaervideo.mp4)** (8 MB, ohne Ton). Es ist eine Animation: Das Gerät ist noch nicht gebaut, die Prüfsoftware noch nicht geschrieben.
 
 ![Kennlinie am Lehrerrechner mit QR-Code](bilder/live.png)
 

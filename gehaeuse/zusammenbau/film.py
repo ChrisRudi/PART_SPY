@@ -1,7 +1,7 @@
-"""Schreibt das Erklärvideo: ../../bilder/erklaervideo.mp4 und das Vorschaubild erklaervideo.jpg.
+"""Schreibt das Erklärvideo: ../../bilder/erklaervideo.mp4, das Vorschaubild erklaervideo.jpg und erklaervideo.webp.
 Aufruf: python film.py        braucht index.html (bauen.py), Chrome und ffmpeg im Pfad. Dauert einige Minuten.
 Das erste Bild ist gleich dem letzten: das Ergebnis am Display.
-GitHub spielt Videos nur unter 10 MB direkt ab, daher die Kompression (crf 28).
+GitHub spielt MP4-Dateien aus dem Repo nicht ab. Die README zeigt deshalb die kleine, animierte WebP-Fassung.
 """
 import http.server, json, shutil, subprocess, sys, tempfile, threading
 from pathlib import Path
@@ -40,6 +40,11 @@ try {
 </script>''' % (B, H, FPS, json.dumps(TITEL), json.dumps(SCHRITTE))
 
 
+def webp(film):
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', str(film), '-vf', 'fps=10,scale=880:-2:flags=lanczos', '-c:v', 'libwebp_anim',
+                    '-quality', '55', '-compression_level', '4', '-loop', '0', '-an', str(film.with_suffix('.webp'))], check=True)
+
+
 def main():
     ziel = BILDER/'erklaervideo.mp4'; ende = threading.Event(); meldung = []; erstes = []; anzahl = [0]
     ff = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', str(FPS), '-c:v', 'mjpeg', '-i', '-',
@@ -68,7 +73,7 @@ def main():
         ok = ende.wait(1500); chrome.terminate(); chrome.wait()
     ff.stdin.close(); ff.wait(); server.shutdown()
     if not ok or meldung != ['ok']: sys.exit(f'Abgebrochen: {meldung or "Zeit abgelaufen"}')
-    (BILDER/'erklaervideo.jpg').write_bytes(erstes[0])
+    (BILDER/'erklaervideo.jpg').write_bytes(erstes[0]); webp(ziel)
     print(ziel.name, anzahl[0], 'Bilder', round(anzahl[0]/FPS, 1), 's', round(ziel.stat().st_size/1e6, 1), 'MB')
 
 
