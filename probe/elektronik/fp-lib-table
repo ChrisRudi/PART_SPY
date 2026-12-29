@@ -16,4 +16,7 @@
   (lib (name "Package_SO")(type "KiCad")(uri "${KICAD11_FOOTPRINT_DIR}/Package_SO.pretty")(options "")(descr ""))
   (lib (name "Package_DIP")(type "KiCad")(uri "${KICAD11_FOOTPRINT_DIR}/Package_DIP.pretty")(options "")(descr ""))
   (lib (name "MountingHole")(type "KiCad")(uri "${KICAD11_FOOTPRINT_DIR}/MountingHole.pretty")(options "")(descr ""))
+  (lib (name "Jumper")(type "KiCad")(uri "${KICAD11_FOOTPRINT_DIR}/Jumper.pretty")(options "")(descr ""))
+  (lib (name "TestPoint")(type "KiCad")(uri "${KICAD11_FOOTPRINT_DIR}/TestPoint.pretty")(options "")(descr ""))
+  (lib (name "Buzzer_Beeper")(type "KiCad")(uri "${KICAD11_FOOTPRINT_DIR}/Buzzer_Beeper.pretty")(options "")(descr ""))
 )

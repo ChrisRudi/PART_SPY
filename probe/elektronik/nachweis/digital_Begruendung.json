@@ -1,0 +1,332 @@
+{
+  "sheet": "digital.kicad_sch",
+  "made": "2026-12-29 14:24",
+  "circuit": {
+    "source": "io",
+    "page": 3,
+    "quote": "Input clamp current",
+    "text": "Portbaustein nach Datenblatt, an umschaltbarer Spannung. Eigene Auslegung: Pegelwandler davor, Wächter mit Abschaltung aller Schalter",
+    "kind": "belegt"
+  },
+  "sources": {
+    "kit": {
+      "title": "Espressif ESP32-S3-DevKitC-1 Schaltplan V1.1",
+      "url": "https://dl.espressif.com/dl/schematics/SCH_ESP32-S3-DevKitC-1_V1.1_20220413.pdf",
+      "kept": "2026-12-29",
+      "sha256": "5f25ae344dd67b9c1c503570ed4bcb3ffd34e99c6931210fc501a9a26683e496",
+      "file": "quellen/esp32-s3-devkitc-1-schaltplan.pdf"
+    },
+    "lv": {
+      "title": "TI SN74LV4T125 Datenblatt SCLS749C",
+      "url": "https://www.ti.com/lit/gpn/sn74lv4t125",
+      "kept": "2026-12-29",
+      "sha256": "7c841aefd2e929870050bbb34b82e1913749057c357b914b8a99d8412366e128",
+      "file": "quellen/sn74lv4t125.pdf"
+    },
+    "dio": {
+      "title": "Diodes 1N4148W Datenblatt DS30086",
+      "url": "https://www.diodes.com/assets/Datasheets/ds30086.pdf",
+      "kept": "2026-12-29",
+      "sha256": "f3bdb7a3d28c04d0148c300ddb0307000291dfce3a1deef62b3906383371a3f1",
+      "file": "quellen/1n4148w.pdf"
+    },
+    "nmos": {
+      "title": "AOS AO3400A Datenblatt",
+      "url": "https://www.aosmd.com/pdfs/datasheet/AO3400A.pdf",
+      "kept": "2026-12-29",
+      "sha256": "9c60d0b6c1ddc7609a4b788a91181468d8ffe6c3e9ba425c3d8ffc5ba88c5033",
+      "file": "quellen/ao3400a.pdf"
+    },
+    "eye": {
+      "title": "Espressif ESP32-S3-EYE Schaltplan V2.2",
+      "url": "https://dl.espressif.com/dl/schematics/SCH_ESP32-S3-EYE-MB_20211201_V2.2.pdf",
+      "kept": "2026-12-29",
+      "sha256": "641383ee88582f4453e5a86cfbcf54d2922b9259ae2f1ca597056ce592ec81c5",
+      "file": "quellen/esp32-s3-eye-schaltplan.pdf"
+    },
+    "opa": {
+      "title": "TI TLV9062 Datenblatt",
+      "url": "https://www.ti.com/product/TLV9062",
+      "kept": "2026-12-29",
+      "sha256": "886beb416b9396aeda7b289a677503edd80c3d566795d460e68df46f0251bda7",
+      "file": "quellen/tlv9062.pdf"
+    },
+    "tvs": {
+      "title": "Diodes SMAJ Datenblatt DS19005",
+      "url": "https://www.diodes.com/assets/Datasheets/ds19005.pdf",
+      "kept": "2026-12-29",
+      "sha256": "70c17cee9c231f90b8f1cea2fa982fa2d31b4ba4823cda63a11e51ba302bd04f",
+      "file": "quellen/smaj.pdf"
+    },
+    "wd": {
+      "title": "TI TPS382x Datenblatt SLVS165O",
+      "url": "https://www.ti.com/lit/ds/symlink/tps3823.pdf",
+      "kept": "2026-12-29",
+      "sha256": "178af015417c5e7beb7c6d3b824cead3910cd17c46cdac666660019cdf2ff575",
+      "file": "quellen/tps3823.pdf"
+    },
+    "bat": {
+      "title": "Nexperia BAT54S Datenblatt",
+      "url": "https://www.nexperia.com/product/BAT54S",
+      "kept": "2026-12-29",
+      "sha256": "0baaac4f52b05b5d41932c445eb8dddc636e464b1f717d11ee41b27ba1202fe7",
+      "file": "quellen/bat54s.pdf"
+    },
+    "io": {
+      "title": "Microchip MCP23S17 Datenblatt",
+      "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/20001952C.pdf",
+      "kept": "2026-12-29",
+      "sha256": "14159c6f5655e943e93ed1e34947e46844f114ec893f305a889898828e4055cb",
+      "file": "quellen/mcp23s17.pdf"
+    },
+    "dn": {
+      "title": "onsemi 2N7002DW Datenblatt",
+      "url": "https://www.onsemi.com/pdf/datasheet/2n7002dw-d.pdf",
+      "kept": "2026-12-29",
+      "sha256": "2a8cf13ac8f65525edbd777de1aac39f75b9c63be72662d3f9db9a84134d8f20",
+      "file": "quellen/2n7002dw.pdf"
+    }
+  },
+  "parts": {
+    "U29": {
+      "source": "opa",
+      "page": 1,
+      "quote": "Rail-to-rail input and output",
+      "text": "stellt 3,3 V oder 5 V für den Portbaustein; zweite Hälfte ungenutzt und fest beschaltet",
+      "kind": "belegt",
+      "value": "TLV9062IDR"
+    },
+    "C40": {
+      "source": "kit",
+      "page": 2,
+      "quote": "0.1uF/50V(10%)",
+      "text": "Abblockkondensator wie an den Bausteinen der Vorlage",
+      "kind": "belegt",
+      "value": "0.1u"
+    },
+    "R90": {
+      "source": "eye",
+      "page": 2,
+      "quote": "10K(1%)",
+      "text": "ohne Umschaltung 5 V",
+      "kind": "belegt",
+      "value": "10k"
+    },
+    "R91": {
+      "source": "opa",
+      "page": 1,
+      "quote": "Rail-to-rail input and output",
+      "text": "Teiler: 5 V werden 3,33 V",
+      "kind": "berechnet",
+      "value": "20k",
+      "calc": "10000*3.333/(5-3.333)"
+    },
+    "Q88": {
+      "source": "nmos",
+      "page": 1,
+      "quote": "30V",
+      "text": "schaltet die digitale Spannung auf 3,3 V",
+      "kind": "belegt",
+      "value": "AO3400A"
+    },
+    "R92": {
+      "source": "eye",
+      "page": 2,
+      "quote": "10K(1%)",
+      "text": "fester Pegel beim Start",
+      "kind": "belegt",
+      "value": "10k"
+    },
+    "R93": {
+      "source": "opa",
+      "page": 1,
+      "quote": "unity-gain stable",
+      "text": "trennt den Verstärker von den Kondensatoren; 4,5 mA ergeben 0,1 V",
+      "calc": "0.1/0.00455",
+      "kind": "berechnet",
+      "value": "22"
+    },
+    "C46": {
+      "source": "kit",
+      "page": 2,
+      "quote": "1uF",
+      "text": "Speicher für die digitale Spannung",
+      "kind": "belegt",
+      "value": "1u"
+    },
+    "C47": {
+      "source": "kit",
+      "page": 2,
+      "quote": "0.1uF/50V(10%)",
+      "text": "Abblockkondensator wie an den Bausteinen der Vorlage",
+      "kind": "belegt",
+      "value": "0.1u"
+    },
+    "TP3": {
+      "text": "Messpunkt zur Inbetriebnahme",
+      "kind": "Vorgabe",
+      "value": "DIG_V"
+    },
+    "U32": {
+      "source": "lv",
+      "page": 1,
+      "quote": "3.3 V",
+      "text": "hebt oder hält die Steuerleitungen auf den Pegel des Portbausteins; ab 2 V gilt an 5 V als eins",
+      "kind": "belegt",
+      "value": "SN74LV4T125PW"
+    },
+    "C48": {
+      "source": "kit",
+      "page": 2,
+      "quote": "0.1uF/50V(10%)",
+      "text": "Abblockkondensator wie an den Bausteinen der Vorlage",
+      "kind": "belegt",
+      "value": "0.1u"
+    },
+    "U33": {
+      "source": "io",
+      "page": 1,
+      "quote": "MCP23S17",
+      "text": "liest und setzt zwölf Kontakte zugleich; Adresse 2",
+      "kind": "aus der Vorlage",
+      "value": "MCP23S17-E/SS"
+    },
+    "C49": {
+      "source": "kit",
+      "page": 2,
+      "quote": "0.1uF/50V(10%)",
+      "text": "Abblockkondensator wie an den Bausteinen der Vorlage",
+      "kind": "belegt",
+      "value": "0.1u"
+    },
+    "RN19": {
+      "source": "io",
+      "page": 3,
+      "quote": "±20 mA",
+      "text": "begrenzt den Strom durch die Eingänge auf rund 11 mA, erlaubt sind 20 mA",
+      "calc": "5/0.01064",
+      "kind": "berechnet",
+      "value": "470"
+    },
+    "RN20": {
+      "source": "io",
+      "page": 3,
+      "quote": "±20 mA",
+      "text": "begrenzt den Strom durch die Eingänge auf rund 11 mA, erlaubt sind 20 mA",
+      "calc": "5/0.01064",
+      "kind": "berechnet",
+      "value": "470"
+    },
+    "RN21": {
+      "source": "io",
+      "page": 3,
+      "quote": "±20 mA",
+      "text": "begrenzt den Strom durch die Eingänge auf rund 11 mA, erlaubt sind 20 mA",
+      "calc": "5/0.01064",
+      "kind": "berechnet",
+      "value": "470"
+    },
+    "R94": {
+      "source": "io",
+      "page": 1,
+      "quote": "MCP23S17",
+      "text": "begrenzt den Strom in die Schutzdiode auf 3 mA; bei 3,3 V kommen trotz 3,9 kΩ gegen Masse 2,95 V an",
+      "calc": "(5-3.6)/0.00298",
+      "kind": "berechnet",
+      "value": "470"
+    },
+    "D50": {
+      "source": "bat",
+      "page": 1,
+      "quote": "BAT54S",
+      "text": "hält die Rückleitung zum ESP32 bei höchstens rund 3,6 V",
+      "kind": "belegt",
+      "value": "BAT54S"
+    },
+    "U34": {
+      "source": "io",
+      "page": 1,
+      "quote": "1.8V",
+      "text": "Bedienung mit 3,3 V: Display, Taste, Berührung, Piepser, Wächter, zwei freie Leitungen; Adresse 3",
+      "kind": "aus der Vorlage",
+      "value": "MCP23S17-E/SS"
+    },
+    "C50": {
+      "source": "kit",
+      "page": 2,
+      "quote": "0.1uF/50V(10%)",
+      "text": "Abblockkondensator wie an den Bausteinen der Vorlage",
+      "kind": "belegt",
+      "value": "0.1u"
+    },
+    "U35": {
+      "source": "wd",
+      "page": 1,
+      "quote": "WDI",
+      "text": "Wächter: meldet sich das Programm nicht mehr, gehen alle Schalter aus; Schwelle 2,93 V",
+      "kind": "belegt",
+      "value": "TPS3823-33DBV"
+    },
+    "C51": {
+      "source": "kit",
+      "page": 2,
+      "quote": "0.1uF/50V(10%)",
+      "text": "Abblockkondensator wie an den Bausteinen der Vorlage",
+      "kind": "belegt",
+      "value": "0.1u"
+    },
+    "Q89": {
+      "source": "dn",
+      "page": 1,
+      "quote": "2N7002DW",
+      "text": "dreht die Meldung des Wächters um; zwei Transistoren in einem Gehäuse",
+      "kind": "belegt",
+      "value": "2N7002DW"
+    },
+    "R95": {
+      "source": "eye",
+      "page": 2,
+      "quote": "10K(1%)",
+      "text": "Ruhepegel",
+      "kind": "belegt",
+      "value": "10k"
+    },
+    "Q91": {
+      "source": "nmos",
+      "page": 1,
+      "quote": "30V",
+      "text": "schaltet den Piepser",
+      "kind": "belegt",
+      "value": "AO3400A"
+    },
+    "R96": {
+      "source": "eye",
+      "page": 2,
+      "quote": "10K(1%)",
+      "text": "Piepser beim Start aus",
+      "kind": "belegt",
+      "value": "10k"
+    },
+    "J17": {
+      "text": "Piepser mit eigenem Takt für 5 V, sitzt mit zwei Drähten im Gehäuse",
+      "kind": "Vorgabe",
+      "value": "Summer 5 V"
+    },
+    "D51": {
+      "source": "dio",
+      "page": 1,
+      "quote": "1N4148W",
+      "text": "fängt die Spannungsspitze beim Abschalten ab",
+      "kind": "belegt",
+      "value": "1N4148W"
+    },
+    "D52": {
+      "source": "tvs",
+      "page": 1,
+      "quote": "SMAJ5.0(C)A",
+      "text": "schützt die 5 V vor Überspannung aus dem Sockel",
+      "kind": "belegt",
+      "value": "SMAJ5.0A"
+    }
+  }
+}

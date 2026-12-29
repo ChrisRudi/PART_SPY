@@ -2,7 +2,7 @@
 
 Stand: 28.12.2026. Noch nicht gebaut oder getestet. Der ESP32 sitzt auf der [Kopfplatine](kamerakopf/README.md) bei der Kamera, alles andere auf der Hauptplatine.
 
-**Ergebnis:** Es geht sich mit einem ESP32-S3 und zwei Portbausteinen aus. Alle 32 Anschlüsse der Portbausteine sind belegt.
+**Ergebnis:** Es geht sich mit einem ESP32-S3 und vier Portbausteinen aus. Zwei davon schalten das Gerät, zwei hängen an den digitalen Kontakten und am Zubehör.
 
 ## ESP32-S3-WROOM-1-N16R8
 
@@ -19,14 +19,15 @@ Stand: 28.12.2026. Noch nicht gebaut oder getestet. Der ESP32 sitzt auf der [Kop
 | Messwandler: fertig | 1 |  |
 | Messwandler: Takt | 2 | 8 MHz durch das Flachkabel |
 | Licht | 48 | eine Datenleitung für alle zwölf |
-| Display: Daten oder Befehl | 43 | gibt beim Start Text aus, das stört hier nicht |
-| Starttaste | 44 |  |
+| zwei schnelle Leitungen zum Sockel | 43, 44 | Programmieren, Frequenz messen, I²C zum USB-C-Baustein. 43 gibt beim Start Text aus |
 
 - **Nicht benutzbar:** 35, 36 und 37, sie gehören dem internen Speicher (Datenblatt, Tabelle 3-1).
 - **GPIO 46 stellt die Spannung des 30-V-Wandlers ein.** Er muss beim Start auf Aus liegen, genau das braucht auch der Wandler.
 - **Bewusst frei:** 3 und 45. Sie bestimmen, wie der ESP32 startet. GPIO 0 bekommt den Taster zum Programmieren.
 
-## Zwei Portbausteine MCP23S17, 32 Anschlüsse
+## Portbausteine MCP23S17
+
+Adresse 2 (`U33`) bedient die zwölf digitalen Kontakte. Adresse 3 (`U34`) bedient Display (Daten oder Befehl), Starttaste, Berührung, Wächter, Summer und zwei freie Leitungen am Reservestecker. Die ersten zwei:
 
 | Aufgabe | Anschlüsse |
 |---|---|
@@ -36,7 +37,7 @@ Stand: 28.12.2026. Noch nicht gebaut oder getestet. Der ESP32 sitzt auf der [Kop
 | Strombegrenzer: einschalten | 2 |
 | Strombegrenzer: Fehlermeldung | 2 |
 | Schieberegister: Ausgänge freigeben | 1 |
-| 30 V für die eigene Buchse: freigeben | 1 |
+| hohe Spannung an Kontakt 1 bis 4: freigeben | 1 |
 
 Welcher Anschluss was schaltet, steht im Blatt [messweg](probe/elektronik/messweg.kicad_sch).
 

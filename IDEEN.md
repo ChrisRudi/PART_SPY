@@ -13,6 +13,7 @@ Entschieden und eingefroren, siehe [Projektumfang, Version 1](UMFANG.md#version-
 | Bauteil | Was es zeigen kann |
 |---|---|
 | Transistor | alle vier Quadranten mit wanderndem Arbeitspunkt |
+| MOSFET | Einschaltwiderstand R_DS(on): Drain und Source mit eigenen Messleitungen, Gate wahlweise mit 10 V. Der Übergang im Sockel zählt mit, unter etwa 50 mΩ ist der Wert deshalb nur grob (Annahme) |
 | LDR, Fotodiode, Fototransistor | Kurve über der Helligkeit, der Leuchtring dimmt selbst durch |
 | NTC, PTC | Widerstand, Änderung beim Anfassen |
 | Diac, Triac, Thyristor | zündet er, hält er, löscht er? **Sagt nichts über Sicherheit bei Netzspannung** |

@@ -126,8 +126,9 @@ Vorn stehen keine Säulen im Weg. Die hinteren tragen je einen Arm, darin sitzen
 
 Alle vier LEDs sitzen 37 mm über der Oberseite. Die Platinen stehen um 25° geneigt im Arm, die LEDs schauen also nach unten zum Bauteil (`lichtneigung`).
 
-- **Eine Platine je Seite:** 8 × 35,2 mm mit zwei LEDs im Abstand 30 mm, in der Mitte der Stecker, siehe [Seitenlicht](../seitenlicht/README.md).
-- **Einbau:** Kabel von unten durch die Säule ziehen, anstecken, Platine von oben schräg an die zwei Rippen im Arm lehnen, Deckel eindrücken. Den Fuß vorn einhaken und hinten eindrücken.
+- **Eine Platine je Seite:** 8 × 35,2 mm mit zwei LEDs im Abstand 30 mm, nah an der Säule der Stecker, siehe [Seitenlicht](../seitenlicht/README.md).
+- **Flachkabel:** 4-polig, 10 cm. Es geht in einem Schlitz gerade durch die Säule, ohne Falte. Der Weg ist rund 7,5 cm lang, der Rest liegt als Schlaufe unten im Gerät.
+- **Einbau:** Flachkabel unten an der Hauptplatine anstecken und durch den Schlitz im Oberteil führen. Säule darüber schieben, vorn einhaken, hinten eindrücken. Oben die Platine anstecken, schräg an die zwei Rippen im Arm lehnen, Deckel eindrücken.
 
 ## Kamerahöhe
 

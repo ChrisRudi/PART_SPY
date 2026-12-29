@@ -1,0 +1,659 @@
+{
+  "sheet": "kontakte.kicad_sch",
+  "made": "2026-12-29 14:24",
+  "circuit": {
+    "source": "hvn",
+    "page": 1,
+    "quote": "Drain-Source Voltage",
+    "text": "Eigene Auslegung mit den Grenzwerten der Datenblätter: Ein 55-V-Transistor je Kontakt trennt die 5-V-Schaltung ab, während bis zu 36 V am Sockel liegen",
+    "kind": "belegt"
+  },
+  "sources": {
+    "pnp": {
+      "title": "Diodes MMBT5401 Datenblatt DS30057",
+      "url": "https://www.diodes.com/assets/Datasheets/ds30057.pdf",
+      "kept": "2026-12-29",
+      "sha256": "1515e425149f78c5e350f8c09aa98ab5ed6b1745420c8f7ef40811d783f71ab2",
+      "file": "quellen/mmbt5401.pdf"
+    },
+    "mux": {
+      "title": "Nexperia 74HC4067; 74HCT4067 Datenblatt",
+      "url": "https://assets.nexperia.com/documents/data-sheet/74HC_HCT4067.pdf",
+      "kept": "2026-12-29",
+      "sha256": "950dc4e038a4848dd27f1a544e7209cbf717f7a58526fe87a916f95781cc6f20",
+      "file": "quellen/74hc4067.pdf"
+    },
+    "dac": {
+      "title": "Microchip MCP4822 Datenblatt",
+      "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/20002249B.pdf",
+      "kept": "2026-12-29",
+      "sha256": "1f0b231636222ea5bf4147dde3e54a7c1a2f39b0eac14e2e4320ff8d2a4dc765",
+      "file": "quellen/mcp4822.pdf"
+    },
+    "sr": {
+      "title": "Nexperia 74HC595 Datenblatt",
+      "url": "https://assets.nexperia.com/documents/data-sheet/74HC_HCT595.pdf",
+      "kept": "2026-12-29",
+      "sha256": "fa24207e780cd8c4cdb9018d67eb83e53ee75578fc126bda6f59f0d84ceb211a",
+      "file": "quellen/74hc595.pdf"
+    },
+    "hvn": {
+      "title": "AOS AO3422 Datenblatt",
+      "url": "https://www.aosmd.com/products/mosfets/ao3422",
+      "kept": "2026-12-29",
+      "sha256": "45ff485d6bbe3b8cf1e94fd9814e9aa7b0631a0315b3388059f187c2516ee94c",
+      "file": "quellen/ao3422.pdf"
+    },
+    "kit": {
+      "title": "Espressif ESP32-S3-DevKitC-1 Schaltplan V1.1",
+      "url": "https://dl.espressif.com/dl/schematics/SCH_ESP32-S3-DevKitC-1_V1.1_20220413.pdf",
+      "kept": "2026-12-29",
+      "sha256": "5f25ae344dd67b9c1c503570ed4bcb3ffd34e99c6931210fc501a9a26683e496",
+      "file": "quellen/esp32-s3-devkitc-1-schaltplan.pdf"
+    },
+    "dio": {
+      "title": "Diodes 1N4148W Datenblatt DS30086",
+      "url": "https://www.diodes.com/assets/Datasheets/ds30086.pdf",
+      "kept": "2026-12-29",
+      "sha256": "f3bdb7a3d28c04d0148c300ddb0307000291dfce3a1deef62b3906383371a3f1",
+      "file": "quellen/1n4148w.pdf"
+    },
+    "bat": {
+      "title": "Nexperia BAT54S Datenblatt",
+      "url": "https://www.nexperia.com/product/BAT54S",
+      "kept": "2026-12-29",
+      "sha256": "0baaac4f52b05b5d41932c445eb8dddc636e464b1f717d11ee41b27ba1202fe7",
+      "file": "quellen/bat54s.pdf"
+    },
+    "eye": {
+      "title": "Espressif ESP32-S3-EYE Schaltplan V2.2",
+      "url": "https://dl.espressif.com/dl/schematics/SCH_ESP32-S3-EYE-MB_20211201_V2.2.pdf",
+      "kept": "2026-12-29",
+      "sha256": "641383ee88582f4453e5a86cfbcf54d2922b9259ae2f1ca597056ce592ec81c5",
+      "file": "quellen/esp32-s3-eye-schaltplan.pdf"
+    },
+    "hct": {
+      "title": "Nexperia 74HCT245 Datenblatt",
+      "url": "https://assets.nexperia.com/documents/data-sheet/74HC_HCT245.pdf",
+      "kept": "2026-12-29",
+      "sha256": "39b9a7f987fa03e912b379b8dececd90c8bfea8e681106b618da476fcc7c12f8",
+      "file": "quellen/74hct245.pdf"
+    },
+    "tvs": {
+      "title": "Diodes SMAJ Datenblatt DS19005",
+      "url": "https://www.diodes.com/assets/Datasheets/ds19005.pdf",
+      "kept": "2026-12-29",
+      "sha256": "70c17cee9c231f90b8f1cea2fa982fa2d31b4ba4823cda63a11e51ba302bd04f",
+      "file": "quellen/smaj.pdf"
+    },
+    "npn": {
+      "title": "onsemi MMBT5550L, MMBT5551L Datenblatt",
+      "url": "https://www.onsemi.com/pdf/datasheet/mmbt5550lt1-d.pdf",
+      "kept": "2026-12-29",
+      "sha256": "709ad3b18aee9f55255a490c37384a24a736be9a5eeccb46c8ebcee0df0fd907",
+      "file": "quellen/mmbt5551.pdf"
+    },
+    "dn": {
+      "title": "onsemi 2N7002DW Datenblatt",
+      "url": "https://www.onsemi.com/pdf/datasheet/2n7002dw-d.pdf",
+      "kept": "2026-12-29",
+      "sha256": "2a8cf13ac8f65525edbd777de1aac39f75b9c63be72662d3f9db9a84134d8f20",
+      "file": "quellen/2n7002dw.pdf"
+    }
+  },
+  "parts": {
+    "C42": {
+      "source": "hct",
+      "page": 1,
+      "quote": "74HCT245",
+      "text": "Ladungspumpe: überträgt bei 8 MHz bis 0,8 mA",
+      "calc": "0.0008/(8e6*0.1)",
+      "kind": "berechnet",
+      "value": "1n"
+    },
+    "D36": {
+      "source": "bat",
+      "page": 1,
+      "quote": "BAT54S",
+      "text": "verdoppelt die 5 V auf rund 9,4 V für die Gates der Trennschalter",
+      "kind": "belegt",
+      "value": "BAT54S"
+    },
+    "C43": {
+      "source": "kit",
+      "page": 2,
+      "quote": "0.1uF/50V(10%)",
+      "text": "Abblockkondensator wie an den Bausteinen der Vorlage",
+      "kind": "belegt",
+      "value": "0.1u"
+    },
+    "TP2": {
+      "text": "Messpunkt zur Inbetriebnahme",
+      "kind": "Vorgabe",
+      "value": "VG"
+    },
+    "C44": {
+      "source": "kit",
+      "page": 2,
+      "quote": "0.1uF/50V(10%)",
+      "text": "Abblockkondensator wie an den Bausteinen der Vorlage",
+      "kind": "belegt",
+      "value": "0.1u"
+    },
+    "U30": {
+      "source": "sr",
+      "page": 1,
+      "quote": "8-bit serial-in, serial or parallel-out shift register with output latches; 3-state",
+      "text": "Bit 40 bis 47: hohe Spannung und Trennung je Kontakt",
+      "kind": "belegt",
+      "value": "74HC595PW"
+    },
+    "RN17": {
+      "source": "eye",
+      "page": 2,
+      "quote": "10K(1%)",
+      "text": "hohe Spannung beim Start aus",
+      "kind": "belegt",
+      "value": "10k"
+    },
+    "RN18": {
+      "source": "eye",
+      "page": 2,
+      "quote": "10K(1%)",
+      "text": "Kontakte 1 bis 4 beim Start getrennt",
+      "kind": "belegt",
+      "value": "10k"
+    },
+    "Q61": {
+      "source": "hvn",
+      "page": 1,
+      "quote": "55V",
+      "text": "Trennschalter: Kontakt 1 am Sockel gegen die 5-V-Schaltung, Diode zeigt zum Sockel",
+      "kind": "aus der Vorlage",
+      "value": "AO3422"
+    },
+    "R60": {
+      "source": "hvn",
+      "page": 1,
+      "quote": "55V",
+      "text": "öffnet den Trennschalter, 94 µA wenn er gesperrt wird",
+      "calc": "9.4/0.000094",
+      "kind": "berechnet",
+      "value": "100k"
+    },
+    "Q62": {
+      "source": "dn",
+      "page": 1,
+      "quote": "2N7002DW",
+      "text": "sperrt den Trennschalter auf Befehl; zwei Transistoren in einem Gehäuse",
+      "kind": "belegt",
+      "value": "2N7002DW"
+    },
+    "Q64": {
+      "source": "pnp",
+      "page": 1,
+      "quote": "MMBT5401",
+      "text": "schaltet die hohe Spannung auf den Kontakt",
+      "kind": "belegt",
+      "value": "MMBT5401"
+    },
+    "R61": {
+      "source": "eye",
+      "page": 2,
+      "quote": "10K(1%)",
+      "text": "hält den Schalter gesperrt",
+      "kind": "belegt",
+      "value": "10k"
+    },
+    "Q65": {
+      "source": "npn",
+      "page": 1,
+      "quote": "MMBT5551L",
+      "text": "zieht 1,1 mA Basisstrom, gleich bei 5 V und 36 V",
+      "kind": "belegt",
+      "value": "MMBT5551"
+    },
+    "R62": {
+      "source": "npn",
+      "page": 1,
+      "quote": "MMBT5551L",
+      "text": "legt den Basisstrom fest",
+      "calc": "(4.9-0.65)/0.00109",
+      "kind": "berechnet",
+      "value": "3.9k"
+    },
+    "D37": {
+      "source": "dio",
+      "page": 1,
+      "quote": "1N4148W",
+      "text": "lässt keinen Strom vom Kontakt zurück in den Wandler",
+      "kind": "belegt",
+      "value": "1N4148W"
+    },
+    "R63": {
+      "source": "mux",
+      "page": 1,
+      "quote": "16-channel analog multiplexer/demultiplexer",
+      "text": "Teiler: 36 V werden 3,86 V",
+      "calc": "120000*(36/3.857-1)",
+      "kind": "berechnet",
+      "value": "1M"
+    },
+    "R64": {
+      "source": "mux",
+      "page": 1,
+      "quote": "16-channel analog multiplexer/demultiplexer",
+      "text": "unterer Teilerwiderstand",
+      "calc": "3.857/0.00003214",
+      "kind": "berechnet",
+      "value": "120k"
+    },
+    "Q66": {
+      "source": "dn",
+      "page": 1,
+      "quote": "2N7002DW",
+      "text": "schaltet den Teiler ab, damit er kleine Ströme nicht verfälscht; zwei Transistoren in einem Gehäuse",
+      "kind": "belegt",
+      "value": "2N7002DW"
+    },
+    "D41": {
+      "source": "dio",
+      "page": 1,
+      "quote": "1N4148W",
+      "text": "leitet statische Entladung in die Schutzschiene",
+      "kind": "belegt",
+      "value": "1N4148W"
+    },
+    "Q67": {
+      "source": "hvn",
+      "page": 1,
+      "quote": "55V",
+      "text": "Trennschalter: Kontakt 2 am Sockel gegen die 5-V-Schaltung, Diode zeigt zum Sockel",
+      "kind": "aus der Vorlage",
+      "value": "AO3422"
+    },
+    "R65": {
+      "source": "hvn",
+      "page": 1,
+      "quote": "55V",
+      "text": "öffnet den Trennschalter, 94 µA wenn er gesperrt wird",
+      "calc": "9.4/0.000094",
+      "kind": "berechnet",
+      "value": "100k"
+    },
+    "Q68": {
+      "source": "dn",
+      "page": 1,
+      "quote": "2N7002DW",
+      "text": "sperrt den Trennschalter auf Befehl; zwei Transistoren in einem Gehäuse",
+      "kind": "belegt",
+      "value": "2N7002DW"
+    },
+    "Q70": {
+      "source": "pnp",
+      "page": 1,
+      "quote": "MMBT5401",
+      "text": "schaltet die hohe Spannung auf den Kontakt",
+      "kind": "belegt",
+      "value": "MMBT5401"
+    },
+    "R66": {
+      "source": "eye",
+      "page": 2,
+      "quote": "10K(1%)",
+      "text": "hält den Schalter gesperrt",
+      "kind": "belegt",
+      "value": "10k"
+    },
+    "Q71": {
+      "source": "npn",
+      "page": 1,
+      "quote": "MMBT5551L",
+      "text": "zieht 1,1 mA Basisstrom, gleich bei 5 V und 36 V",
+      "kind": "belegt",
+      "value": "MMBT5551"
+    },
+    "R67": {
+      "source": "npn",
+      "page": 1,
+      "quote": "MMBT5551L",
+      "text": "legt den Basisstrom fest",
+      "calc": "(4.9-0.65)/0.00109",
+      "kind": "berechnet",
+      "value": "3.9k"
+    },
+    "D38": {
+      "source": "dio",
+      "page": 1,
+      "quote": "1N4148W",
+      "text": "lässt keinen Strom vom Kontakt zurück in den Wandler",
+      "kind": "belegt",
+      "value": "1N4148W"
+    },
+    "R68": {
+      "source": "mux",
+      "page": 1,
+      "quote": "16-channel analog multiplexer/demultiplexer",
+      "text": "Teiler: 36 V werden 3,86 V",
+      "calc": "120000*(36/3.857-1)",
+      "kind": "berechnet",
+      "value": "1M"
+    },
+    "R69": {
+      "source": "mux",
+      "page": 1,
+      "quote": "16-channel analog multiplexer/demultiplexer",
+      "text": "unterer Teilerwiderstand",
+      "calc": "3.857/0.00003214",
+      "kind": "berechnet",
+      "value": "120k"
+    },
+    "D42": {
+      "source": "dio",
+      "page": 1,
+      "quote": "1N4148W",
+      "text": "leitet statische Entladung in die Schutzschiene",
+      "kind": "belegt",
+      "value": "1N4148W"
+    },
+    "Q73": {
+      "source": "hvn",
+      "page": 1,
+      "quote": "55V",
+      "text": "Trennschalter: Kontakt 3 am Sockel gegen die 5-V-Schaltung, Diode zeigt zum Sockel",
+      "kind": "aus der Vorlage",
+      "value": "AO3422"
+    },
+    "R70": {
+      "source": "hvn",
+      "page": 1,
+      "quote": "55V",
+      "text": "öffnet den Trennschalter, 94 µA wenn er gesperrt wird",
+      "calc": "9.4/0.000094",
+      "kind": "berechnet",
+      "value": "100k"
+    },
+    "Q74": {
+      "source": "dn",
+      "page": 1,
+      "quote": "2N7002DW",
+      "text": "sperrt den Trennschalter auf Befehl; zwei Transistoren in einem Gehäuse",
+      "kind": "belegt",
+      "value": "2N7002DW"
+    },
+    "Q76": {
+      "source": "pnp",
+      "page": 1,
+      "quote": "MMBT5401",
+      "text": "schaltet die hohe Spannung auf den Kontakt",
+      "kind": "belegt",
+      "value": "MMBT5401"
+    },
+    "R71": {
+      "source": "eye",
+      "page": 2,
+      "quote": "10K(1%)",
+      "text": "hält den Schalter gesperrt",
+      "kind": "belegt",
+      "value": "10k"
+    },
+    "Q77": {
+      "source": "npn",
+      "page": 1,
+      "quote": "MMBT5551L",
+      "text": "zieht 1,1 mA Basisstrom, gleich bei 5 V und 36 V",
+      "kind": "belegt",
+      "value": "MMBT5551"
+    },
+    "R72": {
+      "source": "npn",
+      "page": 1,
+      "quote": "MMBT5551L",
+      "text": "legt den Basisstrom fest",
+      "calc": "(4.9-0.65)/0.00109",
+      "kind": "berechnet",
+      "value": "3.9k"
+    },
+    "D39": {
+      "source": "dio",
+      "page": 1,
+      "quote": "1N4148W",
+      "text": "lässt keinen Strom vom Kontakt zurück in den Wandler",
+      "kind": "belegt",
+      "value": "1N4148W"
+    },
+    "R73": {
+      "source": "mux",
+      "page": 1,
+      "quote": "16-channel analog multiplexer/demultiplexer",
+      "text": "Teiler: 36 V werden 3,86 V",
+      "calc": "120000*(36/3.857-1)",
+      "kind": "berechnet",
+      "value": "1M"
+    },
+    "R74": {
+      "source": "mux",
+      "page": 1,
+      "quote": "16-channel analog multiplexer/demultiplexer",
+      "text": "unterer Teilerwiderstand",
+      "calc": "3.857/0.00003214",
+      "kind": "berechnet",
+      "value": "120k"
+    },
+    "Q78": {
+      "source": "dn",
+      "page": 1,
+      "quote": "2N7002DW",
+      "text": "schaltet den Teiler ab, damit er kleine Ströme nicht verfälscht; zwei Transistoren in einem Gehäuse",
+      "kind": "belegt",
+      "value": "2N7002DW"
+    },
+    "D43": {
+      "source": "dio",
+      "page": 1,
+      "quote": "1N4148W",
+      "text": "leitet statische Entladung in die Schutzschiene",
+      "kind": "belegt",
+      "value": "1N4148W"
+    },
+    "Q79": {
+      "source": "hvn",
+      "page": 1,
+      "quote": "55V",
+      "text": "Trennschalter: Kontakt 4 am Sockel gegen die 5-V-Schaltung, Diode zeigt zum Sockel",
+      "kind": "aus der Vorlage",
+      "value": "AO3422"
+    },
+    "R75": {
+      "source": "hvn",
+      "page": 1,
+      "quote": "55V",
+      "text": "öffnet den Trennschalter, 94 µA wenn er gesperrt wird",
+      "calc": "9.4/0.000094",
+      "kind": "berechnet",
+      "value": "100k"
+    },
+    "Q80": {
+      "source": "dn",
+      "page": 1,
+      "quote": "2N7002DW",
+      "text": "sperrt den Trennschalter auf Befehl; zwei Transistoren in einem Gehäuse",
+      "kind": "belegt",
+      "value": "2N7002DW"
+    },
+    "Q82": {
+      "source": "pnp",
+      "page": 1,
+      "quote": "MMBT5401",
+      "text": "schaltet die hohe Spannung auf den Kontakt",
+      "kind": "belegt",
+      "value": "MMBT5401"
+    },
+    "R76": {
+      "source": "eye",
+      "page": 2,
+      "quote": "10K(1%)",
+      "text": "hält den Schalter gesperrt",
+      "kind": "belegt",
+      "value": "10k"
+    },
+    "Q83": {
+      "source": "npn",
+      "page": 1,
+      "quote": "MMBT5551L",
+      "text": "zieht 1,1 mA Basisstrom, gleich bei 5 V und 36 V",
+      "kind": "belegt",
+      "value": "MMBT5551"
+    },
+    "R77": {
+      "source": "npn",
+      "page": 1,
+      "quote": "MMBT5551L",
+      "text": "legt den Basisstrom fest",
+      "calc": "(4.9-0.65)/0.00109",
+      "kind": "berechnet",
+      "value": "3.9k"
+    },
+    "D40": {
+      "source": "dio",
+      "page": 1,
+      "quote": "1N4148W",
+      "text": "lässt keinen Strom vom Kontakt zurück in den Wandler",
+      "kind": "belegt",
+      "value": "1N4148W"
+    },
+    "R78": {
+      "source": "mux",
+      "page": 1,
+      "quote": "16-channel analog multiplexer/demultiplexer",
+      "text": "Teiler: 36 V werden 3,86 V",
+      "calc": "120000*(36/3.857-1)",
+      "kind": "berechnet",
+      "value": "1M"
+    },
+    "R79": {
+      "source": "mux",
+      "page": 1,
+      "quote": "16-channel analog multiplexer/demultiplexer",
+      "text": "unterer Teilerwiderstand",
+      "calc": "3.857/0.00003214",
+      "kind": "berechnet",
+      "value": "120k"
+    },
+    "D44": {
+      "source": "dio",
+      "page": 1,
+      "quote": "1N4148W",
+      "text": "leitet statische Entladung in die Schutzschiene",
+      "kind": "belegt",
+      "value": "1N4148W"
+    },
+    "R80": {
+      "source": "eye",
+      "page": 2,
+      "quote": "10K(1%)",
+      "text": "Teiler beim Start ab",
+      "kind": "belegt",
+      "value": "10k"
+    },
+    "D45": {
+      "source": "dio",
+      "page": 1,
+      "quote": "1N4148W",
+      "text": "lädt die Schutzschiene vor, damit sie bei Messungen bis 5 V nicht leitet",
+      "kind": "belegt",
+      "value": "1N4148W"
+    },
+    "C45": {
+      "source": "kit",
+      "page": 2,
+      "quote": "0.1uF/50V(10%)",
+      "text": "fängt statische Entladung ab; 100-V-Typ verwenden",
+      "kind": "belegt",
+      "value": "0.1u"
+    },
+    "D46": {
+      "source": "tvs",
+      "page": 3,
+      "quote": "SMAJ40(C)A",
+      "text": "begrenzt die Schutzschiene, sperrt bis 40 V",
+      "kind": "belegt",
+      "value": "SMAJ40A"
+    },
+    "Q85": {
+      "source": "npn",
+      "page": 1,
+      "quote": "MMBT5551L",
+      "text": "Basisstrom für PNP bei hoher Spannung, eingestellt mit der zweiten Prüfspannung",
+      "kind": "belegt",
+      "value": "MMBT5551"
+    },
+    "R81": {
+      "source": "dac",
+      "page": 1,
+      "quote": "4.096V",
+      "text": "höchstens rund 0,1 mA; fließt nur, wenn das Schieberegister diesen Ausgang auf 0 V legt",
+      "calc": "(4.1-0.65)/0.0001045",
+      "kind": "berechnet",
+      "value": "33k"
+    },
+    "D47": {
+      "source": "dio",
+      "page": 1,
+      "quote": "1N4148W",
+      "text": "hält die Senke vom Kontakt fern, solange sie aus ist",
+      "kind": "belegt",
+      "value": "1N4148W"
+    },
+    "Q86": {
+      "source": "npn",
+      "page": 1,
+      "quote": "MMBT5551L",
+      "text": "Basisstrom für PNP bei hoher Spannung, eingestellt mit der zweiten Prüfspannung",
+      "kind": "belegt",
+      "value": "MMBT5551"
+    },
+    "R82": {
+      "source": "dac",
+      "page": 1,
+      "quote": "4.096V",
+      "text": "höchstens rund 0,1 mA; fließt nur, wenn das Schieberegister diesen Ausgang auf 0 V legt",
+      "calc": "(4.1-0.65)/0.0001045",
+      "kind": "berechnet",
+      "value": "33k"
+    },
+    "D48": {
+      "source": "dio",
+      "page": 1,
+      "quote": "1N4148W",
+      "text": "hält die Senke vom Kontakt fern, solange sie aus ist",
+      "kind": "belegt",
+      "value": "1N4148W"
+    },
+    "Q87": {
+      "source": "npn",
+      "page": 1,
+      "quote": "MMBT5551L",
+      "text": "Basisstrom für PNP bei hoher Spannung, eingestellt mit der zweiten Prüfspannung",
+      "kind": "belegt",
+      "value": "MMBT5551"
+    },
+    "R83": {
+      "source": "dac",
+      "page": 1,
+      "quote": "4.096V",
+      "text": "höchstens rund 0,1 mA; fließt nur, wenn das Schieberegister diesen Ausgang auf 0 V legt",
+      "calc": "(4.1-0.65)/0.0001045",
+      "kind": "berechnet",
+      "value": "33k"
+    },
+    "D49": {
+      "source": "dio",
+      "page": 1,
+      "quote": "1N4148W",
+      "text": "hält die Senke vom Kontakt fern, solange sie aus ist",
+      "kind": "belegt",
+      "value": "1N4148W"
+    }
+  }
+}

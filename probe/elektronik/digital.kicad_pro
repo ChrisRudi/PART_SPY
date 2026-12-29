@@ -285,7 +285,7 @@
     "pinned_symbol_libs": []
   },
   "meta": {
-    "filename": "kennlinie30.kicad_pro",
+    "filename": "digital.kicad_pro",
     "version": 4
   },
   "net_settings": {
@@ -486,9 +486,9 @@
     "subpart_id_separator": 0,
     "top_level_sheets": [
       {
-        "filename": "kennlinie30.kicad_sch",
+        "filename": "digital.kicad_sch",
         "name": "",
-        "uuid": "7002d63c-cc49-4ff4-b329-7911de4fc4b4"
+        "uuid": "909cdf03-f34e-475b-beb1-9c11486188db"
       }
     ],
     "used_designators": "#FLG1,#PWR1",
@@ -496,7 +496,7 @@
   },
   "sheets": [
     [
-      "7002d63c-cc49-4ff4-b329-7911de4fc4b4",
+      "909cdf03-f34e-475b-beb1-9c11486188db",
       ""
     ]
   ],

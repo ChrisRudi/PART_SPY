@@ -2,12 +2,12 @@
 seine Beinchen direkt auf die Kontaktflächen. Jede Fläche gilt für mehrere Bauformen.
 
 python smdkopf.py            Lagefehler durchrechnen
-python smdkopf.py platine    elektronik/smd.kicad_pcb, belegung.json, mechanik/masse.scad schreiben
+python smdkopf.py platine    elektronik/smd.kicad_pcb ohne Leiterbahnen, belegung.json, mechanik/masse.scad schreiben
+Danach verlegt "python ../../probe/verlegen.py smd" die Leiterbahnen.
 
 Es liegt immer nur ein Bauteil im Kopf. Deshalb dürfen sich Plätze dieselben Sockelpins teilen.
 Alle Maße in mm, Ursprung in der Mitte des Kopfs, y nach unten wie in KiCad.
 """
-import heapq
 import json
 import math
 import sys
@@ -22,7 +22,7 @@ B, H = 54, 44
 # Breite y 8,0 bis 12,6, flach liegt er nach links hinaus bis x -41,9. Aussparung mit Reserve: x rechts, y oben, y unten
 HEBEL = (-21.5, 7.0, 13.6)
 LEISTE_LOCH, LEISTE_AUGE = 1.0, 1.7
-BAHN, ABSTAND, RAND = .25, .16, .5
+BAHN = .15
 SCHRAUBEN = [(x, y) for x in (-23.5, 23.5) for y in (-18.5, 18.5)]
 DREHSCHUTZ = (0, -19)      # fünfte Schraube, nur dort hat der Deckel eine Kerbe
 # Kontaktflächen aus der KiCad-Bibliothek: Name, x, y, Breite, Höhe
@@ -61,7 +61,7 @@ DECKEL = {'klein': {
     '0603': dict(mitte=(-13, 12.6), dreh=False, koerper=(1.0, .8), umriss=(1.6, .8), hoch=.45, hoch2=.8, bein=.8, teilung=9, auf=True),
     '0805': dict(mitte=(-5, 12.6), dreh=False, koerper=(1.2, 1.25), umriss=(2.0, 1.25), hoch=.5, hoch2=1.25, bein=1.25, teilung=9, auf=True),
     '1206': dict(mitte=(4, 12.6), dreh=False, koerper=(2.2, 1.6), umriss=(3.2, 1.6), hoch=.6, hoch2=1.6, bein=1.6, teilung=9, auf=True),
-    'MELF': dict(mitte=(13.7, 12.6), dreh=False, koerper=(4.0, 2.4), umriss=(5.2, 2.4), hoch=2.4, bein=.6, teilung=9, auf=True),
+    'MELF': dict(mitte=(13.7, 11.8), dreh=False, koerper=(4.0, 2.4), umriss=(5.2, 2.4), hoch=2.4, bein=.6, teilung=9, auf=True),
 }, 'gross': {
     'SOIC-W': dict(mitte=(8.5, 0), dreh=True, koerper=(17.9, 7.5), umriss=(17.9, 10.3), hoch=2.65, bein=.42, teilung=1.27, fuss=.6),
     'DPAK': dict(mitte=(-12.7, 0), dreh=True, koerper=(6.5, 6.1), umriss=(6.6, 9.9), versatz=.9, hoch=2.3, bein=.8, teilung=4.56, fuss=.6, dick=.5),
@@ -72,7 +72,7 @@ DECKEL = {'klein': {
     '1210': dict(mitte=(-13, 12.6), dreh=False, koerper=(2.2, 2.5), umriss=(3.2, 2.5), hoch=.6, hoch2=2.5, bein=2.5, teilung=9, auf=True),
     '3528': dict(mitte=(-5, 12.6), dreh=False, koerper=(1.9, 2.8), umriss=(3.5, 2.8), hoch=1.9, bein=2.2, teilung=9, auf=True),
     '2512': dict(mitte=(4, 12.6), dreh=False, koerper=(5, 3.2), umriss=(6.35, 3.2), hoch=.6, bein=3.2, teilung=9, auf=True),
-    'SMC': dict(mitte=(13.7, 12.6), dreh=False, koerper=(5.2, 5.9), umriss=(7.9, 5.9), hoch=2.3, bein=3, teilung=9, auf=True),
+    'SMC': dict(mitte=(13.7, 11.8), dreh=False, koerper=(5.2, 5.9), umriss=(7.9, 5.9), hoch=2.3, bein=3, teilung=9, auf=True),
 }}
 PLAETZE = {n: p for d in DECKEL.values() for n, p in d.items()}
 # Bauformen, die sich Flächen teilen
@@ -158,104 +158,46 @@ def zuordnung(k, wer):
     return zu
 
 
-def verlegt(zu, k, namen, raster=.1, versuche=25):
-    """Bahnen einer Kupferseite: Wegsuche je Kontakt in namen, k sind alle Flächen dieser Seite. Bei Stau andere Reihenfolge."""
-    l = leiste()
-    nx, ny = round(B/raster)+1, round(H/raster)+1
-    gx, gy = np.meshgrid(np.arange(nx)*raster-B/2, np.arange(ny)*raster-H/2, indexing='ij')
-    luft = ABSTAND+BAHN/2+.02
-    recht = lambda x, y, b, h: np.hypot(np.maximum(abs(gx-x)-b/2, 0), np.maximum(abs(gy-y)-h/2, 0)) < luft
-    rand = (abs(gx) > B/2-RAND-BAHN/2) | (abs(gy) > H/2-RAND-BAHN/2)
-    rand |= (gx < HEBEL[0]+RAND+BAHN/2) & (gy > HEBEL[1]-RAND-BAHN/2) & (gy < HEBEL[2]+RAND+BAHN/2)
-    for x, y in SCHRAUBEN+[DREHSCHUTZ]:
-        rand |= np.hypot(gx-x, gy-y) < 3.2
-    sperre = {}
-    for n in namen:
-        s = rand.copy()
-        for m, (x, y, b, h) in k.items():
-            if zu[m] != zu[n]:
-                s |= recht(x, y, b, h)
-        for i, (x, y) in l.items():
-            if i != zu[n]:
-                s |= np.hypot(gx-x, gy-y) < LEISTE_AUGE/2+luft
-        sperre[n] = s
-    folge = sorted(namen, key=lambda n: math.dist(k[n][:2], l[zu[n]]))
-    for _ in range(versuche):
-        belegt, wege, fehlt = {}, {}, None
-        for n in folge:
-            s = sperre[n].copy()
-            for netz, b in belegt.items():
-                if netz != zu[n]:
-                    s |= b
-            weg = suche(k[n][:2], l[zu[n]], s, raster)
-            if not weg:
-                fehlt = n
-                break
-            wege[n] = weg
-            b = belegt.setdefault(zu[n], np.zeros((nx, ny), bool))
-            for x, y in punkte(weg, raster):
-                i, j = round((x+B/2)/raster), round((y+H/2)/raster)
-                d = math.ceil((BAHN+ABSTAND+.03)/raster)
-                a, c = max(0, i-d), max(0, j-d)
-                b[a:i+d+1, c:j+d+1] |= np.hypot(gx[a:i+d+1, c:j+d+1]-x, gy[a:i+d+1, c:j+d+1]-y) < BAHN+ABSTAND+.03
-        if not fehlt:
-            return wege
-        folge.remove(fehlt)
-        folge.insert(0, fehlt)
-    raise RuntimeError(f'nicht verlegbar: {fehlt}')
+# USB-C: zwei Buchsen an der Vorderkante, dazwischen der Baustein für Power Delivery. Rechts Netzteil oder Kabel, links das andere Kabelende.
+# Jede Leitung hat einen eigenen Sockelkontakt. Die Netzteil-Spannung liegt an 1 und 2, nur diese (und 3, 4) vertragen bis 36 V.
+# Der Baustein hängt an 32 (Masse), 30 (3,3 V), 14 und 16 (I2C): Dort stört er nur breite ICs, weil 32 sonst offen ist.
+USB_RECHTS = dict(VBUS=1, GND=32, CC1=12, CC2=8, DP=13, DM=15, SBU1=11, SBU2=10)
+USB_LINKS = dict(VBUS=2, GND=31, CC1=3, CC2=4, DP=5, DM=6, SBU1=7, SBU2=9)
+PD_VDD, PD_SDA, PD_SCL = 30, 14, 16
+UEBERSTAND = .7            # so weit schaut die Buchse über die Vorderkante
+KANTE_Y = H/2+UEBERSTAND-3.65
 
 
-def punkte(p, raster):
-    for a, b in zip(p, p[1:]):
-        n = max(1, round(math.dist(a, b)/raster))
-        for i in range(n+1):
-            yield a[0]+(b[0]-a[0])*i/n, a[1]+(b[1]-a[1])*i/n
+def buchse(k):
+    return {**dict.fromkeys(('A1', 'A12', 'B1', 'B12', 'SH'), k['GND']), **dict.fromkeys(('A4', 'A9', 'B4', 'B9'), k['VBUS']), 'A5': k['CC1'], 'B5': k['CC2'],
+            'A6': k['DP'], 'B6': k['DP'], 'A7': k['DM'], 'B7': k['DM'], 'A8': k['SBU1'], 'B8': k['SBU2']}
 
 
-def suche(a, b, s, raster):
-    f = lambda p: (round((p[0]+B/2)/raster), round((p[1]+H/2)/raster))
-    A, Z = f(a), f(b)
-    offen, weit, her = [(0, A)], {A: 0}, {}
-    while offen:
-        _, p = heapq.heappop(offen)
-        if p == Z:
-            break
-        for dx in (-1, 0, 1):
-            for dy in (-1, 0, 1):
-                q = (p[0]+dx, p[1]+dy)
-                if q == p or not (0 <= q[0] < s.shape[0] and 0 <= q[1] < s.shape[1]) or (s[q] and q != Z):
-                    continue
-                w = weit[p]+math.hypot(dx, dy)+(0 if p not in her or (p[0]-her[p][0], p[1]-her[p][1]) == (dx, dy) else .8)
-                if w < weit.get(q, 1e9)-1e-9:
-                    weit[q], her[q] = w, p
-                    ex, ey = abs(q[0]-Z[0]), abs(q[1]-Z[1])
-                    heapq.heappush(offen, (w+max(ex, ey)+.414*min(ex, ey), q))
-    if Z not in weit:
-        return None
-    p, g = Z, [Z]
-    while p != A:
-        p = her[p]
-        g.append(p)
-    g = g[::-1]
-    ecken = [g[0]]+[g[i] for i in range(1, len(g)-1) if (g[i][0]-g[i-1][0], g[i][1]-g[i-1][1]) != (g[i+1][0]-g[i][0], g[i+1][1]-g[i][1])]+[g[-1]]
-    return [a, *[(i*raster-B/2, j*raster-H/2) for i, j in ecken], b]
+_R, _C, _M = 'Resistor_SMD:R_0402_1005Metric', 'Capacitor_SMD:C_0402_1005Metric', USB_RECHTS['GND']
+# Name: Bauform, Wert, x, y, Drehung, {Pin: Sockelkontakt}
+USB_TEILE = {
+    'J2': ('Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12', 'USB-C rechts', 13.7, KANTE_Y, 0, buchse(USB_RECHTS)),
+    'J3': ('Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12', 'USB-C links', -11, KANTE_Y, 0, buchse(USB_LINKS)),
+    # Pin 2 (VBUS) hängt an 3,3 V statt an der Buchse: Kontakt 1 kann 36 V führen, der Baustein verträgt 28 V. Die Spannung misst das Gerät selbst
+    'U1': ('Package_DFN_QFN:WQFN-14-1EP_2.5x2.5mm_P0.5mm_EP1.45x1.45mm', 'FUSB302BMPX', 1.2, 18, 0,
+           {'1': USB_RECHTS['CC2'], '14': USB_RECHTS['CC2'], '10': USB_RECHTS['CC1'], '11': USB_RECHTS['CC1'], '2': PD_VDD, '3': PD_VDD, '4': PD_VDD, '12': PD_VDD, '13': PD_VDD,
+            '6': PD_SCL, '7': PD_SDA, '8': _M, '9': _M, '15': _M}),
+    'R1': (_R, '4.7k', -3.6, 15.9, 0, {'1': PD_VDD, '2': PD_SDA}), 'R2': (_R, '4.7k', -3.6, 17.1, 0, {'1': PD_VDD, '2': PD_SCL}),
+    'C1': (_C, '0.1u', -3.6, 18.3, 0, {'1': PD_VDD, '2': _M}), 'C2': (_C, '1u', -3.6, 19.5, 0, {'1': PD_VDD, '2': _M}),
+    'C3': (_C, '220p', 5.6, 15.9, 0, {'1': USB_RECHTS['CC1'], '2': _M}), 'C4': (_C, '220p', 5.6, 17.1, 0, {'1': USB_RECHTS['CC2'], '2': _M}),
+    'C5': ('Capacitor_SMD:C_0805_2012Metric', '10u', 5.2, 19.2, 0, {'1': PD_VDD, '2': _M}),
+}
 
 
 def platine():
     k, wer = kontakte()
     zu = zuordnung(k, wer)
-    # IC-Feld: Durchkontaktierung unter dem Gehäuse, Bahn auf der Unterseite. Alles andere bleibt oben.
-    durch = {n: (x, math.copysign(.85, y), .7, .7) for n, (x, y, *_) in k.items() if n.startswith('SO-')}
-    vorn = {**k, **{n+'*': v for n, v in durch.items()}}
-    seiten = [('F.Cu', verlegt({**zu, **{n+'*': zu[n] for n in durch}}, vorn, [n for n in k if n not in durch]))]
-    if durch:
-        seiten.append(('B.Cu', verlegt(zu, durch, list(durch))))
-    ox, oy = 100, 80
+    ox, oy = 60+B/2, 60+H/2
     u = lambda: f'(uuid "{uuid.uuid4()}")'
     netz = lambda i: f'(net {i} "K{i}")'
     o = ['(kicad_pcb (version 20241229) (generator "part_spy") (generator_version "9.0") (general (thickness 1.6)) (paper "A4")',
-         '(title_block (title "PART_SPY SMD-Kopf") (date "2026-12-28") (rev "3") (comment 1 "Keine Schaltung, nur 1:1-Verbindungen. Kontaktflächen vergoldet (ENIG), ohne Lotpaste."))',
-         '(layers (0 "F.Cu" signal) (2 "B.Cu" signal) (5 "F.SilkS" user) (7 "B.SilkS" user) (1 "F.Mask" user) (3 "B.Mask" user) (25 "Edge.Cuts" user) (31 "F.CrtYd" user) (29 "B.CrtYd" user) (35 "F.Fab" user) (33 "B.Fab" user))',
+         '(title_block (title "PART_SPY SMD-Kopf") (date "2026-12-29") (rev "4") (comment 1 "Bauteilplätze 1:1 zum Sockel, vergoldet (ENIG), ohne Lotpaste. Dazu USB-C mit FUSB302B."))',
+         '(layers (0 "F.Cu" signal) (4 "In1.Cu" signal) (6 "In2.Cu" signal) (2 "B.Cu" signal) (13 "F.Paste" user) (15 "B.Paste" user) (5 "F.SilkS" user) (7 "B.SilkS" user) (1 "F.Mask" user) (3 "B.Mask" user) (25 "Edge.Cuts" user) (31 "F.CrtYd" user) (29 "B.CrtYd" user) (35 "F.Fab" user) (33 "B.Fab" user))',
          '(setup (pad_to_mask_clearance 0.03))', '(net 0 "")', *[netz(i) for i in range(1, 33)]]
 
     def teil(ref, wert, x, y, augen, art, extra=''):
@@ -274,18 +216,23 @@ def platine():
     teil('J1', 'DIP-32-Stiftleiste', 0, 0, [f'(pad "{i}" thru_hole {"rect" if i == 1 else "circle"} (at {x:.3f} {y:.3f}) (size {LEISTE_AUGE} {LEISTE_AUGE}) (drill {LEISTE_LOCH}) (layers "*.Cu" "*.Mask") {netz(i)} {u()})' for i, (x, y) in leiste().items()], 'through_hole')
     for i, (x, y) in enumerate(SCHRAUBEN+[DREHSCHUTZ]):
         teil(f'H{i+1}', 'M3', x, y, [f'(pad "" np_thru_hole circle (at 0 0) (size 3.2 3.2) (drill 3.2) (layers "*.Cu" "*.Mask") {u()})'], 'through_hole')
-    text('part_spy', 0, 20.2, 1.2)
+    text('USB 1', 21.2, 13.6, .8)
+    text('USB 2', -18.6, 14.9, .8)
+    sys.path.insert(0, str(HIER.parents[1]/'probe'))
+    import platzieren as pl
+    for ref, (fp, wert, x, y, w, pins) in USB_TEILE.items():
+        f = [g for g in pl.lies(pl.schreib(pl.grund(fp)[0])) if not (isinstance(g, list) and g[0] in ('version', 'generator', 'generator_version', 'uuid'))]
+        f[1] = f'"{fp}"'
+        for g in f:
+            if isinstance(g, list) and g[0] == 'property' and g[1] in ('"Reference"', '"Value"'):
+                g[2] = f'"{ref}"' if g[1] == '"Reference"' else f'"{wert}"'
+                pl.kinder(g, 'layer')[0][1] = '"F.Fab"'
+            if isinstance(g, list) and g[0] == 'pad' and g[1].strip('"') in pins:
+                i = pins[g[1].strip('"')]
+                g.append(['net', str(i), f'"K{i}"'])
+        f[3:3] = [['at', f'{ox+x:.3f}', f'{oy+y:.3f}', str(w)]]
+        o.append(pl.schreib(f))
     text('1', -21, 5.2)
-    def bahn(a, b, lage, n):
-        o.append(f'(segment (start {ox+a[0]:.4f} {oy+a[1]:.4f}) (end {ox+b[0]:.4f} {oy+b[1]:.4f}) (width {BAHN}) (layer "{lage}") (net {zu[n]}) {u()})')
-    for lage, wege in seiten:
-        for n, p in wege.items():
-            for a, b in zip(p, p[1:]):
-                if math.dist(a, b) > 1e-6:
-                    bahn(a, b, lage, n)
-    for n, (x, y, *_) in durch.items():
-        bahn(k[n][:2], (x, y), 'F.Cu', n)
-        o.append(f'(via (at {ox+x:.4f} {oy+y:.4f}) (size .7) (drill .3) (layers "F.Cu" "B.Cu") (net {zu[n]}) {u()})')
     hx, h0, h1 = HEBEL
     rahmen = [(-B/2, -H/2), (B/2, -H/2), (B/2, H/2), (-B/2, H/2), (-B/2, h1), (hx, h1), (hx, h0), (-B/2, h0)]
     for a, b in zip(rahmen, rahmen[1:]+rahmen[:1]):
@@ -294,11 +241,8 @@ def platine():
     ziel = HIER/'elektronik'
     ziel.mkdir(exist_ok=True)
     (ziel/'smd.kicad_pcb').write_text('\n'.join(o), encoding='utf-8')
-    regeln = dict(min_clearance=.15, min_track_width=.2, min_through_hole_diameter=.3, min_hole_to_hole=.45, min_copper_edge_clearance=.3, min_via_annular_width=.18, min_hole_clearance=.2)
-    (ziel/'smd.kicad_pro').write_text(json.dumps(dict(board=dict(design_settings=dict(rules=regeln)), meta=dict(filename='smd.kicad_pro', version=3),
-                                      net_settings=dict(classes=[dict(name='Default', clearance=.15, track_width=BAHN, via_diameter=.6, via_drill=.3)], meta=dict(version=4))), indent=1), encoding='utf-8')
-    print({lage: len(w) for lage, w in seiten}, 'Flächen verlegt für', len(PLAETZE), 'Plätze')
-    (HIER/'belegung.json').write_text(json.dumps(dict(sockelpin={n: {s: zu[f] for s, f in w.items()} for n, w in wer.items()}), indent=1, ensure_ascii=False), encoding='utf-8')
+    print(len(k), 'Flächen für', len(PLAETZE), 'Plätze,', len(USB_TEILE), 'Teile für USB-C')
+    (HIER/'belegung.json').write_text(json.dumps(dict(sockelpin={n: {s: zu[f] for s, f in w.items()} for n, w in wer.items()}, usb=dict(rechts=USB_RECHTS, links=USB_LINKS, baustein=dict(VDD=PD_VDD, SDA=PD_SDA, SCL=PD_SCL, GND=_M))), indent=1, ensure_ascii=False), encoding='utf-8')
     mech = HIER/'mechanik'
     mech.mkdir(exist_ok=True)
     platz = lambda n, p: [n, [p['mitte'][0], -p['mitte'][1]], p['koerper'], p['umriss'], p['hoch'], p.get('hoch2', p['hoch']), p.get('auf', False), p.get('versatz', 0), p['dreh'], p.get('fuss', 0), p.get('dick', .2)]
@@ -308,6 +252,7 @@ def platine():
         '// Name, Mitte, Körper, Umriss, Höhe, Höhe von Kondensatoren, drückt auf die Enden, Versatz des Gehäuses, Beinchen oben und unten, Fußlänge, Fußdicke\n'
         f'plaetze = {wahl};\n'
         f'flaechen = {json.dumps([[round(x, 3), round(-y, 3), round(b, 3), round(h, 3)] for x, y, b, h in k.values()])};\n'
+        f'buchsen = {json.dumps([v[2] for v in USB_TEILE.values() if "USB_C" in v[0]])}; buchsenkante = {-round(KANTE_Y-3.65, 3)}; usbteile = [{min(v[2] for v in USB_TEILE.values() if "USB_C" not in v[0])-1.6}, {max(v[2] for v in USB_TEILE.values() if "USB_C" not in v[0])+2.2}];     // Mitten der USB-C-Buchsen, ihre Hinterkante, Bereich der kleinen Teile dazwischen\n'
         f'leiste = {json.dumps([[round(x, 3), round(-y, 3)] for x, y in leiste().values()])};\n', encoding='utf-8')
 
 

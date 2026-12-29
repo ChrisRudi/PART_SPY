@@ -57,20 +57,20 @@
     },
     "R18": {
       "source": "tps",
-      "page": 7,
-      "quote": "RILIM = 210k",
-      "text": "kleine Stufe: 110 bis 150 mA laut Tabelle im Datenblatt",
+      "page": 16,
+      "quote": "232",
+      "text": "kleine Stufe: nach der Formel im Datenblatt 116 bis 158 mA",
       "kind": "aus der Vorlage",
-      "value": "210k"
+      "value": "200k"
     },
     "R19": {
       "source": "tps",
-      "page": 7,
-      "quote": "RILIM = 49.9k",
-      "text": "große Stufe: ergibt mit den 210 kΩ parallel rund 49,9 kΩ, laut Tabelle etwa 0,5 A",
-      "calc": "1/(1/49900-1/210000)",
+      "page": 16,
+      "quote": "232",
+      "text": "große Stufe: ergibt mit den 200 kΩ parallel 50,7 kΩ, etwa 0,5 A",
       "kind": "berechnet",
-      "value": "66.5k"
+      "value": "68k",
+      "calc": "1/(1/50746-1/200000)"
     },
     "Q49": {
       "source": "n",
@@ -106,20 +106,20 @@
     },
     "R20": {
       "source": "tps",
-      "page": 7,
-      "quote": "RILIM = 210k",
-      "text": "kleine Stufe: 110 bis 150 mA laut Tabelle im Datenblatt",
+      "page": 16,
+      "quote": "232",
+      "text": "kleine Stufe: nach der Formel im Datenblatt 116 bis 158 mA",
       "kind": "aus der Vorlage",
-      "value": "210k"
+      "value": "200k"
     },
     "R21": {
       "source": "tps",
-      "page": 7,
-      "quote": "RILIM = 49.9k",
-      "text": "große Stufe: ergibt mit den 210 kΩ parallel rund 49,9 kΩ, laut Tabelle etwa 0,5 A",
-      "calc": "1/(1/49900-1/210000)",
+      "page": 16,
+      "quote": "232",
+      "text": "große Stufe: ergibt mit den 200 kΩ parallel 50,7 kΩ, etwa 0,5 A",
       "kind": "berechnet",
-      "value": "66.5k"
+      "value": "68k",
+      "calc": "1/(1/50746-1/200000)"
     },
     "Q50": {
       "source": "n",

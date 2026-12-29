@@ -7108,7 +7108,7 @@
 			)
 		)
 	)
-	(global_label "TASTE"
+	(global_label "SCHNELL_2"
 		(shape passive)
 		(at 172.72 38.1 0)
 		(effects
@@ -7885,7 +7885,7 @@
 			)
 		)
 	)
-	(global_label "DISP_DC"
+	(global_label "SCHNELL_1"
 		(shape passive)
 		(at 172.72 35.56 0)
 		(effects
@@ -9145,7 +9145,7 @@
 			)
 		)
 	)
-	(global_label "TASTE"
+	(global_label "SCHNELL_2"
 		(shape passive)
 		(at 55.88 67.31 180)
 		(effects
@@ -9271,7 +9271,7 @@
 			)
 		)
 	)
-	(global_label "DISP_DC"
+	(global_label "SCHNELL_1"
 		(shape passive)
 		(at 55.88 64.77 180)
 		(effects

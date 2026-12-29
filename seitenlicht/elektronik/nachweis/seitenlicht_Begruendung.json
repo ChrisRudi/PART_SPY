@@ -51,7 +51,7 @@
       "value": "0.1u"
     },
     "J1": {
-      "text": "Kabel 1:1 zu J4 bis J7 der Hauptplatine",
+      "text": "Flachkabel 4-polig, 10 cm, zu J4 oder J5 der Hauptplatine. Kontakte beider Enden auf derselben Seite: Stift 1 trifft dort auf Stift 4",
       "kind": "Vorgabe",
       "value": "zur Hauptplatine"
     },

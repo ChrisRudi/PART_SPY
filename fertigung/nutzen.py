@@ -30,18 +30,28 @@ TEILE = {
     ('5.1k', 'R_0603'): ('C23186', '0603WAF5101T5E'), ('8.2k', 'R_0603'): ('C25981', '0603WAF8201T5E'), ('10k', 'R_0603'): ('C25804', '0603WAF1002T5E'),
     ('15k', 'R_0603'): ('C22809', '0603WAF1502T5E'), ('47k', 'R_0603'): ('C25819', '0603WAF4702T5E'), ('66.5k', 'R_0603'): ('C321977', 'RS-03K6652FT'),
     ('100k', 'R_0603'): ('C25803', '0603WAF1003T5E'), ('210k', 'R_0603'): ('C168290', 'WR06X2103FTL'), ('232k', 'R_0603'): ('C321799', 'RS-03K2323FT'),
-    ('10k', 'R_Array'): ('C29718', '4D03WGJ0103T5E'), ('BAT54S', ''): ('C7420333', 'BAT54S'), ('AO3400A', ''): ('C20917', 'AO3400A'), ('AO3401A', ''): ('C15127', 'AO3401A'),
-    ('AO3422', ''): ('C37130', 'AO3422'), ('MBR0540', ''): ('C116159', 'MBR0540'), ('74HC4067PW', ''): ('C179326', '74HC4067PW,118'), ('74HC595PW', ''): ('C5948', '74HC595PW,118'),
+    ('10k', 'R_Array_Convex_4x0603'): ('C29718', '4D03WGJ0103T5E'), ('BAT54S', ''): ('C7420333', 'BAT54S'), ('AO3400A', ''): ('C20917', 'AO3400A'), ('AO3401A', ''): ('C15127', 'AO3401A'),
+    ('AO3422', ''): ('C37130', 'AO3422'), ('B5819W', ''): ('C8598', 'B5819W SL'), ('74HC4067PW', ''): ('C179326', '74HC4067PW,118'), ('74HC595PW', ''): ('C5948', '74HC595PW,118'),
     ('74HCT245PW', ''): ('C5980', '74HCT245PW,118'), ('TLV9062IDR', ''): ('C398355', 'TLV9062IDR'), ('TPS2553DBV', ''): ('C55266', 'TPS2553DBVR'),
     ('MCP23S17-E/SS', ''): ('C128577', 'MCP23S17T-E/SS'), ('MCP4822-E/SN', ''): ('C16040', 'MCP4822-E/SN'), ('TPS61170', ''): ('C15163', 'TPS61170DRVR'),
     ('ADS131M02IPWR', ''): ('C2922448', 'ADS131M02IPWR'), ('INA219AIDR', ''): ('C138706', 'INA219AIDR'), ('AMS1117-3.3', ''): ('C6186', 'AMS1117-3.3'),
     ('USBLC6-2SC6', ''): ('C2827654', 'USBLC6-2SC6'), ('ME6211C28M5G-N', ''): ('C53099', 'ME6211C28M5G-N'), ('ME6211C15M5G-N', ''): ('C53100', 'ME6211C15M5G-N'),
     ('ESP32-S3-WROOM-1-N16R8', ''): ('C2913202', 'ESP32-S3-WROOM-1-N16R8'), ('SKC6812RGBW-WS', ''): ('C5378724', 'SKC6812RGBW-WS'),
-    ('*', 'SW_Push_1P1T_XKB'): ('C318884', 'TS-1187A-B-A-B'), ('*', 'JST_SH_SM04B'): ('C51940130', 'XY-SM04B-SRSS-TB'), ('*', 'USB_C_Receptacle_HRO'): ('C2765186', 'TYPE-C 16PIN 2MD(073)'),
-    ('*', 'Hirose_FH12-24S'): ('C262669', 'AFC01-S24FCA-00'), ('*', 'Hirose_FH12-30S'): ('C262671', 'AFC01-S30FCA-00')}
-SELBST = {'J3', 'J8', 'SW1'}      # Buchsenleisten und Drähte zur Taste, werden selbst eingelötet
+    ('*', 'SW_Push_1P1T_XKB'): ('C318884', 'TS-1187A-B-A-B'), ('*', 'Molex_200528-0040'): ('C563728', '2005280040'), ('*', 'USB_C_Receptacle_HRO'): ('C2765186', 'TYPE-C 16PIN 2MD(073)'),
+    ('*', 'Hirose_FH12-24S'): ('C262669', 'AFC01-S24FCA-00'), ('*', 'Hirose_FH12-30S'): ('C262671', 'AFC01-S30FCA-00'),
+    # kleine Bauformen der Hauptplatine
+    ('0.1u', 'C_0402'): ('C307331', 'CL05B104KB54PNC'), ('10n', 'C_0402'): ('C15195', 'CL05B103KB5NNNC'), ('1n', 'C_0402'): ('C1523', '0402B102K500NT'),
+    ('1u', 'C_0402'): ('C52923', 'CL05A105KA5NQNC'), ('220p', 'C_0402'): ('C1530', '0402B221K500NT'), ('FUSB302BMPX', ''): ('C132291', 'FUSB302BMPX'),
+    ('0.1u', 'C_0805'): ('C28233', 'CL21B104KCFNNNE'), ('1k', 'R_1206'): ('C4410', '1206W4F1001T5E'), ('10k', 'R_Array_Convex_4x0402'): ('C25725', '4D02WGJ0103TCE'), ('470', 'R_Array_Convex_4x0603'): ('C25510', '4D03WGJ0471T5E'),
+    **{(w, 'R_0402'): (n, f'0402WGF{k}TCE') for w, n, k in (('10', 'C25077', '100J'), ('22', 'C25092', '220J'), ('33', 'C25105', '330J'), ('100', 'C25076', '1000'), ('470', 'C25117', '4700'), ('1k', 'C11702', '1001'),
+        ('2.2k', 'C25879', '2201'), ('3.3k', 'C25890', '3301'), ('3.9k', 'C51721', '3901'), ('4.7k', 'C25900', '4701'), ('5.1k', 'C25905', '5101'), ('8.2k', 'C25924', '8201'), ('10k', 'C25744', '1002'), ('2k', 'C4109', '2001'), 
+        ('33k', 'C25779', '3302'), ('56k', 'C25796', '5602'), ('68k', 'C36871', '6802'), ('100k', 'C25741', '1003'), ('120k', 'C25750', '1203'), ('20k', 'C25765', '2002'), ('200k', 'C25764', '2003'), ('1M', 'C26083', '1004'))},
+    ('2N7002DW', ''): ('C83571', '2N7002DW-7-F'), ('BAT54SDW', ''): ('C77323', 'BAT54SDW'), ('BCP53', ''): ('C148109', 'BCP53-16'), ('MMBT5401', ''): ('C8326', 'MMBT5401'), ('MMBT5551', ''): ('C2145', 'MMBT5551'),
+    ('1N4148W', ''): ('C81598', '1N4148W'), ('INA168', ''): ('C134294', 'INA168NA/3K'), ('TPS3823-33DBV', ''): ('C7719', 'TPS3823-33DBVR'), ('SN74LV4T125PW', ''): ('C90755', 'SN74LV4T125PWR'),
+    ('CD74HC4066PW', ''): ('C111285', 'CD74HC4066PWR'), ('MCP9700AT-E/TT', ''): ('C127949', 'MCP9700AT-E/TT'), ('SMAJ5.0A', ''): ('C2925443', 'SMAJ5.0A'), ('SMAJ40A', ''): ('C22378367', 'SMAJ40A')}
+SELBST = {'J3', 'J8', 'J15', 'J16', 'J17', 'SW1'}      # Buchsenleisten, Drähte zur Taste und zum Summer, werden selbst eingelötet
 # Name, Datei, Verschiebung in mm, Umriss übernehmen?
-PLATINEN = [('K', 'kamerakopf/elektronik/kamerakopf.kicad_pcb', 94, 0)]+[(f'S{i+1}', 'seitenlicht/elektronik/seitenlicht.kicad_pcb', 142+10*i, 64.8) for i in range(2)]+[('A', 'koepfe/smd/elektronik/smd.kicad_pcb', -13, 58)]
+PLATINEN = [('K', 'kamerakopf/elektronik/kamerakopf.kicad_pcb', 94, 0)]+[(f'S{i+1}', f'seitenlicht/elektronik/seitenlicht{r}.kicad_pcb', 142+10*i, 64.8) for i, r in enumerate(('', '_rechts'))]+[('A', 'koepfe/smd/elektronik/smd.kicad_pcb', 0, 56)]
 # Der Sockelhebel braucht am SMD-Adapter eine Kerbe, die im Umriss der Tafel fehlt
 KERBE = '(xy 60.025 145) (xy 65.5 145) (xy 65.5 151.6) (xy 60.025 151.6) '
 

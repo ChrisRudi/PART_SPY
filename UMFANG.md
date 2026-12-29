@@ -1,14 +1,12 @@
 # Projektumfang 1.0
 
-Stand: 29.12.2026. Funktionen eingefroren, der [Schaltplan](probe/README.md) ist noch auf dem Stand davor.
+Stand: 29.12.2026. Funktionen eingefroren und im [Schaltplan](probe/README.md) gezeichnet.
 
 **In einem Satz:** Bauteil einlegen, die Kamera liest den Aufdruck, die KI wählt die passende Messung, das Gerät misst, und alle sehen das Ergebnis am Handy.
 
 ## Version 1, eingefroren am 29.12.2026
 
-**Regel:** Die Hardware ist breit angelegt, damit später nur noch Software dazukommt. Die Software fängt schmal an. Neue Wünsche kommen in die [Ideenliste](IDEEN.md). Die Hardware ändert sich nur noch, wenn ein Versuch, der Platz oder der Preis dazu zwingt.
-
-**Der gezeichnete Schaltplan enthält die neuen Punkte noch nicht.** Platz, Preis und Messbarkeit sind noch zu prüfen.
+**Regel:** Die Hardware ist breit angelegt, damit später nur noch Software dazukommt. Die Software fängt schmal an. Neue Wünsche kommen in die [Ideenliste](IDEEN.md). Die Hardware ändert sich nur noch, wenn ein Datenblatt, der Platz oder der Preis dazu zwingt.
 
 ### Hardware
 
@@ -26,7 +24,8 @@ Stand: 29.12.2026. Funktionen eingefroren, der [Schaltplan](probe/README.md) ist
 | Schutz vor Fremdspannung und statischer Entladung | Batterie, geladener Kondensator, Schülerhände |
 | Reservestecker mit Strom, I²C und zwei freien Leitungen | Versicherung gegen eine spätere Änderung |
 | Lötbrücken und Messpunkte je Schaltungsteil, erreichbarer Boot-Taster | schrittweise in Betrieb nehmen, Firmware retten |
-| Transistorplatz auf der SMD-Platte an Kontakt 1 bis 3 | SMD-Transistoren mit hoher Spannung |
+| Transistorplatz auf der SMD-Platte an Kontakt 1 bis 3 | SMD-Transistoren mit hoher Spannung. **Noch nicht gezeichnet** |
+| zwei USB-C-Buchsen und FUSB302B [auf der SMD-Platte](koepfe/smd/README.md#usb-c-kabel-und-netzteile-prüfen) | USB-C-Kabel und Netzteile bis 20 V prüfen |
 | ESP-Kopf und Pico-Kopf, der Pico-Kopf mit Steckstelle für das Debug-Kabel | ESP-Boards und Raspberry Pi Pico |
 
 - **Es entfallen die zwei 30-V-Buchsen.** Zwei Messbuchsen bleiben für die Prüfspitzen, eine links und eine rechts.
@@ -35,7 +34,7 @@ Stand: 29.12.2026. Funktionen eingefroren, der [Schaltplan](probe/README.md) ist
 
 ### Welche Teile man einspannen kann
 
-Der Hebelsockel hat 2,54 mm Raster und nimmt Reihen von 7,62 bis 15,24 mm. Ein [Marken-Hebelsockel von Aries](https://www.batronix.com/files/Aries/aries_zif.pdf) nimmt Beinchen von 0,38 bis 1,14 mm Breite und 2,8 bis 7,1 mm Länge. **Wir kaufen einen guten Sockel** und messen ihn, bevor gezeichnet wird.
+Der Hebelsockel hat 2,54 mm Raster und nimmt Reihen von 7,62 bis 15,24 mm. Ein [Marken-Hebelsockel von Aries](https://www.batronix.com/files/Aries/aries_zif.pdf) nimmt Beinchen von 0,38 bis 1,14 mm Breite und 2,8 bis 7,1 mm Länge. **Wir kaufen einen guten Sockel.**
 
 | Bauteil | Einspannen |
 |---|---|
@@ -72,12 +71,16 @@ Gerechnet mit [messplan.py](probe/messplan.py) gegen die Netzliste. Geprüft ist
 | Bedienung am Display, Live-Ansicht am Handy | Kabeltester, Blackbox, Bauteile paaren, Protokoll |
 | MCP: `status`, `foto`, `erkennen`, `messen`, `kennlinie`, `chip_pruefen`, `vergleichen`, `anzeigen`, `verlauf` | MCP: `livebild`, `ueberblenden`, `pegel`, `pin_setzen`, `takt`, `wahrheitstabelle`, `schwelle`, `spice_modell`, `sichern`, `programmieren`, `serielle_ausgabe` |
 
-### Vorher auf dem Steckbrett
+### Mit Datenblättern belegt
 
-1. hohe Spannung an einem Kontakt, mit Trennung und Stromgrenze
-2. eine digitale Leitung mit Umschaltung und Abtrennung
-3. die schnelle Leitung zu einem Arduino Nano
-4. ein OPV mit Rückkopplung über die Messleitungen: Schwingt er?
+Kein Versuchsaufbau, die vier heiklen Punkte sind gerechnet. Die hohe Spannung ist zusätzlich simuliert. Gemessen ist noch nichts.
+
+| Punkt | Ergebnis |
+|---|---|
+| hohe Spannung an Kontakt 1 bis 4 | Der Wandler gibt höchstens 37,1 V ab, erlaubt sind 38 V. Die Trennschalter AO3422 halten 55 V aus, die übrigen Transistoren im Weg 60 bis 150 V. Bei Kurzschluss fließen in der Simulation 20 mA |
+| digitale Leitung mit 3,3 V oder 5 V | Der MCP23S17 arbeitet von 1,8 bis 5,5 V. Der SN74LV4T125 davor erkennt 3,3 V auch bei 5 V sicher als „ein“ |
+| schnelle Leitung zum Arduino Nano | Der Nano hat 1 kΩ in Reihe. Es bleiben höchstens 1,32 V, bis 1,5 V gilt „aus“ |
+| Schwingt ein OPV an den Messleitungen? | Der LM358 bleibt laut Datenblatt stabil, wenn sein Ausgang etwas Strom liefert. Deshalb schaltet das Programm immer den Rückweg über 3,3 kΩ dazu. Andere Typen können empfindlicher sein |
 
 ## Festgelegt
 
@@ -85,7 +88,7 @@ Gerechnet mit [messplan.py](probe/messplan.py) gegen die Netzliste. Geprüft ist
 |---|---|
 | Umfang | alles vom Widerstand bis zum ESP-Modul |
 | Größe | **eine** Platine, höchstens Europaformat (160 × 100 mm). Die Platine des SMD-Kopfs (54 × 44 mm), die runde Kopfplatine (66 mm) und zwei Seitenlichter (8 × 35,2 mm) werden mitgefertigt und herausgebrochen |
-| Kosten | etwa 95 € je Gerät mit Gehäuse, bei 25 Stück |
+| Kosten | etwa 107 € je Gerät mit Gehäuse, bei 25 Stück |
 | Aufbau | Platine kommt fertig bestückt, nur noch ins Gehäuse einbauen |
 | Strom | über USB-C mit 5 V, Buchse hinten. Kein USB-PD, kein Akku, kein eigenes Netzteil |
 | Anschluss | ein Prüfplatz für alles: Wechselköpfe mit 32 Kontakten, dazu Buchsen für Prüfspitzen |
@@ -164,9 +167,8 @@ Für Zenerdioden, LED-Ketten und Spannungsregler soll das Gerät die Spannung la
 - Die Spannung erzeugt ein Aufwärtswandler im Gerät aus 5 V, der TPS61170 (Ausgang höchstens 38 V, die Toleranz muss darunter bleiben).
 - **Höchstens etwa 20 mA**, begrenzt durch die Schaltung. Das sind bis zu 0,7 W. Viele kleine Transistoren halten das nur kurz aus, deshalb misst das Gerät in kurzen Schritten.
 - **Nur an Kontakt 1 bis 4, nie an den übrigen.** Beim Einschalten immer aus. Zuerst prüft das Gerät mit kleiner Spannung, ob ein passendes Bauteil richtig steckt und die übrigen Kontakte dazu passen. Danach braucht es einen Tastendruck.
-- Eigener Messweg nötig: INA219 (bis 26 V) und Schutzdiode BAT54S (30 V ohne Reserve) sind hier ungeeignet.
+- Eigener Messweg: Den Strom misst ein INA168 (bis 60 V). INA219 (bis 26 V) und Schutzdiode BAT54S (30 V ohne Reserve) sind hier ungeeignet.
 - USB-PD wurde geprüft und gestrichen: höchstens 20 V in festen Stufen, am PC meist nur 5 V. Für Kennlinien muss die Spannung stufenlos steigen.
-- Der Schaltplan zeigt noch die alte Lösung mit 30 V an eigenen Buchsen. Am Gehäuse sind diese Buchsen schon entfernt.
 
 ## Feste Regeln
 
@@ -211,7 +213,7 @@ Die KI liefert nur Typ und Lage. Gezeichnet wird im Browser, damit es flüssig b
 
 | Risiko | Wie wir es klären |
 |---|---|
-| 65 € werden überschritten | ja: 95 € bei 25 Stück, mit den gezeichneten Schaltplänen gerechnet und einseitig bestückt. Günstigere Teile könnten weitere 5 € bringen, siehe [KOSTEN.md](KOSTEN.md) |
+| 65 € werden überschritten | ja: rund 107 € bei 25 Stück, mit den gezeichneten Schaltplänen gerechnet und einseitig bestückt. Günstigere Teile könnten weitere 5 € bringen, siehe [KOSTEN.md](KOSTEN.md) |
 | SMD-Kopf kontaktiert nicht sicher | [Vorversuch](VERSUCH.md) mit 100-mal Einlegen |
 | Die Gerätekamera liest IC-Aufdrucke nicht | Versuch mit fertigem Kameramodul, bevor es auf die Platine kommt |
 | 32 frei schaltbare Pins vertragen sich schlecht mit genauer Messung | eigener Messweg für kleine Widerstände, Versuchsaufbau |

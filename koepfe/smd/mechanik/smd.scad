@@ -62,6 +62,8 @@ module deckel() difference() {
     for (s=schrauben) translate(s) { translate([0,0,-1]) cylinder(d=5.7, h=3.1); translate([0,0,2.5]) cylinder(d=6.1, h=9); }
     translate([0,0,-1]) linear_extrude(9) hull() for (y=[0,6]) translate(drehschutz+[0,y]) circle(d=6.1);
     schriftzug();
+    for (x=buchsen) translate([x-4.9,-30,-1]) cube([9.8,30+buchsenkante+.4,9]);      // USB-C-Buchsen, 3,2 mm hoch
+    translate([usbteile[0],-30,-1]) cube([usbteile[1]-usbteile[0],30+buchsenkante+.4,2.7]);      // Baustein dazwischen, höchstens 1,45 mm hoch
 }
 module ring() difference() { cylinder(d=9, h=1.5); translate([0,0,-1]) cylinder(d=6.1, h=9); }
 module oben() klappen() { deckel(); for (s=schrauben) translate([s[0],s[1],dicke]) ring(); }
@@ -73,7 +75,8 @@ zeichen = [["0",[[0,0],[1,0],[1,2],[0,2],[0,0]]], ["1",[[.2,1.6],[.6,2],[.6,0]]]
     ["I",[[.5,0],[.5,2]]], ["C",[[1,2],[0,2],[0,0],[1,0]]], ["M",[[0,0],[0,2],[.5,1],[1,2],[1,0]]], ["E",[[1,2],[0,2],[0,1],[.7,1],[0,1],[0,0],[1,0]]], ["L",[[0,2],[0,0],[1,0]]], ["F",[[1,2],[0,2],[0,1],[.7,1],[0,1],[0,0]]],
     ["P",[[0,0],[0,2],[1,2],[1,1],[0,1]]], ["A",[[0,0],[0,2],[1,2],[1,0],[1,1],[0,1]]], ["K",[[0,0],[0,2],[0,1],[1,2],[0,1],[1,0]]], ["W",[[0,2],[0,0],[.5,1],[1,0],[1,2]]], ["B",[[0,0],[0,2],[.8,2],[.8,1],[0,1],[1,1],[1,0],[0,0]]], ["9",[[1,1],[0,1],[0,2],[1,2],[1,0],[0,0]]], ["4",[[0,2],[0,1],[1,1],[1,2],[1,0]]], ["N",[[0,0],[0,2],[1,0],[1,2]]], ["i",[[.5,0],[.5,1.2]]], ["n",[[.1,0],[.1,1.2],[.9,1.2],[.9,0]]]];
 module wort(w, g=.95) for (i=[0:len(w)-1]) for (z=zeichen) if (z[0]==w[i]) translate([(i-len(w)/2)*g*1.55+.25*g,0]) for (k=[0:len(z[1])-2]) hull() for (q=[z[1][k],z[1][k+1]]) translate(q*g) circle(d=.45,$fn=12);
-function ort(q) = [0, q[1].y>5 ? -6 : q[1].y<-5 ? -6.4 : -7.6];
+// Vorn stehen die USB-C-Buchsen: Die Namen der vorderen Plätze rücken zur Seite
+function ort(q) = q[1].y>5 ? [0,-6] : q[1].y>-5 ? [0,-7.6] : q[1].x<-10 ? [-4.6,-.9] : q[1].x>10 ? [6.35,-.8] : [q[1].x<0 ? 2.4 : 1.2,-6.4];
 module schriftzug() translate([0,0,dicke-.4]) linear_extrude(.5) { for (q=plaetze) translate(q[1]+ort(q)) wort(q[0], .88); code(); }
 // Code für die Kamera, links und rechts gleich: oben ein breiter Balken (zeigt, wo oben ist), darunter vier Felder und ein Prüffeld.
 // Gefüllt = 1. Das Prüffeld macht die Zahl der gefüllten Felder gerade, ein verdecktes Feld fällt so auf.
@@ -89,7 +92,7 @@ module sockelhebel() translate([-25.4,-10.3,-5]) rotate([0,umgelegt?-90:0,0]) { 
 module hebelraum() translate([-41.9,-12.6,-20]) cube([19.4,4.6,50]);   // ganzer Schwenkbereich, zum Prüfen
 module platine() linear_extrude(leiterplatte) difference() { plan(); loch(3.2); }
 module gold() translate([0,0,leiterplatte]) { for (f=flaechen) translate([f[0]-f[2]/2,f[1]-f[3]/2,0]) cube([f[2],f[3],.05]); for (p=leiste) translate(p) cylinder(d1=1.7,d2=.8,h=1.1,$fn=20); }
-module bolzen() { for (s=concat(schrauben,[drehschutz])) translate([s[0],s[1],-3]) { cylinder(d=2.9,h=6); translate([0,0,3+leiterplatte]) cylinder(d=5.5,h=1.8); }
+module bolzen() { for (s=concat(schrauben,[drehschutz])) translate([s[0],s[1],leiterplatte-6]) { cylinder(d=2.9,h=6.01); translate([0,0,6]) cylinder(d=5.5,h=1.8); }
     klappen() for (s=schrauben) translate([s[0],s[1],2.5]) cylinder(d=6,h=2); }
 module muttern() for (s=concat(schrauben,[drehschutz])) translate([s[0],s[1],-2.4]) difference() { cylinder(d=6.3,h=2.4,$fn=6); translate([0,0,-1]) cylinder(d=2.9,h=9); }
 module steckerpins() for (p=leiste) translate([p.x-.32,p.y-.32,-8]) cube([.64,.64,9]);

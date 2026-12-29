@@ -21,11 +21,13 @@ def einlesen(pfad):
     for b in re.split(r'\(comp\s', t)[1:]:
         wert[re.search(r'\(ref "([^"]+)"', b)[1]] = re.search(r'\(value "([^"]*)"', b)[1]
     for b in re.split(r'\(net\s', t[t.find('(nets'):])[1:]:
-        netz[re.search(r'\(name "([^"]*)"', b)[1]] = re.findall(r'\(ref "([^"]+)"\)\s*\(pin "([^"]+)"\)', b)
+        netz[re.search(r'\(name "(?:[^"]*/)?([^"/]*)"', b)[1]] = re.findall(r'\(ref "([^"]+)"\)\s*\(pin "([^"]+)"\)', b)
     mux = {r: n[-1] for n in ('MESS_A', 'MESS_B', 'MESS_C', 'MESS_D') for r, p in netz[n] if wert[r].startswith('74HC4067') and p == '1'}
     linien = {k: {mux[r] for r, _ in netz[f'K{k}'] if r in mux} for k in ALLE}
     return dict(linien=linien, plus={k for k in ALLE if any(wert[r] == 'AO3401A' for r, _ in netz[f'K{k}'])},
-                minus={k for k in ALLE if any(wert[r] == 'AO3400A' for r, _ in netz[f'K{k}'])}, hv=set(), senke=set(), digital=set())
+                minus={k for k in ALLE if any(wert[r] == 'AO3400A' for r, _ in netz[f'K{k}'])},
+                hv={k for k in ALLE if f'HB{k}' in netz}, senke={k for k in ALLE if f'SENKE{k}' in netz},
+                digital={k for k in ALLE if any(wert[r].startswith('MCP23S17') for r, _ in netz.get(f'D{k}', []))})
 
 
 def loesbar(hw, wuensche):
@@ -58,6 +60,10 @@ def dreibein(hw, schritte, wo=REIHEN):
 def npn(c, b, e): return [[(c, 'speisen'), (b, 'basis'), (e, 'rueck'), (x, 'fuehlen')] for x in (c, b, e)]
 def npn_hv(c, b, e): return [[(c, 'hv'), (b, 'basis'), (e, 'rueck')]]
 def pnp_hv(c, b, e): return [[(e, 'hv'), (b, 'senke'), (c, 'rueck')]]
+# Einschaltwiderstand R_DS(on): Spannung zwischen Drain und Source mit eigenen Leitungen (C, D) messen
+def rds_n(g, d, s): return [[(d, 'plus'), (s, 'minus'), (g, 'speisen'), (d, 'fuehlen'), (s, 'fuehlen')]]
+def rds_p(g, d, s): return [[(s, 'plus'), (d, 'minus'), (g, 'masse'), (d, 'fuehlen'), (s, 'fuehlen')]]
+def rds_hv(g, d, s): return [[(g, 'hv'), (d, 'speisen'), (s, 'rueck'), (d, 'fuehlen'), (s, 'fuehlen')]]
 def triac_13(m1, m2, g): return [[(m2, 'plus'), (m1, 'minus'), (g, 'speisen')], [(m1, 'plus'), (m2, 'minus'), (g, 'rueck')]]
 def triac_24(m1, m2, g): return [[(m2, 'plus'), (m1, 'speisen'), (g, 'masse')], [(m2, 'masse'), (m1, 'speisen'), (g, 'logik')]]
 
@@ -116,18 +122,16 @@ def opv(hw, liste, hoch):
 
 
 def main():
-    alt = einlesen(sys.argv[1])
-    neu = dict(alt, hv={1, 2, 3, 4}, senke={1, 2, 3}, digital=set(ALLE), minus=alt['minus'] | {32})
-    print('Aus der Netzliste: Plus', sorted(alt['plus']), '| Minus', sorted(alt['minus']), '| alle vier Messleitungen an', sum(len(x) == 4 for x in alt['linien'].values()), 'Kontakten')
-    d12 = {1, 2, 4, 5, 6, 8, 11, 12, 15, 27, 29, 31}   # kleinste gefundene Auswahl ohne Verlust bei Logikchips und OPVs
-    komp = dict(neu, digital=d12, minus=neu['minus'] | {30})
+    jetzt = einlesen(sys.argv[1])
+    print('Aus der Netzliste: Plus', sorted(jetzt['plus']), '| Minus', sorted(jetzt['minus']), '| alle vier Messleitungen an', sum(len(x) == 4 for x in jetzt['linien'].values()), 'Kontakten')
+    print('Bis 36 V', sorted(jetzt['hv']), '| Senke', sorted(jetzt['senke']), '| digital', sorted(jetzt['digital']))
     L, O = list(ics(['74xx', '4xxx'])), list(ics(['Amplifier_Operational', 'Comparator'])); erste = [(1, 2, 3), (2, 3, 4)]
-    for name, hw in (('HEUTE', alt), ('EINGEFROREN', neu), ('KOMPROMISS', komp)):
+    for name, hw in (('SCHALTPLAN', jetzt),):
         print(f'\n=== {name}')
         paare = [(a, b) for a in ALLE for b in ALLE if a != b]
         print('Zweipole, vier Leitungen    ', sum(loesbar(hw, [(a, 'speisen'), (b, 'rueck'), (a, 'fuehlen'), (b, 'fuehlen')]) for a, b in paare), 'von', len(paare))
         print('Zweipole bis 36 V           ', sum(loesbar(hw, [(a, 'hv'), (b, 'rueck')]) for a, b in permutations(range(1, 5), 2)), 'von 12 an Kontakt 1 bis 4')
-        for t, s, wo in (('Transistor bis 4 V', npn, REIHEN), ('NPN bis 36 V', npn_hv, erste), ('PNP bis 36 V', pnp_hv, erste), ('Triac I und III, 110 mA', triac_13, REIHEN), ('Triac II und IV, um 10 mA', triac_24, REIHEN)):
+        for t, s, wo in (('Transistor bis 4 V', npn, REIHEN), ('NPN bis 36 V', npn_hv, erste), ('PNP bis 36 V', pnp_hv, erste), ('R_DS(on) N-Kanal, 110 mA', rds_n, REIHEN), ('R_DS(on) P-Kanal, 110 mA', rds_p, REIHEN), ('R_DS(on), 10 V am Gate', rds_hv, erste), ('Triac I und III, 110 mA', triac_13, REIHEN), ('Triac II und IV, um 10 mA', triac_24, REIHEN)):
             a, b, c = dreibein(hw, s, wo); print(f'{t:28}', a, 'von', b, f'Lagen, {c} von 6 Beinfolgen irgendwo')
         print('Logik: versorgbar, alle Eingänge steuerbar', *logik(hw, L), 'von', len(L))
         for t, h in (('5 V', False), ('bis 36 V', True)):

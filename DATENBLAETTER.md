@@ -21,12 +21,27 @@ Die Bauteile sind Kandidaten. Ob sie passen, entscheidet sich erst mit diesen Un
 | ADS131M02 | Messwandler | [öffnen](https://www.ti.com/product/ADS131M02) | `ads131m02.pdf` |
 | TLV9062 | Verstärker | [öffnen](https://www.ti.com/product/TLV9062) | `tlv9062.pdf` |
 | INA219 | Strommessung | [öffnen](https://www.ti.com/product/INA219) | `ina219.pdf` |
+| FUSB302B | USB-C und Power Delivery auf der SMD-Platte | [öffnen](https://www.onsemi.com/download/data-sheet/pdf/fusb302b-d.pdf) | `fusb302b.pdf` |
 | TPS2553 | Strombegrenzer | [öffnen](https://www.ti.com/product/TPS2553) | `tps2553.pdf` |
 | REF3025 | Referenz, im Schaltplan nicht mehr nötig | [öffnen](https://www.ti.com/product/REF3025) | `ref3025.pdf` |
-| AO3422 | Transistor bis 55 V für die 30-V-Buchse | [öffnen](https://www.aosmd.com/sites/default/files/res/datasheets/AO3422.pdf) | `ao3422.pdf` |
+| AO3422 | Transistor bis 55 V, trennt Kontakt 1 bis 4 bei hoher Spannung | [öffnen](https://www.aosmd.com/sites/default/files/res/datasheets/AO3422.pdf) | `ao3422.pdf` |
 | Electro-PJP 3265 | Maße der Buchsen für Prüfspitzen | [öffnen](https://docs.rs-online.com/7b33/A700000011254765.pdf) | noch nicht abgelegt |
 | SKC6812RGBW-WS | LED mit eigenem Weiß für Leuchtring und Seitenlichter | [öffnen](https://www.lcsc.com/product-detail/C5378724.html) | `skc6812rgbw.pdf` |
-| TPS61170 | Aufwärtswandler bis 30 V | [öffnen](https://www.ti.com/product/TPS61170) | `tps61170.pdf` |
+| TPS61170 | Aufwärtswandler bis rund 36 V | [öffnen](https://www.ti.com/product/TPS61170) | `tps61170.pdf` |
+| BAT54SDW | zwei Schutzdioden-Paare in einem Gehäuse | [öffnen](https://www.diodes.com/assets/Datasheets/ds30152.pdf) | `bat54sdw.pdf` |
+| 2N7002DW | zwei kleine Transistoren in einem Gehäuse | [öffnen](https://www.onsemi.com/pdf/datasheet/2n7002dw-d.pdf) | `2n7002dw.pdf` |
+| BCP53 | Strombegrenzung der hohen Spannung | [öffnen](https://www.onsemi.com/pdf/datasheet/bcp53t1-d.pdf) | `bcp53.pdf` |
+| MMBT5401 | hohe Spannung auf einen Kontakt schalten | [öffnen](https://www.diodes.com/assets/Datasheets/ds30057.pdf) | `mmbt5401.pdf` |
+| MMBT5551 | Ansteuerung dazu, Basisstrom für PNP | [öffnen](https://www.onsemi.com/pdf/datasheet/mmbt5550lt1-d.pdf) | `mmbt5551.pdf` |
+| INA168 | Strommessung bis 60 V | [öffnen](https://www.ti.com/lit/ds/symlink/ina168.pdf) | `ina168.pdf` |
+| 1N4148W | Diode bis 100 V | [öffnen](https://www.diodes.com/assets/Datasheets/ds30086.pdf) | `1n4148w.pdf` |
+| SMAJ5.0A, SMAJ40A | Schutz vor Überspannung | [öffnen](https://www.diodes.com/assets/Datasheets/ds19005.pdf) | `smaj.pdf` |
+| SN74LV4T125 | Pegelwandler für die digitalen Kontakte | [öffnen](https://www.ti.com/lit/gpn/sn74lv4t125) | `sn74lv4t125.pdf` |
+| CD74HC4066 | Rückkopplung und schnelle Leitungen | [öffnen](https://www.ti.com/lit/ds/symlink/cd74hc4066.pdf) | `cd74hc4066.pdf` |
+| TPS3823-33 | Wächter: schaltet bei Absturz alles ab | [öffnen](https://www.ti.com/lit/ds/symlink/tps3823.pdf) | `tps3823.pdf` |
+| MCP9700A | Temperatur am Sockel | [öffnen](https://ww1.microchip.com/downloads/en/DeviceDoc/20001942G.pdf) | `mcp9700.pdf` |
+| ATmega328P | Pegel des Arduino Nano | [öffnen](https://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-7810-Automotive-Microcontrollers-ATmega328P_Datasheet.pdf) | `atmega328p.pdf` |
+| LM358 | Stabilität eines Operationsverstärkers als Prüfling | [öffnen](https://www.ti.com/lit/gpn/lm358b) | `lm358-ti.pdf` |
 
 Die Kameraschaltung ist mit dem Schaltplan des ESP32-S3-EYE belegt. Noch offen: Unterlagen für Kamera, Kameraregler ME6211 und Display.
 

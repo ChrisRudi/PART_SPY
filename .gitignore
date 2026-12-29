@@ -4,3 +4,4 @@ __pycache__/
 # Datenblätter gehören den Herstellern und werden nicht veröffentlicht
 **/elektronik/quellen/
 **/elektronik/**/*.pdf
+**/.history/

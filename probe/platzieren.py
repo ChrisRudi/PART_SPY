@@ -1,6 +1,6 @@
 """Erster Entwurf der Platinen: ordnet die Bauteile maßstäblich an, ohne Leiterbahnen.
 
-Aufruf: python platzieren.py [haupt] [kopf] [licht] [ruecken]   (ohne Angabe alle drei)
+Aufruf: python platzieren.py [haupt] [kopf] [licht] [licht_rechts] [ruecken]   (ohne Angabe alle drei)
 Die Plätze der Hauptplatine stehen in plaetze.json; mit "ruecken" werden sie neu gerechnet, das dauert einige Minuten. Danach verlegen.py.
 Überschreibt eine vorhandene Datei nur, solange darin keine Leiterbahn liegt. Koordinaten wie im Gehäuse: Mitte der Europlatine, y nach hinten."""
 import os
@@ -62,6 +62,10 @@ def grund(fp):
     f = lies((BIB / f'{b}.pretty/{n}.kicad_mod').read_text(encoding='utf-8'))
     xy = [(float(p[1]), float(p[2])) for g in f if isinstance(g, list) and g[0].startswith('fp_') and any('CrtYd' in str(k) for k in g)
           for p in (kinder(g, 'start') + kinder(g, 'end') + kinder(g, 'mid') + [q for pt in kinder(g, 'pts') for q in kinder(pt, 'xy')])]
+    for g in f:                       # runde Umrisse, zum Beispiel Messpunkte
+        if isinstance(g, list) and g[0] == 'fp_circle' and any('CrtYd' in str(k) for k in g):
+            (cx, cy), (ex, ey) = ((float(v) for v in kinder(g, n)[0][1:3]) for n in ('center', 'end'))
+            r = float(np.hypot(ex-cx, ey-cy)); xy += [(cx-r, cy-r), (cx+r, cy+r)]
     x, y = zip(*xy)
     return f, (min(x), min(y), max(x), max(y))
 
@@ -234,10 +238,11 @@ class Platine:
 
 # Alles aus einer Europlatine: Hauptplatine, SMD-Adapter 54 x 44, runde Kopfplatine Ø 66, zwei Seitenlichter 8 x 35,2
 ADAPTER, KOPF, LICHT = (-80, -50, -26, -6), (47, 17, 33), [(66, -32.4), (76, -32.4)]   # Kasten; Mitte und Radius; Mitten
+KABEL_Y = 6.2             # Mitte des Steckers auf dem Seitenlicht, 8,8 mm neben der LED an der Säule
 LICHT_MASS, RECHTS, REST = (8, 35.2), 44.5, (46.5, -50, 60, -18)      # Maße des Seitenlichts; rechter Rand der Hauptplatine; Reststück, das die Seitenlichter hält
 FUGE, STEG = 2, 4
 LOECHER = [(-76, 46), (-2, 46), (-76, 0), (28, -20)]   # im Gehäuse gleich; (-2, 46) stützt die USB-Buchse
-BUCHSEN = {'J9': (-18, -25.5), 'J13': (-18, -44.5), 'J10': (16, -25.5), 'J14': (16, -44.5)}   # links Messen, rechts 30 V, Kupferringe für Drähte mit Ringöse zu den Buchsen in den Seitenwänden
+BUCHSEN = {'J9': (-18, -25.5), 'J13': (-18, -44.5)}   # Kupferringe für Drähte mit Ringöse zu den Buchsen in den Seitenwänden
 BEIDSEITIG = False      # einseitig ist bei JLCPCB deutlich billiger, siehe KOSTEN.md
 UNTEN = ('Plus schalten', 'Minus schalten', 'Hebelsockel und Schutz') if BEIDSEITIG else ()       # Blätter auf der Unterseite, unter dem Wechselkopf
 
@@ -305,12 +310,14 @@ def hauptplatine():
     p.fest('J8', sx-19.05, sy-7.62, 90, (sx-21, sy-9.5, sx+21, sy-5.7)); p.sperr(sx-21, sy+5.7, sx+21, sy+9.5)   # dazwischen und daneben ist unter dem Kopf Platz
     p.fest('SW1', 42, -45.1)                           # zwei Drähte zur Taste im Deckel
     p.leisten = {'J8'}                                 # zwei Buchsenleisten, dazwischen dürfen Teile sitzen
-    p.fest('J1', -14, 46.2, 180); p.fest('J3', 3.7, 45.5, 90); p.fest('J2', -37, 45, 180)
-    for r, x, y, w in (('J4', -76, 30, 270), ('J5', 9, 26, 90)):
+    p.fest('J1', -14, 46.2, 180); p.fest('J3', 3.7, 45.5, 90); p.fest('J2', -30.5, 45, 180)      # genau unter dem Kabelschacht der Säule
+    for r, x, y, w in (('J4', -71.1, 18.2, 270), ('J5', 9.1, 18.2, 90), ('J15', 3.7, 41.7, 90), ('J16', 10, -46.5, 90), ('J17', 30, -46.5, 90)):
         p.fest(r, x, y, w)
+    p.sperr(-80, 15.2, -75.2, 21.2, 1); p.sperr(15.2, 15.2, 23.5, 21.2, 1)      # hier gehen die Flachkabel zu den Seitenlichtern flach heraus und dann nach oben
     for r, (x, y) in BUCHSEN.items():
         p.fest(r, x, y, 0, (x-6.5, max(y-6.5, -50), x+6.5, y+6.5))   # der Körper M12 endet 1,2 mm über der Platine
-    orte = {'Strom aus USB-C': (-10, 34), 'Spannung bis 30 V': (28, -28), 'Kamerakopf, Display, Licht': (-28, 36), 'Versorgung des Prüflings': (4, 12), 'Messteil': (6, -4), 'Kennlinien bis 30 V': (24, -34),
+    orte = {'Strom aus USB-C': (-10, 34), 'Spannung bis 36 V': (28, -28), 'Kamerakopf, Display, Licht': (-28, 36), 'Versorgung des Prüflings': (4, 12), 'Messteil': (6, -4), 'Strombegrenzung bis 36 V': (12, -30),
+            'Kontakte 1 bis 4': (-20, 18), 'Digitale Kontakte, Wächter': (0, 26), 'Rückkopplung, schnelle Leitungen, Selbsttest': (0, -8),
             'Plus schalten': (-60, 34), 'Minus schalten': (-30, 10), 'Hebelsockel und Schutz': (-30, 9), 'Messleitungen': (-40, 28)}
     leer, fest = p.frei.copy(), set(p.lage)
     p.rest(lambda ref, t: orte.get(t['blatt']))
@@ -347,10 +354,12 @@ def kopfplatine():
     return p
 
 
-def seitenlicht():
+def seitenlicht(seite=1):
+    """Links (1) und rechts (-1) spiegelbildlich: Das Ende an der Säule liegt hier oben, das Flachkabel kommt aus der Säule gerade in den Stecker."""
     p = Platine(HIER.parent/'seitenlicht/elektronik/seitenlicht.kicad_sch', *LICHT_MASS, [])
-    p.fest('D1', 0, 15, 0); p.fest('D2', 0, -15, 180); p.fest('J1', 0, 0, 0)      # zwei LEDs im Abstand 30 mm, dazwischen der Stecker
-    p.rest(lambda ref, t: (0, -9) if ref == 'C2' else (0, 9))
+    p.ziel = p.ziel.with_name('seitenlicht.kicad_pcb' if seite > 0 else 'seitenlicht_rechts.kicad_pcb')
+    p.fest('D1', 0, 15, 0); p.fest('D2', 0, -15, 180); p.fest('J1', -.4*seite, KABEL_Y, 90 if seite > 0 else 270)      # zwei LEDs im Abstand 30 mm
+    p.rest(lambda ref, t: (0, -9) if ref == 'C2' else (0, -2))
     p.datei([(-LICHT_MASS[0]/2, -LICHT_MASS[1]/2, LICHT_MASS[0]/2, LICHT_MASS[1]/2)])
     return p
 
@@ -358,6 +367,6 @@ def seitenlicht():
 if __name__ == '__main__':
     import sys
     NEU = 'ruecken' in sys.argv
-    wahl = [a for a in sys.argv[1:] if a != 'ruecken'] or ['haupt', 'kopf', 'licht']
+    wahl = [a for a in sys.argv[1:] if a != 'ruecken'] or ['haupt', 'kopf', 'licht', 'licht_rechts']
     for a in wahl:
-        dict(haupt=hauptplatine, kopf=kopfplatine, licht=seitenlicht)[a]()
+        dict(haupt=hauptplatine, kopf=kopfplatine, licht=seitenlicht, licht_rechts=lambda: seitenlicht(-1))[a]()

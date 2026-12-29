@@ -7834,7 +7834,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
 			(at 369.57 170.18 0)
 			(hide yes)
 			(show_name no)
@@ -8013,7 +8013,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_Array_Convex_4x0603"
+		(property "Footprint" "Resistor_SMD:R_Array_Convex_4x0402"
 			(at 381 124.46 90)
 			(hide yes)
 			(show_name no)
@@ -9697,7 +9697,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_Array_Convex_4x0603"
+		(property "Footprint" "Resistor_SMD:R_Array_Convex_4x0402"
 			(at 359.41 124.46 90)
 			(hide yes)
 			(show_name no)
@@ -10080,7 +10080,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
 			(at 229.87 189.23 0)
 			(hide yes)
 			(show_name no)
@@ -10381,7 +10381,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_Array_Convex_4x0603"
+		(property "Footprint" "Resistor_SMD:R_Array_Convex_4x0402"
 			(at 360.68 77.47 90)
 			(hide yes)
 			(show_name no)
@@ -11002,7 +11002,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
 			(at 354.33 170.18 90)
 			(hide yes)
 			(show_name no)
@@ -11181,7 +11181,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_Array_Convex_4x0603"
+		(property "Footprint" "Resistor_SMD:R_Array_Convex_4x0402"
 			(at 360.68 30.48 90)
 			(hide yes)
 			(show_name no)

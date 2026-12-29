@@ -1,6 +1,6 @@
 {
   "sheet": "sockel.kicad_sch",
-  "made": "2026-12-28 23:07",
+  "made": "2026-12-29 14:22",
   "circuit": {
     "source": "bat",
     "page": 1,
@@ -12,272 +12,151 @@
     "bat": {
       "title": "Nexperia BAT54S Datenblatt",
       "url": "https://www.nexperia.com/product/BAT54S",
-      "kept": "2026-12-28",
+      "kept": "2026-12-29",
       "sha256": "0baaac4f52b05b5d41932c445eb8dddc636e464b1f717d11ee41b27ba1202fe7",
       "file": "quellen/bat54s.pdf"
+    },
+    "sdw": {
+      "title": "Diodes BAT54SDW Datenblatt DS30152",
+      "url": "https://www.diodes.com/assets/Datasheets/ds30152.pdf",
+      "kept": "2026-12-29",
+      "sha256": "18f6db463e261d69814bb9804d21bdbef0b6cc67a9438e250a138539642bc88c",
+      "file": "quellen/bat54sdw.pdf"
     }
   },
   "parts": {
+    "D2": {
+      "source": "sdw",
+      "page": 1,
+      "quote": "BAT54SDW",
+      "text": "hält den Kontakt zwischen Masse und 5 V; zwei Paare in einem Gehäuse",
+      "kind": "belegt",
+      "value": "BAT54SDW"
+    },
+    "D4": {
+      "source": "sdw",
+      "page": 1,
+      "quote": "BAT54SDW",
+      "text": "hält den Kontakt zwischen Masse und 5 V; zwei Paare in einem Gehäuse",
+      "kind": "belegt",
+      "value": "BAT54SDW"
+    },
+    "D6": {
+      "source": "sdw",
+      "page": 1,
+      "quote": "BAT54SDW",
+      "text": "hält den Kontakt zwischen Masse und 5 V; zwei Paare in einem Gehäuse",
+      "kind": "belegt",
+      "value": "BAT54SDW"
+    },
+    "D8": {
+      "source": "sdw",
+      "page": 1,
+      "quote": "BAT54SDW",
+      "text": "hält den Kontakt zwischen Masse und 5 V; zwei Paare in einem Gehäuse",
+      "kind": "belegt",
+      "value": "BAT54SDW"
+    },
+    "D10": {
+      "source": "sdw",
+      "page": 1,
+      "quote": "BAT54SDW",
+      "text": "hält den Kontakt zwischen Masse und 5 V; zwei Paare in einem Gehäuse",
+      "kind": "belegt",
+      "value": "BAT54SDW"
+    },
+    "D12": {
+      "source": "sdw",
+      "page": 1,
+      "quote": "BAT54SDW",
+      "text": "hält den Kontakt zwischen Masse und 5 V; zwei Paare in einem Gehäuse",
+      "kind": "belegt",
+      "value": "BAT54SDW"
+    },
+    "D14": {
+      "source": "sdw",
+      "page": 1,
+      "quote": "BAT54SDW",
+      "text": "hält den Kontakt zwischen Masse und 5 V; zwei Paare in einem Gehäuse",
+      "kind": "belegt",
+      "value": "BAT54SDW"
+    },
+    "D16": {
+      "source": "sdw",
+      "page": 1,
+      "quote": "BAT54SDW",
+      "text": "hält den Kontakt zwischen Masse und 5 V; zwei Paare in einem Gehäuse",
+      "kind": "belegt",
+      "value": "BAT54SDW"
+    },
+    "D18": {
+      "source": "sdw",
+      "page": 1,
+      "quote": "BAT54SDW",
+      "text": "hält den Kontakt zwischen Masse und 5 V; zwei Paare in einem Gehäuse",
+      "kind": "belegt",
+      "value": "BAT54SDW"
+    },
+    "D20": {
+      "source": "sdw",
+      "page": 1,
+      "quote": "BAT54SDW",
+      "text": "hält den Kontakt zwischen Masse und 5 V; zwei Paare in einem Gehäuse",
+      "kind": "belegt",
+      "value": "BAT54SDW"
+    },
+    "D22": {
+      "source": "sdw",
+      "page": 1,
+      "quote": "BAT54SDW",
+      "text": "hält den Kontakt zwischen Masse und 5 V; zwei Paare in einem Gehäuse",
+      "kind": "belegt",
+      "value": "BAT54SDW"
+    },
+    "D24": {
+      "source": "sdw",
+      "page": 1,
+      "quote": "BAT54SDW",
+      "text": "hält den Kontakt zwischen Masse und 5 V; zwei Paare in einem Gehäuse",
+      "kind": "belegt",
+      "value": "BAT54SDW"
+    },
+    "D26": {
+      "source": "sdw",
+      "page": 1,
+      "quote": "BAT54SDW",
+      "text": "hält den Kontakt zwischen Masse und 5 V; zwei Paare in einem Gehäuse",
+      "kind": "belegt",
+      "value": "BAT54SDW"
+    },
+    "D28": {
+      "source": "sdw",
+      "page": 1,
+      "quote": "BAT54SDW",
+      "text": "hält den Kontakt zwischen Masse und 5 V; zwei Paare in einem Gehäuse",
+      "kind": "belegt",
+      "value": "BAT54SDW"
+    },
+    "D30": {
+      "source": "sdw",
+      "page": 1,
+      "quote": "BAT54SDW",
+      "text": "hält den Kontakt zwischen Masse und 5 V; zwei Paare in einem Gehäuse",
+      "kind": "belegt",
+      "value": "BAT54SDW"
+    },
+    "D32": {
+      "source": "sdw",
+      "page": 1,
+      "quote": "BAT54SDW",
+      "text": "hält den Kontakt zwischen Masse und 5 V; zwei Paare in einem Gehäuse",
+      "kind": "belegt",
+      "value": "BAT54SDW"
+    },
     "J8": {
       "text": "Prüfplatz, Zählung wie bei einem IC. Platzbedarf des gekauften Hebelsockels vor dem Layout messen",
       "kind": "Vorgabe",
       "value": "Hebelsockel 32"
-    },
-    "D2": {
-      "source": "bat",
-      "page": 1,
-      "quote": "Voltage clamping",
-      "text": "hält den Kontakt zwischen Masse und 5 V",
-      "kind": "aus der Vorlage",
-      "value": "BAT54S"
-    },
-    "D3": {
-      "source": "bat",
-      "page": 1,
-      "quote": "Voltage clamping",
-      "text": "hält den Kontakt zwischen Masse und 5 V",
-      "kind": "aus der Vorlage",
-      "value": "BAT54S"
-    },
-    "D4": {
-      "source": "bat",
-      "page": 1,
-      "quote": "Voltage clamping",
-      "text": "hält den Kontakt zwischen Masse und 5 V",
-      "kind": "aus der Vorlage",
-      "value": "BAT54S"
-    },
-    "D5": {
-      "source": "bat",
-      "page": 1,
-      "quote": "Voltage clamping",
-      "text": "hält den Kontakt zwischen Masse und 5 V",
-      "kind": "aus der Vorlage",
-      "value": "BAT54S"
-    },
-    "D6": {
-      "source": "bat",
-      "page": 1,
-      "quote": "Voltage clamping",
-      "text": "hält den Kontakt zwischen Masse und 5 V",
-      "kind": "aus der Vorlage",
-      "value": "BAT54S"
-    },
-    "D7": {
-      "source": "bat",
-      "page": 1,
-      "quote": "Voltage clamping",
-      "text": "hält den Kontakt zwischen Masse und 5 V",
-      "kind": "aus der Vorlage",
-      "value": "BAT54S"
-    },
-    "D8": {
-      "source": "bat",
-      "page": 1,
-      "quote": "Voltage clamping",
-      "text": "hält den Kontakt zwischen Masse und 5 V",
-      "kind": "aus der Vorlage",
-      "value": "BAT54S"
-    },
-    "D9": {
-      "source": "bat",
-      "page": 1,
-      "quote": "Voltage clamping",
-      "text": "hält den Kontakt zwischen Masse und 5 V",
-      "kind": "aus der Vorlage",
-      "value": "BAT54S"
-    },
-    "D10": {
-      "source": "bat",
-      "page": 1,
-      "quote": "Voltage clamping",
-      "text": "hält den Kontakt zwischen Masse und 5 V",
-      "kind": "aus der Vorlage",
-      "value": "BAT54S"
-    },
-    "D11": {
-      "source": "bat",
-      "page": 1,
-      "quote": "Voltage clamping",
-      "text": "hält den Kontakt zwischen Masse und 5 V",
-      "kind": "aus der Vorlage",
-      "value": "BAT54S"
-    },
-    "D12": {
-      "source": "bat",
-      "page": 1,
-      "quote": "Voltage clamping",
-      "text": "hält den Kontakt zwischen Masse und 5 V",
-      "kind": "aus der Vorlage",
-      "value": "BAT54S"
-    },
-    "D13": {
-      "source": "bat",
-      "page": 1,
-      "quote": "Voltage clamping",
-      "text": "hält den Kontakt zwischen Masse und 5 V",
-      "kind": "aus der Vorlage",
-      "value": "BAT54S"
-    },
-    "D14": {
-      "source": "bat",
-      "page": 1,
-      "quote": "Voltage clamping",
-      "text": "hält den Kontakt zwischen Masse und 5 V",
-      "kind": "aus der Vorlage",
-      "value": "BAT54S"
-    },
-    "D15": {
-      "source": "bat",
-      "page": 1,
-      "quote": "Voltage clamping",
-      "text": "hält den Kontakt zwischen Masse und 5 V",
-      "kind": "aus der Vorlage",
-      "value": "BAT54S"
-    },
-    "D16": {
-      "source": "bat",
-      "page": 1,
-      "quote": "Voltage clamping",
-      "text": "hält den Kontakt zwischen Masse und 5 V",
-      "kind": "aus der Vorlage",
-      "value": "BAT54S"
-    },
-    "D17": {
-      "source": "bat",
-      "page": 1,
-      "quote": "Voltage clamping",
-      "text": "hält den Kontakt zwischen Masse und 5 V",
-      "kind": "aus der Vorlage",
-      "value": "BAT54S"
-    },
-    "D18": {
-      "source": "bat",
-      "page": 1,
-      "quote": "Voltage clamping",
-      "text": "hält den Kontakt zwischen Masse und 5 V",
-      "kind": "aus der Vorlage",
-      "value": "BAT54S"
-    },
-    "D19": {
-      "source": "bat",
-      "page": 1,
-      "quote": "Voltage clamping",
-      "text": "hält den Kontakt zwischen Masse und 5 V",
-      "kind": "aus der Vorlage",
-      "value": "BAT54S"
-    },
-    "D20": {
-      "source": "bat",
-      "page": 1,
-      "quote": "Voltage clamping",
-      "text": "hält den Kontakt zwischen Masse und 5 V",
-      "kind": "aus der Vorlage",
-      "value": "BAT54S"
-    },
-    "D21": {
-      "source": "bat",
-      "page": 1,
-      "quote": "Voltage clamping",
-      "text": "hält den Kontakt zwischen Masse und 5 V",
-      "kind": "aus der Vorlage",
-      "value": "BAT54S"
-    },
-    "D22": {
-      "source": "bat",
-      "page": 1,
-      "quote": "Voltage clamping",
-      "text": "hält den Kontakt zwischen Masse und 5 V",
-      "kind": "aus der Vorlage",
-      "value": "BAT54S"
-    },
-    "D23": {
-      "source": "bat",
-      "page": 1,
-      "quote": "Voltage clamping",
-      "text": "hält den Kontakt zwischen Masse und 5 V",
-      "kind": "aus der Vorlage",
-      "value": "BAT54S"
-    },
-    "D24": {
-      "source": "bat",
-      "page": 1,
-      "quote": "Voltage clamping",
-      "text": "hält den Kontakt zwischen Masse und 5 V",
-      "kind": "aus der Vorlage",
-      "value": "BAT54S"
-    },
-    "D25": {
-      "source": "bat",
-      "page": 1,
-      "quote": "Voltage clamping",
-      "text": "hält den Kontakt zwischen Masse und 5 V",
-      "kind": "aus der Vorlage",
-      "value": "BAT54S"
-    },
-    "D26": {
-      "source": "bat",
-      "page": 1,
-      "quote": "Voltage clamping",
-      "text": "hält den Kontakt zwischen Masse und 5 V",
-      "kind": "aus der Vorlage",
-      "value": "BAT54S"
-    },
-    "D27": {
-      "source": "bat",
-      "page": 1,
-      "quote": "Voltage clamping",
-      "text": "hält den Kontakt zwischen Masse und 5 V",
-      "kind": "aus der Vorlage",
-      "value": "BAT54S"
-    },
-    "D28": {
-      "source": "bat",
-      "page": 1,
-      "quote": "Voltage clamping",
-      "text": "hält den Kontakt zwischen Masse und 5 V",
-      "kind": "aus der Vorlage",
-      "value": "BAT54S"
-    },
-    "D29": {
-      "source": "bat",
-      "page": 1,
-      "quote": "Voltage clamping",
-      "text": "hält den Kontakt zwischen Masse und 5 V",
-      "kind": "aus der Vorlage",
-      "value": "BAT54S"
-    },
-    "D30": {
-      "source": "bat",
-      "page": 1,
-      "quote": "Voltage clamping",
-      "text": "hält den Kontakt zwischen Masse und 5 V",
-      "kind": "aus der Vorlage",
-      "value": "BAT54S"
-    },
-    "D31": {
-      "source": "bat",
-      "page": 1,
-      "quote": "Voltage clamping",
-      "text": "hält den Kontakt zwischen Masse und 5 V",
-      "kind": "aus der Vorlage",
-      "value": "BAT54S"
-    },
-    "D32": {
-      "source": "bat",
-      "page": 1,
-      "quote": "Voltage clamping",
-      "text": "hält den Kontakt zwischen Masse und 5 V",
-      "kind": "aus der Vorlage",
-      "value": "BAT54S"
-    },
-    "D33": {
-      "source": "bat",
-      "page": 1,
-      "quote": "Voltage clamping",
-      "text": "hält den Kontakt zwischen Masse und 5 V",
-      "kind": "aus der Vorlage",
-      "value": "BAT54S"
     }
   }
 }

@@ -16,6 +16,7 @@ Zusammenbau, Prüfung eines Logikchips, versteckte Schublade und geplante Funkti
 - 🌡️ **Sensormodule (I²C):** Stromaufnahme, Adresse und vermuteter Typ
 - 📡 **ESP-Module:** Stromaufnahme, Chip, Speicher und jeder Pin
 - 🔺 **Operationsverstärker:** Übertragung, Verstärkung, Grenzen
+- 🔌 **USB-C-Kabel und Netzteile:** jede Ader einzeln, dazu Spannungen und Leistung, die ein Netzteil anbietet
 - ⚡ **Kennlinien bis rund 36 V:** für Transistoren, Zenerdioden und LED-Ketten, auf etwa 20 mA begrenzt
 
 ## Was es sonst können soll
@@ -69,7 +70,7 @@ Unterrichtsblatt: [Kennlinien erraten](unterricht/kennlinien.md)
 
 ## Regeln für die Hardware
 
-- **Leistbar:** etwa 95 € je Gerät bei 25 Stück, grob gerechnet. Die Platine wird fertig bestückt bestellt und nur noch ins Gehäuse eingebaut.
+- **Leistbar:** etwa 107 € je Gerät bei 25 Stück, grob gerechnet. Die Platine wird fertig bestückt bestellt und nur noch ins Gehäuse eingebaut.
 - **Nichts erfunden:** Jede Schaltung stützt sich auf ein Datenblatt oder eine erprobte Quelle, und die steht dabei.
 - **Sicher ohne Software:** Strom und Spannung begrenzt die Schaltung selbst. Nur Kleinspannung, niemals Netzspannung.
 - **Erst gebaut, dann empfohlen:** Eine Bauanleitung gilt als fertig, wenn das Gerät wirklich gebaut und gemessen wurde.

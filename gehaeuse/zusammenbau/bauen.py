@@ -62,10 +62,10 @@ def netze(glb, lage):
 
 
 def licht(seite):
-    """wie geneigt() und je_seite() im Modell: links Stecker nach hinten, rechts steht die Platine auf dem Kopf"""
+    """wie geneigt() und je_seite() im Modell. Die Platinen sind spiegelbildlich: der Stecker nah an der Säule, die Öffnung nach unten"""
     w = np.radians(25)
     def lage(X, Y, Z):
-        x, y, z = (Y-1.6, Z-77.6-15, X-64) if seite < 0 else (Y-1.6, -(Z-77.6)-15, -(X-64))
+        x, y, z = (Y-1.6, 62.6-Z, 64-X) if seite < 0 else (Y-1.6, Z-92.6, X-64)
         x, z = x*np.cos(w)+z*np.sin(w), -x*np.sin(w)+z*np.cos(w)+37
         if seite > 0: x, y = -x, -y-30
         return np.c_[KOPF[0]+seite*49+x, KOPF[1]+17+y, DECK+z]
@@ -75,12 +75,13 @@ def licht(seite):
 def main():
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp); hauptplatine(tmp/'haupt.kicad_pcb')
-        for n, q in dict(kopf='kamerakopf/elektronik/kamerakopf', licht='seitenlicht/elektronik/seitenlicht', smd='koepfe/smd/elektronik/smd').items():
+        for n, q in dict(kopf='kamerakopf/elektronik/kamerakopf', licht='seitenlicht/elektronik/seitenlicht', licht2='seitenlicht/elektronik/seitenlicht_rechts', smd='koepfe/smd/elektronik/smd').items():
             (tmp/f'{n}.kicad_pcb').write_bytes((WURZEL/f'{q}.kicad_pcb').read_bytes())
         befehle = [[SCAD, '-D', f'teil="{t}"', '--backend=manifold', '--export-format=binstl', '-o', str(tmp/f'{t}.stl'), str(HIER.parent/'part_spy.scad')] for t in TEILE]
-        befehle += [[str(KICAD), 'pcb', 'export', 'glb', '--force', '--subst-models', '--no-dnp', '--include-pads', '--user-origin', '140x110mm' if n == 'haupt' else '0x0mm',
-                     '-o', str(tmp/f'{n}.glb'), str(tmp/f'{n}.kicad_pcb')] for n in ('haupt', 'kopf', 'licht', 'smd')]
-        with ThreadPoolExecutor(10) as p: list(p.map(lauf, befehle))
+        platinen = [[str(KICAD), 'pcb', 'export', 'glb', '--force', '--subst-models', '--no-dnp', '--include-pads', '--user-origin', '140x110mm' if n == 'haupt' else '0x0mm',
+                     '-o', str(tmp/f'{n}.glb'), str(tmp/f'{n}.kicad_pcb')] for n in ('haupt', 'kopf', 'licht', 'licht2', 'smd')]
+        with ThreadPoolExecutor(10) as p:      # Platinen nacheinander: gleichzeitig gestartet liefert KiCad manchmal kaputte Dateien
+            nebenbei = p.submit(lambda: [lauf(b) for b in platinen]); list(p.map(lauf, befehle)); nebenbei.result()
         daten = {}
         for t in TEILE:
             m = trimesh.load(tmp/f'{t}.stl')
@@ -95,8 +96,8 @@ def main():
                 del daten[t]
         daten['haupt'] = netze(tmp/'haupt.glb', lambda X, Y, Z: np.c_[X, -Z, 6.4+Y])
         daten['kopf'] = netze(tmp/'kopf.glb', lambda X, Y, Z: np.c_[KOPF[0]-(X-93), KOPF[1]-(Z-93), ZK+11.1-Y])
-        daten['licht_links'] = netze(tmp/'licht.glb', licht(-1)); daten['licht_rechts'] = netze(tmp/'licht.glb', licht(1))
-        daten['smd'] = netze(tmp/'smd.glb', lambda X, Y, Z: np.c_[-61+X-100, 63+5-1.2+4.5-(Y-1.6), 39.5-(Z-80)])
+        daten['licht_links'] = netze(tmp/'licht.glb', licht(-1)); daten['licht_rechts'] = netze(tmp/'licht2.glb', licht(1))
+        daten['smd'] = netze(tmp/'smd.glb', lambda X, Y, Z: np.c_[-61+X-87, 63+5-1.2+4.5-(Y-1.6), 39.5-(Z-82)])
     seite = (HIER/'vorlage.html').read_text(encoding='utf-8').replace('/*DATEN*/null', json.dumps(daten, separators=(',', ':')))
     (HIER/'index.html').write_text(seite, encoding='utf-8', newline='\n')
     print('index.html', round(len(seite)/1e6, 1), 'MB,', len(daten), 'Teile,', sum(n['n'] for d in daten.values() for n in d), 'Dreiecke')

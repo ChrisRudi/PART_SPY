@@ -19,10 +19,11 @@ LAGEN = ['F.Cu', 'In1.Cu', 'In2.Cu', 'B.Cu']
 # Durchkontaktierung 0,45/0,2 mm: bei JLCPCB die kleinste ohne Aufpreis (jlcpcb.com/capabilities/pcb-capabilities, gelesen am 29.12.2026)
 REGELN = dict(clearance=.15, thin=.15, wide=.3, via=.45, drill=.2, edge=.4, holes=.25)
 SAAT = 3
-BREIT = {'+5V', '+3V3', 'DUT_V', 'DUT_ROH', 'HV_5V', 'HV', 'HV_MINUS', 'SW'}       # Stromnetze: möglichst 0,3 mm, danach so breit wie der Platz erlaubt
-STARK = {'J1', 'J2', 'U1', 'U2', 'U3', 'U19', 'U20', 'U28', 'C6', 'R41'}      # hier fließt viel Strom: mehrere Durchkontaktierungen je Anschluss an 5 V und Masse
+BREIT = {'+5V', '+3V3', 'DUT_V', 'DUT_ROH', 'HV_5V', 'HV', 'SW'}       # Stromnetze: möglichst 0,3 mm, danach so breit wie der Platz erlaubt
+STARK = {'J1', 'J2', 'U1', 'U2', 'U3', 'U19', 'U20', 'U28', 'C6', 'R41', 'D52'}      # hier fließt viel Strom: mehrere Durchkontaktierungen je Anschluss an 5 V und Masse
 FEIN = .05
 RASTER = .15      # genau Bahn plus Abstand ergibt zwei Schritte
+ENGER = dict(clearance=.13, thin=.12), .125      # nur die Hauptplatine: Mit 0,15 mm blieben 11 Verbindungen offen. JLCPCB fertigt vier Lagen ab 0,09 mm
 KERNE = 6
 sys.path.insert(0, str(SERVER.parent))
 from verleger import Verleger  # noqa: E402  (braucht den Ordner des Servers)
@@ -77,11 +78,14 @@ def flaeche(name):
     if name == 'kopf':
         n = round(66/FEIN); i, j = np.indices((n, n)); x, y = (j+.5)*FEIN-33, 33-(i+.5)*FEIN
         return ((np.hypot(x, y) < 33) & ~((abs(x) < 5) & (abs(y) < 5))).astype('uint8'), [(x+33, 33-y, 2.6) for x, y in ((-21.2, 21.2), (-21.2, -21.2), (0, -30))], 66, 66
+    if name == 'smd':                              # 54 x 44 mit der Kerbe für den Hebel links vorn, Maße in koepfe/smd/smdkopf.py
+        bild = np.ones((round(44/FEIN), round(54/FEIN)), 'uint8'); bild[round(29/FEIN):round(35.6/FEIN), :round(5.5/FEIN)] = 0
+        return bild, [(x+27, y+22, 3) for x, y in ((-23.5, -18.5), (23.5, -18.5), (-23.5, 18.5), (23.5, 18.5), (0, -19))], 54, 44
     b, h = pl.LICHT_MASS
     return np.ones((round(h/FEIN), round(b/FEIN)), 'uint8'), [], b, h
 
 
-DATEI = dict(haupt=pl.HIER/'elektronik/probe.kicad_pcb', kopf=pl.HIER.parent/'kamerakopf/elektronik/kamerakopf.kicad_pcb', licht=pl.HIER.parent/'seitenlicht/elektronik/seitenlicht.kicad_pcb')
+DATEI = dict(smd=pl.HIER.parent/'koepfe/smd/elektronik/smd.kicad_pcb', haupt=pl.HIER/'elektronik/probe.kicad_pcb', kopf=pl.HIER.parent/'kamerakopf/elektronik/kamerakopf.kicad_pcb', licht=pl.HIER.parent/'seitenlicht/elektronik/seitenlicht.kicad_pcb', licht_rechts=pl.HIER.parent/'seitenlicht/elektronik/seitenlicht_rechts.kicad_pcb')
 
 
 def zusammenfassen(bahnen, vias, ebenen):
@@ -196,6 +200,9 @@ def regeln(datei):
 
 
 def main(name, sekunden=60., nach=30., schreiben=True, neu=False, stand=None):
+    global RASTER
+    if name == 'haupt':
+        REGELN.update(ENGER[0]); RASTER = ENGER[1]
     datei = DATEI[name]; bild, loecher, b, h = flaeche(name)
     netze, pads, sperren = lesen(datei, 60, 60)
     alt = datei.read_text(encoding='utf-8')
@@ -209,7 +216,7 @@ def main(name, sekunden=60., nach=30., schreiben=True, neu=False, stand=None):
         pads.append(dict(net=0, smd=False, extra=-REGELN['clearance'], layers=dict.fromkeys(range(4), kreis*r+(x, y))))
     for q in sperren:
         pads.append(dict(net=0, smd=True, extra=-REGELN['clearance'], layers=dict.fromkeys(range(4), q)))
-    breit = {i for n, i in netze.items() if n.rsplit('/', 1)[-1] in BREIT}
+    breit = {i for n, i in netze.items() if n.rsplit('/', 1)[-1] in BREIT or name == 'smd' and n in ('K1', 'K2', 'K31', 'K32')}
     ebenen = {netze[n]: l for n, l in (('GND', 1), ('+5V', 2)) if n in netze and (l == 1 or name == 'haupt')}
     # Abstand zum Rand aus dem Bild des Umrisses, mit Schlitzen und Ausschnitten
     rand = cv2.distanceTransform(cv2.copyMakeBorder(bild, 1, 1, 1, 1, cv2.BORDER_CONSTANT, value=0), cv2.DIST_L2, 5)[1:-1, 1:-1]*FEIN

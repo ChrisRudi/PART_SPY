@@ -1,6 +1,6 @@
 {
   "sheet": "messteil.kicad_sch",
-  "made": "2026-12-29 00:27",
+  "made": "2026-12-29 14:22",
   "circuit": {
     "source": "ads",
     "page": 65,
@@ -72,23 +72,15 @@
       "sha256": "9c60d0b6c1ddc7609a4b788a91181468d8ffe6c3e9ba425c3d8ffc5ba88c5033",
       "file": "quellen/ao3400a.pdf"
     },
-    "bat": {
-      "title": "Nexperia BAT54S Datenblatt",
-      "url": "https://www.nexperia.com/product/BAT54S",
+    "sdw": {
+      "title": "Diodes BAT54SDW Datenblatt DS30152",
+      "url": "https://www.diodes.com/assets/Datasheets/ds30152.pdf",
       "kept": "2026-12-29",
-      "sha256": "0baaac4f52b05b5d41932c445eb8dddc636e464b1f717d11ee41b27ba1202fe7",
-      "file": "quellen/bat54s.pdf"
+      "sha256": "18f6db463e261d69814bb9804d21bdbef0b6cc67a9438e250a138539642bc88c",
+      "file": "quellen/bat54sdw.pdf"
     }
   },
   "parts": {
-    "U21": {
-      "source": "ads",
-      "page": 66,
-      "quote": "Tie the SYNC/RESET pin to DVDD in hardware if unused",
-      "text": "Messwandler, zwei Kanäle gleichzeitig; Takt vom ESP32",
-      "kind": "aus der Vorlage",
-      "value": "ADS131M02IPWR"
-    },
     "C28": {
       "source": "ads",
       "page": 79,
@@ -113,21 +105,111 @@
       "kind": "aus der Vorlage",
       "value": "220n"
     },
-    "U22": {
-      "source": "opa",
-      "page": 1,
-      "quote": "unity-gain stable",
-      "text": "Spannungsfolger, belastet die Messstelle praktisch nicht",
-      "kind": "belegt",
-      "value": "TLV9062IDR"
+    "C31": {
+      "source": "ads",
+      "page": 65,
+      "quote": "10 nF",
+      "text": "Eingangsfilter nach Bild 9-1",
+      "kind": "aus der Vorlage",
+      "value": "10n"
     },
-    "U23": {
-      "source": "opa",
-      "page": 1,
-      "quote": "unity-gain stable",
-      "text": "Spannungsfolger, belastet die Messstelle praktisch nicht",
+    "C32": {
+      "source": "ads",
+      "page": 65,
+      "quote": "10 nF",
+      "text": "Eingangsfilter nach Bild 9-1",
+      "kind": "aus der Vorlage",
+      "value": "10n"
+    },
+    "C33": {
+      "source": "kit",
+      "page": 2,
+      "quote": "0.1uF/50V(10%)",
+      "text": "Abblockkondensator wie an den Bausteinen der Vorlage",
       "kind": "belegt",
-      "value": "TLV9062IDR"
+      "value": "0.1u"
+    },
+    "C34": {
+      "source": "kit",
+      "page": 2,
+      "quote": "0.1uF/50V(10%)",
+      "text": "Abblockkondensator wie an den Bausteinen der Vorlage",
+      "kind": "belegt",
+      "value": "0.1u"
+    },
+    "C35": {
+      "source": "kit",
+      "page": 2,
+      "quote": "0.1uF/50V(10%)",
+      "text": "Abblockkondensator wie an den Bausteinen der Vorlage",
+      "kind": "belegt",
+      "value": "0.1u"
+    },
+    "C36": {
+      "source": "kit",
+      "page": 2,
+      "quote": "0.1uF/50V(10%)",
+      "text": "Abblockkondensator wie an den Bausteinen der Vorlage",
+      "kind": "belegt",
+      "value": "0.1u"
+    },
+    "C37": {
+      "source": "kit",
+      "page": 2,
+      "quote": "0.1uF/50V(10%)",
+      "text": "Abblockkondensator wie an den Bausteinen der Vorlage",
+      "kind": "belegt",
+      "value": "0.1u"
+    },
+    "C38": {
+      "source": "kit",
+      "page": 2,
+      "quote": "0.1uF/50V(10%)",
+      "text": "Abblockkondensator wie an den Bausteinen der Vorlage",
+      "kind": "belegt",
+      "value": "0.1u"
+    },
+    "D34": {
+      "source": "sdw",
+      "page": 1,
+      "quote": "BAT54SDW",
+      "text": "hält die Buchse zwischen Masse und 5 V; zwei Paare in einem Gehäuse",
+      "kind": "belegt",
+      "value": "BAT54SDW"
+    },
+    "J9": {
+      "text": "4-mm-Buchse im Deckel, ihr Gewindebolzen M4 geht durch die Platine (Maße: Electro-PJP 3265)",
+      "kind": "Vorgabe",
+      "value": "Buchse Messen +"
+    },
+    "J13": {
+      "text": "4-mm-Buchse im Deckel, ihr Gewindebolzen M4 geht durch die Platine (Maße: Electro-PJP 3265)",
+      "kind": "Vorgabe",
+      "value": "Buchse Messen -"
+    },
+    "Q52": {
+      "source": "n",
+      "page": 1,
+      "quote": "a load switch or in PWM applications",
+      "text": "wählt den Messbereich",
+      "kind": "belegt",
+      "value": "AO3400A"
+    },
+    "Q53": {
+      "source": "n",
+      "page": 1,
+      "quote": "a load switch or in PWM applications",
+      "text": "wählt den Messbereich",
+      "kind": "belegt",
+      "value": "AO3400A"
+    },
+    "Q54": {
+      "source": "n",
+      "page": 1,
+      "quote": "a load switch or in PWM applications",
+      "text": "wählt den Messbereich",
+      "kind": "belegt",
+      "value": "AO3400A"
     },
     "R29": {
       "source": "ads",
@@ -192,62 +274,6 @@
       "kind": "berechnet",
       "value": "1k"
     },
-    "C31": {
-      "source": "ads",
-      "page": 65,
-      "quote": "10 nF",
-      "text": "Eingangsfilter nach Bild 9-1",
-      "kind": "aus der Vorlage",
-      "value": "10n"
-    },
-    "C32": {
-      "source": "ads",
-      "page": 65,
-      "quote": "10 nF",
-      "text": "Eingangsfilter nach Bild 9-1",
-      "kind": "aus der Vorlage",
-      "value": "10n"
-    },
-    "U24": {
-      "source": "mux",
-      "page": 1,
-      "quote": "16-channel analog multiplexer/demultiplexer",
-      "text": "wählt die Messstelle für den zweiten Kanal",
-      "kind": "belegt",
-      "value": "74HC4067PW"
-    },
-    "U25": {
-      "source": "sr",
-      "page": 1,
-      "quote": "A HIGH on OE causes the outputs to assume a high-impedance OFF-state",
-      "text": "hält die Schalterstellungen; Ausgänge beim Start abgeschaltet",
-      "kind": "belegt",
-      "value": "74HC595PW"
-    },
-    "RN15": {
-      "source": "eye",
-      "page": 2,
-      "quote": "10K(1%)",
-      "text": "Auswahl beim Start nicht offen; fester Pegel wie R58 und R63 der Vorlage",
-      "kind": "belegt",
-      "value": "10k"
-    },
-    "RN16": {
-      "source": "eye",
-      "page": 2,
-      "quote": "10K(1%)",
-      "text": "Messwiderstände beim Start getrennt; fester Pegel wie R58 und R63 der Vorlage",
-      "kind": "belegt",
-      "value": "10k"
-    },
-    "U26": {
-      "source": "dac",
-      "page": 15,
-      "quote": "tied to low (VSS) if the VOUT update is desired",
-      "text": "zwei Prüfspannungen von 0 bis 4,1 V; abgeschaltet hochohmig",
-      "kind": "belegt",
-      "value": "MCP4822-E/SN"
-    },
     "R36": {
       "source": "mux",
       "page": 7,
@@ -275,14 +301,6 @@
       "kind": "berechnet",
       "value": "100"
     },
-    "Q52": {
-      "source": "n",
-      "page": 1,
-      "quote": "a load switch or in PWM applications",
-      "text": "wählt den Messbereich",
-      "kind": "belegt",
-      "value": "AO3400A"
-    },
     "R39": {
       "source": "ads",
       "page": 5,
@@ -291,14 +309,6 @@
       "calc": "4/0.00121",
       "kind": "berechnet",
       "value": "3.3k"
-    },
-    "Q53": {
-      "source": "n",
-      "page": 1,
-      "quote": "a load switch or in PWM applications",
-      "text": "wählt den Messbereich",
-      "kind": "belegt",
-      "value": "AO3400A"
     },
     "R40": {
       "source": "ads",
@@ -309,22 +319,6 @@
       "kind": "berechnet",
       "value": "100k"
     },
-    "Q54": {
-      "source": "n",
-      "page": 1,
-      "quote": "a load switch or in PWM applications",
-      "text": "wählt den Messbereich",
-      "kind": "belegt",
-      "value": "AO3400A"
-    },
-    "U27": {
-      "source": "ina",
-      "page": 3,
-      "quote": "Connect to positive side of shunt resistor",
-      "text": "Strom der Versorgung des Prüflings; Adresse 1000000",
-      "kind": "belegt",
-      "value": "INA219AIDR"
-    },
     "R41": {
       "source": "ina",
       "page": 1,
@@ -334,79 +328,77 @@
       "kind": "berechnet",
       "value": "0.1"
     },
-    "J9": {
-      "text": "4-mm-Buchse im Deckel, ihr Gewindebolzen M4 geht durch die Platine (Maße: Electro-PJP 3265)",
-      "kind": "Vorgabe",
-      "value": "Buchse Messen +"
+    "RN15": {
+      "source": "eye",
+      "page": 2,
+      "quote": "10K(1%)",
+      "text": "Auswahl beim Start nicht offen; fester Pegel wie R58 und R63 der Vorlage",
+      "kind": "belegt",
+      "value": "10k"
     },
-    "J13": {
-      "text": "4-mm-Buchse im Deckel, ihr Gewindebolzen M4 geht durch die Platine (Maße: Electro-PJP 3265)",
-      "kind": "Vorgabe",
-      "value": "Buchse Messen -"
+    "RN16": {
+      "source": "eye",
+      "page": 2,
+      "quote": "10K(1%)",
+      "text": "Messwiderstände beim Start getrennt; fester Pegel wie R58 und R63 der Vorlage",
+      "kind": "belegt",
+      "value": "10k"
     },
-    "D34": {
-      "source": "bat",
+    "U21": {
+      "source": "ads",
+      "page": 66,
+      "quote": "Tie the SYNC/RESET pin to DVDD in hardware if unused",
+      "text": "Messwandler, zwei Kanäle gleichzeitig; Takt vom ESP32",
+      "kind": "aus der Vorlage",
+      "value": "ADS131M02IPWR"
+    },
+    "U22": {
+      "source": "opa",
       "page": 1,
-      "quote": "Voltage clamping",
-      "text": "hält die Buchse zwischen Masse und 5 V",
+      "quote": "unity-gain stable",
+      "text": "Spannungsfolger, belastet die Messstelle praktisch nicht",
       "kind": "belegt",
-      "value": "BAT54S"
+      "value": "TLV9062IDR"
     },
-    "D35": {
-      "source": "bat",
+    "U23": {
+      "source": "opa",
       "page": 1,
-      "quote": "Voltage clamping",
-      "text": "hält die Buchse zwischen Masse und 5 V",
+      "quote": "unity-gain stable",
+      "text": "Spannungsfolger, belastet die Messstelle praktisch nicht",
       "kind": "belegt",
-      "value": "BAT54S"
+      "value": "TLV9062IDR"
     },
-    "C33": {
-      "source": "kit",
-      "page": 2,
-      "quote": "0.1uF/50V(10%)",
-      "text": "Abblockkondensator wie an den Bausteinen der Vorlage",
+    "U24": {
+      "source": "mux",
+      "page": 1,
+      "quote": "16-channel analog multiplexer/demultiplexer",
+      "text": "wählt die Messstelle für den zweiten Kanal",
       "kind": "belegt",
-      "value": "0.1u"
+      "value": "74HC4067PW"
     },
-    "C34": {
-      "source": "kit",
-      "page": 2,
-      "quote": "0.1uF/50V(10%)",
-      "text": "Abblockkondensator wie an den Bausteinen der Vorlage",
+    "U25": {
+      "source": "sr",
+      "page": 1,
+      "quote": "A HIGH on OE causes the outputs to assume a high-impedance OFF-state",
+      "text": "hält die Schalterstellungen; Ausgänge beim Start abgeschaltet",
       "kind": "belegt",
-      "value": "0.1u"
+      "value": "74HC595PW"
     },
-    "C35": {
-      "source": "kit",
-      "page": 2,
-      "quote": "0.1uF/50V(10%)",
-      "text": "Abblockkondensator wie an den Bausteinen der Vorlage",
+    "U26": {
+      "source": "dac",
+      "page": 15,
+      "quote": "tied to low (VSS) if the VOUT update is desired",
+      "text": "zwei Prüfspannungen von 0 bis 4,1 V; abgeschaltet hochohmig",
       "kind": "belegt",
-      "value": "0.1u"
+      "value": "MCP4822-E/SN"
     },
-    "C36": {
-      "source": "kit",
-      "page": 2,
-      "quote": "0.1uF/50V(10%)",
-      "text": "Abblockkondensator wie an den Bausteinen der Vorlage",
+    "U27": {
+      "source": "ina",
+      "page": 3,
+      "quote": "Connect to positive side of shunt resistor",
+      "text": "Strom der Versorgung des Prüflings; Adresse 1000000",
       "kind": "belegt",
-      "value": "0.1u"
-    },
-    "C37": {
-      "source": "kit",
-      "page": 2,
-      "quote": "0.1uF/50V(10%)",
-      "text": "Abblockkondensator wie an den Bausteinen der Vorlage",
-      "kind": "belegt",
-      "value": "0.1u"
-    },
-    "C38": {
-      "source": "kit",
-      "page": 2,
-      "quote": "0.1uF/50V(10%)",
-      "text": "Abblockkondensator wie an den Bausteinen der Vorlage",
-      "kind": "belegt",
-      "value": "0.1u"
+      "value": "INA219AIDR"
     }
   }
 }

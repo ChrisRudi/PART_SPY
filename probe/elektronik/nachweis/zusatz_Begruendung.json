@@ -1,0 +1,309 @@
+{
+  "sheet": "zusatz.kicad_sch",
+  "made": "2026-12-29 14:22",
+  "circuit": {
+    "source": "sw",
+    "page": 6,
+    "quote": "Off-Switch Leakage Current",
+    "text": "Schalter nach Datenblatt an 5 V. Eigene Auslegung: umschaltbare Rückkopplung und zwei schnelle Leitungen vom Sockel zum ESP32",
+    "kind": "belegt"
+  },
+  "sources": {
+    "kit": {
+      "title": "Espressif ESP32-S3-DevKitC-1 Schaltplan V1.1",
+      "url": "https://dl.espressif.com/dl/schematics/SCH_ESP32-S3-DevKitC-1_V1.1_20220413.pdf",
+      "kept": "2026-12-29",
+      "sha256": "5f25ae344dd67b9c1c503570ed4bcb3ffd34e99c6931210fc501a9a26683e496",
+      "file": "quellen/esp32-s3-devkitc-1-schaltplan.pdf"
+    },
+    "eye": {
+      "title": "Espressif ESP32-S3-EYE Schaltplan V2.2",
+      "url": "https://dl.espressif.com/dl/schematics/SCH_ESP32-S3-EYE-MB_20211201_V2.2.pdf",
+      "kept": "2026-12-29",
+      "sha256": "641383ee88582f4453e5a86cfbcf54d2922b9259ae2f1ca597056ce592ec81c5",
+      "file": "quellen/esp32-s3-eye-schaltplan.pdf"
+    },
+    "avr": {
+      "title": "Microchip ATmega328P Datenblatt 7810D",
+      "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-7810-Automotive-Microcontrollers-ATmega328P_Datasheet.pdf",
+      "kept": "2026-12-29",
+      "sha256": "fb84858d0b12c695a12b13f0c74b962d81210247d440c7a24c0ed23dfabfdfaf",
+      "file": "quellen/atmega328p.pdf"
+    },
+    "sr": {
+      "title": "Nexperia 74HC595 Datenblatt",
+      "url": "https://assets.nexperia.com/documents/data-sheet/74HC_HCT595.pdf",
+      "kept": "2026-12-29",
+      "sha256": "fa24207e780cd8c4cdb9018d67eb83e53ee75578fc126bda6f59f0d84ceb211a",
+      "file": "quellen/74hc595.pdf"
+    },
+    "sw": {
+      "title": "TI CD74HC4066 Datenblatt",
+      "url": "https://www.ti.com/lit/ds/symlink/cd74hc4066.pdf",
+      "kept": "2026-12-29",
+      "sha256": "337c5381f31a9b36e7cdfdc3c4199aa9534bcf80c9ff89a41dbd2744de72ace1",
+      "file": "quellen/cd74hc4066.pdf"
+    },
+    "temp": {
+      "title": "Microchip MCP9700A Datenblatt",
+      "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/20001942G.pdf",
+      "kept": "2026-12-29",
+      "sha256": "8fa5dbaa5899ea84c1ea0ddd5825fa5e55cd1391b8cad22093b533ebb2f1fe09",
+      "file": "quellen/mcp9700.pdf"
+    },
+    "nmos": {
+      "title": "AOS AO3400A Datenblatt",
+      "url": "https://www.aosmd.com/pdfs/datasheet/AO3400A.pdf",
+      "kept": "2026-12-29",
+      "sha256": "9c60d0b6c1ddc7609a4b788a91181468d8ffe6c3e9ba425c3d8ffc5ba88c5033",
+      "file": "quellen/ao3400a.pdf"
+    },
+    "opa": {
+      "title": "TI TLV9062 Datenblatt",
+      "url": "https://www.ti.com/product/TLV9062",
+      "kept": "2026-12-29",
+      "sha256": "886beb416b9396aeda7b289a677503edd80c3d566795d460e68df46f0251bda7",
+      "file": "quellen/tlv9062.pdf"
+    },
+    "lm": {
+      "title": "TI LM358 Datenblatt SLOS068AB",
+      "url": "https://www.ti.com/lit/gpn/lm358b",
+      "kept": "2026-12-29",
+      "sha256": "a01aef67807ccdde0f6789f9578bf7282d4be11ac871ed5340ddddb14aaec912",
+      "file": "quellen/lm358-ti.pdf"
+    },
+    "sdw": {
+      "title": "Diodes BAT54SDW Datenblatt DS30152",
+      "url": "https://www.diodes.com/assets/Datasheets/ds30152.pdf",
+      "kept": "2026-12-29",
+      "sha256": "18f6db463e261d69814bb9804d21bdbef0b6cc67a9438e250a138539642bc88c",
+      "file": "quellen/bat54sdw.pdf"
+    }
+  },
+  "parts": {
+    "U31": {
+      "source": "sr",
+      "page": 1,
+      "quote": "8-bit serial-in, serial or parallel-out shift register with output latches; 3-state",
+      "text": "Bit 48 bis 55: Senken, Verstärkung, Referenz, Minus an Kontakt 30",
+      "kind": "belegt",
+      "value": "74HC595PW"
+    },
+    "C52": {
+      "source": "kit",
+      "page": 2,
+      "quote": "0.1uF/50V(10%)",
+      "text": "Abblockkondensator wie an den Bausteinen der Vorlage",
+      "kind": "belegt",
+      "value": "0.1u"
+    },
+    "U37": {
+      "source": "sr",
+      "page": 1,
+      "quote": "8-bit serial-in, serial or parallel-out shift register with output latches; 3-state",
+      "text": "Bit 56 bis 62: Rückkopplung, schnelle Leitungen, Freigaben",
+      "kind": "belegt",
+      "value": "74HC595PW"
+    },
+    "C53": {
+      "source": "kit",
+      "page": 2,
+      "quote": "0.1uF/50V(10%)",
+      "text": "Abblockkondensator wie an den Bausteinen der Vorlage",
+      "kind": "belegt",
+      "value": "0.1u"
+    },
+    "RN22": {
+      "source": "eye",
+      "page": 2,
+      "quote": "10K(1%)",
+      "text": "beim Start aus",
+      "kind": "belegt",
+      "value": "10k"
+    },
+    "RN23": {
+      "source": "eye",
+      "page": 2,
+      "quote": "10K(1%)",
+      "text": "beim Start offen",
+      "kind": "belegt",
+      "value": "10k"
+    },
+    "R97": {
+      "source": "eye",
+      "page": 2,
+      "quote": "10K(1%)",
+      "text": "Minus an Kontakt 30 beim Start aus",
+      "kind": "belegt",
+      "value": "10k"
+    },
+    "R98": {
+      "source": "eye",
+      "page": 2,
+      "quote": "10K(1%)",
+      "text": "Minus an Kontakt 32 beim Start aus",
+      "kind": "belegt",
+      "value": "10k"
+    },
+    "Q92": {
+      "source": "nmos",
+      "page": 1,
+      "quote": "30V",
+      "text": "Minus an Kontakt 30, für den Arduino Nano",
+      "kind": "belegt",
+      "value": "AO3400A"
+    },
+    "Q93": {
+      "source": "nmos",
+      "page": 1,
+      "quote": "30V",
+      "text": "Minus an Kontakt 32, für Operationsverstärker",
+      "kind": "belegt",
+      "value": "AO3400A"
+    },
+    "U38": {
+      "source": "sw",
+      "page": 1,
+      "quote": "CD74HC4066",
+      "text": "vier Schalter: zwei Rückkopplungen, zwei schnelle Leitungen",
+      "kind": "aus der Vorlage",
+      "value": "CD74HC4066PW"
+    },
+    "C54": {
+      "source": "kit",
+      "page": 2,
+      "quote": "0.1uF/50V(10%)",
+      "text": "Abblockkondensator wie an den Bausteinen der Vorlage",
+      "kind": "belegt",
+      "value": "0.1u"
+    },
+    "R99": {
+      "source": "lm",
+      "page": 6,
+      "quote": "Capacitive load drive",
+      "text": "Rückkopplung für Verstärkung 1",
+      "calc": "0.001/0.000001",
+      "kind": "berechnet",
+      "value": "1k"
+    },
+    "R100": {
+      "source": "lm",
+      "page": 6,
+      "quote": "Capacitive load drive",
+      "text": "Rückkopplung für Verstärkung 10, 100 und 1000",
+      "calc": "1000*(101-1)",
+      "kind": "berechnet",
+      "value": "100k"
+    },
+    "R101": {
+      "source": "lm",
+      "page": 6,
+      "quote": "Capacitive load drive",
+      "text": "Verstärkung 11, der genaue Wert steht im Abgleich",
+      "kind": "berechnet",
+      "value": "10k",
+      "calc": "100000/(11-1)"
+    },
+    "Q94": {
+      "source": "nmos",
+      "page": 1,
+      "quote": "30V",
+      "text": "schaltet Verstärkung 10",
+      "kind": "belegt",
+      "value": "AO3400A"
+    },
+    "R102": {
+      "source": "lm",
+      "page": 6,
+      "quote": "Capacitive load drive",
+      "text": "Verstärkung 100, der genaue Wert steht im Abgleich",
+      "calc": "100000/(101-1)",
+      "kind": "berechnet",
+      "value": "1k"
+    },
+    "Q95": {
+      "source": "nmos",
+      "page": 1,
+      "quote": "30V",
+      "text": "schaltet Verstärkung 100",
+      "kind": "belegt",
+      "value": "AO3400A"
+    },
+    "R103": {
+      "source": "lm",
+      "page": 6,
+      "quote": "Capacitive load drive",
+      "text": "Verstärkung 1000, der genaue Wert steht im Abgleich",
+      "calc": "100000/(1001-1)",
+      "kind": "berechnet",
+      "value": "100"
+    },
+    "Q96": {
+      "source": "nmos",
+      "page": 1,
+      "quote": "30V",
+      "text": "schaltet Verstärkung 1000",
+      "kind": "belegt",
+      "value": "AO3400A"
+    },
+    "R104": {
+      "source": "avr",
+      "page": 258,
+      "quote": "0.3VCC",
+      "text": "schnelle Leitung: gegen die 1 kΩ am Nano bleiben höchstens rund 1,15 V, erlaubt sind 1,5 V",
+      "calc": "1000*1.155/(5-1.155)-200",
+      "kind": "berechnet",
+      "value": "100"
+    },
+    "D53": {
+      "source": "sdw",
+      "page": 1,
+      "quote": "BAT54SDW",
+      "text": "schützt den Anschluss des ESP32 vor 5 V; zwei Paare in einem Gehäuse",
+      "kind": "belegt",
+      "value": "BAT54SDW"
+    },
+    "R105": {
+      "source": "avr",
+      "page": 258,
+      "quote": "0.3VCC",
+      "text": "schnelle Leitung: gegen die 1 kΩ am Nano bleiben höchstens rund 1,15 V, erlaubt sind 1,5 V",
+      "calc": "1000*1.155/(5-1.155)-200",
+      "kind": "berechnet",
+      "value": "100"
+    },
+    "R106": {
+      "source": "opa",
+      "page": 1,
+      "quote": "Rail-to-rail input and output",
+      "text": "Referenzwiderstand 0,1 % für den Selbsttest",
+      "calc": "1/0.001",
+      "kind": "berechnet",
+      "value": "1k"
+    },
+    "Q97": {
+      "source": "nmos",
+      "page": 1,
+      "quote": "30V",
+      "text": "schaltet den Referenzwiderstand ein",
+      "kind": "belegt",
+      "value": "AO3400A"
+    },
+    "U39": {
+      "source": "temp",
+      "page": 1,
+      "quote": "MCP9700A",
+      "text": "misst die Temperatur neben dem Sockel",
+      "kind": "belegt",
+      "value": "MCP9700AT-E/TT"
+    },
+    "C55": {
+      "source": "kit",
+      "page": 2,
+      "quote": "0.1uF/50V(10%)",
+      "text": "Abblockkondensator wie an den Bausteinen der Vorlage",
+      "kind": "belegt",
+      "value": "0.1u"
+    }
+  }
+}

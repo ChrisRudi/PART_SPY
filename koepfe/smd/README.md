@@ -68,7 +68,7 @@ Die Dateien liegen in [druck](druck/) richtig herum für den Drucker, ohne Stüt
 ## Aufbau von unten nach oben
 
 1. zwei Stiftleisten, 16-polig, Reihenabstand 15,24 mm
-2. Platine 54 × 44 mm, zweiseitig, **vergoldet (ENIG)**, ohne Lötpaste
+2. Platine 54 × 44 mm, vier Lagen, **vergoldet (ENIG)**. Die Bauteilplätze bekommen keine Lötpaste, nur die USB-C-Teile vorn
 3. fünf Schrauben M3 × 6 aus Stahl mit flachem Kopf, Muttern unten
 4. gelber Deckel mit vier Magneten 6 × 2 mm, die an den Schraubenköpfen haften
 
@@ -80,9 +80,34 @@ Die Dateien liegen in [druck](druck/) richtig herum für den Drucker, ohne Stüt
 
 Deckel und Platine stehen hinten in der [Ablage am Gehäuse](../../gehaeuse/README.md).
 
-## Keine Schaltung
+## USB-C-Kabel und Netzteile prüfen
 
-Die Platine verbindet jede Fläche nur 1:1 mit der Leiste. Es gibt deshalb keinen Schaltplan und keinen Beleg-Bericht. Welcher Pin einer Bauform an welchem Sockelpin liegt, steht in [belegung.json](belegung.json). Die Flächen stammen aus der KiCad-Bibliothek und sind dort zusammengefasst, wo sich Bauformen überdecken.
+An der Vorderkante sitzen zwei USB-C-Buchsen, dazwischen der Baustein FUSB302B. Der gelbe Deckel hat dort Ausschnitte und wird zum USB-Test abgenommen.
+
+**Kraft beim Stecken:** Ein USB-C-Stecker braucht laut Herstellerangaben bis zu 20 N. Die fünf Schrauben stehen unten vor und greifen in Löcher der gelben Platte am Gehäuse. Sie nehmen die Kraft auf, bevor sie an den Kontakten im Sockel zieht: Die Löcher haben 0,25 mm Spiel, der Sockel 0,35 mm. Gerechnet, noch nicht erprobt. Deshalb **M3 × 6** nehmen, kürzere greifen kaum ein.
+
+| Prüfung | Buchse |
+|---|---|
+| Kabel: fehlende oder vertauschte Adern, Kurzschluss, Widerstand von Plus und Masse | beide Enden einstecken |
+| Kabel: Chip im Stecker auslesen (3 A oder 5 A) | rechts (USB 1) |
+| Netzteil: angebotene Stufen, Spannung bis 20 V | rechts (USB 1) |
+
+**Nicht prüfbar:** die schnellen Adern für 10 oder 40 Gbit/s (die Buchse hat nur 16 Kontakte) und ein Netzteil unter Last.
+
+**Regeln für die Software**, denn die Kontakte sind mit den SMD-Plätzen geteilt:
+
+1. Erst erkennen: Haben Kontakt 32 und 31 Verbindung, steckt ein Kabel in beiden Buchsen. Liegt an Kontakt 1 Spannung, steckt ein Netzteil.
+2. Die Kamera bestätigt: Kabel da, kein SMD-Bauteil auf der Platte.
+3. Kontakt 32 auf Masse, dann 3,3 V an Kontakt 30. Vorher nie, sonst misst man den Baustein mit.
+4. **Vor jeder Stufe über 5 V** die Trennschalter von Kontakt 1 und 2 öffnen. Die Spannung liest das Gerät über den Teiler dieser Kontakte.
+5. Höchstens 20 V anfordern.
+6. Bei SMD-Bauteilen bleibt Kontakt 32 offen. Zwischen Kontakt 30, 14 und 16 liegen dann noch die zwei 4,7-kΩ-Widerstände, das betrifft nur breite ICs.
+
+Der Baustein spricht I²C bei 100 kHz über die schnellen Leitungen. Mit 4,7 kΩ und geschätzten 200 pF steigt das Signal in rund 0,8 µs, erlaubt ist 1 µs.
+
+## Keine weitere Schaltung
+
+Die übrige Platine verbindet jede Fläche nur 1:1 mit der Leiste. Es gibt deshalb keinen Schaltplan. Die Leitungen für USB-C stehen als Tabelle in `smdkopf.py` (`USB_TEILE`), die Werte stammen aus dem [Datenblatt des FUSB302B](https://www.onsemi.com/download/data-sheet/pdf/fusb302b-d.pdf), S. 13 und 30. Welcher Pin einer Bauform an welchem Sockelpin liegt, steht in [belegung.json](belegung.json). Die Flächen stammen aus der KiCad-Bibliothek und sind dort zusammengefasst, wo sich Bauformen überdecken.
 
 ## Geprüft, am Modell
 
@@ -115,6 +140,6 @@ Die Toleranzen sind angenommen, nicht gemessen. Verkantet sich ein Bauteil beim 
 
 | Datei | Inhalt |
 |---|---|
-| `smdkopf.py` | alle Maße, Lagerechnung, schreibt die Platine |
+| `smdkopf.py` | alle Maße, Lagerechnung, schreibt die Platine; danach `python probe/verlegen.py smd` für die Leiterbahnen |
 | `elektronik/smd.kicad_pcb` | die Platine |
 | `mechanik/smd.scad` | Deckel, Ringe, Beschriftung und die Prüfungen |

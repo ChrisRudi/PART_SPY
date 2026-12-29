@@ -9,10 +9,11 @@ from pathlib import Path
 
 E = Path(__file__).resolve().parent / 'elektronik'
 NS = uuid.UUID('5f0c4a52-6d0e-4d0b-9f0a-9a7a5b1c2d3e')
-BLAETTER = [('strom', 'Strom aus USB-C'), ('wandler30', 'Spannung bis 30 V'), ('anschluss', 'Kamerakopf, Display, Licht'),
+BLAETTER = [('strom', 'Strom aus USB-C'), ('wandler30', 'Spannung bis 36 V'), ('anschluss', 'Kamerakopf, Display, Licht'),
             ('sockel', 'Hebelsockel und Schutz'), ('schalter-plus', 'Plus schalten'), ('schalter-minus', 'Minus schalten'),
-            ('messweg', 'Messleitungen'), ('pruefling', 'Versorgung des Prüflings'),
-            ('messteil', 'Messteil')] + ([('kennlinie30', 'Kennlinien bis 30 V')] if (E / 'kennlinie30.kicad_sch').exists() else [])
+            ('messweg', 'Messleitungen'), ('pruefling', 'Versorgung des Prüflings'), ('messteil', 'Messteil'),
+            ('hochspannung', 'Strombegrenzung bis 36 V'), ('kontakte', 'Kontakte 1 bis 4'), ('digital', 'Digitale Kontakte, Wächter'),
+            ('zusatz', 'Rückkopplung, schnelle Leitungen, Selbsttest')]
 
 
 def uid(name):
@@ -37,7 +38,7 @@ def main():
         text = re.sub(r'(\(instances(?:\n\t\t\t.*)+)(\n\t\t\))', dazu, text)
         if name != 'strom':   # die Versorgung meldet nur das Blatt strom an, sonst zählt KiCad jede Anmeldung als Kurzschluss
             text = re.sub(r'(\(symbol "PWR_FLAG_1_1"\s*\(pin )power_out|(\(symbol "PWR_FLAG_0_0"\s*\(pin )power_out', lambda m: (m[1] or m[2]) + 'passive', text)
-        if name == 'messweg':   # SO ist laut Datenblatt hochohmig, solange der Baustein nicht liest
+        if name in ('messweg', 'digital'):   # SO ist laut Datenblatt hochohmig, solange der Baustein nicht liest
             text = re.sub(r'\(pin output line(?=(?:(?!\(pin ).)*?\(name "SO")', '(pin tri_state line', text, flags=re.S)
         datei.write_text(text, encoding='utf-8', newline='\n')
         x, y = 25.4 + 66.04 * (i % 4), 38.1 + 50.8 * (i // 4)

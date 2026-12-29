@@ -45,7 +45,7 @@ Die Platine kommt aus derselben [Europlatine](../probe/README.md) wie alles ande
 ## Vor dem Bestellen zu prüfen
 
 - **Kamerastecker:** Kontaktseite und Zählrichtung mit der gekauften Kamera vergleichen.
-- **Flachkabel:** Es gibt zwei Arten. Stift 1 muss auf Stift 1 treffen. Verkehrt herum liegen 5 V und Masse trotzdem richtig, die Signale aber nicht.
+- **Flachkabel:** 30 Pole, 0,5 mm Raster, 25 cm, **Kontakte an den Enden auf gegenüberliegenden Seiten** (LCSC „Reverse“ oder „Opposite“, [C2857739](https://www.lcsc.com/product-detail/C2857739.html)). Auf beiden Platinen sitzt derselbe Stecker mit gleicher Belegung, nur so trifft Stift 1 auf Stift 1. Mit der anderen Art liegen 5 V und Masse trotzdem richtig, die Signale aber nicht.
 - **USB durch das Flachkabel** und den Strom für die Lichter im Versuch messen.
 - **Wärme:** Der Regler sitzt mit dem ESP32 im geschlossenen Kopf.
 - **WLAN:** Zwei LEDs sitzen in der Nähe der Antenne. Reichweite im Versuch messen.

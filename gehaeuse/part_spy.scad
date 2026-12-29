@@ -80,7 +80,7 @@ module oben() difference() {
     translate([kopf.x,kopf.y,deck-falz]) linear_extrude(9) kopfumriss(-1.4);
     for (b = buchsenplatz()) an_wand(b) translate([0,0,-9]) cylinder(d=12.2, h=20);
     auf_schraege(taster) translate([0,0,-9]) cylinder(d=22.6, h=20);
-    for (l = leuchtort) if (l.y>kopf.y) translate([l.x,l.y,25]) cylinder(d=8.5, h=30);   // Stecker zum Seitenlicht
+    translate([0,0,25]) linear_extrude(30) kabelschlitz(.3);      // Flachkabel zum Seitenlicht
     auf_schirm() translate([fensterversatz.x,fensterversatz.y,0]) hull() { translate([0,0,-4.5]) linear_extrude(4) eck(fenster.x,fenster.y,1); translate([0,0,.5]) linear_extrude(.01) eck(fenster.x+5,fenster.y+3,3); }   // Fenster mit schrägem Rand
     translate([kopf.x-12.15,saeule_y-4.65,deck-30]) cube([24.3,9.3,50]);      // Zapfen der Kamerasäule, innen das Flachkabel
     for (s=[-1,1]) translate([kopf.x+s*13.2-2,saeule_y-3.5,deck-17.9]) cube([4,7,3.8]);
@@ -173,31 +173,34 @@ lichthub = 20.3;           // so viel höher als dicht über dem Bauteil, die Ob
 // Je Seite eine Säule mit Arm. Darin liegt eine gemeinsame Platine 8 x 35,2 mm mit zwei LEDs im Abstand 30 mm, sie schauen zum Bauteil.
 // Vorn bleibt der Platz für die Hand frei. Die LEDs sitzen 37 mm über der Oberseite. Das eine Kabel läuft am Boden des Arms nach hinten in die Säule.
 armhoch = 41.5; armunten = 30.8; armlang = 30; saeule = 13; hinterlicht = [for (l=leuchtort) if (l.y>kopf.y) l];
-module je_seite() for (l=hinterlicht) translate([l.x,l.y,deck]) rotate(l.x<kopf.x?0:180) translate([0,l.x<kopf.x?0:armlang,0]) children();   // x zeigt zum Bauteil
+module je_seite() for (l=hinterlicht) translate([l.x,l.y,deck]) rotate(l.x<kopf.x?0:180) translate([0,l.x<kopf.x?0:armlang,0]) { $kabel = l.x<kopf.x?-kabelort.y:kabelort.y-armlang; children(); }   // x zeigt zum Bauteil
 lichtneigung = 25;         // so weit schauen die LEDs nach unten. Genau zum Bauteil wären es 33
 module geneigt() je_seite() translate([0,0,37]) rotate([0,lichtneigung,0]) children();      // Ursprung in der LED-Mitte auf der Platine
-fusshoch = 7.5; fussort = [for (s=[-1,1], y=[6,28]) [kopf.x+s*53.5, kopf.y+y]];      // vorn ein fester Haken, hinten eine Feder: vorn einhaken, hinten eindrücken
-module fuss() difference() { for (s=[-1,1]) hull() { for (q=fussort) if (s*(q.x-kopf.x)>0) translate([q.x,q.y,deck]) knopf(q.y>kopf.y+10?11:9,fusshoch,1.5); translate([kopf.x+s*49,kopf.y+17,deck]) knopf(13,fusshoch,1.5); }
-    for (q=fussort) if (q.y>kopf.y+10) translate([q.x-3.4,q.y-2,deck-1]) cube([6.8,3.9,fusshoch-.5]);
+fusshoch = 7.5; fussort = [for (s=[-1,1], y=[15,28]) [kopf.x+s*53.5, kopf.y+y]];      // vorn ein fester Haken, hinten eine Feder: vorn einhaken, hinten eindrücken
+// Flachkabel 5 mm breit: Es geht gerade von der Hauptplatine nach oben und ohne Falte in den Stecker des Seitenlichts
+kabelort = [3, 8.8];       // so weit liegt der Schacht von der LED-Mitte entfernt: nach außen und nach vorn, wie KABEL_Y in probe/platzieren.py
+module kabelschlitz(i=0) for (l=hinterlicht) translate([l.x+(l.x<kopf.x?-1:1)*kabelort.x,l.y-kabelort.y]) square([3.2+2*i,6+2*i],center=true);
+module fuss() difference() { for (s=[-1,1]) hull() { for (q=[[6,9],[28,11]]) translate([kopf.x+s*53.5,kopf.y+q.x,deck]) knopf(q.y,fusshoch,1.5); translate([kopf.x+s*49,kopf.y+17,deck]) knopf(13,fusshoch,1.5); }
+    for (q=fussort) if (q.y>kopf.y+20) translate([q.x-3.4,q.y-2,deck-1]) cube([6.8,3.9,fusshoch-.5]);
     translate([kopf.x,kopf.y,deck-1]) linear_extrude(3) kopfumriss(-1.6); }
-module fusshaken() for (q=fussort) if (q.y>kopf.y+10) { translate([q.x-2.5,q.y-.6,deck-5.4]) cube([5,1.2,fusshoch+4.4]); translate([q.x,q.y,deck-wand]) keil(5, [[.5,-.1],[1.25,-.3],[1.25,-.7],[.5,-3]]); }
+module fusshaken() for (q=fussort) if (q.y>kopf.y+20) { translate([q.x-2.5,q.y-.6,deck-5.4]) cube([5,1.2,fusshoch+4.4]); translate([q.x,q.y,deck-wand]) keil(5, [[.5,-.1],[1.25,-.3],[1.25,-.7],[.5,-3]]); }
     else { translate([q.x-3,q.y-1,deck-wand-1.8]) cube([6,2,wand+2.3]); translate([q.x-3,q.y-3,deck-wand-1.8]) cube([6,2.5,1.65]); }
-module fussschlitze() for (q=fussort) if (q.y>kopf.y+10) translate([q.x-2.75,q.y-1.5,deck-9]) cube([5.5,2.25,20]); else translate([q.x-3.25,q.y-1.75,deck-9]) cube([6.5,3.75,20]);
+module fussschlitze() for (q=fussort) if (q.y>kopf.y+20) translate([q.x-2.75,q.y-1.5,deck-9]) cube([5.5,2.25,20]); else translate([q.x-3.25,q.y-1.75,deck-9]) cube([6.5,3.75,20]);
 module halter() intersection() {       // zwei schräge Rippen hinter der Platine und ein Fuß darunter
     je_seite() for (y=[-7,-25]) translate([-5.2,y,armunten+1]) cube([4.7,2,9.6]);
     union() { geneigt() translate([-21.7,-60,-20]) cube([20,80,40]); je_seite() translate([-6,-60,armunten]) cube([5.5,80,2.55]); } }
-module leuchten() { halter(); leuchtkoerper(); fusshaken(); }
+module leuchten() { difference() { halter(); translate([0,0,deck]) linear_extrude(38) kabelschlitz(2.4); } leuchtkoerper(); fusshaken(); }
 module leuchtkoerper() difference() {
     union() { fuss();
     for (l=hinterlicht) translate([l.x,l.y,deck]) {
-        translate([0,0,-3]) cylinder(d=saeule,h=3+armhoch);
+        translate([0,0,-3]) hull() { cylinder(d=saeule,h=3+armhoch); translate([(l.x<kopf.x?-1:1)*kabelort.x,-kabelort.y-2,0]) cylinder(d=saeule-2*kabelort.x,h=3+armhoch); }
         translate([0,0,armhoch]) rotate([180,0,0]) hull() { cylinder(d=13,h=armhoch-armunten); translate([0,armlang,0]) knopf(13,armhoch-armunten,1.4); } } }
     for (l=hinterlicht) translate([l.x,l.y,deck]) {
-        translate([0,0,-4]) cylinder(d=8.5,h=40);                          // Kabel, breit genug für den Stecker
         translate([0,0,armunten+1.4]) hull() { cylinder(d=10,h=30); translate([0,-armlang,0]) cylinder(d=10,h=30); } }
     geneigt() for (y=[0,-armlang]) translate([2.6,y-4,-2.3]) cube([9,8,4.6]);      // Fenster
     profil(0);
-    geneigt() translate([0,-armlang/2-2.7,-4]) cube([3.3,5.4,20]);              // Platz für den Stecker beim Einlegen
+    translate([0,0,deck-4]) linear_extrude(40) kabelschlitz();
+    geneigt() translate([0,$kabel-5.6,-4]) cube([3.3,11.2,20]);              // Platz für den Stecker beim Einlegen
     for (l=hinterlicht, y=[-10.5,-19.5]) translate([l.x+(l.x<kopf.x?-5.55:4.9),l.y+y-3,deck+armhoch-4.4]) cube([.65,6,1.5]);      // hier rastet der Deckel ein
 }
 module armdeckel() for (l=hinterlicht) translate([l.x,l.y,deck+armhoch]) {
@@ -205,9 +208,9 @@ module armdeckel() for (l=hinterlicht) translate([l.x,l.y,deck+armhoch]) {
     hull() { knopf(13,2,1.4); translate([0,-armlang,0]) knopf(13,2,1.4); }
     translate([l.x<kopf.x?2.2:-4.8,-24,-1.5]) cube([2.6,18,2]); }      // Leiste, hält die Platine oben an den Rippen
 module streiflicht() geneigt() for (y=[0,-armlang]) translate([4.4,y-3.9,-2.2]) cube([1,7.8,4.4]);
-// Seitenlicht-Platine mit zwei LEDs, dazwischen der Stecker nach hinten. Beide Seiten gleich, rechts steht sie auf dem Kopf
+// Seitenlicht-Platine mit zwei LEDs, dazwischen, nah an der Säule, der Stecker mit der Öffnung nach unten. Links und rechts spiegelbildlich
 module lichtplatine(raus=0) geneigt() translate([0,0,raus]) { translate([-1.6,-armlang-2.6,-4]) cube([1.6,armlang+5.2,8]);
-    for (y=[0,-armlang]) translate([0,y-2.5,-2.5]) cube([1.6,5,5]); translate([0,-armlang/2-2.2,-3.6]) cube([2.95,4.4,7.2]); }
+    for (y=[0,-armlang]) translate([0,y-2.5,-2.5]) cube([1.6,5,5]); translate([0,$kabel-4.7,-3.8]) cube([1.95,9.4,5.3]); }
 // Rechteck: Wechselkopf
 // eben mit dem Deckel, nur um den Hebel eine Mulde. Links ein Ansatz, weil der umgelegte Hebel über die Platte hinausreicht
 mulde = [[-45.5,-13.2], [-22,2]]; muldentief = 8; fingerplatz = 9;   // neben dem Sockel reicht die Mulde bis hierher nach hinten: 17 mm neben dem Hebel für den Finger
@@ -216,6 +219,10 @@ ansatztief = 10.5;         // so tief reicht der Ansatz links, darunter sitzt ei
 rastort = 23;              // hier rasten die Federn der gelben Platte ein, von der Mitte aus
 falz = 1.2;                // so dick ist der Rand der gelben Platte, der auf dem Deckel aufliegt, eben mit der Oberseite
 module kopfkoerper(i, oben, tief) { translate([0,0,deck-tief]) linear_extrude(tief+oben) offset(delta=-i) eck(kopfmass.x,kopfmass.y,1.3); translate([0,0,deck-ansatztief-(i>0?0:.3)]) linear_extrude(ansatztief+.3+oben-(i>0?.3:0)) kopfumriss(i); }
+// Die fünf M3 x 6 der SMD-Platte stehen unten 1,9 mm unter die Oberseite vor und greifen hier ein: Sie nehmen die Kraft beim Stecken der USB-C-Kabel auf.
+// 0,25 mm Spiel, der Sockel selbst hat 0,35 mm: Die Schrauben tragen, bevor der Sockel anstößt
+zapfen = [[-23.5,18.5],[-23.5,-18.5],[23.5,18.5],[23.5,-18.5],[0,19]]; zapfenloch = 3.5; zapfentief = 2.4;
+module zapfenloecher() for (z=zapfen) translate([z.x,z.y,deck]) { translate([0,0,-zapfentief]) cylinder(d=zapfenloch,h=9); translate([0,0,-.5]) cylinder(d1=zapfenloch,d2=zapfenloch+1.1,h=.55); }
 module kopfplatte() translate([kopf.x,kopf.y,0]) { difference() {
     union() { kopfkoerper(.3, 0, 12); translate([lehrenmitte-5-kopf.x,lehrenkante-6-kopf.y,deck-14.7]) cube([9.6,8,10]); translate([0,0,deck-falz+.05]) linear_extrude(falz-.05) kopfumriss(-1.2); }
     translate([-30,-11.8,deck-10]) cube([56.3,23.6,20]);          // Sockel
@@ -223,14 +230,14 @@ module kopfplatte() translate([kopf.x,kopf.y,0]) { difference() {
     translate([(mulde[0].x+mulde[1].x)/2,(mulde[0].y+mulde[1].y)/2,deck-muldentief]) linear_extrude(20) eck(mulde[1].x-mulde[0].x,mulde[1].y-mulde[0].y,2.5);
     translate([mulde[0].x,mulde[0].y,deck-muldentief]) linear_extrude(20) offset(2.5) offset(-2.5) square([14.7,fingerplatz-mulde[0].y]);
     for (x=[-rastort,rastort],s=[0,180]) rotate(s) translate([x-6,19.1,deck-20]) cube([12,3.5,17]);
-    translate([-kopf.x,-kopf.y,0]) lehre();
+    translate([-kopf.x,-kopf.y,0]) lehre(); zapfenloecher();
     for (i=[0:10]) translate([-25+5*i-.25,-22,deck-.5]) cube([.5,i%2==0?6:4,1]); }                                    // Maßstab 50 mm, Teilung 5 mm: damit misst die Kamera
     for (x=[-rastort,rastort],s=[0,180]) rotate(s) translate([x,0,0]) { translate([-5,20.2,deck-16]) cube([10,1.5,13.5]); keil(10, [[21.6,deck-12.1],[22.5,deck-12.9],[22.5,deck-13.4],[21.6,deck-15.8]]); } }
 module hebelflach(w=90) translate([kopf.x-25.4,kopf.y-10.3,deck-2.5]) rotate([0,-w,0]) { translate([-1,-.8,0]) cube([2,1.6,12]); translate([-1.6,-2.3,11]) cube([3.2,4.6,5]); }
 // nur zur Ansicht und zum Prüfen: SMD-Kopf im Sockel, Platine 2,5 mm über der Oberseite
 smdauf = false;
 module smdoben(n="gross") translate([kopf.x,kopf.y,deck+2.5]) { translate([0,0,1.6]) deckel(n); difference() { translate([-27,-22,0]) cube([54,44,1.6]); translate([-40,-13.6,-1]) cube([18.5,6.6,4]); }
-    for (y=[-7.62,7.62]) translate([-20.32,y-1.27,-2.4]) cube([40.64,2.54,2.4]); for (x=[-23.5,23.5],y=[-18.5,18.5]) translate([x,y,-2.4]) cylinder(d=6.3,h=2.4,$fn=6); translate([0,19,-2.4]) cylinder(d=6.3,h=2.4,$fn=6); }
+    for (y=[-7.62,7.62]) translate([-20.32,y-1.27,-2.4]) cube([40.64,2.54,2.4]); for (x=[-23.5,23.5],y=[-18.5,18.5]) translate([x,y,-2.4]) cylinder(d=6.3,h=2.4,$fn=6); translate([0,19,-2.4]) cylinder(d=6.3,h=2.4,$fn=6); for (z=zapfen) translate([z.x,z.y,-4.4]) cylinder(d=3,h=4.4); }
 // Taste: Kappe mit Rand, darunter ein Halter mit einem üblichen Taster 6 x 6 x 5 mm. Der Halter rastet hinter vier Federn ein
 module taste() auf_schraege(taster) { translate([0,0,-3]) knopf(22,6.5,2); translate([0,0,-4.2]) cylinder(d=25,h=1.6); }
 module tastenkragen() auf_schraege(taster) { translate([0,0,-9.2]) difference() { cylinder(r=14.2,h=9.2-wand+.3); translate([0,0,-1]) cylinder(r=13,h=20); }

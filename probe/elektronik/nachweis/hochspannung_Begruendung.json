@@ -1,0 +1,279 @@
+{
+  "sheet": "hochspannung.kicad_sch",
+  "made": "2026-12-29 14:13",
+  "circuit": {
+    "source": "tps",
+    "page": 16,
+    "quote": "Programming the Current-Limit Threshold",
+    "text": "Vorgeschalteter Begrenzer für den Wandler wie im Datenblatt. Eigene Auslegung: Strombegrenzung 20 mA mit zwei PNP, Strommessung nach INA168 Bild 1, schnelle Entladung",
+    "kind": "belegt"
+  },
+  "sources": {
+    "pnp": {
+      "title": "Diodes MMBT5401 Datenblatt DS30057",
+      "url": "https://www.diodes.com/assets/Datasheets/ds30057.pdf",
+      "kept": "2026-12-29",
+      "sha256": "1515e425149f78c5e350f8c09aa98ab5ed6b1745420c8f7ef40811d783f71ab2",
+      "file": "quellen/mmbt5401.pdf"
+    },
+    "tps": {
+      "title": "TI TPS2553 Datenblatt SLVS841G",
+      "url": "https://www.ti.com/product/TPS2553",
+      "kept": "2026-12-29",
+      "sha256": "b6a2d18ce02fb21eafcc7e1f1d8c4d69074cac38fad44d496682f3393f26445e",
+      "file": "quellen/tps2553.pdf"
+    },
+    "npn": {
+      "title": "onsemi MMBT5550L, MMBT5551L Datenblatt",
+      "url": "https://www.onsemi.com/pdf/datasheet/mmbt5550lt1-d.pdf",
+      "kept": "2026-12-29",
+      "sha256": "709ad3b18aee9f55255a490c37384a24a736be9a5eeccb46c8ebcee0df0fd907",
+      "file": "quellen/mmbt5551.pdf"
+    },
+    "ina": {
+      "title": "TI INA138, INA168 Datenblatt",
+      "url": "https://www.ti.com/lit/ds/symlink/ina168.pdf",
+      "kept": "2026-12-29",
+      "sha256": "381c48493d9daa2e7615bd254491b9c8f04a809cb4d465c7b7add3cda2e2449e",
+      "file": "quellen/ina168.pdf"
+    },
+    "bcp": {
+      "title": "onsemi BCP53 Datenblatt",
+      "url": "https://www.onsemi.com/pdf/datasheet/bcp53t1-d.pdf",
+      "kept": "2026-12-29",
+      "sha256": "d64ff5eb5a2b53767f7e7743603572d539c9eef4b4c34b9db9264727bb82afcb",
+      "file": "quellen/bcp53.pdf"
+    },
+    "hvn": {
+      "title": "AOS AO3422 Datenblatt",
+      "url": "https://www.aosmd.com/products/mosfets/ao3422",
+      "kept": "2026-12-29",
+      "sha256": "45ff485d6bbe3b8cf1e94fd9814e9aa7b0631a0315b3388059f187c2516ee94c",
+      "file": "quellen/ao3422.pdf"
+    },
+    "kit": {
+      "title": "Espressif ESP32-S3-DevKitC-1 Schaltplan V1.1",
+      "url": "https://dl.espressif.com/dl/schematics/SCH_ESP32-S3-DevKitC-1_V1.1_20220413.pdf",
+      "kept": "2026-12-29",
+      "sha256": "5f25ae344dd67b9c1c503570ed4bcb3ffd34e99c6931210fc501a9a26683e496",
+      "file": "quellen/esp32-s3-devkitc-1-schaltplan.pdf"
+    },
+    "mux": {
+      "title": "Nexperia 74HC4067; 74HCT4067 Datenblatt",
+      "url": "https://assets.nexperia.com/documents/data-sheet/74HC_HCT4067.pdf",
+      "kept": "2026-12-29",
+      "sha256": "950dc4e038a4848dd27f1a544e7209cbf717f7a58526fe87a916f95781cc6f20",
+      "file": "quellen/74hc4067.pdf"
+    },
+    "eye": {
+      "title": "Espressif ESP32-S3-EYE Schaltplan V2.2",
+      "url": "https://dl.espressif.com/dl/schematics/SCH_ESP32-S3-EYE-MB_20211201_V2.2.pdf",
+      "kept": "2026-12-29",
+      "sha256": "641383ee88582f4453e5a86cfbcf54d2922b9259ae2f1ca597056ce592ec81c5",
+      "file": "quellen/esp32-s3-eye-schaltplan.pdf"
+    },
+    "nmos": {
+      "title": "AOS AO3400A Datenblatt",
+      "url": "https://www.aosmd.com/pdfs/datasheet/AO3400A.pdf",
+      "kept": "2026-12-29",
+      "sha256": "9c60d0b6c1ddc7609a4b788a91181468d8ffe6c3e9ba425c3d8ffc5ba88c5033",
+      "file": "quellen/ao3400a.pdf"
+    }
+  },
+  "parts": {
+    "U28": {
+      "source": "tps",
+      "page": 1,
+      "quote": "Reverse input-output voltage protection",
+      "text": "schaltet und begrenzt die 5 V für den Wandler, trennt ihn ganz ab",
+      "kind": "aus der Vorlage",
+      "value": "TPS2553DBV"
+    },
+    "R44": {
+      "source": "tps",
+      "page": 16,
+      "quote": "Programming the Current-Limit Threshold",
+      "text": "rund 0,27 A nach Gleichung 2",
+      "calc": "1000*(23950/266)**(1/0.977)",
+      "kind": "berechnet",
+      "value": "100k"
+    },
+    "R45": {
+      "source": "tps",
+      "page": 6,
+      "quote": "RFAULT = 10k",
+      "text": "Ruhepegel der Fehlermeldung",
+      "kind": "aus der Vorlage",
+      "value": "10k"
+    },
+    "C39": {
+      "source": "kit",
+      "page": 2,
+      "quote": "0.1uF/50V(10%)",
+      "text": "Abblockkondensator wie an den Bausteinen der Vorlage",
+      "kind": "belegt",
+      "value": "0.1u"
+    },
+    "R46": {
+      "source": "mux",
+      "page": 1,
+      "quote": "16-channel analog multiplexer/demultiplexer",
+      "text": "Teiler: 36 V werden 3,87 V für den Messschalter",
+      "calc": "8200*(36/3.874-1)",
+      "kind": "berechnet",
+      "value": "68k"
+    },
+    "R47": {
+      "source": "mux",
+      "page": 1,
+      "quote": "16-channel analog multiplexer/demultiplexer",
+      "text": "unterer Teilerwiderstand, 0,47 mA bei 36 V",
+      "calc": "3.874/0.00047243",
+      "kind": "berechnet",
+      "value": "8.2k"
+    },
+    "JP1": {
+      "text": "Lötbrücke: trennt den Wandler von den Kontakten, zum schrittweisen Einschalten",
+      "kind": "Vorgabe",
+      "value": "HV-Trennung"
+    },
+    "R51": {
+      "source": "pnp",
+      "page": 4,
+      "quote": "Base-Emitter",
+      "text": "0,65 V an 33 Ω sind 20 mA: höchster Strom an den Kontakten 1 bis 4",
+      "calc": "0.65/0.0197",
+      "kind": "berechnet",
+      "value": "33"
+    },
+    "Q56": {
+      "source": "bcp",
+      "page": 1,
+      "quote": "83.3",
+      "text": "Längstransistor der Strombegrenzung: 80 V, bei Kurzschluss 0,7 W, also rund 60 °C wärmer",
+      "kind": "belegt",
+      "value": "BCP53"
+    },
+    "Q57": {
+      "source": "pnp",
+      "page": 1,
+      "quote": "MMBT5401",
+      "text": "nimmt dem Längstransistor den Basisstrom, sobald 0,65 V am Messwiderstand liegen",
+      "kind": "belegt",
+      "value": "MMBT5401"
+    },
+    "R52": {
+      "source": "eye",
+      "page": 2,
+      "quote": "10K(1%)",
+      "text": "hält den Längstransistor ohne Freigabe gesperrt",
+      "kind": "belegt",
+      "value": "10k"
+    },
+    "Q58": {
+      "source": "npn",
+      "page": 1,
+      "quote": "MMBT5551L",
+      "text": "Freigabe: zieht rund 1,1 mA Basisstrom, gleich bei 5 V und 36 V",
+      "kind": "belegt",
+      "value": "MMBT5551"
+    },
+    "R53": {
+      "source": "npn",
+      "page": 1,
+      "quote": "MMBT5551L",
+      "text": "legt den Basisstrom fest: (4,9 - 0,65) V / 1,09 mA",
+      "calc": "(4.9-0.65)/0.00109",
+      "kind": "berechnet",
+      "value": "3.9k"
+    },
+    "R54": {
+      "source": "ina",
+      "page": 1,
+      "quote": "60 V",
+      "text": "Strommessung: 20 mA ergeben 0,2 V",
+      "calc": "0.2/0.02",
+      "kind": "berechnet",
+      "value": "10"
+    },
+    "U36": {
+      "source": "ina",
+      "page": 1,
+      "quote": "2.7 V to 60 V",
+      "text": "misst den Strom auf der hohen Seite, unabhängig von der eigenen 5-V-Versorgung",
+      "kind": "belegt",
+      "value": "INA168"
+    },
+    "R55": {
+      "source": "ina",
+      "page": 5,
+      "quote": "200",
+      "text": "200 µA/V mal 0,2 V ergeben mit 100 kΩ genau 4 V bei 20 mA",
+      "calc": "4/(0.2*0.0002)",
+      "kind": "berechnet",
+      "value": "100k"
+    },
+    "C41": {
+      "source": "kit",
+      "page": 2,
+      "quote": "0.1uF/50V(10%)",
+      "text": "Abblockkondensator wie an den Bausteinen der Vorlage",
+      "kind": "belegt",
+      "value": "0.1u"
+    },
+    "Q59": {
+      "source": "hvn",
+      "page": 1,
+      "quote": "55V",
+      "text": "entlädt den Ausgang, sobald der Wandler aus ist",
+      "kind": "belegt",
+      "value": "AO3422"
+    },
+    "R56": {
+      "source": "hvn",
+      "page": 1,
+      "quote": "55V",
+      "text": "entlädt 4,7 µF in rund 17 ms auf unter 1 V; höchstens 36 mA",
+      "kind": "berechnet",
+      "value": "1k",
+      "calc": "36/0.036"
+    },
+    "R57": {
+      "source": "eye",
+      "page": 2,
+      "quote": "10K(1%)",
+      "text": "schaltet die Entladung ein, solange niemand freigibt",
+      "kind": "belegt",
+      "value": "10k"
+    },
+    "Q60": {
+      "source": "nmos",
+      "page": 1,
+      "quote": "30V",
+      "text": "nimmt die Entladung weg, wenn der Wandler freigegeben ist",
+      "kind": "belegt",
+      "value": "AO3400A"
+    },
+    "R58": {
+      "source": "eye",
+      "page": 2,
+      "quote": "10K(1%)",
+      "text": "hält den Wandler beim Start aus",
+      "kind": "belegt",
+      "value": "10k"
+    },
+    "R59": {
+      "source": "eye",
+      "page": 2,
+      "quote": "10K(1%)",
+      "text": "hält die Freigabe zu den Kontakten beim Start aus",
+      "kind": "belegt",
+      "value": "10k"
+    },
+    "TP1": {
+      "text": "Messpunkt zur Inbetriebnahme",
+      "kind": "Vorgabe",
+      "value": "HVB"
+    }
+  }
+}
