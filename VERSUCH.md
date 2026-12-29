@@ -7,7 +7,35 @@ Stand: 29.12.2026. Die Platinen sind gezeichnet, aber noch nicht bestellt. Zwei 
 
 Für beide Fragen gibt es [Software](versuch/README.md): Sie macht die Fotos, liest den Code, zählt die Kontakte und wertet aus. Der Teil fürs Board ist noch auf keinem Board gelaufen.
 
-## Einkaufsliste
+## Bestellung
+
+Stand 29.12.2026, Warenkorb bei AliExpress vor dem Bezahlen: 58,04 € und 10,36 € Versand, dazu Einfuhrabgaben.
+
+| Teil | Variante | Preis |
+|---|---|---|
+| [Kameraboard](https://de.aliexpress.com/item/1005012751443516.html) ESP32-S3 N16R8 | Module OV2640 | 15,06 € |
+| [Display](https://de.aliexpress.com/item/1005013226136623.html) Waveshare 2,8 Zoll | mit Touch | 22,72 € |
+| [LED-Streifen](https://de.aliexpress.com/item/1005009607361396.html) SK6812 | RGBNW, 5 V, 1 m mit 30 LEDs | 6,67 € |
+| [Hebelsockel](https://de.aliexpress.com/item/32830565047.html) RTLECS | 32-Pin 15,24mm Gold | 5,82 € |
+| [Schrauben](https://de.aliexpress.com/item/1005012747909436.html) ISO 7380, Stahl 10.9 | M3 × 6, 50 Stück | 3,87 € |
+| [Muttern](https://de.aliexpress.com/item/1005002856385340.html) DIN 934 | M3, 25 Stück | 1,66 € |
+| [Magnete](https://de.aliexpress.com/item/1005010074908229.html) N35 | 6 × 2 mm, 10 Stück | 2,24 € |
+
+**Mit Absicht nicht dabei:** OV5640 und SOT-23-Klappsockel (nur zum Vergleich) und die MCP23017-Module. Auf der bestückten Hauptplatine sitzen schon MCP23S17. Der Kontakttest kommt deshalb erst mit dem fertigen Gerät, die Software dafür ist noch umzuschreiben.
+
+**Noch nötig, falls nicht vorhanden:** eine Diode 1N4001 oder 1N4007 für den LED-Streifen, weiches TPU für die Deckel, PETG fürs Gehäuse.
+
+**Später, zur bestückten Platine:** Stiftleisten, Buchsenleisten 2,54 mm, Taster 6 × 6 × 5 mm, Summer 5 V (12 × 9,5 mm), zwei Buchsen Electro-PJP 3265 und die [Flachkabel](fertigung/LIESMICH.md#flachkabel-dazu-bei-lcsc).
+
+**Wenn die Teile da sind, zuerst prüfen:**
+
+- Kameraboard: Ist GPIO 21 frei und herausgeführt? Stimmen die Kamerapins mit dem ESP32-S3-EYE überein? Der Händler zeigt die Belegung nicht.
+- Hebelsockel: Höhe (angenommen 10 mm), Umriss und Lage des Hebels
+- Display: Umriss, Dicke und Lage des Bilds
+- Schraubenköpfe: geplant höchstens 5,5 mm, bei ISO 7380 sind bis 5,7 mm möglich
+- Magnete: Halten sie an den Schrauben?
+
+## Einkaufsliste, ursprünglicher Plan
 
 | Teil | Menge | Preis etwa | Darauf achten |
 |---|---|---|---|
@@ -51,4 +79,4 @@ Auch Federstifte an festen Plätzen waren bei 0603 und SOT-23 zu ungenau. Stattd
 - **Kopf erkennen:** Die vier Deckel-Codes werden bei jeder Lichteinstellung richtig gelesen oder als unlesbar gemeldet, nie verwechselt.
 - **Kontakt:** Jeder Platz hat bei 100-mal Einlegen mindestens 98-mal an allen Anschlüssen Kontakt.
 
-Fällt etwas durch, wird es geändert, bevor die Platinen bestellt werden.
+Fällt bei der Kamera oder beim Erkennen der Köpfe etwas durch, wird es geändert, bevor die Platinen bestellt werden. Der Kontakt lässt sich ohne die MCP23017-Module erst danach prüfen: Schlechte Deckel druckt man neu, liegt es an der SMD-Platte, muss sie nachbestellt werden.

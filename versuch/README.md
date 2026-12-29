@@ -27,6 +27,8 @@ Gedacht für ein ESP32-S3-Kameraboard N16R8, dessen Kamera wie beim ESP32-S3-EYE
 
 ### Für den Kontakttest: zwei MCP23017
 
+**Vorerst zurückgestellt:** Die Module werden nicht gekauft, der Test kommt später mit der bestückten Hauptplatine, siehe [Bestellung](../VERSUCH.md#bestellung).
+
 Ohne diese Bausteine gehen die drei Kamera-Schritte trotzdem. Beide bekommen 3,3 V (**nicht 5 V**) und GND, `SDA` an GPIO 41, `SCL` an GPIO 42. Ein Baustein bleibt auf Adresse 0x20 (A0, A1, A2 an GND), beim zweiten kommt A0 an 3,3 V, das ergibt 0x21. `RESET` an 3,3 V, falls das Modul das nicht selbst macht.
 
 Der SMD-Kopf steckt im Hebelsockel, dessen Kontakte so an die Bausteine kommen:
