@@ -1,6 +1,7 @@
 """Schreibt das Erklärvideo: ../../bilder/erklaervideo.mp4 und das Vorschaubild erklaervideo.jpg.
 Aufruf: python film.py        braucht index.html (bauen.py), Chrome und ffmpeg im Pfad. Dauert einige Minuten.
 Das erste Bild ist gleich dem letzten: das Ergebnis am Display.
+GitHub spielt Videos nur unter 10 MB direkt ab, daher die Kompression (crf 28).
 """
 import http.server, json, shutil, subprocess, sys, tempfile, threading
 from pathlib import Path
@@ -42,7 +43,7 @@ try {
 def main():
     ziel = BILDER/'erklaervideo.mp4'; ende = threading.Event(); meldung = []; erstes = []; anzahl = [0]
     ff = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', str(FPS), '-c:v', 'mjpeg', '-i', '-',
-                           '-c:v', 'libx264', '-preset', 'medium', '-crf', '25', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', str(ziel)], stdin=subprocess.PIPE)
+                           '-c:v', 'libx264', '-preset', 'slow', '-crf', '28', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', str(ziel)], stdin=subprocess.PIPE)
     seite = (HIER/'index.html').read_text(encoding='utf-8').replace('</body>', SKRIPT+'</body>').encode()
 
     class Antwort(http.server.BaseHTTPRequestHandler):
