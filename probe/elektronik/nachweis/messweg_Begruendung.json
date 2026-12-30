@@ -259,16 +259,17 @@
       "source": "eye",
       "page": 4,
       "quote": "2.2K(1%)",
-      "text": "oberer Widerstand des Teilers von 5 V auf 3,2 V für den ESP32; Wert wie die I²C-Widerstände der Vorlage",
-      "kind": "belegt",
-      "value": "2.2k"
+      "text": "oberer Widerstand des Teilers von 5 V auf 3,3 V für den ESP32; Wert wie R4, spart eine Sorte",
+      "calc": "5*3900/(2000+3900)",
+      "kind": "berechnet",
+      "value": "2k"
     },
     "R17": {
       "source": "eye",
       "page": 4,
       "quote": "2.2K(1%)",
-      "text": "unterer Widerstand des Teilers: aus 5 V werden mit R16 (2,2 kΩ) 3,2 V",
-      "calc": "2200*3.2/(5-3.2)",
+      "text": "unterer Widerstand des Teilers: aus 5 V werden mit R16 (2 kΩ) 3,3 V, bei 5,25 V sind es 3,47 V",
+      "calc": "2000*3.305/(5-3.305)",
       "kind": "berechnet",
       "value": "3.9k"
     }

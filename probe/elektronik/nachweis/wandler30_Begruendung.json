@@ -22,9 +22,9 @@
       "source": "ti",
       "page": 19,
       "quote": "4.7 µF is recommended for input side",
-      "text": "C1 der Vorlage",
-      "kind": "aus der Vorlage",
-      "value": "4.7u"
+      "text": "Eingang des Wandlers: mindestens 4,7 µF empfohlen, 10 µF wie C1, spart eine Sorte",
+      "kind": "belegt",
+      "value": "10u"
     },
     "C6": {
       "source": "ti",

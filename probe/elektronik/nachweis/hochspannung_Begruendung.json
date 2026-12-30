@@ -118,19 +118,19 @@
       "source": "mux",
       "page": 1,
       "quote": "16-channel analog multiplexer/demultiplexer",
-      "text": "Teiler: 36 V werden 3,87 V für den Messschalter",
-      "calc": "8200*(36/3.874-1)",
+      "text": "Teiler: 36 V werden 3,27 V für den Messschalter",
+      "calc": "10000*(36/3.2727-1)",
       "kind": "berechnet",
-      "value": "68k"
+      "value": "100k"
     },
     "R47": {
       "source": "mux",
       "page": 1,
       "quote": "16-channel analog multiplexer/demultiplexer",
-      "text": "unterer Teilerwiderstand, 0,47 mA bei 36 V",
-      "calc": "3.874/0.00047243",
+      "text": "unterer Teilerwiderstand, 0,33 mA bei 36 V",
+      "calc": "3.2727/0.00032727",
       "kind": "berechnet",
-      "value": "8.2k"
+      "value": "10k"
     },
     "JP1": {
       "text": "Lötbrücke: trennt den Wandler von den Kontakten, zum schrittweisen Einschalten",

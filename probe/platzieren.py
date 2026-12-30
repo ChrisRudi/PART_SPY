@@ -236,10 +236,11 @@ class Platine:
               + (f', unten {100*self.frei_unten.mean():.0f} %, {len(self.unten)} Teile unten' if self.unten else ''), self.offen or '')
 
 
-# Alles aus einer Europlatine: Hauptplatine, SMD-Adapter 54 x 44, runde Kopfplatine Ø 66, zwei Seitenlichter 8 x 35,2
-ADAPTER, KOPF, LICHT = (-80, -50, -26, -6), (47, 17, 33), [(66, -32.4), (76, -32.4)]   # Kasten; Mitte und Radius; Mitten
+# Eine Tafel mit Hauptplatine und SMD-Adapter 54 x 44. Kopfplatine Ø 66 und Seitenlichter 8 x 35,2 werden nicht mehr mitbestellt (KOSTEN.md),
+# der runde Ausschnitt der Hauptplatine bleibt
+ADAPTER, KOPF = (-80, -50, -26, -6), (47, 17, 33)   # Kasten; Mitte und Radius des runden Ausschnitts
 KABEL_Y = 6.2             # Mitte des Steckers auf dem Seitenlicht, 8,8 mm neben der LED an der Säule
-LICHT_MASS, RECHTS, REST = (8, 35.2), 44.5, (46.5, -50, 60, -18)      # Maße des Seitenlichts; rechter Rand der Hauptplatine; Reststück, das die Seitenlichter hält
+LICHT_MASS, RECHTS = (8, 35.2), 44.5      # Maße des Seitenlichts; rechter Rand der Hauptplatine
 FUGE, STEG = 2, 4
 LOECHER = [(-76, 46), (-2, 46), (-76, 0), (28, -20)]   # im Gehäuse gleich; (-2, 46) stützt die USB-Buchse
 BUCHSEN = {'J9': (-18, -25.5), 'J13': (-18, -44.5)}   # Kupferringe für Drähte mit Ringöse zu den Buchsen in den Seitenwänden
@@ -276,19 +277,10 @@ def flaechen():
               | kasten(38, -38, 99, -18, FUGE) | (X > RECHTS))
     n, marke, werte, _ = cv2.connectedComponentsWithStats(haupt.astype('uint8'), connectivity=4)
     haupt = marke == 1+werte[1:, 4].argmax()
-    tafel = haupt | kasten(*ADAPTER) | (abstand < r)
+    tafel = haupt | kasten(*ADAPTER)
     s = STEG/2
     for a, b, c, d in ((-26.1, -17-s, -26+FUGE+.1, -17+s), (-44-s, -6.1, -44+s, -6+FUGE+.1), (-70-s, -6.1, -70+s, -6+FUGE+.1)):
         tafel |= kasten(a, b, c, d)
-    for w in np.radians((165, 205, 240)):          # Kreis an der Hauptplatine
-        laengs, quer = (X-kx)*np.cos(w)+(Y-ky)*np.sin(w), (Y-ky)*np.cos(w)-(X-kx)*np.sin(w)
-        tafel |= (laengs > r-.2) & (laengs < r+FUGE+.3) & (abs(quer) < s)
-    tafel |= kasten(*REST) | kasten(RECHTS-.1, -50, REST[0]+.1, -47.5) | kasten(RECHTS-.1, -43, REST[0]+.1, -40.2)
-    for x, y in LICHT:                             # Seitenlichter nebeneinander, das erste hängt am Reststück
-        b, h = LICHT_MASS[0]/2, LICHT_MASS[1]/2
-        tafel |= kasten(x-b, y-h, x+b, y+h)
-        for m in (y-7, y+7):
-            tafel |= kasten(x-b-FUGE-.1, m-1.5, x-b+.1, m+1.5)
     return haupt, tafel
 
 
@@ -332,7 +324,7 @@ def hauptplatine():
         if START:
             p.lage.update({k: tuple(v) for k, v in START.items()})
         ruecken.ruecken(__import__(__name__) if __name__ != '__main__' else __import__('sys').modules['__main__'], p, leer, fest, p.stuetzen()+NAH, gewicht=gewicht, **RUECKEN)
-    p.datei([], [('PART_SPY', 53.2, -34, 1.6)], [(x, y, 3.2) for x, y in LOECHER], umrisse(tafel))
+    p.datei([], [], [(x, y, 3.2) for x, y in LOECHER], umrisse(tafel))
     return p
 
 

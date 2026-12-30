@@ -108,9 +108,9 @@
       "source": "eye",
       "page": 2,
       "quote": "10K(1%)",
-      "text": "ohne Umschaltung 5 V",
+      "text": "ohne Umschaltung 5 V; hochohmig, weil dahinter nur der Eingang des Verstärkers liegt",
       "kind": "belegt",
-      "value": "10k"
+      "value": "100k"
     },
     "R91": {
       "source": "opa",
@@ -118,8 +118,8 @@
       "quote": "Rail-to-rail input and output",
       "text": "Teiler: 5 V werden 3,33 V",
       "kind": "berechnet",
-      "value": "20k",
-      "calc": "10000*3.333/(5-3.333)"
+      "value": "200k",
+      "calc": "100000*3.333/(5-3.333)"
     },
     "Q88": {
       "source": "nmos",
@@ -141,10 +141,10 @@
       "source": "opa",
       "page": 1,
       "quote": "unity-gain stable",
-      "text": "trennt den Verstärker von den Kondensatoren; 4,5 mA ergeben 0,1 V",
-      "calc": "0.1/0.00455",
+      "text": "trennt den Verstärker von den Kondensatoren; 4,5 mA ergeben 0,15 V",
+      "calc": "0.15/0.004545",
       "kind": "berechnet",
-      "value": "22"
+      "value": "33"
     },
     "C46": {
       "source": "kit",

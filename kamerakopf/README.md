@@ -1,5 +1,7 @@
 # Kopfplatine
 
+**Wird vorerst nicht gebaut.** Seit 30.12.2026 kommt stattdessen ein gekauftes ESP32-S3-Kameraboard in den Kopf, das halbiert den Preis der Platinen, siehe [KOSTEN.md](../KOSTEN.md#echte-angebote-vom-30122026). Der Entwurf bleibt für eine größere Stückzahl erhalten.
+
 Kleine Platine im Kamerakopf mit ESP32-S3, Kamera und Leuchtring. **Schaltplan und Leiterbahnen fertig, KiCad meldet keine Fehler. Nichts gebaut oder gemessen.**
 
 ![Kopfplatine, daneben die zwei Seitenlichter](../bilder/kopfplatine-3d.png)
@@ -40,7 +42,7 @@ Das Modul muss außerdem parallel angeschlossen sein („DVP“, nicht „MIPI�
 
 Die Platine ist rund mit 66 mm Durchmesser und passt so in den runden Kopf. In der Mitte ist ein Loch von 10 × 10 mm für die Kamera, rundherum sitzen acht einzeln schaltbare LEDs mit eigenem Weiß. Sie sind der Leuchtring für Fotos und Signal. Alle Teile sitzen auf der Unterseite, also auf einer Seite. Das hält die Bestückung günstig.
 
-Die Platine kommt aus derselben [Europlatine](../probe/README.md) wie alles andere.
+In der jetzigen [Tafel](../probe/README.md) ist sie nicht mehr enthalten.
 
 ## Vor dem Bestellen zu prüfen
 

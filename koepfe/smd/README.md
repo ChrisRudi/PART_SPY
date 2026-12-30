@@ -106,7 +106,7 @@ An der Vorderkante sitzen zwei USB-C-Buchsen, dazwischen der Baustein FUSB302B. 
 5. Höchstens 20 V anfordern.
 6. Bei SMD-Bauteilen bleibt Kontakt 32 offen. Zwischen Kontakt 30, 14 und 16 liegen dann noch die zwei 4,7-kΩ-Widerstände, das betrifft nur breite ICs.
 
-Der Baustein spricht I²C bei 100 kHz über die schnellen Leitungen. Mit 4,7 kΩ und geschätzten 200 pF steigt das Signal in rund 0,8 µs, erlaubt ist 1 µs.
+Der Baustein spricht I²C bei 100 kHz über die schnellen Leitungen. Mit 5,1 kΩ und geschätzten 200 pF steigt das Signal in knapp 0,9 µs, erlaubt ist 1 µs.
 
 ## Keine weitere Schaltung
 

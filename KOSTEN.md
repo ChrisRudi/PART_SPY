@@ -4,68 +4,62 @@ Stand: 30.12.2026. Nachrechnen mit `python kosten.py`. Gezählt sind die Teile d
 
 ## Ergebnis
 
-- **Platz:** Alles kommt aus **einer** Europlatine: Hauptplatine, SMD-Platte mit USB-C, runde Kopfplatine und zwei Seitenlichter. Bauteile und Leiterbahnen sind gezeichnet, KiCad meldet keine Fehler.
-- **Erste Bestellung, wirklich angeboten:** zwei bestückte und drei leere Tafeln kosten bei JLCPCB rund **633 €** mit Versand und Steuer, siehe [unten](#echte-angebote-vom-30122026).
-- **Kosten in Serie, geschätzt:** etwa **107 € bei 25 Stück**, einseitig bestückt. Beidseitig wären es 117 €. Die ursprüngliche Grenze war 65 €.
-
-**Diese Tabelle ist vermutlich zu niedrig.** Sie rechnet mit der günstigen Fertigungsart „Economic“. Das echte Angebot verlangt „Standard“, weil JLCPCB den ESP32 nur dort bestückt, und die leere Tafel kostet mehr als angenommen.
+- **Platz:** Hauptplatine und SMD-Platte mit USB-C kommen aus **einer** Tafel, 124,5 × 100 mm. KiCad meldet keine Fehler. Kamera, ESP32 und Lichter werden fertig gekauft.
+- **Erste Bestellung, wirklich angeboten:** zwei bestückte und drei leere Tafeln kosten bei JLCPCB rund **308 €** mit Versand und Steuer, siehe [unten](#echte-angebote-vom-30122026). Vor dem Vereinfachen waren es 633 €.
+- **Kosten in Serie, geschätzt:** etwa **115 € je Gerät bei 25 Stück**, einseitig bestückt, mit allen gekauften Teilen. Die ursprüngliche Grenze war 65 €.
 
 | Je Gerät, mit 20 % Umsatzsteuer | 5 Stück | 10 Stück | 25 Stück | 50 Stück |
 |---|---|---|---|---|
-| **einseitig bestückt** (jetziger Entwurf) | 143 € | 120 € | 107 € | 103 € |
-| beidseitig bestückt | 194 € | 146 € | 117 € | 108 € |
+| **einseitig bestückt** (jetziger Entwurf) | 150 € | 128 € | 115 € | 111 € |
+| beidseitig bestückt | 173 € | 140 € | 120 € | 113 € |
 
-Eingerechnet sind alle Zusätze der [Umfangsliste](UMFANG.md): hohe Spannung im Sockel, digitale Kontakte, OPV-Messung, USB-C-Prüfung. Sie machen bei 25 Stück rund 12 € je Gerät aus.
+Für zwei Geräte rechnet das Modell 312 €, das echte Angebot ergibt 308 €. Die Zahlen für 5 bis 50 Stück sind hochgerechnet und nicht angefragt.
+
+Eingerechnet sind alle Zusätze der [Umfangsliste](UMFANG.md): hohe Spannung im Sockel, digitale Kontakte, OPV-Messung, USB-C-Prüfung.
 
 **Warum einseitig?** Beidseitig kostet mehr. JLCPCB bietet es nur in der Fertigungsart „Standard“ an. Dort sind Grundgebühr, Schablonen und der Aufschlag für jede weitere Platine in der Tafel höher. Das sind einmalige Beträge je Bestellung, deshalb trifft es kleine Mengen am stärksten.
 
-**Warum mehr als die früheren 71 €?** Die alte Zahl war eine Schätzung vor dem Zeichnen. Es fehlten der 36-V-Teil, der Pegelwandler, die Regler für die Kamera und mehrere Ladegebühren.
+**Warum mehr als die früheren 71 €?** Die alte Zahl war eine Schätzung vor dem Zeichnen. Es fehlten der 36-V-Teil, der Pegelwandler und mehrere Ladegebühren.
 
 ## Echte Angebote vom 30.12.2026
 
-Dateien bei beiden hochgeladen, nichts bestellt. 5 Leiterplatten, 2 davon bestückt, 4 Lagen, vergoldet, alle 88 Sorten:
+Dateien hochgeladen, nichts bestellt. 5 Leiterplatten, 2 davon bestückt, 4 Lagen, vergoldet:
 
-| Posten | JLCPCB | NextPCB |
-|---|---|---|
-| 5 Leiterplatten | 160,83 $ | 191,23 $ |
-| Bauteile | 97,74 $ | 114,04 $ |
-| Bestückung und Gebühren | 283,02 $ | 308,44 $ (508,44 $ minus 200 $ Aktion) |
-| **Summe ohne Versand und Steuer** | **541,59 $ = 507 €** | **613,71 $ = 575 €** |
-| Versand | 21,84 $ (Schätzung von JLCPCB) | noch offen |
-| **mit 20 % Umsatzsteuer** | **rund 633 € mit Versand** | **rund 690 € ohne Versand** |
-| Fertigung | 3 Tage Platine, 3 bis 4 Tage Bestückung | 12 bis 16 Werktage |
+| Posten | JLCPCB, **jetzt** | JLCPCB, vorher | NextPCB, vorher |
+|---|---|---|---|
+| Entwürfe, Sorten, Teile je Tafel | 2, 68, 352 | 5, 88, 419 | 5, 88, 419 |
+| 5 Leiterplatten | 67,24 $ | 160,83 $ | 191,23 $ |
+| Bauteile | 75,90 $ | 97,74 $ | 114,04 $ |
+| Bestückung und Gebühren | 108,76 $ | 283,02 $ | 308,44 $ (508,44 $ minus 200 $ Aktion) |
+| **Summe ohne Versand und Steuer** | **251,90 $ = 236 €** | 541,59 $ = 507 € | 613,71 $ = 575 € |
+| **mit 20 % Umsatzsteuer** | **rund 308 € mit Versand** | rund 633 € mit Versand | rund 690 € ohne Versand |
+| Fertigung | 3 Tage Platine, 3 bis 4 Tage Bestückung | ebenso | 12 bis 16 Werktage |
 
-- Gutscheine sind bei JLCPCB nicht abgezogen. Zoll ist nicht enthalten.
-- NextPCB erlaubt im Formular nur 4 Entwürfe je Tafel, wir haben 5. Der Preis dort kann sich noch ändern.
-- **Warum mehr als die Schätzung von 342 €?** „Standard“ statt „Economic“: 103 $ für die 5 Entwürfe, 132 $ Ladegebühr für alle 88 Sorten. Dazu kostet die leere Tafel 161 $ statt 30 €: 66 $ für die 5 Entwürfe, 25 $ Einrichtung, 19 $ für 0,2-mm-Bohrungen, 18 $ für die Messung dazu.
-- **Sparen könnte man** mit 0,3-mm-Bohrungen (rund 36 $), wenn sie in das Layout passen. Das ist noch nicht geprüft.
+- Der Versand (21,84 $) ist eine Schätzung von JLCPCB. Gutscheine sind nicht abgezogen, Zoll ist nicht enthalten. Bei NextPCB ist der neue Stand noch nicht angefragt.
+- **Größter Rest:** 83,43 $ Ladegebühr für die 35 Sorten, die bei JLCPCB nicht zum Grundbestand gehören.
+
+**Was die Ersparnis gebracht hat:**
+
+1. **Kameraboard und LED-Streifen kaufen** statt Kopfplatine und Seitenlichter mitzufertigen. Damit fallen drei Entwürfe und der ESP32 weg, und die günstige Art „Economic“ ist möglich. Das ist der größte Teil. Dafür braucht jedes Gerät ein Kameraboard (rund 15 €), LEDs vom Streifen und einen Adapter fürs Flachkabel.
+2. **Sorten zusammenlegen:** 13 Sorten sind mit der Kopfplatine weggefallen, 7 durch gleiche Werte. Weitere Werte zu ändern würde Messbereiche oder Stromgrenzen verschieben.
+3. **Bohrungen 0,3 mm statt 0,2 mm:** Damit entfallen die Aufpreise für kleine Bohrungen und für die Messung dazu.
 
 ## Ein, zwei oder drei Geräte: alle Anbieter
 
-**Schätzungen vom 29.12.2026, keine Angebote.** Bei JLCPCB war die Schätzung fast um die Hälfte zu niedrig, siehe oben. Die anderen Zahlen taugen nur zum groben Vergleich. Preis der ganzen Bestellung mit 20 % Umsatzsteuer und angenommenem Versand:
+**Schätzungen, keine Angebote,** neu gerechnet am 30.12.2026 für die kleinere Tafel. Nur bei JLCPCB sind sie am echten Angebot geprüft, die anderen taugen nur zum groben Vergleich. Preis der ganzen Bestellung mit 20 % Umsatzsteuer und angenommenem Versand:
 
 | Anbieter | 1 Gerät | 2 Geräte | 3 Geräte | Mindestmenge | Verlässlichkeit |
 |---|---|---|---|---|---|
-| **JLCPCB** | **342 €** | **342 €** | **398 €** | 5 Leiterplatten, 2 bestückt | gut, aktuelle [Preisliste](https://jlcpcb.com/help/article/pcb-assembly-price) |
-| PCBWay | 540–1.050 € | 540–1.050 € | 540–1.050 € | 5 bestückt | schwach, [Erfahrungsbericht von 2019](https://forum.contextualelectronics.com/t/pcbway-assembly-service-my-experience/2541) |
-| AISLER | 1.020–1.170 € | 1.140–1.340 € | 1.270–1.520 € | 3 Leiterplatten, 1 bestückt | mittel, Bestückungspreise [von 2022](https://community.aisler.net/t/amazing-assembly-gets-radical-price-cuts/905) |
-| Eurocircuits | 1.130–2.000 € | 1.300–2.250 € | 1.470–2.490 € | 1 bestückt | sehr schwach, kein Bestückungspreis veröffentlicht |
+| **JLCPCB** | **312 €** | **312 €** | **359 €** | 5 Leiterplatten, 2 bestückt | gut, aktuelle [Preisliste](https://jlcpcb.com/help/article/pcb-assembly-price) |
+| PCBWay | 480–880 € | 480–880 € | 480–880 € | 5 bestückt | schwach, [Erfahrungsbericht von 2019](https://forum.contextualelectronics.com/t/pcbway-assembly-service-my-experience/2541) |
+| AISLER | 800–940 € | 900–1.080 € | 1.000–1.230 € | 3 Leiterplatten, 1 bestückt | mittel, Bestückungspreise [von 2022](https://community.aisler.net/t/amazing-assembly-gets-radical-price-cuts/905) |
+| Eurocircuits | 920–1.600 € | 1.060–1.790 € | 1.200–1.990 € | 1 bestückt | sehr schwach, kein Bestückungspreis veröffentlicht |
 
-Dazu kommen je Gerät 40 bis 60 € Zukauf (Hebelsockel, Kamera, Display, Buchsen, Gehäuse) und möglicher Zoll. Fünf bestückte Tafeln kosten bei JLCPCB rund 510 €.
+Dazu kommen je Gerät 50 bis 70 € Zukauf (Hebelsockel, Kameraboard, LEDs, Display, Buchsen, Gehäuse) und möglicher Zoll. Fünf bestückte Tafeln kosten bei JLCPCB rund 450 €.
 
 **Warum kosten ein und zwei Geräte bei JLCPCB gleich viel?** Weniger als zwei bestückte Tafeln nimmt JLCPCB nicht an. Bei PCBWay gilt dasselbe für fünf.
 
-**Warum ist AISLER teurer?** Jede der 88 Bauteilsorten kostet dort 7,50 €, zusammen 660 €. JLCPCB verlangt nur für 33 Sorten eine Gebühr, je 3,07 $. Grund- und Vorzugsteile sind frei, deshalb sind möglichst viele Werte darauf gelegt.
-
-So war der Preis bei JLCPCB geschätzt:
-
-| Posten | Betrag |
-|---|---|
-| Feste Gebühren: Einrichtung, Schablone, 33 Teilesorten, 5 Entwürfe | 135 € |
-| Bauteile und Löten für 2 Tafeln | 94 € |
-| 5 Leiterplatten, vergoldet, hochgerechnet | 30 € |
-| Versand, Annahme | 25 € |
-| **Summe mit 20 % Umsatzsteuer** | **rund 342 €** |
+**Warum ist AISLER teurer?** Jede der 68 Bauteilsorten kostet dort 7,50 €, zusammen 510 €. JLCPCB verlangt nur für 35 Sorten eine Gebühr, höchstens 3,07 $. Grund- und Vorzugsteile sind frei, deshalb sind möglichst viele Werte darauf gelegt.
 
 Annahmen für die anderen:
 
@@ -74,11 +68,11 @@ Annahmen für die anderen:
 - **AISLER:** bis zu zehn Sorten müssen beigestellt werden, für je 15 €.
 - **PCBWay, Arbeit:** 142 $ bis 262 $ für 5 Tafeln, nach dem Bericht von 2019 und unserer Teilezahl.
 - **Eurocircuits, Bestückung:** das Ein- bis Zweifache von AISLER, frei angenommen.
-- **Fünf Entwürfe in einer Tafel:** Der Aufpreis ist nur bei JLCPCB und nur für die Bestückung enthalten.
+- **Zwei Entwürfe in einer Tafel:** Der Aufpreis ist nur bei JLCPCB und nur für die Bestückung enthalten.
 
 ### Nur die leere Tafel
 
-Mit 20 % Umsatzsteuer, ohne Versand, hochgerechnet wie oben:
+Stand 29.12.2026 für die alte Tafel mit 160 × 100 mm. Mit 20 % Umsatzsteuer, ohne Versand, hochgerechnet wie oben. Bei JLCPCB war die Zahl zu niedrig, das Angebot für die neue Tafel ergibt 76 €:
 
 | Anbieter | Menge | Preis |
 |---|---|---|
@@ -103,12 +97,13 @@ Mit 20 % Umsatzsteuer, ohne Versand, hochgerechnet wie oben:
 | Posten | Grundlage |
 |---|---|
 | Bauteilpreise | JLCPCB-Katalog, Einzelpreise am 28. und 29.12.2026; Kleinteile geschätzt |
-| Platine, 4 Lagen, 10 Stück | JLCPCB-Rechner: 41,81 € (160 × 100 mm), 13,07 € (100 × 100 mm). Andere Stückzahlen hochgerechnet |
+| Platine, 4 Lagen | JLCPCB-Angebot vom 30.12.2026: 67,24 $ für 5 Stück. Andere Stückzahlen hochgerechnet |
 | Bestückung | [JLCPCB-Preisbeispiel](https://jlcpcb.com/blog/reduce-pcb-assembly-cost-prototype) und [FAQ](https://jlcpcb.com/help/article/pcb-assembly-faqs) |
 | Dollarkurs | EZB, 28.12.2026: 1,0677 |
 | Zwei Buchsen | [Reichelt](https://www.reichelt.com/de/en/shop/product/safety_banana_socket_4_mm_m4_black-346986), 1,99 € je Stück am 29.12.2026 |
-| Hebelsockel 4 €, Buchsenleisten, Summer, Flachkabel, Gehäuse, Kamera, Display, Lichthalter, Versand 25 € | **Annahme** |
+| Kameraboard 15,06 €, LED-Streifen 6,67 € für 30 LEDs | AliExpress-Warenkorb vom 29.12.2026, ohne Einfuhrabgaben |
+| Hebelsockel 4 €, Buchsenleisten, Summer, Flachkabel mit Adapter, Gehäuse, Display, Lichthalter, Versand 25 € | **Annahme** |
 
 Enthalten ist nur der Kopf mit Hebelsockel. Nicht enthalten: weitere Köpfe und Adapter, Zoll, Ausschuss, Arbeitszeit und mögliche Zulassung. Ein Marken-Hebelsockel kostet etwa 13 £ statt der angenommenen 4 €.
 
-**In der Tabelle für 5 bis 50 Stück noch nicht eingerechnet:** Aufpreis, wenn die ganze Platine für den SMD-Adapter vergoldet wird, und ein möglicher Aufpreis für mehrere verschiedene Platinen in einer Tafel. Für die Bestückung ist er enthalten: je weiterem Entwurf und Bestellung 8,18 $ einseitig oder 51,12 $ beidseitig ([Preisliste](https://jlcpcb.com/help/article/pcb-assembly-price), gelesen am 29.12.2026). Die Art „Standard“ braucht außerdem Ränder an der Tafel.
+**In der Tabelle für 5 bis 50 Stück eingerechnet:** Vergoldung, zwei Entwürfe je Tafel und deren Aufschlag bei der Bestückung, 8,18 $ einseitig oder 51,12 $ beidseitig ([Preisliste](https://jlcpcb.com/help/article/pcb-assembly-price), gelesen am 29.12.2026). Die Art „Standard“ braucht außerdem Ränder an der Tafel.

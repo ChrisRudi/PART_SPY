@@ -1,8 +1,8 @@
-"""Baut aus den vier Platinen eine einzige bestellbare Tafel und daraus Gerber, Stückliste und Bestückungsplan.
+"""Baut aus Hauptplatine und SMD-Platte eine einzige bestellbare Tafel und daraus Gerber, Stückliste und Bestückungsplan.
 
 Aufruf: python nutzen.py   (nach jeder Änderung an einer Platine)
-Hauptplatine und Fugen kommen aus probe.kicad_pcb, die anderen Platinen werden an ihren Platz geschoben.
-Teile der Kopfplatine heißen hier KU1, KC1 ..., die der zwei Seitenlichter S1D1 bis S2D2."""
+Hauptplatine und Fugen kommen aus probe.kicad_pcb, die SMD-Platte wird an ihren Platz geschoben, ihre Teile heißen hier AU1, AC1 ...
+Kopfplatine und Seitenlichter ersetzen ein gekauftes Kameraboard und LED-Streifen, siehe KOSTEN.md."""
 import csv
 import json
 import math
@@ -50,7 +50,7 @@ TEILE = {
     ('2N7002DW', ''): ('C83571', '2N7002DW-7-F'), ('BAT54SDW', ''): ('C77323', 'BAT54SDW'), ('BCP53', ''): ('C148109', 'BCP53-16'), ('MMBT5401', ''): ('C8326', 'MMBT5401'), ('MMBT5551', ''): ('C2145', 'MMBT5551'),
     ('1N4148W', ''): ('C81598', '1N4148W'), ('INA168', ''): ('C134294', 'INA168NA/3K'), ('TPS3823-33DBV', ''): ('C7719', 'TPS3823-33DBVR'), ('SN74LV4T125PW', ''): ('C90755', 'SN74LV4T125PWR'),
     ('CD74HC4066PW', ''): ('C111285', 'CD74HC4066PWR'), ('MCP9700AT-E/TT', ''): ('C127949', 'MCP9700AT-E/TT'), ('SMAJ5.0A', ''): ('C2925443', 'SMAJ5.0A'), ('SMAJ40A', ''): ('C22378367', 'SMAJ40A')}
-SELBST = {'J3', 'J8', 'J15', 'J16', 'J17', 'SW1'}      # Buchsenleisten, Drähte zur Taste und zum Summer, werden selbst eingelötet
+SELBST = {'J3', 'J4', 'J5', 'J8', 'J15', 'J16', 'J17', 'SW1'}      # Buchsenleisten, Drähte zur Taste und zum Summer, werden selbst eingelötet. J4 und J5 (Seitenlichter) bleiben leer
 # JLCPCB zählt Drehung und Mittelpunkt bei diesen Gehäusen anders als KiCad, an der Vorschau dort abgelesen (30.12.2026).
 # Anfang des Footprints -> Grad dazu, Verschiebung in mm im Footprint
 KORREKTUR = {
@@ -58,7 +58,7 @@ KORREKTUR = {
     'SOT-223': (180, 0, 0), 'SOT-23': (180, 0, 0), 'SOT-363': (180, 0, 0), 'LED_SK6812': (180, 0, 0), 'CP_EIA-3528': (180, 0, 0),
     'R_Array_Convex': (90, 0, 0), 'ESP32-S3-WROOM-1': (0, 0, 3.62), 'USB_C_Receptacle_HRO': (0, 0, -1.46), 'Molex_200528': (0, 0, .515)}
 # Name, Datei, Verschiebung in mm, Umriss übernehmen?
-PLATINEN = [('K', 'kamerakopf/elektronik/kamerakopf.kicad_pcb', 94, 0)]+[(f'S{i+1}', f'seitenlicht/elektronik/seitenlicht{r}.kicad_pcb', 142+10*i, 64.8) for i, r in enumerate(('', '_rechts'))]+[('A', 'koepfe/smd/elektronik/smd.kicad_pcb', 0, 56)]
+PLATINEN = [('A', 'koepfe/smd/elektronik/smd.kicad_pcb', 0, 56)]
 # Der Sockelhebel braucht am SMD-Adapter eine Kerbe, die im Umriss der Tafel fehlt
 KERBE = '(xy 60.025 145) (xy 65.5 145) (xy 65.5 151.6) (xy 60.025 151.6) '
 
@@ -115,9 +115,7 @@ def tafel(tmp):
             if art not in ('footprint', 'segment', 'arc', 'via', 'zone') and not art.startswith('gr_'):
                 continue
             if '"Edge.Cuts"' in e and art.startswith('gr_'):
-                aussen = name != 'K' or art == 'gr_circle' and re.search(r'\(end 126 93\)', e)
-                if aussen:
-                    continue               # steht schon im Umriss der Tafel
+                continue               # steht schon im Umriss der Tafel
             aus.append(verschoben(leer(e), dx, dy, name))
     ziel = HIER/'nutzen.kicad_pcb'
     ziel.write_text(kopf+''.join(aus+ende)+'\n)\n', encoding='utf-8', newline='\n')

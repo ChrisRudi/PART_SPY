@@ -87,8 +87,8 @@ Kein Versuchsaufbau, die vier heiklen Punkte sind gerechnet. Die hohe Spannung i
 | Punkt | Entscheidung |
 |---|---|
 | Umfang | alles vom Widerstand bis zum ESP-Modul |
-| Größe | **eine** Platine, höchstens Europaformat (160 × 100 mm). Die Platine des SMD-Kopfs (54 × 44 mm), die runde Kopfplatine (66 mm) und zwei Seitenlichter (8 × 35,2 mm) werden mitgefertigt und herausgebrochen |
-| Kosten | etwa 107 € je Gerät mit Gehäuse, bei 25 Stück |
+| Größe | **eine** Platine, höchstens Europaformat (160 × 100 mm). Die Platine des SMD-Kopfs (54 × 44 mm) wird mitgefertigt und herausgebrochen. Kamera, ESP32 und Lichter werden fertig gekauft |
+| Kosten | etwa 115 € je Gerät mit Gehäuse, bei 25 Stück |
 | Aufbau | Platine kommt fertig bestückt, nur noch ins Gehäuse einbauen |
 | Strom | über USB-C mit 5 V, Buchse hinten. Kein USB-PD, kein Akku, kein eigenes Netzteil |
 | Anschluss | ein Prüfplatz für alles: Wechselköpfe mit 32 Kontakten, dazu Buchsen für Prüfspitzen |
@@ -216,7 +216,7 @@ Die KI liefert nur Typ und Lage. Gezeichnet wird im Browser, damit es flüssig b
 
 | Risiko | Wie wir es klären |
 |---|---|
-| Die ursprüngliche Grenze von 65 € wird überschritten | ja: rund 107 € bei 25 Stück, mit den gezeichneten Schaltplänen gerechnet und einseitig bestückt. Günstigere Teile könnten weitere 5 € bringen, siehe [KOSTEN.md](KOSTEN.md) |
+| Die ursprüngliche Grenze von 65 € wird überschritten | ja: rund 115 € bei 25 Stück, mit den gezeichneten Schaltplänen gerechnet und einseitig bestückt. Günstigere Teile könnten weitere 5 € bringen, siehe [KOSTEN.md](KOSTEN.md) |
 | SMD-Kopf kontaktiert nicht sicher | [Vorversuch](VERSUCH.md) mit 100-mal Einlegen |
 | Die Gerätekamera liest IC-Aufdrucke oder den Code der Köpfe nicht | Versuch mit fertigem Kameramodul, bevor die Platinen bestellt werden |
 | 32 frei schaltbare Pins vertragen sich schlecht mit genauer Messung | eigener Messweg für kleine Widerstände, Versuchsaufbau |

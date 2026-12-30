@@ -13355,7 +13355,7 @@
 				)
 			)
 		)
-		(property "Value" "22"
+		(property "Value" "33"
 			(at 340.36 43.18 90)
 			(show_name no)
 			(do_not_autoplace yes)
@@ -16427,7 +16427,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "10k"
+		(property "Value" "100k"
 			(at 294.64 30.48 90)
 			(show_name no)
 			(do_not_autoplace yes)
@@ -16688,7 +16688,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "20k"
+		(property "Value" "200k"
 			(at 294.64 50.8 90)
 			(show_name no)
 			(do_not_autoplace yes)

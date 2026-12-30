@@ -1,6 +1,6 @@
 # Pinliste
 
-Stand: 29.12.2026. Noch nicht gebaut oder getestet. Der ESP32 sitzt auf der [Kopfplatine](kamerakopf/README.md) bei der Kamera, alles andere auf der Hauptplatine.
+Stand: 30.12.2026. Noch nicht gebaut oder getestet. Der ESP32 sitzt bei der Kamera im Kopf, alles andere auf der Hauptplatine. **Vorerst ist das ein gekauftes Kameraboard** statt der eigenen [Kopfplatine](kamerakopf/README.md). Dort sind 38 bis 40, 43, 44 und 48 oft schon mit Speicherkarte, USB oder LED belegt. Ob die Liste passt, zeigt sich, wenn das Board da ist.
 
 **Ergebnis:** Es geht sich mit einem ESP32-S3 und vier Portbausteinen aus. Zwei davon schalten das Gerät, zwei hängen an den digitalen Kontakten und am Zubehör.
 

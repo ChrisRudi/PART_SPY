@@ -17,7 +17,7 @@ import platzieren as pl
 SERVER = Path(os.environ.get('KICAD11_MCP', pl.HIER.parents[1]/'kicad-mcp'))/'kicad11_mcp/pcb/route.py'
 LAGEN = ['F.Cu', 'In1.Cu', 'In2.Cu', 'B.Cu']
 # Durchkontaktierung 0,45/0,2 mm: bei JLCPCB die kleinste ohne Aufpreis (jlcpcb.com/capabilities/pcb-capabilities, gelesen am 29.12.2026)
-REGELN = dict(clearance=.15, thin=.15, wide=.3, via=.45, drill=.2, edge=.4, holes=.25)
+REGELN = dict(clearance=.15, thin=.15, wide=.3, via=.45, drill=.3, edge=.4, holes=.25)
 SAAT = 3
 BREIT = {'+5V', '+3V3', 'DUT_V', 'DUT_ROH', 'HV_5V', 'HV', 'SW'}       # Stromnetze: möglichst 0,3 mm, danach so breit wie der Platz erlaubt
 STARK = {'J1', 'J2', 'U1', 'U2', 'U3', 'U19', 'U20', 'U28', 'C6', 'R41', 'D52'}      # hier fließt viel Strom: mehrere Durchkontaktierungen je Anschluss an 5 V und Masse
@@ -191,7 +191,7 @@ def regeln(datei):
     """Dieselben Regeln in das KiCad-Projekt, damit die Prüfung damit rechnet."""
     p = datei.with_suffix('.kicad_pro'); d = json.loads(p.read_text(encoding='utf-8')) if p.exists() else {}
     r = d.setdefault('board', {}).setdefault('design_settings', {}).setdefault('rules', {})
-    r.update(min_clearance=REGELN['clearance'], min_track_width=REGELN['thin'], min_via_diameter=REGELN['via'], min_through_hole_diameter=REGELN['drill'], min_copper_edge_clearance=.3, min_hole_to_hole=.25, min_hole_clearance=.25, min_resolved_spokes=1)
+    r.update(min_clearance=REGELN['clearance'], min_track_width=REGELN['thin'], min_via_diameter=REGELN['via'], min_via_annular_width=.075, min_through_hole_diameter=REGELN['drill'], min_copper_edge_clearance=.3, min_hole_to_hole=.25, min_hole_clearance=.2, min_resolved_spokes=1)
     k = d.setdefault('net_settings', {}).setdefault('classes', [])
     if not k:
         k.append(dict(name='Default'))

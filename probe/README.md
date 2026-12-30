@@ -6,9 +6,9 @@
 
 **[Video in Full HD herunterladen](https://github.com/ChrisRudi/PART_SPY/raw/main/bilder/platine.mp4)**, knapp eineinhalb Minuten: alle Bauteile, die vier Kupferlagen und zwölf Funktionsgruppen. Neu schreiben: `py -3.12 film_platine.py`. Die Seitenlicht-Stecker sind darin nur Kästen, und die USB-C-Buchse ist ein ähnliches Modell.
 
-![Europlatine](../bilder/europlatine.png)
+![Tafel mit Hauptplatine und SMD-Adapter](../bilder/europlatine.png)
 
-**Alles kommt aus einer Europlatine:** Hauptplatine, SMD-Adapter (vorn links), die runde [Kopfplatine](../kamerakopf/README.md) mit dem Leuchtring und zwei [Seitenlichter](../seitenlicht/README.md). Die weißen Schlitze sind Trennfugen, an den Stegen wird gebrochen. Die Hauptplatine ist nur auf der Oberseite bestückt, das hält die Fertigung günstig.
+**Hauptplatine und SMD-Adapter (vorn links) kommen aus einer Tafel,** 124,5 × 100 mm. Kamera, ESP32 und Lichter werden fertig gekauft und über das Flachkabel angeschlossen, siehe [Bestelldateien](../fertigung/LIESMICH.md#verbindung-zum-kameraboard). Die [Kopfplatine](../kamerakopf/README.md) und die [Seitenlichter](../seitenlicht/README.md) bleiben als Entwurf erhalten. Die weißen Schlitze sind Trennfugen, an den Stegen wird gebrochen. Die Hauptplatine ist nur auf der Oberseite bestückt, das hält die Fertigung günstig.
 
 ![Leiterbahnen](../bilder/leiterbahnen.png)
 
@@ -24,7 +24,7 @@ Fertige Platinen werden nicht überschrieben. Für einen Neuanfang zuerst die Da
 
 `verleger.py` kennt nur Rechenraster und Netze und ist deshalb für andere Platinen verwendbar.
 
-**Regeln:** Bahnen ab 0,12 mm, Abstände ab 0,13 mm (die anderen Platinen 0,15 mm), Durchkontaktierungen 0,45 mm mit 0,2-mm-Bohrung. JLCPCB fertigt vier Lagen ab 0,09 mm, siehe [Fertigungsgrenzen](https://jlcpcb.com/capabilities/pcb-capabilities) (gelesen am 29.12.2026).
+**Regeln:** Bahnen ab 0,12 mm, Abstände ab 0,13 mm (die anderen Platinen 0,15 mm), Durchkontaktierungen 0,45 mm mit 0,3-mm-Bohrung. JLCPCB fertigt vier Lagen ab 0,09 mm, siehe [Fertigungsgrenzen](https://jlcpcb.com/capabilities/pcb-capabilities) (gelesen am 29.12.2026).
 
 **Vor dem Bestellen ansehen:** Die Bahnen hat ein Programm gezogen, kein Mensch. Eine erfahrene Person sollte den 36-V-Teil, den Messteil und die Stromwege prüfen. Die 5-V-Lage teilen sich Fläche und Signale.
 
@@ -34,7 +34,7 @@ Fertige Platinen werden nicht überschrieben. Für einen Neuanfang zuerst die Da
 |---|---|---|
 | 1 Strom aus USB-C, 3,3 V | [strom.kicad_sch](elektronik/strom.kicad_sch) | gezeichnet, KiCad meldet keine Fehler |
 | 1b Spannung bis 36 V | [wandler30.kicad_sch](elektronik/wandler30.kicad_sch) | gezeichnet |
-| 2 ESP32 und Kamera | [Kopfplatine](../kamerakopf/README.md) | gezeichnet, KiCad meldet keine Fehler |
+| 2 ESP32 und Kamera | gekauftes Kameraboard, Entwurf als eigene [Kopfplatine](../kamerakopf/README.md) | bestellt, noch nicht geprüft |
 | 2b Anschlüsse für Kamerakopf, Display, Taste und Licht | [anschluss.kicad_sch](elektronik/anschluss.kicad_sch) | gezeichnet |
 | 3a Hebelsockel und Schutz | [sockel.kicad_sch](elektronik/sockel.kicad_sch) | gezeichnet |
 | 3b Plus an 16 Kontakte | [schalter-plus.kicad_sch](elektronik/schalter-plus.kicad_sch) | gezeichnet |
