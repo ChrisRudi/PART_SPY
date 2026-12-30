@@ -29,7 +29,7 @@ Nach einer Änderung an einer Platine: `python nutzen.py` baut alles neu, danach
 
 ## Bei NextPCB bestellen
 
-Angebot am 30.12.2026 auf der [Angebotsseite](https://www.nextpcb.com/pcb-assembly-quote) eingeholt, noch für die alte Tafel mit 5 Entwürfen. Preise in [KOSTEN.md](../KOSTEN.md). Die Dateien hier sind schon neu:
+Angebot am 30.12.2026 auf der [Angebotsseite](https://www.nextpcb.com/pcb-assembly-quote) eingeholt, Preise in [KOSTEN.md](../KOSTEN.md):
 
 - Bei 4 bis 20 Lagen sind höchstens 4 verschiedene Entwürfe je Tafel erlaubt, wir haben 2.
 - Für die Bestückung wird ein Rand zum Abbrechen empfohlen, sonst kann eine eigene Halterung Geld kosten. Unsere Tafel hat keinen.

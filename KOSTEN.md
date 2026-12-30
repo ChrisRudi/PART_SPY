@@ -25,17 +25,17 @@ Eingerechnet sind alle Zusätze der [Umfangsliste](UMFANG.md): hohe Spannung im 
 
 Dateien hochgeladen, nichts bestellt. 5 Leiterplatten, 2 davon bestückt, 4 Lagen, vergoldet:
 
-| Posten | JLCPCB, **jetzt** | JLCPCB, vorher | NextPCB, vorher |
-|---|---|---|---|
-| Entwürfe, Sorten, Teile je Tafel | 2, 68, 352 | 5, 88, 419 | 5, 88, 419 |
-| 5 Leiterplatten | 67,24 $ | 160,83 $ | 191,23 $ |
-| Bauteile | 75,90 $ | 97,74 $ | 114,04 $ |
-| Bestückung und Gebühren | 108,76 $ | 283,02 $ | 308,44 $ (508,44 $ minus 200 $ Aktion) |
-| **Summe ohne Versand und Steuer** | **251,90 $ = 236 €** | 541,59 $ = 507 € | 613,71 $ = 575 € |
-| **mit 20 % Umsatzsteuer** | **rund 308 € mit Versand** | rund 633 € mit Versand | rund 690 € ohne Versand |
-| Fertigung | 3 Tage Platine, 3 bis 4 Tage Bestückung | ebenso | 12 bis 16 Werktage |
+| Posten | JLCPCB, **jetzt** | NextPCB, **jetzt** | JLCPCB, vorher | NextPCB, vorher |
+|---|---|---|---|---|
+| Entwürfe, Sorten, Teile je Tafel | 2, 68, 352 | 2, 68, 352 | 5, 88, 419 | 5, 88, 419 |
+| 5 Leiterplatten | 67,24 $ | 106,58 $ | 160,83 $ | 191,23 $ |
+| Bauteile | 75,90 $ | 89,54 $ | 97,74 $ | 114,04 $ |
+| Bestückung und Gebühren | 108,76 $ | 242,86 $ (442,86 $ minus 200 $ Aktion) | 283,02 $ | 308,44 $ (508,44 $ minus 200 $ Aktion) |
+| **Summe ohne Versand und Steuer** | **251,90 $ = 236 €** | **438,98 $ = 411 €** | 541,59 $ = 507 € | 613,71 $ = 575 € |
+| **mit 20 % Umsatzsteuer** | **rund 308 € mit Versand** | **rund 493 € ohne Versand** | rund 633 € mit Versand | rund 690 € ohne Versand |
+| Fertigung | 3 Tage Platine, 3 bis 4 Tage Bestückung | 12 bis 16 Werktage | wie jetzt | 12 bis 16 Werktage |
 
-- Der Versand (21,84 $) ist eine Schätzung von JLCPCB. Gutscheine sind nicht abgezogen, Zoll ist nicht enthalten. Bei NextPCB ist der neue Stand noch nicht angefragt.
+- Der Versand (21,84 $) ist eine Schätzung von JLCPCB. Gutscheine sind nicht abgezogen, Zoll ist nicht enthalten. Beide Angebote liegen im jeweiligen Warenkorb. NextPCB prüft die Dateien noch, der Preis der Bauteile kann sich dort ändern.
 - **Größter Rest:** 83,43 $ Ladegebühr für die 35 Sorten, die bei JLCPCB nicht zum Grundbestand gehören.
 
 **Was die Ersparnis gebracht hat:**
