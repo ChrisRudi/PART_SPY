@@ -10,16 +10,19 @@ import math
 from itertools import permutations
 from pathlib import Path
 
+import arten
+import farbringe
 import auswertung
 import bauteile
 import beine
 import geraet
 import logik
 import quelle
+from arten import BASE, steer
 from auswertung import number
 
 OHM = {1: 100., 2: 3300., 3: 100000.}                # Widerstand im Rückweg an Leitung B
-FORE, BASE = 200., 10000.                            # Vorwiderstand an Leitung A und an Leitung D
+FORE = 200.                                          # Vorwiderstand an Leitung A, der an Leitung D steht in arten.py
 SITE = dict(MESS_B=0, MESS_A=1, C=2, D=3, HV=4, HV_STROM=5, DUT=6, V33=7, NULL=8, KRAFT=9, DAC_B=10, TEMP=15)
 TEILER = 1120/120                                    # Spannung an Kontakt 1 bis 4 über den Teiler
 TOP = 4095                                           # mV, höchste Spannung an Leitung A und D
@@ -33,15 +36,6 @@ class Trouble(Exception):
 
 def bits(contacts):
     return f'{sum(1 << k-1 for k in contacts):x}'
-
-
-def steer(target):
-    """Regel für Tester.three: Welche Spannung an DAC_B bringt target mA in die Basis? Der Emitter hebt sich mit dem Strom, das zählt mit"""
-    def want(at, p):
-        va, vb, _, _, own, given = p
-        lift = (vb if target > 0 else at/1e3-va)/max(abs(own), 2e-4)*1e3
-        return given+(target-own)*(BASE+min(lift, 3e5))
-    return want
 
 
 class Tester:
@@ -307,11 +301,20 @@ class Tester:
         used = sorted({k for w in ways for k in w})
         plain = lambda signal, title, rows, pins=None: dict(signal=signal, title=title, rows=rows, charts=[], pins=pins or {k: 'leitet' for k in used})
         if not used:
-            return plain('teil', 'Kein Bauteil gefunden', [('Hinweis', 'normal', 'Kondensatoren unter 10 nF findet die Suche nicht. Kontakte dann von Hand wählen')])
+            return arten.hidden(self) or plain('teil', 'Kein Bauteil gefunden', [('Hinweis', 'normal', 'Kondensatoren unter 10 nF findet die Suche nicht. Kontakte dann von Hand wählen')])
+        chip = len(used) >= 8 and len(ways) > .7*len(used)*(len(used)-1)      # über die Schutzdioden leitet bei einem Chip fast jedes Bein zu jedem
+        parts = [] if chip else arten.groups(ways)
+        if len(parts) > 1:
+            found = arten.several(self, parts, ways)
+            if found:
+                return found
         if len(used) == 2:
             a, b = used
             # Eine Diode, oder steckt ein MOSFET oder Thyristor dahinter? Ein offenes Gate lädt sich irgendwie auf, dann leitet der MOSFET auch in beide Richtungen
             for g in self.neighbours(used):
+                normal = len(ways) == 2 and arten.depletion(self, g, a, b)
+                if normal:
+                    return normal
                 for p, m in sorted(ways):                    # die eingebaute Diode zeigt beim N-Kanal von Source nach Drain, beim P-Kanal umgekehrt
                     real = self.part((g, p, m), ways)
                     if real.switches(0, 2, 1, 1):
@@ -320,9 +323,9 @@ class Tester:
                         return self.show_mosfet(g, p, m, -1)
                     if len(ways) == 1 and self.latch(g, m, p):
                         return plain('ok', 'Thyristor', [('IGT', 'ok', '< 0,4 mA'), bauteile.NO_MAINS], {p: 'Gate', m: 'Kathode', g: 'Anode'})
-            return self.blocking(self.show_two(a, b, area))
+            return self.closer(self.show_two(a, b, area))
         if len(used) == 3:
-            return self.show_regulator(used, ways) or self.show_three(used, ways)
+            return self.show_regulator(used, ways) or arten.reference(self, used, ways) or arten.chain(self, used, ways) or arten.biased(self, used, ways) or arten.leaky(self, used, ways) or self.show_three(used, ways)
         if len(used) == 4 and len(ways) == 5:
             volt = {}
             for p, m in sorted(ways):
@@ -332,10 +335,26 @@ class Tester:
             into, out = {a for a, _ in ways}, {b for _, b in ways}
             r = bauteile.judge_bridge(dict(ways=volt))
             return dict(r, pins={**{k: '~' for k in used}, **{k: '+' for k in out-into}, **{k: '−' for k in into-out}})
-        if len(used) >= 8 and len(ways) > .7*len(used)*(len(used)-1):      # über die Schutzdioden leitet bei einem Chip fast jedes Bein zu jedem
+        found = arten.network(self, used, ways) or not chip and (arten.star(self, used, ways) or len(used) == 4 and arten.bridge(used, ways))
+        if found:
+            return found
+        if chip:
             return dict(self.chip(used, ways), charts=[])
         pairs = sorted({tuple(sorted(w)) for w in ways})
         return plain('teil', f'{len(used)} Beine leiten, Art nicht erkannt', [('Leitet', 'normal', ', '.join(f'{a} – {b}' for a, b in pairs[:12])+(' …' if len(pairs) > 12 else '')), ('Logikchip?', 'normal', 'dafür den Reiter „Logikchip“ nehmen')])
+
+    def closer(self, r):
+        """Zweipol gefunden: genauer hinsehen, je nachdem, was es ist"""
+        if r['title'] == 'Widerstand':
+            r = arten.ldr(self, r)
+        if r['title'] in ('Widerstand', 'Spule'):
+            return farbringe.compare(self, r)
+        if r['title'] in ('Diode', 'Schottky-Diode'):
+            return self.blocking(arten.diode(self, r))
+        if r['title'] == 'Infrarot-LED':
+            by = {n: k for k, n in r['pins'].items()}
+            return arten.coupler(self, by['Anode'], by['Kathode'], arten.opposite(by['Anode'], by['Kathode'])) or r
+        return r
 
     def show_two(self, a, b, area=None):
         m = self.two(a, b, area)
@@ -346,6 +365,9 @@ class Tester:
             plus = a if max(m['points'], key=lambda p: abs(p[1]))[1] > 0 else b
             names = {plus: 'Anode', a+b-plus: 'Kathode'}
             r = dict(r, fields=[f for f in r['fields'] if f[0] != 'Richtung'])
+        if r['kind'] == 'zener':                     # in Durchlassrichtung bleibt die Spannung kleiner
+            plus = a if max(m['points'])[0] < -min(m['points'])[0] else b
+            names = {plus: 'Anode', a+b-plus: 'Kathode'}
         return dict(signal=signal, title=r['title'], rows=[(n, signal, t) for n, t in r['fields']], charts=[bauteile.chart('Strom über Spannung', ('U', 'V'), ('I', 'mA'), {'': m['points']})], pins=names, result=r, points=m['points'], area=m['area'], freq=m['freq'])
 
     def pair(self, kinds):
@@ -372,7 +394,13 @@ class Tester:
         return dict(signal='ok', title=f'Zwei {many}', rows=rows+([('In Reihe', 'ok', auswertung.number(both, unit))] if both else []), charts=[], pins={k: 'Bein' for k in used}, werte=[a, b], reihe=both, art_teil=kind)
 
     def show_mosfet(self, g, d, s, sign):
+        found = sign > 0 and arten.reference(self, [g, d, s], {(s, d)})
+        if found:
+            return found
         m = self.mosfet(g, d, s, sign)
+        found = arten.igbt(m)
+        if found:
+            return dict(found, pins={g: 'Gate', d: 'Kollektor', s: 'Emitter'})
         r = bauteile.judge_mosfet(m)
         if m['most'] < 3.2 and m['weak'][0] >= .2:   # so viel Spannung kam gar nicht ans Gate
             r['rows'] = [(n, 'normal', 'nicht messbar bei UGS 3,3 V') if n == 'Logikpegel' else (n, a, t) for n, a, t in r['rows']]
@@ -385,10 +413,16 @@ class Tester:
         by = {n: k for k, n in pins.items()}
         if 'Basis' in by:
             sign = 1 if 'NPN' in r['title'] else -1
+            found = arten.darlington(self, by, sign)
+            if found:
+                return found
             field = self.bipolar(by['Basis'], by['Kollektor'], by['Emitter'], sign)
             if [c for c in field if c['ib'] in quelle.SHOWN]:
                 shown = [ib for ib in quelle.SHOWN if any(c['ib'] == ib for c in field)]
                 seen = auswertung.three_pins(field)
+                curve = field[len(field)//2]['points']
+                if min(curve, key=lambda p: abs(p[0]-2))[2] < .45:      # Silizium braucht über 0,55 V
+                    seen = dict(seen, title=seen['title']+', Germanium')
                 return dict(signal='ok', title=seen['title'], rows=[(n, 'ok', t) for n, t in seen['fields']], pins=pins, result=seen, field=field, shown=shown,
                             charts=[bauteile.chart('Ausgang: IC über UCE, je Basisstrom eine Kurve', ('UCE', 'V'), ('IC', 'mA'), {f'{ib} µA': [p[:2] for p in next(c for c in field if c['ib'] == ib)['points']] for ib in shown})])
         elif 'Drain' in by:
@@ -396,6 +430,8 @@ class Tester:
         elif 'JFET' in r['title']:
             a, b = [k for k, n in pins.items() if n != 'Gate']
             return dict(bauteile.judge_jfet(self.jfet(by['Gate'], a, b)), pins=pins)
+        if r['title'] == 'Verstärkt nicht':
+            return arten.star(self, used, ways) or dict(r, charts=[], pins={k: 'leitet' for k in used})
         if len(ways) == 6:                           # alle Wege in beide Richtungen: Potentiometer?
             ohm = {}
             for a, b in ((0, 1), (1, 2), (0, 2)):
@@ -512,7 +548,7 @@ class Tester:
             drop[p, m] = va-vb
         self.off()
         leads = lambda p, m, most: drop.get((p, m), 9) < min(most, drop.get((m, p), 9)-.3)
-        way = next((w for w in permutations(used) if w[1] in geraet.MINUS and leads(w[1], w[0], 1) and leads(w[1], w[2], 1) and leads(w[2], w[0], 2)), None)
+        way = next((w for w in permutations(used) if w[1] in geraet.MINUS and drop.get((w[1], w[0]), 9) < .8*(drop.get((w[1], w[2]), 9)+drop.get((w[2], w[0]), 9)) and leads(w[1], w[0], 1) and leads(w[1], w[2], 1) and leads(w[2], w[0], 2)), None)
         if not way:
             return None
         guess = dict(signal='teil', title='Vermutlich ein Spannungsregler', rows=[], charts=[], pins=dict(zip(way, ('Eingang', 'Masse', 'Ausgang'))))

@@ -2,13 +2,15 @@
 Die Lösung steht nur hier, bis aufgelöst wird: nicht im Stand für alle, nicht am Display, nicht im Verlauf, nicht für die KI.
 Nichts wird gespeichert, es gibt keine Namen und keine Rangliste einzelner Schüler."""
 import cmath
+import logik
 import math
 import random
 import re
 
 from auswertung import number
 
-MODES = {'erste': 'Erste Klasse: nur Widerstände', 'speicher': 'Kondensatoren und Spulen', 'gemischt': 'Alle Bauteile gemischt'}
+LEVELS = {'basis': 'Einsteiger · Grundbauteile', 'plus': 'Fortgeschritten · Bauteilarten', 'labor': 'Experte · Messlabor', 'kombi': 'Kombilogik · Zwei Gatter verbinden'}
+MODES = {**LEVELS, 'erste': 'Erste Klasse: nur Widerstände', 'speicher': 'Kondensatoren und Spulen', 'gemischt': 'Alle Bauteile gemischt'}
 ONLY = {'erste': ('widerstand',), 'speicher': ('kondensator', 'spule')}      # was dabei im Sockel liegen darf, eins oder zwei gleiche
 UNITS = {'widerstand': ('R', 'Ω'), 'kondensator': ('C', 'F'), 'spule': ('L', 'H')}
 TEAMS = {'blau': 'Blau', 'rot': 'Rot', 'gruen': 'Grün', 'gelb': 'Gelb'}
@@ -145,19 +147,19 @@ def resistor(what, r, dice):
     """Aufgabe zu einem gemessenen Widerstand: (Frage, Angaben, Antworten, richtige, Hinweise, Rechnung)"""
     ohm = r['werte'][0]
     near = nominal(ohm)
-    if what == 'farben':
+    if what == 'farben' and near == float(f'{near:.2g}') and 10 <= near < 1e8:
         choices, answer = choose(near, [x for x in tens(near) if 1 <= x < 1e8], rings, dice, False)
-        return 'Welche Farbringe hat er?', [f'R = {ohms(near)}'], choices, answer, ['Die ersten zwei Ringe sind Ziffern, der dritte zählt die Nullen.', 'Schwarz 0, Braun 1, Rot 2, Orange 3, Gelb 4, Grün 5, Blau 6, Violett 7, Grau 8, Weiß 9'], f'{ohms(near)} = {rings(near)}'
+        return 'Welche drei Wertringe hat dieser Nennwert?', [f'R = {ohms(near)}'], choices, answer, ['Die ersten zwei Ringe sind Ziffern, der dritte zählt die Nullen.', 'Schwarz 0, Braun 1, Rot 2, Orange 3, Gelb 4, Grün 5, Blau 6, Violett 7, Grau 8, Weiß 9'], f'{ohms(near)} = {rings(near)}'
     if what == 'strom':
         amp = TEN/ohm
         choices, answer = choose(amp, tens(amp), lambda x: number(x, 'A'), dice, False)
-        return 'Du legst 10 V an. Wie viel Strom fließt?', [f'R = {ohms(ohm)}'], choices, answer, ['I = U / R'], f"I = {TEN} V / {ohms(ohm)} = {number(amp, 'A')}"
+        return 'Rechenbeispiel mit 10 V. Wie viel Strom fließt?', [f'R = {ohms(ohm)}'], choices, answer, ['I = U / R'], f"I = {TEN} V / {ohms(ohm)} = {number(amp, 'A')}"
     if what == 'leistung':
         watt = TEN**2/ohm
         choices, answer = choose(watt, tens(watt), lambda x: number(x, 'W'), dice, False)
-        return 'Du legst 10 V an. Wie viel Leistung wird zu Wärme?', [f'R = {ohms(ohm)}'], choices, answer, ['P = U · I', 'P = U² / R'], f"P = (10 V)² / {ohms(ohm)} = {number(watt, 'W')}"
+        return 'Rechenbeispiel mit 10 V. Wie viel Leistung wird zu Wärme?', [f'R = {ohms(ohm)}'], choices, answer, ['P = U · I', 'P = U² / R'], f"P = (10 V)² / {ohms(ohm)} = {number(watt, 'W')}"
     volt, amp = max(r['points'], key=lambda p: p[0])[:2]
-    choices, answer = choose(near, tens(near), ohms, dice, False)
+    choices, answer = choose(ohm, tens(ohm), ohms, dice, False)
     volt, amp = number(volt, 'V'), number(amp/1e3, 'A')
     return 'Wie groß ist der Widerstand?', [f'U = {volt}', f'I = {amp}'], choices, answer, ['R = U / I'], f'R = {volt} / {amp} = {ohms(ohm)}'
 
@@ -170,29 +172,138 @@ def two(what, r, dice):
     given, one, second = [f'{name}1 = {show(a)}', f'{name}2 = {show(b)}'], f'{name}1', f'{name}2'
     if what == 'teiler':
         volt = TEN*b/(a+b)
-        return 'Beide in Reihe an 10 V: Welche Spannung liegt an R2?', given, *choose(volt, [TEN-volt, TEN, TEN/2, volt/2, volt/4, TEN/4], lambda x: number(x, 'V'), dice), ['Am größeren Widerstand liegt mehr Spannung.', 'U2 = 10 V · R2 / (R1 + R2)'], f"U2 = {number(volt, 'V')}"
+        return 'Gedacht in Reihe an 10 V: Welche Spannung liegt an R2?', given, *choose(volt, [TEN-volt, TEN, TEN/2, volt/2, volt/4, TEN/4], lambda x: number(x, 'V'), dice), ['Am größeren Widerstand liegt mehr Spannung.', 'U2 = 10 V · R2 / (R1 + R2)'], f"U2 = {number(volt, 'V')}"
     if what == 'leistung':
         watt = TEN**2/(a+b)
         choices, answer = choose(watt, [TEN**2*(a+b)/(a*b), TEN**2/a, TEN**2/b, watt/2, watt*10], lambda x: number(x, 'W'), dice)
-        return 'Beide in Reihe an 10 V: Welche Leistung nehmen sie zusammen auf?', given, choices, answer, ['Zuerst den Gesamtwiderstand, dann P = U² / R.', 'R = R1 + R2'], f"P = (10 V)² / {show(a+b)} = {number(watt, 'W')}"
+        return 'Gedacht in Reihe an 10 V: Welche Leistung nehmen sie zusammen auf?', given, choices, answer, ['Zuerst den Gesamtwiderstand, dann P = U² / R.', 'R = R1 + R2'], f"P = (10 V)² / {show(a+b)} = {number(watt, 'W')}"
     adds = (what == 'reihe') != cap
     total, other = (a+b, a*b/(a+b)) if adds else (a*b/(a+b), a+b)
-    if what == 'reihe' and r['reihe']:
-        total = r['reihe']                           # wirklich in Reihe gemessen
+    check = f" · Gemessen {show(r['reihe'])}" if what == 'reihe' and r.get('reihe') else ''
     choices, answer = choose(total, [other, (a+b)/2, abs(b-a) if abs(b-a) > .08*a else 0, a*b/(a+b)/2, b, a], show, dice)
     why = {'R': ('In Reihe fließt durch beide derselbe Strom.', 'Parallel hat der Strom zwei Wege.'), 'L': ('In Reihe fließt durch beide derselbe Strom.', 'Parallel teilt sich der Strom auf.'), 'C': ('In Reihe teilt sich die Spannung auf.', 'Parallel speichern beide zusammen mehr Ladung.')}[name][what == 'parallel']
     rule = f'{name} = {one} + {second}' if adds else f'{name} = {one} · {second} / ({one} + {second})'
-    return 'Beide in Reihe: Wie groß ist das Ganze?' if what == 'reihe' else 'Beide parallel: Wie groß ist das Ganze?', given, choices, answer, [why, 'Es ist mehr als jedes einzelne.' if adds else 'Es ist weniger als das kleinere der beiden.', rule], f'{rule} = {show(total)}'
+    return 'Beide in Reihe: Wie groß ist das Ganze?' if what == 'reihe' else 'Beide parallel: Wie groß ist das Ganze?', given, choices, answer, [why, 'Es ist mehr als jedes einzelne.' if adds else 'Es ist weniger als das kleinere der beiden.', rule], f'{rule} = {show(total)}{check}'
 
 
 def reactance(kind, r, dice):
     """Kondensator oder Spule: Wert aus Frequenz und Wechselstromwiderstand"""
     value, speed = r['result']['value'], 2*math.pi*r['freq']
     cap = kind == 'Kondensator'
-    choices, answer = choose(nominal(value), tens(nominal(value)), lambda x: number(x, 'F' if cap else 'H'), dice, False)
+    choices, answer = choose(value, tens(value), lambda x: number(x, 'F' if cap else 'H'), dice, False)
     seen = ohms(1/(speed*value) if cap else speed*value)
     rule = 'C = 1 / (2 · π · f · X)' if cap else 'L = X / (2 · π · f)'
     return 'Wie groß ist die Kapazität?' if cap else 'Wie groß ist die Induktivität?', [f"f = {r['freq']} Hz", f'X = {seen}'], choices, answer, [rule], f"{rule} = {number(value, 'F' if cap else 'H')}"
+
+
+GATES = ('74HC00', '74HC02', '74HC04', '74HC86', '74LS08', '74LS32')
+
+
+def cascade(r, dice):
+    """Zwei geprüfte Gatter desselben IC gedanklich verbinden. Kein Schaltbefehl."""
+    typ = r.get('name')
+    if typ not in logik.TYPES or r.get('bad') or r.get('signal') != 'ok':
+        return None
+    rule, gates, _ = logik.TYPES[typ]
+    width = len(gates[0][0])
+    if width not in (1, 2) or tuple(r.get('gatter') or ()) != (rule, width):
+        return None
+    passed = {k for k, status, _ in r['rows'] if status == 'ok'}
+    if not {'Gatter 1', 'Gatter 2'} <= passed:
+        return None
+    bits = [dice.randrange(2) for _ in range(2*width-1)]
+    evaluate = logik.RULES[rule]
+    x = int(evaluate(bits[:width]))
+    y = int(evaluate([x]+bits[width:]))
+    labels = [f'{name} = {v}' for name, v in zip('ABC', bits)]
+    choices = {f'{a}{b}': f'X = {a} · Y = {b}' for a in range(2) for b in range(2)}
+    explain = {'UND': 'Alle Eingänge müssen 1 sein.', 'ODER': 'Mindestens eine 1 genügt.',
+               'NAND': 'Nur bei zwei Einsen wird der Ausgang 0.', 'NOR': 'Nur bei zwei Nullen wird der Ausgang 1.',
+               'EXOR': 'Verschiedene Eingänge ergeben 1.', 'NICHT': 'Das Ausgangsbit ist das Gegenteil des Eingangs.'}
+    return ('logik', 'Welche Pegel haben X und Y?', [rule, *labels], choices, f'{x}{y}',
+            ['Zuerst X bestimmen. X ist der obere Eingang von Gatter 2.', explain[rule]],
+            f'{rule}({", ".join(map(str, bits[:width]))}) = {x} · {rule}({", ".join(map(str, [x]+bits[width:]))}) = {y}')
+
+
+def lab_question(kind, r, mode, dice):
+    """Vier Alternativen. Nur die beobachtete Eigenschaft abfragen, keine Typnummer erraten."""
+    if mode == 'kombi':
+        return cascade(r, dice)
+    if mode == 'labor':
+        # Gleicher Versuch für verschiedene Technologien. Keine Materialbestimmung.
+        drops = [(base(text), text) for key, state, text in r['rows'] if key == 'UF' and state == 'ok']
+        if len(drops) == 2 and all(u is not None for u, _ in drops):
+            delta = abs(drops[1][0]-drops[0][0])
+            if delta < .001:
+                return None
+            choices, answer = choose(delta, tens(delta), lambda v: number(v, 'V'), dice, False)
+            return ('differenz', 'Um wie viel unterscheiden sich die Flussspannungen?',
+                    [text for _, text in drops], choices, answer,
+                    ['In dieselbe Einheit umrechnen.', 'Größeren Wert minus kleineren Wert rechnen.'],
+                    f'|UF2 − UF1| = {choices[answer]}')
+        if kind == 'Optokoppler':
+            ctr = next((v for k, status, v in r['rows'] if k == 'CTR' and status == 'ok'), '')
+            match = re.fullmatch(r'([0-9,]+) % bei IF (.+)', ctr)
+            current = match and base(match[2])
+            if not current or '<' in ctr or '>' in ctr:
+                return None
+            out = current*float(match[1].replace(',', '.'))/100
+            if out <= 0:
+                return None
+            choices, answer = choose(out, tens(out), lambda a: number(a, 'A'), dice, False)
+            return ('ctr', 'Wie groß ist der Ausgangsstrom ungefähr?', [f'CTR = {ctr}'],
+                    choices, answer, ['100 % bedeutet gleich große Ströme.', 'IC = IF · CTR / 100 %'],
+                    f'IC ≈ {choices[answer]}')
+        if kind == 'Widerstand':
+            return ('wert', *resistor('wert', dict(r, werte=[r['result']['value']]), dice))
+        if kind in ('Spule', 'Kondensator'):
+            return ('wert', *reactance(kind, r, dice))
+        if kind.startswith('Transistor') and r.get('field'):
+            # Wie in auswertung.three_pins, aber nur ein tatsächlich erreichter Arbeitspunkt.
+            valid = [(c['ib'], p) for c in r['field'] if c['ib'] > 0 for p in c['points']
+                     if 1.5 <= p[0] <= 2.5 and p[1] >= .01]
+            if valid:
+                ib, (uce, ic, _) = dice.choice(valid)
+                gain = base(milli(ic))*1e6/ib
+                choices, answer = choose(gain, tens(gain), lambda x: f'{x:.3g}'.replace('.', ','), dice, False)
+                return ('gain', 'Wie groß ist die Stromverstärkung?', [f'IB = {ib:g} µA'.replace('.', ','), f'IC = {milli(ic)}'],
+                        choices, answer, ['Beide Ströme in dieselbe Einheit umrechnen.', 'hFE = IC / IB'],
+                        f'Bei UCE = {volt(uce)} ist hFE ≈ {choices[answer]}.')
+        if kind == 'Brückengleichrichter':
+            pins = r['pins']
+            plus = [n for n, role in pins.items() if role == '+']
+            if len(pins) != 4 or len(plus) != 1 or list(pins.values()).count('~') != 2:
+                return None
+            ac = sorted(n for n, role in pins.items() if role == '~')
+            return ('pol', 'Welcher Kontakt ist der Pluspol der Brücke?',
+                    [f'Von {ac[0]} und {ac[1]} leitet je eine Diode zu {plus[0]}.'],
+                    {str(n): f'Kontakt {n}' for n in sorted(pins)}, str(plus[0]),
+                    ['Am Pluspol treffen zwei Kathoden zusammen.'], 'Beide Strompfade enden am Pluspol.')
+    if kind not in KINDS:
+        return None
+    basic = mode == 'basis'
+    answer = kind
+    if kind in ('Diode', 'Z-Diode', 'LED', 'Widerstand', 'Spule', 'Kondensator'):
+        if kind == 'Z-Diode':
+            answer = 'Diode'
+        pool = ['Widerstand', 'Spule', 'Kondensator', 'Diode', 'LED']
+    elif basic:
+        if kind.startswith(('Transistor', 'MOSFET')):
+            answer = 'Transistor'
+        else:
+            return None
+        pool = ['Transistor', 'Spannungsregler', 'Thyristor', 'Widerstand']
+    else:
+        pool = list(KINDS[6:])
+    options = dice.sample([x for x in pool if x != answer], 3) + [answer]
+    dice.shuffle(options)
+    evidence = [h for h in measured(kind, r) if h]
+    if not evidence:
+        return None
+    # Messdaten gehören zur Frage. Erst die Deutung kostet Punkte.
+    facts = [h['title'] if isinstance(h, dict) else h for h in evidence]
+    help_text = USED[answer] if answer in USED else 'Das Bauteil verstärkt oder schaltet.'
+    return ('art', 'Welche Bauteilgruppe passt?', facts, {x: x for x in options}, answer, [help_text], None)
 
 
 class Challenge:
@@ -201,6 +312,7 @@ class Challenge:
         self.live, self.mode, self.phase, self.round, self.dice = live, mode, 'bereit', 0, random.Random()
         self.only = ONLY.get(mode)
         self.players, self.totals, self.last, self.result = {}, {}, {}, None
+        self.session = self.dice.getrandbits(48)
         self.fresh()
 
     def fresh(self, what='art', task='Was ist das?', given=(), choices=None, answer=None, hints=(), how=None, legs=0, unsure=False):
@@ -218,7 +330,7 @@ class Challenge:
 
     def shown(self):
         """Was alle sehen dürfen"""
-        d = dict(phase=self.phase, modus=self.mode, runde=self.round, sorte=self.what, frage=self.task, angaben=self.given, choices=self.choices, kosten=COST[:len(self.hints)], beine=self.legs, teams=TEAMS, voll=FULL,
+        d = dict(session=self.session, phase=self.phase, modus=self.mode, runde=self.round, sorte=self.what, frage=self.task, angaben=self.given, choices=self.choices, kosten=COST[:len(self.hints)], beine=self.legs, teams=TEAMS, voll=FULL,
                  dabei=len(self.players), count=sum(p['choice'] is not None for p in self.players.values()), stand=self.totals)
         if self.phase == 'geloest':
             given = [p['choice'] for p in self.players.values() if p['choice'] is not None]
@@ -228,11 +340,18 @@ class Challenge:
     def ask(self, r):
         """Aus der Messung wird die Frage. Nein, wenn sie nichts Eindeutiges hergibt"""
         kind = next((k for k in KINDS if r['title'] == k or k == 'Spannungsregler' and r['title'].startswith(k+' ')), None)
-        if r['signal'] != 'ok' or not (kind or r.get('werte')):
+        if r['signal'] != 'ok' or not (kind or r.get('werte') or self.mode in ('labor', 'kombi')):
             return False
         if min(r.get('werte') or [r['result']['value'] if kind == 'Widerstand' else LEAST]) < LEAST and (kind == 'Widerstand' or r.get('art_teil') == 'widerstand'):
             return False
-        if len(r.get('werte') or ()) == 2:
+        if self.mode in LEVELS:
+            if r['title'] == 'Infrarot-LED':
+                return False
+            kind = kind or r['title']
+            new = lab_question(kind, r, self.mode, self.dice)
+            if not new:
+                return False
+        elif len(r.get('werte') or ()) == 2:
             what = self.other(('reihe', 'parallel', 'teiler', 'leistung') if r['art_teil'] == 'widerstand' else ('reihe', 'parallel'))
             new = (what, *two(what, r, self.dice))
         elif kind == 'Widerstand' and (self.only or self.dice.random() < .5):
@@ -246,11 +365,12 @@ class Challenge:
             new = 'art', 'Was ist das?', (), {k: k for k in KINDS}, kind, hints
         with self.live.news:
             # Wurde die Sperrspannung nicht gemessen, kann es auch eine Z-Diode sein
-            self.fresh(*new, legs=len(r['pins']), unsure=kind == 'Diode' and any(x[0] == 'Hinweis' for x in r['rows']))
+            self.fresh(*new, legs=len(r['pins']), unsure=self.mode not in LEVELS and kind == 'Diode' and any(x[0] == 'Hinweis' for x in r['rows']))
             self.result, self.phase, self.round = r, 'offen', self.round+1
             for p in self.players.values():
                 p.update(choice=None, hints=0, points=None)
-        photo = self.live.portrait(kind)
+        skip_photo = self.mode == 'kombi' or (self.mode in LEVELS and self.live.platz and self.live.platz.sample)
+        photo = None if skip_photo else self.live.portrait(kind)
         if photo and not (self.what != 'art' and photo[1] == 'image/svg+xml'):      # das Foto ist der letzte Hinweis, eine Zeichnung zeigt keinen Wert
             self.photo = photo
             self.hints.append(PHOTO)

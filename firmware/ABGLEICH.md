@@ -36,6 +36,8 @@ Was die Oberfläche zeigt, soll das Gerät auch können. Und das Display soll so
 | Im Sockel | Vorher | Jetzt |
 |---|---|---|
 | Logikchip | Der Nachbau hatte keine Schutzdioden, das Gerät meldete „Transistor“ oder „LED“ | findet Lage und Typ und prüft jedes Gatter |
+| Schottky-, Germanium-, Foto- und Doppeldiode, mehrfarbige LED, Anzeige, Netzwerk, Darlington, Digitaltransistor, P-JFET, IGBT, TL431, Optokoppler, Fototransistor | „Diode“, „Transistor“ oder „Art nicht erkannt“ | eigene Art mit Schaltzeichen, [Liste und Grenzen](README.md#was-version-01-kann) |
+| Widerstand, Spule mit Farbringen | nur der Messwert | [Nennwert laut Farbringen](README.md#farbringe) und Abweichung |
 
 ## Oberfläche
 
@@ -57,7 +59,7 @@ Was die Oberfläche zeigt, soll das Gerät auch können. Und das Display soll so
 Mit der Firmware 0.1 geht das noch nicht. Es gibt diese Seiten nur im Programm am PC, oben steht dann **Simulation**.
 
 - USB-Tester und Module
-- Triac und Optokoppler
+- Triac
 - Aufdruck selbst lesen (bis dahin liest ihn eine KI oder ein Mensch vom Foto), Kopf erkennen, Licht automatisch einstellen
 
 Decoder, Unterricht und Verlauf brauchen kein Gerät. Kommt die Oberfläche vom Gerät, fehlen im Unterricht Challenge und Vergleichen, im Verlauf das Protokoll.

@@ -115,8 +115,11 @@ def judge_jfet(m):
     good = [(g, math.sqrt(i)) for g, i in m['transfer'] if i > 1e-3]
     (g1, r1), (g2, r2) = good[0], good[-1]            # die Wurzel des Stroms ist fast eine Gerade
     pinch = g1-r1*(g2-g1)/(r2-r1)
-    return result('ok', 'JFET N-Kanal', [('IDSS', 'ok', number(m['top']/1e3, 'A')+' bei UGS 0 V'), ('UGS(off)', 'ok', f'ca. −{de(-pinch, 1)} V'),
-                  ('Hinweis', 'normal', 'Drain und Source sind elektrisch gleich')],
+    up = m.get('sign', 1) > 0
+    full = m['line'][-1][0] < 1.5                    # mehr Strom gibt der Vorwiderstand nicht her
+    name = m.get('name') or ('JFET N-Kanal' if up else 'JFET P-Kanal')
+    return result('ok', name, [('IDSS', 'ok', ('> ' if full else '')+number(m['top']/1e3, 'A')+' bei UGS 0 V'), ('UGS(off)', 'ok', f"ca. {'−' if up else ''}{de(-pinch, 1)} V"),
+                  *([] if m.get('name') else [('Hinweis', 'normal', 'Drain und Source sind elektrisch gleich')])],
                   [chart('Ausgang: ID über UDS bei UGS = 0', ('UDS', 'V'), ('ID', 'mA'), {'': m['line']}), chart('Steuerung: ID über UGS', ('UGS', 'V'), ('ID', 'mA'), {'': m['transfer']})])
 
 
@@ -344,7 +347,7 @@ def ldr(spec, state):
 
 
 def judge_ldr(m):
-    good = m['dark'] > 3*m['light']
+    good = m['light'] < .8*m['dark']
     return result('ok' if good else 'defekt', 'Fotowiderstand' if good else 'Reagiert nicht auf Licht', [('R dunkel', 'ok', number(m['dark'], 'Ω')), ('R hell', 'ok' if good else 'defekt', number(m['light'], 'Ω'))])
 
 

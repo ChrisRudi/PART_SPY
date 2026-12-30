@@ -13,6 +13,7 @@ from pathlib import Path
 import bauteile
 import display
 import echt
+import farbringe
 import geraet
 import kennwerte
 import ki
@@ -22,7 +23,7 @@ import nachbau
 import schaltzeichen
 import spiel
 import start
-from nachbau import Chip, Jfet, Mosfet, Nachbau, Regler, Speicher, Thyristor, Transistor, Viele, diode, widerstand
+from nachbau import led, Chip, Jfet, Mosfet, Nachbau, Regler, Speicher, Thyristor, Transistor, Viele, diode, widerstand
 
 
 def tester(part=None, **more):
@@ -123,6 +124,131 @@ class ThreeLegs(Case):
         d = lambda a, k: diode(a, k, 1e-12, 1)
         r = self.auto(Viele(d(4, 2), d(4, 3), d(2, 1), d(3, 1)))
         self.assertEqual((r['title'], r['pins'][1], r['pins'][4]), ('Brückengleichrichter', '+', '−'))
+
+
+class More(Case):
+    """Weitere Arten aus arten.py"""
+    def kind(self, part, title, pins=None, signal='ok'):
+        t, board = tester(part)
+        r = t.auto()
+        self.assertEqual((r['signal'], r['title']), (signal, title), r['rows'])
+        self.assertTrue(board.quiet and not board.light, 'nach der Messung muss alles aus sein, auch das Licht')
+        if pins:
+            self.assertEqual({k: r['pins'][k] for k in pins}, pins)
+        return {n: x for n, _, x in r['rows']}
+
+    def test_diodes(self):
+        self.kind(diode(7, 11, 1e-7, 1.05), 'Schottky-Diode', {7: 'Anode', 11: 'Kathode'})
+        self.kind(nachbau.PARTS['Germaniumdiode an 7 und 11'](), 'Germaniumdiode')
+        self.kind(nachbau.fotodiode(5, 9), 'Fotodiode', {5: 'Anode'})
+        self.kind(led(5, 9, 1.2), 'Infrarot-LED')
+        self.kind(nachbau.Zwei(5, 6, lambda u: 2.5e-9*(nachbau.grow(u/1.75/nachbau.VT)-1)-1e-6*nachbau.grow((-u-2.49)/.001)), 'Spannungsreferenz', {5: 'Anode', 6: 'Kathode'})
+        self.kind(Viele(led(5, 6, 1.9), led(6, 5, 2.2)), 'Zweifarbige LED')
+        self.kind(Viele(diode(5, 6), diode(6, 5)), 'Zwei Dioden, gegenparallel')
+
+    def test_common_leg(self):
+        self.kind(Viele(diode(5, 6), diode(7, 6)), 'Doppeldiode, gemeinsame Kathode', {6: 'Kathode'})
+        self.kind(Viele(diode(6, 5), diode(6, 7)), 'Doppeldiode, gemeinsame Anode', {6: 'Anode'})
+        for a, m, k in ((5, 6, 7), (7, 5, 6), (1, 2, 3)):      # an Kontakt 1 bis 3 sieht das fast wie ein Spannungsregler aus
+            self.kind(Viele(diode(a, m), diode(m, k)), 'Doppeldiode, in Reihe', {a: 'Anode', m: 'Mitte', k: 'Kathode'})
+        self.kind(Viele(led(5, 6, 1.9), led(7, 6, 2.2)), 'Zweifarbige LED, gemeinsame Kathode')
+        self.kind(Viele(led(6, 5, 2.7), led(6, 7, 1.9), led(6, 8, 2.75)), 'RGB-LED, gemeinsame Anode', {7: 'Rot', 6: 'Anode'})
+
+    def test_displays(self):
+        legs = 1, 2, 4, 5, 28, 29, 31, 32
+        for turn, side in ((lambda a, b: led(a, b), 'Kathode'), (lambda a, b: led(b, a), 'Anode')):
+            rows = self.kind(Viele(*(turn(k, 3) for k in legs), widerstand(3, 30, .1)), '7-Segment-Anzeige', {29: 'a', 3: 'gemein', 30: 'gemein'})
+            self.assertEqual(rows['Gemeinsam'], side)
+        self.kind(Viele(*(led(k, 3) for k in legs if k != 28), widerstand(3, 30, .1)), 'Segment b bleibt dunkel', signal='teil')
+        rows = self.kind(Viele(*(led(a, k) for a in range(1, 9) for k in (27, 28) if (a, k) != (2, 28))), 'LED-Matrix 8 × 2', signal='teil')
+        self.assertIn('2 → 28', rows['Hinweis'])
+
+    def test_rectifier_faults(self):
+        whole = [(4, 2), (4, 3), (2, 1), (3, 1)]
+        for bad in whole:
+            self.assertIn('offen', self.kind(Viele(*(diode(*w) for w in whole if w != bad)), 'Gleichrichter defekt', signal='defekt')['Hinweis'])
+            self.assertIn('durchlegiert', self.kind(Viele(*(diode(*w) for w in whole), widerstand(*bad, .5)), 'Gleichrichter defekt', signal='defekt')['Hinweis'])
+
+    def test_networks(self):
+        self.kind(Viele(*(widerstand(9, k, 10e3) for k in range(1, 9))), 'Netzwerk 8 × 9,95 kΩ', {9: 'gemein'})
+        self.kind(Viele(*(widerstand(k, 33-k, 10e3) for k in (5, 6, 7, 8))), 'Netzwerk 4 × 9,95 kΩ, einzeln')
+        self.kind(Viele(widerstand(5, 7, 1000), diode(8, 10)), '2 einzelne Bauteile')
+
+    def test_transistors_with_resistors(self):
+        for order in ((5, 6, 7), (6, 7, 5), (7, 5, 6)):
+            pins = dict(zip(order, ('Basis', 'Kollektor', 'Emitter')))
+            for sign, name in ((1, 'NPN'), (-1, 'PNP')):
+                self.kind(nachbau.darlington(*order, sign), 'Darlington '+name, pins)
+                self.kind(nachbau.darlington(*order, sign, True), 'Darlington '+name, pins)
+                for first, second in ((4.7e3, 4.7e3), (10e3, 10e3), (47e3, 47e3), (2.2e3, 47e3)):
+                    rows = self.kind(nachbau.digital(*order, first, second, sign), 'Digitaltransistor '+name, pins)
+                    self.near(float(rows['R1'].split()[1].replace(',', '.'))*1e3, first, .3)
+                rows = self.kind(Transistor(*order, 90, sign, 80, 3e-7), f'Transistor {name}, Germanium', pins)
+                self.near(float(rows['hFE'].split()[0]), 90, .15)
+
+    def test_field_effect(self):
+        for order in ((5, 6, 7), (6, 7, 5)):
+            rows = self.kind(Jfet(*order, 3e-3, 1.8, -1), 'JFET P-Kanal', {order[0]: 'Gate'})
+            self.assertRegex(rows['UGS(off)'], r'^ca\. 1,[789] V$')
+            self.kind(Mosfet(*order, -2, .001), 'MOSFET N-Kanal, selbstleitend', dict(zip(order, ('Gate', 'Drain', 'Source'))))
+            self.kind(nachbau.igbt(*order), 'IGBT', dict(zip(order, ('Gate', 'Kollektor', 'Emitter'))))
+        for volt, name in ((2.495, 'TL431'), (1.24, 'TLV431')):
+            rows = self.kind(nachbau.Referenz(5, 6, 7, volt), f'Einstellbare Referenz, wie {name}', {5: 'Referenz', 6: 'Anode', 7: 'Kathode'})
+            self.near(float(rows['UREF'].split()[0].replace(',', '.')), volt, .01)
+
+    def test_light(self):
+        self.kind(nachbau.ldr(5, 9), 'Fotowiderstand')
+        self.kind(nachbau.fototransistor(5, 6), 'Fototransistor', {5: 'Kollektor', 6: 'Emitter'})
+        rows = self.kind(nachbau.Koppler(5, 6, 28, 27), 'Optokoppler', {5: 'Anode', 6: 'Kathode', 28: 'Kollektor', 27: 'Emitter'})
+        self.assertTrue(rows['CTR'].startswith('80 %'))
+        self.kind(Viele(nachbau.Koppler(5, 6, 27, 28), Transistor(26, 27, 28, 100)), 'Optokoppler', {26: 'Basis', 27: 'Kollektor'})
+
+
+class Rings(Case):
+    """Farbringe aus gezeichneten Farben, siehe farbringe.py"""
+    def rows(self, part):
+        t, board = tester(part)
+        r = t.auto()
+        self.assertTrue(board.quiet and not board.light)
+        return r['signal'], {n: x for n, _, x in r['rows']}
+
+    def test_reads_or_stays_silent(self):
+        good = total = 0
+        for v in farbringe.E24[::3]:
+            for m in (0, 2, 4):
+                for rings, value in (((v//10, v % 10, m, 10), v*10**m), ((v//10, v % 10, 0, m, 1), v*10*10**m)):
+                    t, _ = tester(widerstand(5, 9, value, rings), seed=v)
+                    seen = farbringe.look(t, 5, 9, value*2.7)
+                    total += 1
+                    if seen:
+                        good += 1
+                        self.near(seen['value'], value, .001)
+        self.assertGreater(good, .8*total)
+
+    def test_compare(self):
+        signal, rows = self.rows(widerstand(5, 9, 4700, (4, 7, 2, 10)))
+        self.assertEqual((signal, rows['Farbringe']), ('ok', 'Gelb, Violett, Rot, Gold'))
+        signal, rows = self.rows(widerstand(5, 28, 9100, (4, 7, 2, 10)))
+        self.assertEqual(signal, 'teil')
+        self.assertIn('passen nicht zusammen', rows['Hinweis'])
+        for warm in (7300, 14000):
+            signal, rows = self.rows(widerstand(5, 6, warm, (1, 0, 3)))
+            self.assertIn('NTC', rows['Hinweis'])
+            self.assertTrue(rows['RN'].startswith('10,0 kΩ'))
+
+    def test_without_rings_or_camera(self):
+        self.assertEqual(self.rows(widerstand(5, 9, 4700))[1].keys(), {'R'})
+        t, board = tester(widerstand(5, 9, 4700, (4, 7, 2, 10)))
+        board.do_farben = lambda *n: dict(fehler='Die Kamera liefert kein Bild')
+        self.assertEqual([x[0] for x in t.auto()['rows']], ['R'])
+        self.assertFalse(board.light)
+
+    def test_every_line_stays_in_the_picture(self):
+        for a in range(1, 33):
+            for b in range(a+1, 33):
+                for turned in (False, True):
+                    x, y, x2, y2 = farbringe.line(a, b, turned)
+                    self.assertTrue(20 < min(x, x2) and max(x, x2) < 620 and 20 < min(y, y2) and max(y, y2) < 460)
 
 
 class Chips(Case):
@@ -764,10 +890,10 @@ class Symbols(unittest.TestCase):
 
     def test_one_way_to_write_values(self):
         """Jede Angabe hat ein Kurzzeichen aus kennwerte.py oder ist eine der wenigen Ausnahmen"""
-        free = {'Hinweis', 'Leitet', 'Dioden', 'Gemeinsam', 'Änderung', 'Beine', 'Zum Prüfen', 'Typ', 'Gatter', 'Verhält sich wie', 'Vorprüfung'}
+        free = {'Hinweis', 'Farbringe', 'Kontakt', 'Leitet', 'Dioden', 'Gemeinsam', 'Änderung', 'Beine', 'Zum Prüfen', 'Typ', 'Gatter', 'Verhält sich wie', 'Vorprüfung'}
         for r in [*self.results, *(bauteile.check(k, 'defekt') for k in bauteile.KINDS)]:
             for name, _, text in r['rows']:
-                self.assertTrue(name in kennwerte.NAMES or name in free or re.fullmatch(r'R\d|UF ([a-g]|Punkt)|Gatter \d', name), (r['title'], name))
+                self.assertTrue(name in kennwerte.NAMES or name in free or re.fullmatch(r'R\d|UF ([a-g]|Punkt)|Gatter \d|Kontakt \d+ – \d+', name), (r['title'], name))
                 if name in kennwerte.NAMES:
                     self.assertLessEqual(len(kennwerte.split(name, text)[0]), 14, (r['title'], text))
 

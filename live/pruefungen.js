@@ -88,17 +88,71 @@ const schaltung = q => {                                // Schaltbild nach DIN E
   return bild ? `<svg class="schaltung" viewBox="0 0 200 105" role="img" aria-label="Schaltbild" translate="no">${bild}</svg>` : '';
 };
 const teamtafel = q => { const alle = Object.entries(q.stand).sort((a, b) => b[1] - a[1]); return alle.length ? `<h2>Teams</h2><dl class="stimmen">${alle.map(([t, n]) => `<dt>${q.teams[t]}</dt><dd><i class="team ${t}" style="width:${n / Math.max(1, alle[0][1]) * 100}%"></i><b>${n}</b></dd>`).join('')}</dl><p class="leise">Es zählt der Durchschnitt im Team.</p>` : ''; };
-const aufloesung = (q, m) => `${verdict('ok', (q.sorte === 'art' ? 'Es war: ' : 'Richtig ist: ') + q.choices[q.answer])}${q.unsicher ? '<p>Z-Diode zählt auch als richtig: Die Sperrspannung wurde nicht gemessen.</p>' : ''}${q.sorte !== 'art' ? `<h2>So rechnet man</h2>${aufgabe(q)}<ul>${q.merkmale.map(h => `<li>${h}</li>`).join('')}</ul><p><b>${q.rechnung}</b></p>` : `<h2>Daran erkennt man es</h2><ul><li>Es hat ${q.beine} Beine.</li>${q.merkmale.map(h => `<li>${h}</li>`).join('')}</ul>${q.punkte ? diagramm(q.punkte) : ''}`}${q.foto ? sockelfoto(q) : ''}<h2>Antworten</h2>${balken(q)}${!m ? '' : q.sorte === 'art' ? echtHtml({...m, kurve: false}) : `<details><summary>Messung ansehen</summary>${echtHtml({...m, kurve: false})}</details>`}${teamtafel(q)}`;
-function challenge() {                                  // Ansicht für den, der bedient
-  const q = now?.spiel, n = info.geraet?.nachbau, m = merk.challenge ||= {modus: 'erste', fehler: ''};
-  if (!info.geraet) { $('inhalt').innerHTML = '<p>Dafür braucht es das Gerät.</p>'; return; }
-  const messen = `<p><button class="knopf haupt" data-tu="weiter">${q?.phase === 'geloest' ? 'Neue Frage, gleiche Bauteile' : 'Messen und fragen'}</button>${n ? ' <button class="knopf haupt" data-tu="weiter" data-zufall="1">Zufallsbauteil einlegen und fragen</button>' : ''}</p>`, ende = '<button class="knopf" data-tu="ende">Challenge beenden</button>';
-  $('inhalt').innerHTML = (m.fehler ? `<p role="alert">${sicher(m.fehler)}</p>` : '') + (!q ? `<p>Du steckst ein Bauteil ins Gerät, ohne dass es jemand sieht. Das Gerät misst es und verrät nichts. Die Klasse holt sich am Handy Hinweise und rät, was es ist. Dann löst du auf.</p><label>Frage<select id="modus">${options(info.modes, m.modus)}</select></label><p><button class="knopf haupt" data-tu="start">Challenge starten</button></p>`
-    : q.phase === 'offen' ? `<p class="urteil normal"><i aria-hidden="true">?</i><span>${q.dabei && q.count === q.dabei ? 'Alle haben geantwortet, du kannst auflösen' : `${q.count} von ${q.dabei} haben geantwortet`}</span></p><p>${q.frage}</p>${aufgabe(q)}<p><button class="knopf haupt" data-tu="weiter">Auflösen</button> ${ende}</p>${teamtafel(q)}`
-    : `${q.phase === 'geloest' ? aufloesung(q, now.messung) + '<h2>Nächste Runde</h2>' : ''}<p>Bauteile verdeckt einlegen, dann messen. Die Taste am Gerät geht auch. Ein Set reicht für viele Fragen.</p>${messen}<p>${q.dabei} ${q.dabei === 1 ? 'spielt' : 'spielen'} mit</p>${ende}`)
-    + (location.pathname !== '/' ? '' : info.address.includes('127.0.0.1') ? '<p class="leise">Handys können noch nicht mitmachen. Unter „Gerät → WLAN“ freigeben.</p>' : `<div class="mitmachen"><img src="${$('code').firstElementChild.src}" alt="QR-Code zum Mitspielen"><p>${info.address}</p></div>`)
-    + (location.pathname === '/' ? '<p><a href="?handy" target="_blank" rel="noopener">Handyansicht zum Mitspielen öffnen</a></p>' : '');
-  ladeFoto($('inhalt'));
+// Eine Spielfläche pro Runde. Details wechseln im selben Bereich.
+function gatterbild(q) {
+  const [regel, a, b, c] = q.angaben, einzel = !b, fertig = q.phase === 'geloest';
+  const pegel = (name, i) => fertig ? name+'='+q.answer[i] : name;
+  const gatter = x => `<rect x="${x}" y="20" width="82" height="60" rx="6" fill="var(--feld)" stroke="currentColor"/><text x="${x+41}" y="56">${regel}</text>`;
+  return `<div class="kombi"><svg viewBox="0 0 420 125" role="img" aria-label="${regel} mit ${q.angaben.slice(1).join(', ')}. X führt von Gatter 1 zu Gatter 2. Y ist der Ausgang.">
+    <g fill="currentColor" text-anchor="middle" font-size="18" font-weight="600">
+    ${gatter(73)}${gatter(253)}
+    <text x="29" y="${einzel ? 56 : 42}">${a}</text>
+    ${einzel ? '' : `<text x="29" y="71">${b}</text><text x="158" y="113">${c}</text>`}
+    <text x="202" y="27">${pegel('X',0)}</text><text x="390" y="56">${pegel('Y',1)}</text></g>
+    <path d="${einzel ? 'M56 50H73 M155 50H253' : 'M56 36H73 M56 65H73 M155 50H196V36H253 M185 107H225V65H253'} M335 50H363" fill="none" stroke="var(--blau)" stroke-width="3"/>
+    </svg><small>${info.geraet?.nachbau ? 'Gatter simuliert' : 'Gatter einzeln geprüft'} · Verbindung berechnet</small></div>`;
+}
+const basisdaten = q => q.sorte === 'logik' ? gatterbild(q) : q.sorte === 'art' ? q.angaben.map(s => `<p>${sicher(s)}</p>`).join('') || `${q.beine} Anschlüsse` : aufgabe(q);
+const spielkopf = q => `<div class="spielkopf"><b>Runde ${q.runde} · ${info.geraet?.nachbau ? 'Simulation' : 'Gerät'}</b><span>${q.count} / ${q.dabei} Antworten</span></div>`;
+function karten(q, teile, key) {
+  const tabs = Object.keys(teile);
+  const stamp = [q.session, q.runde, q.phase, key, tabs.length].join('/');
+  return `<div class="wechsel" data-stamp="${stamp}">${tabs.length > 1 ? `<div class="wahlspiel">${tabs.map(k => `<button type="button">${k}</button>`).join('')}</div>` : ''}${Object.values(teile).map(html => `<div class="spielkarte" hidden>${html}</div>`).join('')}</div>`;
+}
+const offen = new Map();
+function zeichneSpiel(box) {
+  for (const div of box.querySelectorAll('.wechsel')) {
+    const key = div.dataset.stamp, buttons = div.querySelectorAll('.wahlspiel button');
+    function zeige(index) {
+      if (offen.size > 12) offen.clear();
+      offen.set(key, index);
+      div.querySelectorAll('.spielkarte').forEach((el, i) => el.hidden = index !== i);
+      buttons.forEach((b, i) => b.setAttribute('aria-pressed', i === index));
+      ladeFoto(div);
+    }
+    buttons.forEach((b, i) => b.onclick = () => zeige(i));
+    zeige(offen.get(key) ?? (key.includes('/hilfe/') ? Math.max(0, buttons.length - 1) : 0));
+  }
+}
+function aufloesung(q, m) {
+  const grund = q.rechnung || q.angaben.join(' ') || q.merkmale[0] || q.punkte?.title || '';
+  const teile = {Lösung: `<h2 class="ok">✓ ${q.choices[q.answer]}</h2>${q.sorte === 'logik' ? gatterbild(q) : ''}<p>${sicher(grund)}</p>${q.unsicher ? '<p>Auch Z-Diode zählt. Die Sperrspannung wurde nicht gemessen.</p>' : ''}`};
+  if (q.punkte) teile.Kurve = diagramm(q.punkte);
+  if (q.foto) teile.Foto = sockelfoto(q);
+  if (m?.rows?.length) teile.Werte = `<div class="werteSpiel">${m.rows.slice(0, 6).map(([k,,v]) => `<p><b>${sicher(k)}</b> ${sicher(v)}</p>`).join('')}</div>`;
+  teile.Klasse = balken(q);
+  return karten(q, teile, 'resultat') + `<div class="ergebnisTeams">${Object.entries(q.stand).sort((a,b) => b[1]-a[1]).map(([t,n]) => `<b class="team ${t}">${q.teams[t]} ${n}</b>`).join('')}</div>`;
+}
+function challenge() {
+  const q = now?.spiel, n = info.geraet?.nachbau, m = merk.challenge ||= {modus: 'basis', fehler: ''}, box = $('inhalt');
+  if (!info.geraet) { box.innerHTML = '<p>Dafür braucht es das Gerät.</p>'; return; }
+  const qr = info.address.includes('127.0.0.1') ? '<p>Für Handys unter Gerät → WLAN freigeben.</p>' : `<div class="mitmachen"><img src="${$('code').firstElementChild.src}" alt="QR-Code zum Mitspielen">${info.address}</div>`;
+  let body;
+  if (!q) {
+    body = `<h2>Challenge</h2><label>Aufgaben<select id="modus">${options(info.modes, m.modus)}</select></label>
+      <p>Bauteil verdeckt einlegen. Die Klasse sieht die Messdaten und entscheidet im Team. Kein Zeitbonus.</p>
+      <button class="knopf haupt" data-tu="start">Challenge starten</button>`;
+  } else {
+    const frage = q.phase === 'offen';
+    body = spielkopf(q) + (frage ? `<h2>${q.frage}</h2>${basisdaten(q)}<p>${q.dabei && q.dabei === q.count ? 'Alle haben geantwortet.' : 'Antworten können noch geändert werden.'}</p>` :
+      q.phase === 'bereit' ? `<h2>${q.modus === 'kombi' ? 'Logik-IC mit 14 Pins einlegen' : 'Verdeckt einlegen'}</h2><p>${info.modes[q.modus]} · ${q.dabei} dabei</p>` : aufloesung(q, now.messung)) +
+      `<div class="wahlspiel"><button class="knopf haupt" data-tu="weiter">${frage ? 'Auflösen' : 'Messen und fragen'}</button>
+      ${n && !frage ? '<button class="knopf" data-tu="weiter" data-zufall="1">Zufall</button>' : ''}
+      <button class="knopf" data-tu="ende">Beenden</button></div>`;
+  }
+  box.innerHTML = `<div class="spielfeld leitung">${m.fehler ? `<p role="alert">${sicher(m.fehler)}</p>` : ''}${body}
+    ${!q || q.phase === 'bereit' ? qr + '<a href="?handy" target="_blank" rel="noopener">Handyansicht öffnen</a>' : ''}</div>`;
+  zeichneSpiel(box);
   if ($('modus')) $('modus').onchange = e => { m.modus = e.target.value; };
   for (const b of $('inhalt').querySelectorAll('[data-tu]')) b.onclick = async () => {
     for (const x of $('inhalt').querySelectorAll('[data-tu]')) x.disabled = true;
@@ -111,7 +165,7 @@ const sockelfoto = q => `<img class="foto" data-bild="${q.runde}" alt="Das Baute
 const fotos = {};
 async function ladeFoto(box) {                          // über fetch, damit es auch in der Demo geht
   for (const b of box.querySelectorAll('[data-bild]')) {
-    const mein = `${now?.spiel?.runde}`; if (fotos.runde !== mein) { fotos.runde = mein; fotos.url = null; }
+    const mein = [now?.spiel?.session, now?.spiel?.runde].join(); if (fotos.runde !== mein) { if (fotos.url) URL.revokeObjectURL(fotos.url); fotos.runde = mein; fotos.url = null; }
     if (!fotos.url) { const r = await ask('/raetselbild/' + (spieler.id || '')); if (!r.ok) return; fotos.url = URL.createObjectURL(await r.blob()); }
     b.src = fotos.url;
   }
@@ -119,24 +173,47 @@ async function ladeFoto(box) {                          // über fetch, damit es
 const spieler = {id: null, ich: {}, team: null};
 async function spielzug(was = {}) {                     // schickt eine Eingabe, zurück kommt nur der eigene Stand
   try { spieler.id = sessionStorage.getItem('stimme') || crypto.getRandomValues(new Uint32Array(3)).join('-'); sessionStorage.setItem('stimme', spieler.id); } catch { spieler.id ||= 'x' + Math.random().toString(36).slice(2).padEnd(10, '0'); }
-  const r = await post('/spielen', {id: spieler.id, ...was});
-  if (r.ok) { spieler.ich = await r.json(); mitspielen(now); }
+  const {session, runde, phase} = now.spiel;
+  const r = await post('/spielen', {id: spieler.id, session, runde, ...was});
+  if (!r.ok) return;
+  const ich = await r.json();
+  if (now.spiel?.session !== session || now.spiel.runde !== runde || now.spiel.phase !== phase) return;
+  spieler.ich = ich;
+  mitspielen(now);
 }
 function mitspielen(state) {                            // Ansicht für die Klasse
   const q = state?.spiel, box = $('raetsel'); box.hidden = !q || !!info?.teacher; for (const id of ['messung', 'werkzeug', 'anmelden']) $(id).classList.toggle('fort', !box.hidden); if (box.hidden) {
     spieler.schritt = null;
-    if (!q && spieler.ende && !info?.teacher) { box.hidden = false; box.innerHTML = `<div class="innen">${verdict('ok', 'Challenge beendet')}${teamtafel(spieler.ende)}<p>Danke fürs Mitspielen.</p></div>`; }
+    if (!q && spieler.ende && !info?.teacher) {
+      box.hidden = false;
+      for (const id of ['messung','werkzeug','anmelden']) $(id).classList.add('fort');
+      box.innerHTML = `<div class="spielfeld">${verdict('ok', 'Challenge beendet')}${teamtafel(spieler.ende)}<button class="knopf">Zur Live-Ansicht</button></div>`;
+      box.querySelector('button').onclick = () => { spieler.ende = null; mitspielen(now); };
+    }
     return;
   }
   spieler.ende = spieler.ich.team ? q : null;
-  const ich = spieler.ich, schritt = [q.runde, q.phase, q.dabei > 0].join();
-  if (spieler.schritt !== schritt) { spieler.schritt = schritt; spielzug(); }      // neue Runde, Auflösung oder neues Spiel: eigenen Stand holen
-  const dran = ich.runde === q.runde, preis = q.kosten[(ich.hints || []).length], bis = q.voll - q.kosten.slice(0, (ich.hints || []).length).reduce((a, b) => a + b, 0);
-  box.innerHTML = `<div class="innen">${!ich.team ? `<h1>Challenge</h1><p>Wähle dein Team. Namen braucht es keine.</p><div class="pillen">${Object.entries(q.teams).map(([t, n]) => `<button class="team ${t}" data-was='{"team":"${t}"}'>${n}</button>`).join('')}</div>`
-    : `<p class="leise"><b class="team ${ich.team}">${q.teams[ich.team]}</b></p>` + (q.phase === 'bereit' ? '<h1>Gleich geht es los</h1><p>Das Gerät misst ein verdecktes Bauteil.</p>'
-    : q.phase === 'offen' ? `<h1>${q.frage}</h1>${q.sorte !== 'art' ? '<p>Das Gerät hat gemessen. Rechne und tippe auf deine Antwort. Jeder Hinweis kostet Punkte.</p>' + aufgabe(q) : '<p>Im Gerät steckt ein verstecktes Bauteil. Finde heraus, welches es ist: Hol dir Hinweise, dann tippe auf deine Antwort. Je weniger Hinweise, desto mehr Punkte.</p>' + `<p class="hinweis">Es hat ${q.beine} Beine.</p>`}${dran ? ich.hints.filter((h, i) => !h.lines || !ich.hints.slice(i + 1).some(x => x.lines)).map(h => typeof h === 'string' ? `<p class="hinweis">${h}</p>` : h.foto ? sockelfoto(q) : diagramm(h)).join('') : ''}<div class="pillen">${Object.entries(q.choices).map(([k, n]) => `<button data-was='${JSON.stringify({choice: k})}' aria-pressed="${dran && k === ich.choice}">${n}</button>`).join('')}</div>${preis ? `<p><button class="knopf" data-was='{"hint":true}'>Hinweis holen, kostet ${preis} Punkte</button></p>` : ''}${dran && ich.choice ? `${verdict('ok', 'Antwort gespeichert')}<p>Du bist fertig. Warte, bis aufgelöst wird. Bis dahin kannst du deine Wahl noch ändern.</p>` : '<p><b>Du hast noch nicht geantwortet.</b></p>'}<p>Richtig bringt dir jetzt ${bis} Punkte.</p><p class="leise">${q.count} von ${q.dabei} haben geantwortet</p>`
-    : `${dran && ich.choice ? verdict(ich.points ? 'ok' : 'teil', ich.points ? `Richtig, ${ich.points} Punkte` : 'Diesmal nicht') : verdict('teil', 'Du hast nicht geantwortet')}${aufloesung(q, state.messung)}<p><b>Runde ${q.runde} ist fertig. Gleich kommt die nächste Frage.</b></p>`)}</div>`;
-  ladeFoto(box);
+  const ich = spieler.ich, schritt = [q.session, q.runde, q.phase].join();
+  if (spieler.schritt !== schritt) { spieler.schritt = schritt; spielzug(); }
+  const dran = ich.runde === q.runde, tipps = dran ? ich.hints || [] : [];
+  const preis = q.kosten[tipps.length], bis = q.voll - q.kosten.slice(0,tipps.length).reduce((a,b) => a+b,0);
+  let body;
+  if (!ich.team) {
+    body = `<h1>Wähle dein Team</h1><div class="pillen antworten">${Object.entries(q.teams).map(([t,n]) => `<button class="team ${t}" data-was='{"team":"${t}"}'>${n}</button>`).join('')}</div>`;
+  } else if (q.phase === 'bereit') {
+    body = '<h1>Gleich geht es los</h1><p>Das Gerät misst ein verdecktes Bauteil.</p>';
+  } else if (q.phase === 'offen') {
+    const teile = {Daten: basisdaten(q)};
+    tipps.forEach((h,i) => teile['Tipp '+(i+1)] = typeof h === 'string' ? sicher(h) : h.foto ? sockelfoto(q) : diagramm(h));
+    body = `<h1>${q.frage}</h1>${karten(q,teile,'hilfe')}
+      <div class="pillen antworten">${Object.entries(q.choices).map(([k,n]) => `<button data-was='${JSON.stringify({choice:k})}' aria-pressed="${dran && k === ich.choice}">${n}</button>`).join('')}</div>
+      <div class="spielkopf">${preis ? `<button class="knopf" data-was='{"hint":true}'>Tipp −${preis}</button>` : ''}<b>${bis} Punkte möglich</b></div>
+      <p role="status">${dran && ich.choice ? '✓ Gespeichert · Änderung möglich' : 'Wähle eine Antwort.'}</p>`;
+  } else {
+    body = `<b>${dran && ich.choice ? (ich.points ? 'Richtig · +'+ich.points : 'Diesmal 0 Punkte') : 'Keine Antwort'}</b>${aufloesung(q,state.messung)}`;
+  }
+  box.innerHTML = `<div class="spielfeld">${spielkopf(q)}${ich.team ? `<b class="team ${ich.team}">Team ${q.teams[ich.team]}</b>` : ''}${body}</div>`;
+  zeichneSpiel(box);
   for (const b of box.querySelectorAll('[data-was]')) b.onclick = () => spielzug(JSON.parse(b.dataset.was));
 }
 

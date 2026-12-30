@@ -4,6 +4,8 @@ Zum Durchlesen für eine Zweitmeinung. Der Code dazu steht in [`spiel.py`](spiel
 
 **Stand:** läuft mit nachgerechneten Bauteilen. Auf echter Hardware und mit einer Klasse wurde es noch nicht ausprobiert.
 
+**Neue Stufen** (Einsteiger, Fortgeschritten, Experte, Kombilogik): siehe [CHALLENGE-DISKUSSION.md](CHALLENGE-DISKUSSION.md).
+
 ## Idee
 
 Im Gerät steckt ein Bauteil, das die Klasse nicht sieht. Das Gerät misst es, behält das Ergebnis für sich und stellt eine Frage dazu. Die Klasse antwortet am Handy. Es gibt keine Fragensammlung: Jede Aufgabe entsteht aus der Messung.

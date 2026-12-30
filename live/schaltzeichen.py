@@ -7,8 +7,11 @@ import math
 import re
 
 WIDE, HIGH = 120, 140
-LETTER = {'Basis': 'B', 'Kollektor': 'C', 'Emitter': 'E', 'Gate': 'G', 'Drain': 'D', 'Source': 'S', 'Anode': 'A', 'Kathode': 'K', 'MT1': 'T1', 'MT2': 'T2', '+': '+', '−': '−', '~': '~'}
+LETTER = {'Basis': 'B', 'Kollektor': 'C', 'Emitter': 'E', 'Gate': 'G', 'Drain': 'D', 'Source': 'S', 'Anode': 'A', 'Kathode': 'K', 'Anode 1': 'A', 'Anode 2': 'A', 'Anode 3': 'A', 'Kathode 1': 'K', 'Kathode 2': 'K', 'Kathode 3': 'K', 'Mitte': 'M', 'Rot': 'R', 'Referenz': 'R', 'MT1': 'T1', 'MT2': 'T2', '+': '+', '−': '−', '~': '~'}
 KINDS = [(re.compile(k), v) for k, v in (     # Titel des Ergebnisses -> Zeichen, der erste Treffer zählt
+    ('Doppeldiode, gemeinsame K', 'doppel_k'), ('Doppeldiode, gemeinsame A', 'doppel_a'), ('Zweifarbige LED, gemeinsame K', 'doppel_kl'), ('Zweifarbige LED, gemeinsame A', 'doppel_al'), ('^Doppeldiode, in Reihe', 'kette'), ('^Zwei LEDs in Reihe', 'kette_l'),
+    ('^Zweifarbige LED$', 'gegen_l'), ('gegenparallel', 'gegen'), ('^RGB-LED, gemeinsame K', 'rgb_k'), ('^RGB-LED, gemeinsame A', 'rgb_a'), (r'LEDs, |^LED-Matrix', 'led'), (r'Dioden, |^Dioden-Matrix', 'diode'), ('^Digitaltransistor NPN', 'digital'), ('^Digitaltransistor PNP', 'digital_p'),
+    ('selbstleitend', 'verarmt'), ('JFET P', 'pjfet'), ('^IGBT', 'igbt'), ('^Einstellbare Referenz', 'referenz'), ('^Spannungsreferenz', 'zener'), ('^Fotodiode', 'fotodiode'), ('^Fototransistor', 'fototransistor'), ('^Infrarot-LED', 'led'), ('^Darlington PNP', 'darlington_p'), ('einzelne (Wid|Bau)', 'einzeln'),
     ('Darlington', 'darlington'), (r'\bNPN\b', 'npn'), (r'\bPNP\b', 'pnp'), ('JFET N', 'jfet'), ('N-Kanal', 'nmos'), ('P-Kanal', 'pmos'), ('^Triac|Thyristoren Triac', 'triac'), ('^Thyristor', 'thyristor'), ('Diac', 'diac'),
     ('Varistor', 'varistor'), ('Schottky', 'schottky'), ('Z-Diode', 'zener'), (r'^LED\b', 'led'), ('^(ICs )?Optokoppler', 'koppler'), ('Brückengleichrichter', 'bruecke'), ('^Potentiometer', 'poti'), ('^Fotowiderstand', 'ldr'),
     ('NTC', 'ntc'), ('PTC', 'ptc'), ('^Netzwerk', 'netzwerk'), ('^7-Segment', 'segment'), ('^(Spannungsr|R)egler', 'regler'), ('^Widerstand$', 'widerstand'), ('^Kondensator$', 'kondensator'), ('^Spule$', 'spule'),
@@ -70,6 +73,27 @@ LEGS = two('Bein 1', 'Bein 2')
 SIDE = lambda a, b, c, y=44: [(a, 'links', y), (b, 84, 0), (c, 84, 116)]
 
 
+def small(x, y, us, glow=False):
+    """Kleine Diode nach rechts, Mitte bei x, y"""
+    out = [L(x-10, y-10, x-10, y+10, x+8, y, x-10, y-10), L(x+8, y-10, x+8, y+10), *([] if us else [L(x-10, y, x+8, y)])]
+    return out+(arrow(x+2, y-12, x+12, y-24) if glow else [])
+
+
+def many(common, rows, us, glow):
+    """Mehrere Dioden mit gemeinsamer Kathode ('k') oder Anode ('a')"""
+    side, other = ('Kathode', 'Anode') if common == 'k' else ('Anode', 'Kathode')
+    ys = (50, 104) if rows == 2 else (40, 74, 108)
+    parts, bus = [], 86 if common == 'k' else 34
+    for y in ys:
+        parts += [L(24, y, 50, y), L(68, y, 86, y)] if common == 'k' else [L(34, y, 50, y), L(68, y, 96, y)]
+        parts += small(60, y, us, glow)
+    parts += [L(bus, ys[0], bus, ys[-1]), L(bus, 74, 114 if common == 'k' else 6, 74)]
+    ends = [(f'{other} {n}', 'links' if common == 'k' else 'rechts', y+(-26 if n < rows else 4)) for n, y in enumerate(ys, 1)]
+    if rows == 3:                                    # welches Bein rot ist, steht fest, die Nummer der anderen nicht
+        ends = [('Rot', ends[0][1], 14), ('*', ends[1][1], 48), ('*', ends[2][1], 112)]
+    return parts, ends+[(side, 'rechts' if common == 'k' else 'links', 110)]
+
+
 def gate(rule, inputs, us, schmitt=False):
     top, bottom, inverted = 38, 102, rule in ('NAND', 'NOR', 'NICHT')
     ys = [70] if inputs == 1 else [round(top+12+k*(bottom-top-24)/(inputs-1)) for k in range(inputs)]
@@ -125,6 +149,25 @@ def shape(kind, us):
     if kind in ('diode', 'led', 'schottky', 'zener'):
         bar = {'schottky': L(86, 58, 86, 50, 76, 50, 76, 90, 66, 90, 66, 82), 'zener': L(68, 44, 76, 52, 76, 88, 84, 96) if us else L(76, 50, 76, 90, 66, 90)}.get(kind, L(76, 50, 76, 90))
         return diode(us)+[bar]+(light(58, 46, True) if kind == 'led' else []), two('Anode', 'Kathode')
+    if kind and kind[:7] in ('doppel_', 'rgb_k', 'rgb_a'):
+        rgb = kind.startswith('rgb')
+        return many(kind[4 if rgb else 7], 3 if rgb else 2, us, rgb or kind.endswith('l'))
+    if kind in ('kette', 'kette_l'):
+        return [L(6, 70, 24, 70), L(42, 70, 78, 70), L(96, 70, 114, 70), L(60, 70, 60, 114), *small(34, 70, us, kind == 'kette_l'), *small(88, 70, us, kind == 'kette_l')], [('Anode', 'links', 84), ('Mitte', 60, 116), ('Kathode', 'rechts', 84)]
+    if kind in ('gegen', 'gegen_l'):
+        back = [['L', [120-v if i % 2 == 0 else v for i, v in enumerate(p[1])]] for p in small(60, 98, us, False)]
+        return small(60, 50, us, kind == 'gegen_l')+back+[L(6, 74, 30, 74), L(90, 74, 114, 74), L(30, 50, 30, 98), L(90, 50, 90, 98), L(30, 50, 50, 50), L(68, 50, 90, 50), L(30, 98, 52, 98), L(70, 98, 90, 98)], LEGS
+    if kind == 'fotodiode':
+        return diode(us)+[L(76, 50, 76, 90)]+light(58, 46, False), two('Anode', 'Kathode')
+    if kind == 'fototransistor':
+        return transistor(False)[1:]+arrow(12, 44, 40, 58)+arrow(12, 62, 40, 76), [('Kollektor', 84, 0), ('Emitter', 84, 116)]
+    if kind == 'referenz':
+        return diode(us)+[L(68, 44, 76, 52, 76, 88, 84, 96) if us else L(76, 50, 76, 90, 66, 90), L(76, 60, 92, 44, 92, 24)], two('Anode', 'Kathode')+[('Referenz', 92, 0)]
+    if kind in ('digital', 'digital_p'):
+        box = [L(10, 64, 34, 64, 34, 76, 10, 76, 10, 64), L(34, 70, 50, 70), L(40, 70, 40, 84), L(35, 84, 45, 84, 45, 104, 35, 104, 35, 84), L(40, 104, 40, 110, 84, 110), L(2, 70, 10, 70)]
+        return transistor(kind == 'digital_p')[1:]+box, SIDE('Basis', 'Kollektor', 'Emitter')
+    if kind == 'einzeln':
+        return [L(6, 46, 30, 46), L(30, 36, 90, 36, 90, 56, 30, 56, 30, 36), L(90, 46, 114, 46), L(6, 94, 30, 94), L(30, 84, 90, 84, 90, 104, 30, 104, 30, 84), L(90, 94, 114, 94)], []
     if kind == 'thyristor':
         return diode(us)+[L(76, 50, 76, 90), L(76, 80, 90, 94, 90, 114)], two('Anode', 'Kathode', 20)+[('Gate', 90, 116)]
     if kind in ('triac', 'diac'):
@@ -132,6 +175,14 @@ def shape(kind, us):
         return (parts+[L(44, 98, 32, 106, 32, 114)], two('MT1', 'MT2', 14)+[('Gate', 32, 116)]) if kind == 'triac' else (parts, LEGS)
     if kind in ('npn', 'pnp'):
         return transistor(kind == 'pnp'), SIDE('Basis', 'Kollektor', 'Emitter')
+    if kind == 'darlington_p':
+        return [L(6, 58, 34, 58), L(34, 40, 34, 76), L(34, 50, 56, 34, 84, 34), *arrow(56, 80, 37, 68), L(56, 64, 56, 98), L(56, 74, 84, 58, 84, 24), *arrow(84, 105, 60, 91), L(84, 104, 84, 116)], SIDE('Basis', 'Kollektor', 'Emitter', 30)
+    if kind == 'verarmt':                            # durchgehender Kanal: leitet ohne Ansteuerung
+        return mosfet(False)+[L(50, 42, 50, 98)], [('Gate', 'links', 64), ('Drain', 80, 0), ('Source', 80, 116)]
+    if kind == 'igbt':
+        return [L(6, 90, 40, 90), L(40, 46, 40, 94), L(50, 46, 50, 94), L(50, 60, 84, 38, 84, 24), L(84, 116, 84, 102, 50, 80), *arrow(50, 80, 80, 99)], [('Gate', 'links', 64), ('Kollektor', 84, 0), ('Emitter', 84, 116)]
+    if kind == 'pjfet':
+        return [L(50, 46, 50, 94), L(50, 54, 84, 54, 84, 24), L(50, 86, 84, 86, 84, 116), *arrow(48, 86, 20, 86), L(6, 86, 20, 86)], [('Gate', 'links', 58), ('D oder S', 84, 0), ('D oder S', 84, 116)]
     if kind == 'darlington':
         return [L(6, 58, 34, 58), L(34, 40, 34, 76), L(34, 50, 56, 34, 84, 34), *arrow(34, 66, 56, 80), L(56, 64, 56, 98), L(56, 74, 84, 58, 84, 24), *arrow(56, 88, 82, 104), L(84, 104, 84, 116)], SIDE('Basis', 'Kollektor', 'Emitter', 30)
     if kind in ('nmos', 'pmos'):
@@ -173,7 +224,7 @@ def draw(r, us):
     left = sorted((int(k), n) for k, n in (r.get('pins') or {}).items())
     parts = list(parts)
     for name, side, y in ends:
-        hit = next((x for x in left if x[1] == name), None) or (next((x for x in left if x[1] in ('Bein 1', 'Bein 2')), None) if name in ('Bein 1', 'Bein 2') else None)
+        hit = next((x for x in left if x[1] == name or name == '*' and re.match('(Anode|Kathode) ', x[1])), None) or (next((x for x in left if x[1] in ('Bein 1', 'Bein 2')), None) if name in ('Bein 1', 'Bein 2') else None)
         if hit:
             left.remove(hit)
         text = label(name, hit and hit[0])

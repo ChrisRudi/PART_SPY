@@ -67,7 +67,7 @@ Gerechnet mit [messplan.py](probe/messplan.py) gegen die Netzliste. Geprüft ist
 | Version 1 | danach, jedes für sich |
 |---|---|
 | Grundbauteile, Dioden, LEDs | Operationsverstärker, LDR mit Leuchtring, Diac und Triac |
-| Transistoren mit vier Quadranten. MOSFET, JFET, Darlington, Thyristor, Triac, Diac, Regler, Optokoppler und weitere laufen [in der Simulation](live/bauteile.py) | Sensor- und ESP-Module, Programmieren |
+| Transistoren mit vier Quadranten. MOSFET, IGBT, JFET, Darlington, Thyristor, Regler, Optokoppler und [weitere](firmware/README.md#was-version-01-kann) erkennt die Firmware an nachgerechneten Bauteilen. Der Triac läuft nur [in der Simulation](live/bauteile.py) | Sensor- und ESP-Module, Programmieren |
 | einfache Logikchips | Röntgenblick im Livebild, Lötstellen |
 | Durchgang mit Piepser, Selbsttest | SPICE-Modelle aus gemessenen Teilen |
 | Eine Taste am Gerät, Ergebnis am Display, Live-Ansicht am Handy | Kabeltester, [Challenge](live/spiel.py), Bauteile paaren, Protokoll |
@@ -107,6 +107,25 @@ Kein Versuchsaufbau, die vier heiklen Punkte sind gerechnet. Die hohe Spannung i
 | WLAN | eigenes Netz mit QR-Code **nur zum Einrichten**, gearbeitet wird im vorhandenen WLAN |
 | ESP-Modul | Lebenszeichen und alle Pins mit Testfirmware |
 | Offenheit | Software, Platine und Gehäuse offen und nachbaubar |
+
+## Lesen und messen verknüpfen
+
+**Ziel vom 30.12.2026, das Besondere an diesem Projekt:** Das Gerät liest alle Farben, Kurzzeichen und Schriften auf allen Bauteilen und vergleicht sie mit seiner Messung.
+
+| Was auf dem Bauteil steht | Verknüpft mit | Stand |
+|---|---|---|
+| Farbringe auf Widerstand, Spule, NTC | Messwert, Abweichung, Hinweis auf Defekt | [programmiert](firmware/README.md#farbringe), nur mit gezeichneten Farben geprüft |
+| Aufdruck auf Logikchips und gängigen ICs | Typ, Belegung, Prüfung jedes Gatters | Das Zuordnen geht. Das Foto liest noch eine KI oder ein Mensch |
+| Zahlencode auf SMD-Widerständen („472“, „4R7“, EIA-96 wie „01C“) | gemessener Widerstand | offen |
+| Kurzcode auf SMD-Transistoren und -Dioden („1AM“) | Art und Beine aus der Messung. Sie wählt aus, wenn ein Code mehrere Typen meint | offen |
+| Zahlencode auf Kondensatoren („104“) und SMD-Spulen | gemessene Kapazität oder Induktivität | offen |
+| Typ auf Transistor, Diode, Regler („BC547B“, „1N4148“, „7805“) | Kennlinie und Grenzen aus dem Datenblatt: passt die Verstärkung zur Gruppe B? | offen |
+| Ring oder Strich an Diode, Kerbe und Punkt am IC | gemessene Polung und Lage | offen |
+
+- **Die Messung entscheidet.** Was gelesen wird, schaltet nichts ein, und Unsicheres wird nicht angezeigt.
+- **Ohne PC:** Lesen und Vergleichen sollen im Gerät laufen. Eine KI am PC darf helfen, nötig sein soll sie nicht.
+- **Ohne Aufdruck** gilt die Messung allein. SMD-Keramikkondensatoren sind meist unbeschriftet.
+- **Zuerst der [Vorversuch](VERSUCH.md):** Er zeigt, wie kleine Schrift die Kamera scharf sieht. Für sehr kleine bleibt das USB-Mikroskop aus `eye`.
 
 ## Zwei Einsatzgebiete, ein Gerät
 

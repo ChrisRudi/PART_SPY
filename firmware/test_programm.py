@@ -106,6 +106,12 @@ def cases():
         'Poti': (lambda: Viele(widerstand(5, 6, 3e3), widerstand(6, 7, 7e3)), AUTO),
         'Gleichrichter': (lambda: Viele(diode(4, 5), diode(4, 6), diode(5, 7), diode(6, 7)), AUTO),
         'Darlington': (lambda: Transistor(6, 5, 7, 4000), AUTO),
+        'Gleichrichter defekt': (lambda: Viele(diode(4, 5), diode(4, 6), diode(5, 7)), AUTO),
+        'MOSFET selbstleitend': (lambda: nachbau.Mosfet(5, 6, 7, -2, .001), AUTO),
+        'Fotodiode': (lambda: nachbau.fotodiode(5, 9), AUTO),
+        'Einzelne Widerstände': (lambda: Viele(*(widerstand(k, 33-k, 10e3) for k in (5, 6, 7, 8))), AUTO),
+        'Zwei Dioden in Reihe': (lambda: Viele(diode(5, 6), diode(6, 7)), AUTO),
+        'PNP Darlington': (lambda: nachbau.darlington(5, 6, 7, -1, True), AUTO),
         'Zwei Kontakte': (lambda: widerstand(5, 9, 4700), dict(art='zwei', a=5, b=9, bereich=2)),
         'Z-Diode 36 V': (lambda: diode(1, 2, breakdown=11.6), dict(art='hoch', a=1, b=2)),
         'Offen hoch': (lambda: diode(1, 2), dict(art='hoch', a=1, b=9)),
@@ -167,19 +173,13 @@ class Same(unittest.TestCase):
                 raise AssertionError(r.stdout[-3000:]+r.stderr[-3000:])
             return json.loads((Path(tmp)/'antworten.json').read_text(encoding='utf-8'))
 
-    def test_same_in_german(self):
-        self.compare(False)
-
-    def test_same_in_english(self):
-        self.compare(True)
-
-    def compare(self, en):
-        both = [record(name, make, wish, en) for name, (make, wish) in cases().items()]
-        with ThreadPoolExecutor(4) as pool:
-            got = list(pool.map(lambda k: self.play(both[k::4], programm.files()), range(4)))
-        for k in range(4):
-            self.assertEqual(len(got[k]), len(both[k::4]))
-            for (case, want), have in zip(both[k::4], got[k]):
+    def compare(self, en, third):
+        both = [record(name, make, wish, en) for name, (make, wish) in list(cases().items())[third::3]]
+        with ThreadPoolExecutor(2) as pool:
+            got = list(pool.map(lambda k: self.play(both[k::2], programm.files()), range(2)))
+        for k in range(2):
+            self.assertEqual(len(got[k]), len(both[k::2]))
+            for (case, want), have in zip(both[k::2], got[k]):
                 with self.subTest(case['name']):
                     self.assertIsNone(have.get('absturz'))
                     self.assertIsNone(have['falsch'])
@@ -238,6 +238,11 @@ def own(name):
 
 
 hilfe = own('hilfe')
+
+
+for third in range(3):                               # in Teilen, damit man sie gleichzeitig laufen lassen kann
+    setattr(Same, f'test_german_{third}', lambda self, third=third: self.compare(False, third))
+    setattr(Same, f'test_english_{third}', lambda self, third=third: self.compare(True, third))
 
 
 class Helpers(unittest.TestCase):

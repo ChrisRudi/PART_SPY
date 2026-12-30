@@ -10,6 +10,7 @@ import random
 import zlib
 
 import geraet
+import farbringe
 import kopf
 import logik
 
@@ -110,8 +111,10 @@ class Zwei:
         return {a: i, b: -i}
 
 
-def widerstand(a, b, ohm):
-    return Zwei(a, b, lambda u: u/ohm)
+def widerstand(a, b, ohm, rings=None):
+    part = Zwei(a, b, lambda u: u/ohm)
+    part.rings = rings                               # Farbnummern aus farbringe.py
+    return part
 
 
 def diode(a, k, sat=2.5e-9, factor=1.75, breakdown=None):
@@ -138,14 +141,14 @@ class Speicher:
 
 
 class Transistor:
-    def __init__(self, base, collector, emitter, gain=250, sign=1, early=80):
-        self.pins, self.gain, self.sign, self.early = (base, collector, emitter), gain, sign, early
+    def __init__(self, base, collector, emitter, gain=250, sign=1, early=80, sat=2e-14):
+        self.pins, self.gain, self.sign, self.early, self.sat = (base, collector, emitter), gain, sign, early, sat
 
     def flow(self, v):
         b, c, e = self.pins
         s = self.sign
         be, bc = grow(s*(v[b]-v[e])/VT)-1, grow(s*(v[b]-v[c])/VT)-1
-        sat, back = 2e-14, 5
+        sat, back = self.sat, 5
         ic = sat*(be-bc)*(1+max(0, min(s*(v[c]-v[e]), 50))/self.early)-sat/back*bc
         ib = sat/self.gain*be+sat/back*bc
         return {c: s*ic, b: s*ib, e: -s*(ic+ib)}
@@ -171,10 +174,15 @@ class Mosfet:
 
 
 class Jfet:
-    def __init__(self, gate, a, b, top=6e-3, pinch=2.5):
-        self.pins, self.top, self.pinch = (gate, a, b), top, pinch
+    def __init__(self, gate, a, b, top=6e-3, pinch=2.5, sign=1):
+        self.pins, self.top, self.pinch, self.sign = (gate, a, b), top, pinch, sign
 
     def flow(self, v):
+        if self.sign < 0:                            # P-Kanal: alles umgekehrt gepolt
+            return {k: -i for k, i in self.normal({k: -v[k] for k in self.pins}).items()}
+        return self.normal(v)
+
+    def normal(self, v):
         g, a, b = self.pins
         d, s = (a, b) if v[a] >= v[b] else (b, a)
         u, over = v[d]-v[s], max(0., min(v[g]-v[s], .7)+self.pinch)
@@ -212,6 +220,78 @@ class Viele:
             for k, i in p.flow(v).items():
                 out[k] += i
         return out
+
+
+INSIDE = 100                                         # ab hier heißen Knoten im Inneren eines Bauteils, der Sockel hat nur 32
+
+
+def darlington(b, c, e, sign=1, bare=False):
+    """bare: ohne die eingebauten Widerstände und ohne Diode"""
+    pair = Transistor(b, c, INSIDE, 150, sign), Transistor(INSIDE, c, e, 100, sign)
+    return Viele(*pair) if bare else Viele(*pair, widerstand(b, INSIDE, 8000), widerstand(INSIDE, e, 120), diode(*((e, c) if sign > 0 else (c, e)), 1e-12, 1))
+
+
+def digital(b, c, e, first=10e3, second=10e3, sign=1):
+    return Viele(widerstand(b, INSIDE, first), widerstand(INSIDE, e, second), Transistor(INSIDE, c, e, 100, sign))
+
+
+def igbt(g, c, e):
+    """Mit der üblichen Diode vom Emitter zum Kollektor"""
+    return Viele(diode(c, INSIDE, 1e-12, 1), widerstand(c, INSIDE, 1e8), Mosfet(g, INSIDE, e, 1.8, .3), diode(e, c, 1e-12, 1))
+
+
+class Referenz:
+    """Wie TL431: leitet, sobald der Eingang die Referenz überschreitet"""
+    def __init__(self, ref, anode, cathode, volt=2.495):
+        self.pins, self.volt = (ref, anode, cathode), volt
+
+    def flow(self, v):
+        r, a, k = self.pins
+        over = .001*math.log1p(math.exp(max(-500, min((v[r]-v[a]-self.volt)/.001, 500))))
+        room = min(1, max(0, (v[k]-v[a]-1.8)/.2))    # unter rund 2 V arbeitet er nicht mehr
+        i = 1.4*over*room+2e-7*(v[k]-v[a])
+        back, own = 1e-12*(grow((v[a]-v[k])/VT)-1), 2e-6*min(1, max(0, (v[r]-v[a])/2))
+        return {r: own, k: i-back, a: back-i-own}
+
+
+class Koppler:
+    """Optokoppler: Der Strom der LED öffnet den Transistor"""
+    def __init__(self, anode, cathode, collector, emitter, rate=.8):
+        self.pins, self.rate = (anode, cathode, collector, emitter), rate
+
+    def flow(self, v):
+        a, k, c, e = self.pins
+        led = 1e-15*(grow((v[a]-v[k])/1.5/VT)-1)
+        u = v[c]-v[e]
+        out = self.rate*max(0, led)*math.tanh(u/.1)*(1 if u > 0 else .02)
+        return {a: led, k: -led, c: out, e: -out}
+
+
+class Foto:
+    """Bauteil, das auf das Licht des Rings reagiert. make(hell) -> Zweipol"""
+    def __init__(self, make):
+        self.make, self.shine = make, False
+        self.pins = make(False).pins
+
+    def flow(self, v):
+        return self.make(self.shine).flow(v)
+
+
+ldr = lambda a, b, dark=180e3, light=2e3: Foto(lambda on: widerstand(a, b, light if on else dark))
+
+
+def fotodiode(a, k, amp=2e-5):
+    return Foto(lambda on: Zwei(a, k, lambda u: 2.5e-9*(grow(u/1.75/VT)-1)-(amp if on else 1e-10)))
+
+
+def fototransistor(c, e, amp=1e-3):
+    return Foto(lambda on: Zwei(c, e, lambda u: (amp if on else 1e-9)*math.tanh(u/.1)*(1 if u > 0 else .001)))
+
+
+def led(a, k, volt=1.9):
+    """volt: Flussspannung bei etwa 5 mA"""
+    steep = 1.9 if volt < 2.4 else 3
+    return diode(a, k, 5e-3/math.exp(volt/steep/VT), steep)
 
 
 class Regler:
@@ -291,8 +371,8 @@ class Chip:
 
 PARTS = {   # zum Ausprobieren in der Oberfläche: Name -> Teil
     'Nichts': lambda: None,
-    'Widerstand 4,7 kΩ an 5 und 9': lambda: widerstand(5, 9, 4700),
-    'Widerstand 220 kΩ an 5 und 9': lambda: widerstand(5, 9, 220e3),
+    'Widerstand 4,7 kΩ an 5 und 9': lambda: widerstand(5, 9, 4700, (4, 7, 2, 10)),
+    'Widerstand 220 kΩ an 5 und 9': lambda: widerstand(5, 9, 220e3, (2, 2, 4, 10)),
     'Diode an 7 und 11': lambda: diode(7, 11),
     'LED rot an 11 und 7': lambda: diode(11, 7, 1e-18, 1.9),
     'Kondensator 1 µF an 3 und 5': lambda: Speicher(3, 5, farad=1e-6),
@@ -307,12 +387,33 @@ PARTS = {   # zum Ausprobieren in der Oberfläche: Name -> Teil
     'Logikchip 74HC00 ab Kontakt 3': lambda: Chip('74HC00', 2),
     'Logikchip 74HC00, ein Ausgang hängt': lambda: Chip('74HC00', 2, 'ausgang'),
 }
+PLAIN = [k for k in PARTS if not k.startswith(('Nichts', 'Logikchip'))]      # damit spielt die Challenge
+PARTS.update({
+    'Schottky-Diode an 7 und 11': lambda: diode(7, 11, 1e-7, 1.05),
+    'Germaniumdiode an 7 und 11': lambda: Viele(diode(7, INSIDE, 1e-6, 1.3), widerstand(INSIDE, 11, 60)),
+    'Doppeldiode an 5, 6, 7': lambda: Viele(diode(5, 6), diode(7, 6)),
+    'Zweifarbige LED an 5 und 6': lambda: Viele(led(5, 6, 1.9), led(6, 5, 2.2)),
+    'RGB-LED an 5, 6, 7, 8': lambda: Viele(led(5, 6, 1.9), led(7, 6, 2.7), led(8, 6, 2.75)),
+    '7-Segment-Anzeige ab Kontakt 1': lambda: Viele(*(led(k, 3) for k in (1, 2, 4, 5, 28, 29, 31, 32)), widerstand(3, 30, .1)),
+    'Widerstandsnetzwerk 8 × 4,7 kΩ ab Kontakt 1': lambda: Viele(*(widerstand(1, k, 4700) for k in range(2, 10))),
+    'Darlington NPN an 5, 6, 7': lambda: darlington(5, 6, 7),
+    'Digitaltransistor NPN an 5, 6, 7': lambda: digital(5, 6, 7),
+    'JFET P-Kanal an 5, 6, 7': lambda: Jfet(5, 6, 7, 3e-3, 1.8, -1),
+    'Germaniumtransistor PNP an 5, 6, 7': lambda: Transistor(6, 5, 7, 90, -1, 80, 3e-7),
+    'IGBT an 8, 9, 10': lambda: igbt(8, 9, 10),
+    'Referenz TL431 an 5, 6, 7': lambda: Referenz(5, 6, 7),
+    'Optokoppler an 5, 6, 27, 28': lambda: Koppler(5, 6, 28, 27),
+    'Fotowiderstand an 5 und 9': lambda: ldr(5, 9),
+    'Widerstand überlastet, 4,7 kΩ an 5 und 9': lambda: widerstand(5, 9, 9100, (4, 7, 2, 10)),
+    'NTC 10 kΩ, warm, an 5 und 6': lambda: widerstand(5, 6, 7300, (1, 0, 3)),
+    'Fototransistor an 5 und 6': lambda: fototransistor(5, 6),
+})
 
 
 def riddle(mode, dice=random):
     """Ein Bauteil, das niemand kennt, je nach Auswahl in spiel.py: ein oder zwei Widerstände, Kondensatoren oder Spulen, oder irgendeines"""
     if mode == 'gemischt':
-        return PARTS[dice.choice([k for k in PARTS if not k.startswith(('Nichts', 'Logikchip'))])]()
+        return PARTS[dice.choice(PLAIN)]()
     some = lambda *x: dice.choice((1, 1.5, 2.2, 3.3, 4.7, 6.8))*dice.choice(x)
     coil = lambda a, b: (lambda h: Speicher(a, b, henry=h, ohm=5+300*h))(some(.01, .1))
     make = (lambda a, b: widerstand(a, b, some(100, 1000, 10000))) if mode == 'erste' else dice.choice((coil, lambda a, b: Speicher(a, b, farad=some(1e-7, 1e-6))))
@@ -423,6 +524,9 @@ class Nachbau:
         if s['teiler'] or s['hv']:
             edges += [(k, '0', 1.12e6) for k in range(1, 5)]
         parts = [self.part] if self.part and any(k in self.part.pins for e in edges for k in e[:2]) else []
+        for p in parts:
+            for x in getattr(p, 'parts', (p,)):
+                if hasattr(x, 'shine'): x.shine = bool(self.light)
         if dt:
             for p in parts:
                 if hasattr(p, 'dt'): p.dt = dt
@@ -502,6 +606,25 @@ class Nachbau:
         self.reset()
         image = kopf.png(kopf.picture(1, 'gut'), *kopf.SIZE)
         return dict(bytes=len(image), crc=zlib.crc32(image), breite=kopf.SIZE[0], hoehe=kopf.SIZE[1]), image
+
+    def do_farben(self, *numbers):
+        x, y, x2, y2, count, lines, _ = map(int, numbers)
+        self.reset()
+        rings = getattr(self.part, 'rings', None)
+        seen = rings and (x, y, x2, y2) == farbringe.line(*sorted(self.part.pins))      # sonst liegt dort nur der leere Sockel
+        long, out = math.hypot(x2-x, y2-y)/farbringe.SCALE, ''
+        half, step = 3.4 if len(rings or ()) > 3 else 2.4, 1.35
+        body = (225, 200, 160) if len(rings or ()) < 5 else (120, 175, 205)
+        for _ in range(lines):
+            for i in range(count):
+                at, colour = (i/(count-1)-.5)*long, (60, 62, 66)
+                if seen:
+                    colour = body if abs(at) < half else (170, 172, 176)
+                    for j, k in enumerate(rings):
+                        if abs(at-(j-(len(rings)-1)/2)*step) < .38:
+                            colour = farbringe.LOOKS[k]
+                out += ''.join(f'{max(0, min(255, round(c*.9+self.dice.gauss(0, 4)))):02x}' for c in colour)
+        return dict(farben=out)
 
     def do_stelle(self, *words):
         s = dict(self.NONE)

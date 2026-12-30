@@ -1,6 +1,7 @@
 // Kamera OV2640 am gekauften Board und die zwölf LEDs SK6812 RGBW.
 #pragma once
 #include "esp_camera.h"
+#include "img_converters.h"
 #include "platine.h"
 
 const int P_LICHT = 48, LEDS = 12;           // 0 bis 7 Ring, 8 bis 11 Seite, wie in live/licht.py
@@ -64,4 +65,30 @@ camera_fb_t *foto(bool gross) {              // nullptr = kein Bild
     lebenszeichen();
   } while (fb && millis() - geaendert < 900);
   return fb;
+}
+
+// n Farben von (x, y) bis (x2, y2) im kleinen Foto, dazu Linien daneben im Abstand „weit“, als RRGGBB. Jede Farbe ist das Mittel aus 3 x 3 Bildpunkten
+String farben(int x, int y, int x2, int y2, int n, int linien, int weit) {
+  camera_fb_t *fb = foto(false);
+  if (!fb) return "";
+  const int breit = fb->width, hoch = fb->height;
+  uint8_t *rgb = (uint8_t *)ps_malloc(breit * hoch * 3);
+  bool gut = rgb && fmt2rgb888_bounded(fb->buf, fb->len, fb->format, rgb, breit * hoch * 3);      // Reihenfolge Rot, Grün, Blau: elm-chan.org/fsw/tjpgd/en/output.html
+  esp_camera_fb_return(fb);
+  String s;
+  s.reserve(n * linien * 6 + 1);
+  float lang = max(1.f, hypotf(x2 - x, y2 - y));
+  for (int l = 0; gut && l < linien; l++) for (int i = 0; i < n; i++) {
+    float t = i / float(n - 1), neben = (l - (linien - 1) / 2.f) * weit / lang;
+    int px = constrain(int(lroundf(x + t * (x2 - x) - neben * (y2 - y))), 1, breit - 2), py = constrain(int(lroundf(y + t * (y2 - y) + neben * (x2 - x))), 1, hoch - 2);
+    for (int f = 0; f < 3; f++) {
+      int summe = 0;
+      for (int dy = -1; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++) summe += rgb[((py + dy) * breit + px + dx) * 3 + f];
+      char z[3];
+      snprintf(z, sizeof z, "%02x", summe / 9);
+      s += z;
+    }
+  }
+  free(rgb);
+  return s;
 }

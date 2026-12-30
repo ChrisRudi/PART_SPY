@@ -18,6 +18,7 @@ PARTS = [
     ('Espressif radio libraries (Wi-Fi, Bluetooth, PHY), available as binaries only', 'as in ESP-IDF 6.1.1', 'Apache-2.0', 'https://github.com/espressif/esp32-wifi-lib, esp-phy-lib, esp32c3-bt-lib, esp-coex-lib',
      'btdm_app btbb coexist core_radio espnow mesh net80211 phy pp smartconfig wapi'),
     ('ESP32 camera driver', 'as in Arduino core 4.0.0', 'Apache-2.0', 'https://github.com/espressif/esp32-camera', 'espressif__esp32-camera'),
+    ('esp_jpeg with TJpgDec by ChaN', '1.3.2, R0.03', 'Apache-2.0 and the TJpgDec licence: free for any use, no warranty', 'https://components.espressif.com/components/espressif/esp_jpeg', 'espressif__esp_jpeg'),
     ('Espressif mDNS, network provisioning, diagnostics, JSON generator', '1.15.1, 1.4.0, 1.3.4, 2.1.0', 'Apache-2.0', 'https://components.espressif.com', 'espressif__mdns espressif__network_provisioning espressif__esp_diagnostics espressif__json_generator'),
     ('Mbed TLS and TF-PSA-Crypto', 'as in ESP-IDF 6.1.1', 'Apache-2.0 OR GPL-2.0-or-later, used under Apache-2.0', 'https://github.com/Mbed-TLS/mbedtls', 'mbedtls mbedtls_2 mbedx509 tfpsacrypto'),
     ('FreeRTOS kernel', '10.5.1', 'MIT', 'https://github.com/FreeRTOS', 'freertos'),

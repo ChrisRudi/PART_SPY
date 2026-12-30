@@ -14,7 +14,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 LIVE = HERE.parent/'live'
-MODULES = 'auswertung bauteile beine display echt englisch geraet kennwerte logik messplatz qr quelle schaltzeichen stand'.split()
+MODULES = 'arten auswertung bauteile beine display echt englisch farbringe geraet kennwerte logik messplatz qr quelle schaltzeichen stand'.split()
 
 
 def call(name, *args):

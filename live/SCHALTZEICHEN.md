@@ -14,7 +14,7 @@ Deutsch zeigt die Zeichen nach DIN EN 60617, Englisch die nach ANSI/IEEE 315 und
 | Diode, LED, Schottky-Diode, Thyristor | Linie geht durch das Dreieck | Dreieck leer |
 | Z-Diode | Strich mit einem Haken | Strich mit zwei schrägen Enden |
 | Gatter | Rechteck mit &, ≥1, =1, 1 | Umrissform |
-| Kondensator, Spule, Transistoren, MOSFET, JFET, Triac, Diac, Optokoppler, Brückengleichrichter | gleich | gleich |
+| Kondensator, Spule, Transistoren, MOSFET, IGBT, JFET, Triac, Diac, Optokoppler, Fotodiode, Fototransistor, Doppeldiode, Brückengleichrichter, 7-Segment-Anzeige | gleich | gleich |
 
 Die Spule hat vier Bögen, weil das ausgefüllte Rechteck laut der deutschen Liste nicht mehr zur Norm gehört. Transistoren stehen ohne Kreis, er ist in beiden Sprachen freiwillig.
 

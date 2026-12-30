@@ -15,7 +15,7 @@ Zusammenbau, Prüfung eines Logikchips, versteckte Schublade und geplante Funkti
 - 📏 **Widerstand, Kondensator, Spule:** Art und Wert, kleine Widerstände mit Vierleiter-Messung
 - 📈 **Diode, LED, Transistor:** Pins, Werte und Kennlinie
 - 🎚️ **MOSFET, JFET, Darlington, Thyristor, Triac:** Schwellspannung, Einschaltwiderstand, Zündstrom
-- 🧰 **Spannungsregler, Optokoppler, Gleichrichter, 7-Segment-Anzeigen, Potis, NTC, LDR:** in Ordnung oder nicht, mit Werten
+- 🧰 **Spannungsregler, Optokoppler, Gleichrichter, 7-Segment-Anzeigen, Potis, NTC, LDR, TL431:** in Ordnung oder nicht, mit Werten
 - 🔲 **Logikchips (74xx, 40xx):** in Ordnung oder defekt, mit Angabe des Pins
 - 🌡️ **Sensormodule (I²C):** Stromaufnahme, Adresse und vermuteter Typ
 - 📡 **ESP-Module:** Stromaufnahme, Chip, Speicher und jeder Pin
@@ -26,7 +26,8 @@ Zusammenbau, Prüfung eines Logikchips, versteckte Schublade und geplante Funkti
 ## Was es sonst können soll
 
 - 🔋 **Hauptziel: funktioniert ohne PC.** Bauteil einlegen, Taste drücken, Ergebnis am Display ablesen, ein USB-Netzteil genügt. *Geprüft bisher nur mit einer nachgerechneten Platine, nicht mit echter Hardware. [Stand](firmware/README.md#ohne-pc).*
-- 🔍 **Erkennt das Bauteil:** Die Messung zeigt Art, [Schaltzeichen](live/SCHALTZEICHEN.md) und Belegung. **Geplant:** Die Kamera liest den Aufdruck und erkennt den aufgesteckten Kopf, das Licht stellt sich selbst ein.
+- 👁️ **Zweites Hauptziel: liest alles, was auf Bauteilen steht, und prüft es nach.** Farbringe, Kurzzeichen und Schriften aller Bauteile, verknüpft mit dem Messwert: „Aufgedruckt 4,7 kΩ, gemessen 9,1 kΩ, also defekt.“ Lesen **und** messen in einem Gerät, das macht PART_SPY besonders. *Bisher geht das mit gezeichneten Farbringen. [Plan](UMFANG.md#lesen-und-messen-verknüpfen).*
+- 🔍 **Erkennt das Bauteil:** Die Messung zeigt Art, [Schaltzeichen](live/SCHALTZEICHEN.md) und Belegung, dazu liest die Kamera [Farbringe](firmware/README.md#farbringe). **Geplant:** Die Kamera liest den Aufdruck und erkennt den aufgesteckten Kopf, das Licht stellt sich selbst ein.
 - 🚦 **Zeigt das Ergebnis sofort:** Grünes Licht heißt in Ordnung, Schaltzeichen, Werte und Belegung stehen am Display.
 - 📱 **Alle sehen mit:** Kennlinien live auf jedem Handy, Beitritt per QR-Code. *Läuft am PC. Im [WLAN vom Gerät selbst](firmware/README.md#oberfläche-im-wlan) programmiert, noch nicht auf Hardware gelaufen.*
 - 🛡️ **Sicher ohne Software:** Strom und Spannung begrenzt die Schaltung selbst.

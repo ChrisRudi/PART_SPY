@@ -14,7 +14,7 @@
 //   paare <mV> <Zehntel-µA> <HEX>          zwischen welchen Kontakten fließt so viel Strom? Über 100 kΩ
 //   hv <von mV> <bis mV> <Schritt mV> <mA> <mW> <flach>    hohe Spannung langsam hochfahren, dann aus
 //   dig | strom | taste                    digitale Kontakte lesen | Strom und Fehler | Taste seit der letzten Frage
-//   licht <0..4095> <0..255> [RRGGBB] | foto klein|gross | piep <ms>
+//   licht <0..4095> <0..255> [RRGGBB] | foto klein|gross | farben <x> <y> <x2> <y2> <n> <linien> <abstand> | piep <ms>
 //   sprache de|en                          Sprache des Displays, wenn das Gerät ohne PC läuft
 //   anzeige ok|Titel|Zeile|…               qr <Felder> <HEX> <Text>
 //   bild F…|L…|T…                          Flächen, Linien und Text dazuzeichnen, siehe anzeige.h
@@ -200,6 +200,12 @@ void fuehreAus(char *p) {
     if (mitschrift) bildFertig(fb->buf, fb->len);      // holt der Browser über das WLAN
     else sende(fb->buf, fb->len);
     return esp_camera_fb_return(fb);
+  }
+  if (ist("farben") && sscanf(rest, "%d %d %d %d %d %d %d", &a, &b, &c, &d, &e, &f, &n) == 7 && e > 1 && f > 0 && e <= 1024 && f <= 1024 && e * f <= 1024) {
+    if (kameraMangel.length()) return fehler(kameraMangel.c_str());
+    alles_aus();
+    String s = farben(a, b, c, d, e, f, n);
+    return s.length() ? antwort("\"farben\":\"" + s + "\"") : fehler("Die Kamera liefert kein Bild");
   }
   if (ist("taste")) {
     antwort(String("\"taste\":\"") + ereignis + "\"");

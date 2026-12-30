@@ -151,7 +151,18 @@ class Live(stand.Stand):
         elif do == 'weiter':
             if w.get('zufall') and p.sample:
                 p.sample.pressed = True              # wie mit der Taste gestartet, sonst gäbe es nie eine Z-Diode
-                p.sample.part = nachbau.riddle(self.game.mode)
+                if self.game.mode == 'kombi':
+                    p.sample.part = nachbau.Chip(self.game.dice.choice(spiel.GATES), 2)
+                elif self.game.mode in spiel.LEVELS:
+                    names = nachbau.PLAIN
+                    if self.game.mode == 'labor':
+                        names = names + [name for name in nachbau.PARTS if name.startswith(
+                            ('Schottky-Diode ', 'Germaniumdiode ', 'Doppeldiode ', 'Zweifarbige LED ', 'Optokoppler '))]
+                    if self.game.mode == 'basis':
+                        names = [name for name in names if not name.startswith(('Thyristor', 'Spannungsregler'))]
+                    p.sample.part = nachbau.PARTS[self.game.dice.choice(names)]()
+                else:
+                    p.sample.part = nachbau.riddle(self.game.mode)
             p.run(dict(art='raetsel'))
         else:
             raise ValueError(do)
@@ -348,6 +359,8 @@ def handler(live, place):
                 try:
                     wish = json.loads(body)
                     game = live.game
+                    if game and (wish.get('runde', game.round) != game.round or wish.get('session', game.session) != game.session):
+                        return self.reply('{}', code=409)
                     return self.reply(json.dumps(game.join(wish['id'], wish.get('team'), wish.get('choice'), wish.get('hint') is True) if game else {}))
                 except (ValueError, KeyError, TypeError):
                     return self.reply('{}', code=400)

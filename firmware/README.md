@@ -19,16 +19,44 @@ Im Werkzeug **Messen** legt man ein Bauteil in den nachgerechneten Sockel und dr
 
 | Geht | Geht noch nicht |
 |---|---|
-| Widerstand, Kondensator, Spule | Triac, unempfindliche Thyristoren, Optokoppler |
-| Diode, LED, Z-Diode | USB-Tester, Module |
-| Transistor NPN und PNP mit vier Quadranten | Aufdruck und Kopf mit der Kamera lesen |
-| MOSFET, JFET, empfindliche Thyristoren, Gleichrichter, Potentiometer | Berührung des Displays |
+| Widerstand, Kondensator, Spule, Widerstandsnetzwerk | Triac, unempfindliche Thyristoren |
+| Diode, Schottky- und Germaniumdiode, Doppeldiode, LED, zweifarbige und RGB-LED, 7-Segment-Anzeige, Z-Diode | USB-Tester, Module |
+| Transistor NPN und PNP mit vier Quadranten, Darlington, Digitaltransistor, Germaniumtransistor | Aufdruck und Kopf mit der Kamera lesen |
+| MOSFET, IGBT, JFET N und P, empfindliche Thyristoren, Gleichrichter auch mit defekter Diode, Potentiometer | Berührung des Displays |
 | Logikchips aus der [Liste](../live/logik.py) | |
+| Spannungsreferenz, auch einstellbar wie TL431 | |
+| Mit dem Licht des Rings: Fotowiderstand, Fotodiode, Fototransistor. Optokoppler auch ohne | |
+| [Farbringe](#farbringe) mit dem Messwert vergleichen | |
 | [Oberfläche im WLAN](#oberfläche-im-wlan) für Handy und PC, vom Gerät selbst | |
 | Z-Diode, Diac und Spannungsregler bis 36 V, nur mit der Taste | |
 | Verbindungen, Selbsttest mit Abgleich, Foto, Licht, Display, Taste, QR-Code | |
 
 Beine findet das Gerät selbst. Ein isoliertes Gate sucht es bis zu drei Kontakte neben den anderen Beinen.
+
+**Alles in der Tabelle ist nur an nachgerechneten Bauteilen geprüft**, noch nicht an echten. Die Grenzwerte kommen aus Datenblättern, zum Beispiel [BAT85](https://www.vishay.com/docs/85513/bat85s.pdf), [TIP120](https://www.onsemi.com/pdf/datasheet/tip120-d.pdf) und [TL431](https://www.ti.com/lit/ds/symlink/tl431.pdf).
+
+### Was die Messung nicht entscheiden kann
+
+| Bauteil | Warum |
+|---|---|
+| Triac, unempfindliche Thyristoren | Sie brauchen oft mehr Zünd- und Haltestrom, als die Messleitungen liefern (etwa 9 mA) |
+| NTC und PTC | Kalt sehen sie aus wie ein Widerstand. Es braucht Wärme oder die Farbringe |
+| Einstellbarer Regler wie LM317 | Er regelt erst mit zwei Widerständen und einer Last |
+| Weiße und manche blaue LED | Über 3 V Flussspannung sieht die Suche den Sockel leer |
+| Grüne und blaue LED unterscheiden | fast dieselbe Flussspannung |
+| Schottky- und Germaniumdiode | Bei manchen Typen überschneiden sich die Werte, dann stehen beide da |
+| IGBT ohne Diode oder mit über 4 V Schwellspannung | Die Messleitungen reichen bis 4 V |
+| Verluste einer Spule | nur der Widerstand des Drahts wird gemessen |
+
+### Farbringe
+
+Findet die Messung einen Widerstand oder eine Spule, macht die Kamera ein Foto und das Gerät liest die Ringe entlang des Bauteils. Am Display stehen Nennwert und Abweichung.
+
+- **Passt der Messwert nicht,** steht ein Hinweis dabei: überlastet, defekt, falsch gelesen oder bei drei Ringen vielleicht ein NTC. [NTCs von Vishay](https://www.vishay.com/docs/29049/ntcle100.pdf) tragen drei Ringe wie ein Widerstand.
+- **Unsicher heißt keine Aussage.** Dann gilt die Messung allein, ebenso ohne Kamera.
+- **PTC:** Die Vishay-Reihen [PTCSL03](https://www.vishay.com/docs/29160/ptcsl03.pdf) und PTCSL20 tragen keinen Widerstandswert, nur eine Kennzeichnung der Temperatur. Das Gerät liest sie nicht.
+- **Eng gesteckt** (unter 7 mm) sucht es quer zur Kontaktreihe, weil das Teil dann [umgebogen auf dem Sockel](../gehaeuse/README.md#biegelehre-neben-dem-sockel) liegt.
+- **Bisher nur mit gezeichneten Farben geprüft:** kein Wert falsch gelesen, etwa jeder elfte ohne Aussage. Farben und Maßstab echter Fotos muss der Vorversuch zeigen.
 
 ## Ohne PC
 
@@ -189,6 +217,7 @@ Geht ein Schritt schief: ausstecken und nicht weitermachen.
 | `../live/display.py`, `geraeteansicht.js` | Seiten fürs Display, dieselbe Anzeige im Browser |
 | `../live/schaltzeichen.py`, `kennwerte.py` | [Schaltzeichen und Schreibweise der Werte](../live/SCHALTZEICHEN.md), für Display und Oberfläche |
 | `../live/echt.py` | Messreihen und Urteile |
+| `../live/arten.py`, `farbringe.py` | weitere Bauteilarten, Farbringe lesen |
 | `../live/messplatz.py` | Taste, Display, Reihenfolge |
 | `../live/stand.py` | was gerade gemessen ist und was alle sehen |
 | `../live/nachbau.py`, `test_echt.py` | nachgerechnete Platine und Tests |
