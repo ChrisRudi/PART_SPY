@@ -145,6 +145,8 @@ Das Gehäuse ist 165 × 131 mm groß. Die Hauptplatine ist dafür rechts bei x =
 
 Bis zum 30.12.2026 passte das Gehäuse nur zur eigenen runden [Kopfplatine](../kamerakopf/README.md) und zu den eigenen [Seitenlichtern](../seitenlicht/README.md). Beides wird vorerst gekauft statt gebaut, deshalb sind Kopf, Säule und Lichtarme neu.
 
+**Vor dem Einbau die Firmware aufspielen,** solange das Kameraboard noch lose ist: per USB an den PC stecken und [die Seite zum Aufspielen](https://chrisrudi.github.io/PART_SPY/) in Chrome oder Edge öffnen. Danach ausstecken und die Drähte vom Adapter anlöten.
+
 Von unten nach oben liegen im Kopf:
 
 1. weißer Lichtring mit acht Feldern

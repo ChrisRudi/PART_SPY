@@ -19,6 +19,7 @@ h1{font-size:17px;font-weight:650}
 #schritte .fertig b{color:var(--leise)}
 #schritte div{grid-column:2;display:none;font-size:13px}
 #schritte .da div{display:block}
+#schritte .vorher{margin:10px 6px 4px;padding:8px 10px;border:2px solid var(--gelb);border-radius:8px;background:#fff8e1;color:#191c20;font-size:13px}
 #bild{grid-area:bild;position:relative;overflow:hidden;min-width:0;min-height:0}
 canvas{display:block}
 #ansichten,#schalter{position:absolute;top:12px;display:flex;flex-wrap:wrap;gap:6px}
@@ -86,6 +87,8 @@ const G={oben:{v:[0,0,105],s:5,a:.25,b:.9}, tasse:{v:[0,-80,-34],s:9,a:.55,b:.95
  armL:{v:[0,0,38],s:10,a:.55,b:.95,w:25,um:[0,11.5,35]}, armR:{v:[0,0,38],s:10,a:.55,b:.95,w:25,um:[0,11.5,35]},
  smd:{v:[0,45,30],s:12,a:.5,b:.95}, smd2:{v:[0,45,30],s:12,a:.35,b:.8}, abl:{v:[0,45,0],s:11,a:0,b:.45}};
 const RAST='rastet mit Kunststofffedern ein';
+// Kasten über einem Schritt: Schrittnummer -> Text mit Link
+const VORHER={9:'<b>Zuerst die Firmware aufspielen,</b> solange das Kameraboard noch lose ist: per USB an den PC stecken und <a href="https://chrisrudi.github.io/PART_SPY/" target="_blank" rel="noopener">chrisrudi.github.io/PART_SPY</a> in Chrome oder Edge öffnen. Danach ausstecken und die Drähte vom Adapter anlöten.'};
 // Teil: Daten, Name, Befestigung, Farbe, Schritt, Anfang, Ende, Weg, Gruppe, Gehäuse?
 const T=[
  ['unten','Unterteil','Grundteil mit acht Rastfedern und vier Zapfen',DUNKEL,0,0,0,[0,0,0],0,1],
@@ -306,7 +309,7 @@ function lage(){
 function schau([v,z]){ const eng=Math.max(1,1.25/kam.aspect), a=new THREE.Vector3(...z); blick={v:new THREE.Vector3(...v).sub(a).multiplyScalar(eng*1.12).add(a),z:a}; }
 const dauer=()=>S[Math.min(N-1,Math.floor(P+1e-6))][3]||3.3;
 function gehe(x){ ziel=Math.max(0,Math.min(N,x)); }
-S.forEach(([t,text],i)=>{ const l=document.createElement('li'); if(i===BAU) l.dataset.teil='Prüfung, so ist es geplant'; if(i===EXTRA) l.dataset.teil='Versteckt und praktisch'; if(i===FUNK) l.dataset.teil='Geplant, mit simulierten Werten'; l.innerHTML=`<button><i>${i+1}</i><b></b><div></div></button>`; l.querySelector('b').textContent=t; l.querySelector('div').textContent=text; l.firstChild.onclick=()=>{spielt=false;P=i+.001;gehe(i+1);knopf()}; $('schritte').append(l); });
+S.forEach(([t,text],i)=>{ const l=document.createElement('li'); if(i===BAU) l.dataset.teil='Prüfung, so ist es geplant'; if(i===EXTRA) l.dataset.teil='Versteckt und praktisch'; if(i===FUNK) l.dataset.teil='Geplant, mit simulierten Werten'; l.innerHTML=`<button><i>${i+1}</i><b></b><div></div></button>`; l.querySelector('b').textContent=t; l.querySelector('div').textContent=text; if(VORHER[i+1]) l.insertAdjacentHTML('afterbegin',`<p class="vorher">${VORHER[i+1]}</p>`); l.querySelector('button').onclick=()=>{spielt=false;P=i+.001;gehe(i+1);knopf()}; $('schritte').append(l); });
 for(const [n,v,z] of [['Vorn',[-30,-420,190],[-30,0,65]],['Schräg',[190,-300,230],[-30,0,65]],['Hinten',[130,340,220],[-30,0,65]],['Oben',[-30,-20,520],[-30,0,40]],['Unten',[60,-220,-300],[-30,0,20]]]){ const b=document.createElement('button'); b.className='k'; b.textContent=n; b.onclick=()=>schau([v,z]); $('ansichten').append(b); }
 const knopf=()=>$('los').textContent=spielt?'Pause':'Abspielen';
 $('los').onclick=()=>{ spielt=!spielt; if(spielt&&P>=N-.001) P=0; if(!spielt) ziel=P; knopf(); };
