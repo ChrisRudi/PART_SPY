@@ -228,6 +228,31 @@ bool logikLaeuft(const Stellung &n) {
   return jetzt.volt == n.volt && geprueftPlus && (n.plus & geprueftPlus) == geprueftPlus && (n.minus & geprueftMinus) == geprueftMinus;
 }
 
+const float HV_VOLL = 1.229f * (1 + 56.f / 2.f);      // V bei 100 % Tastgrad: Rückkopplung 56 kΩ und 2 kΩ
+int hvTakt(int mv) { return min(1023, int(mv / 1000.f / HV_VOLL * 1023 + .5f)); }
+int32_t hvMv() {                             // Spannung am Wandler über einen eigenen Teiler, 100 kΩ und 10 kΩ
+  int32_t v = stelleLesen(4, 4);
+  return v == INT32_MIN ? v : int64_t(v) * 11 / 1000;
+}
+// Der Wandler läuft kurz allein mit 8 V, alle Kontakte sind noch getrennt. Ist seine Rückkopplung defekt, darf er nicht an den Sockel
+const char *hvPruefe() {
+  int a = gebA, b = gebB;
+  alles_aus();
+  Stellung leer;
+  adcTempo(3);
+  ausgang(1, port18(leer, false) | 0x8000);
+  ledcWrite(P_HV, hvTakt(8000));
+  warte(60000);
+  int32_t v = hvMv();
+  ledcWrite(P_HV, 0);
+  ausgang(1, port18(leer, false));
+  warte(30000);
+  if (v == INT32_MIN) return "Der Messwandler antwortet nicht";
+  if (v < 7000 || v > 9000) return "Der 36-V-Teil regelt nicht richtig. Gerät nicht verwenden";
+  gib('a', a), gib('b', b);
+  return nullptr;
+}
+
 const char *stelle(const Stellung &n) {
   const char *why = verboten(n, tasteGilt() || (jetzt.hv && n.hv == jetzt.hv));
   if (!why && mangel.length()) why = "Die Hauptplatine ist nicht in Ordnung, siehe info";
@@ -247,6 +272,7 @@ const char *stelle(const Stellung &n) {
     why = vorpruefung(n);
     if (!why) gib('a', a), gib('b', b), geprueftPlus = n.plus, geprueftMinus = n.minus;
   }
+  if (!why && n.hv && !jetzt.hv) why = hvPruefe();
   if (why) { alles_aus(); return why; }
   if (n.hv && !jetzt.hv) ledcWrite(P_HV, 0);
   setze(n);
@@ -254,22 +280,25 @@ const char *stelle(const Stellung &n) {
 }
 
 // ---- Hohe Spannung: langsam hoch, bei Strom, Leistung oder gleichbleibendem Ausgang Schluss ----
-const float HV_VOLL = 1.229f * (1 + 56.f / 2.f);      // V bei 100 % Tastgrad: Rückkopplung 56 kΩ und 2 kΩ
 struct HvPunkt { int32_t u, i, w; };                  // mV am Kontakt, µA, µV an der Messstelle
+enum { HV_STUMM = -1, HV_ZU_HOCH = -2, HV_FEHLT = -3 };      // statt der Anzahl: Messung ungültig
 int hvReihe(int von, int bis, int schritt, int maxMa, int maxMw, bool flach, HvPunkt *out, int most) {
   int n = 0, gleich = 0;
   adcTempo(3);
   for (int mv = von; mv <= bis && mv <= HOECHSTENS_V * 1000 && n < most; mv += schritt) {
-    ledcWrite(P_HV, min(1023, int(mv / 1000.f / HV_VOLL * 1023 + .5f)));
+    ledcWrite(P_HV, hvTakt(mv));
     warte(n ? 8000 : 60000);
     HvPunkt &p = out[n];
     p.w = stelleLesen(jetzt.wahl, 8);
-    int32_t t = stelleLesen(10 + jetzt.hv, 8), i = stelleLesen(5, 8);
-    if (t == INT32_MIN || i == INT32_MIN) break;
+    int32_t t = stelleLesen(10 + jetzt.hv, 8), i = stelleLesen(5, 8), v = hvMv();
+    if (p.w == INT32_MIN || t == INT32_MIN || i == INT32_MIN || v == INT32_MIN) return HV_STUMM;
+    if (v > mv + 3000) return HV_ZU_HOCH;
     p.u = int64_t(t) * 1120 / 120 / 1000;             // Teiler 1 MΩ und 120 kΩ
-    p.i = i / 200;                                    // INA168 an 10 Ω mit 100 kΩ: 200 mV je mA
+    p.i = i / 112;                                    // INA168 an 10 Ω mit 56 kΩ: 112 mV je mA
+    if (p.u < 2000) return HV_FEHLT;                  // so tief misst der INA168 den Strom nicht mehr richtig
     n++;
     if (p.i >= maxMa * 1000 || int64_t(p.u) * p.i / 1000000 >= maxMw) break;
+    if (v - p.u > 4000) break;                        // sonst fallen höchstens rund 2 V ab: Die Schaltung begrenzt schon den Strom
     gleich = n > 1 && abs(p.w - out[n - 2].w) < 2500 ? gleich + schritt : 0;
     if (flach && gleich >= 3000) break;
   }

@@ -135,7 +135,7 @@ Zu jedem Blatt gibt es einen Bericht mit der Herkunft jedes Bauteils im Ordner `
 
 ## Was noch zu beachten ist
 
-- **Vor dem Bestellen** den [Teil bis 36 V durchsehen lassen](DURCHSICHT-36V.md). Dort stehen fünf Stellen, die schon aufgefallen sind.
+- **Vor dem Bestellen** den [Teil bis 36 V durchsehen lassen](DURCHSICHT-36V.md). Dort steht, was schon geändert ist und was noch offen ist.
 - **Hohe Spannung:** Ein eigener Strombegrenzer schaltet dem Wandler die 5 V ganz ab. Ein Transistor regelt den Strom **vor** den Kontakten auf höchstens etwa 20 mA. Beide sind beim Einschalten aus. Nach dem Abschalten entlädt ein Widerstand den Ausgang in rund 17 ms (gerechnet).
 - **Die zwei Messbuchsen** sitzen in den Seitenwänden des Gehäuses. Je ein Draht führt zum Kupferring auf der Platine und wird dort angelötet.
 - **Taste:** `SW1` ist nur noch ein Anschluss für zwei Drähte, die Taste sitzt im Gehäusedeckel.

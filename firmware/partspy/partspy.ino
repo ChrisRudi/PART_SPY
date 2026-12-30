@@ -172,7 +172,9 @@ void hvBefehl(int von, int bis, int schritt, int ma, int mw, int flach) {
   if (von < 0 || bis > HOECHSTENS_V * 1000 || schritt < 50 || ma < 1 || ma > HOECHSTENS_MA || mw < 1 || mw > HOECHSTENS_MW) return fehler("hv: Angaben falsch");
   int n = hvReihe(von, bis, schritt, ma, mw, flach, p, 200);
   alles_aus();
-  if (!n) return fehler("Der Messwandler antwortet nicht");
+  if (n == HV_ZU_HOCH) return fehler("Die hohe Spannung ist höher als eingestellt. Gerät nicht verwenden");
+  if (n == HV_FEHLT) return fehler("Am Kontakt kommt keine hohe Spannung an: Kurzschluss im Bauteil, oder die Lötbrücke JP1 ist offen");
+  if (n <= 0) return fehler("Der Messwandler antwortet nicht");
   antwort("\"u\":" + liste(p, n, [](const HvPunkt &q) { return q.u; }) + ",\"i\":" + liste(p, n, [](const HvPunkt &q) { return q.i; }) + ",\"w\":" + liste(p, n, [](const HvPunkt &q) { return q.w; }));
 }
 

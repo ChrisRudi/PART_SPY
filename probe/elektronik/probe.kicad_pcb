@@ -13562,7 +13562,7 @@
 				)
 			)
 		)
-		(property "Value" "B5819W"
+		(property "Value" "RB160M-60"
 			(at 0 2.1 90)
 			(layer "F.Fab")
 			(uuid "12459980-93ec-4d14-a5d8-25465bd8b01f")
@@ -90615,7 +90615,7 @@
 				)
 			)
 		)
-		(property "Value" "100k"
+		(property "Value" "56k"
 			(at 0 1.17 180)
 			(layer "F.Fab")
 			(uuid "af3d1e87-bd16-4f22-8cf3-732432028dac")

@@ -208,10 +208,10 @@
       "source": "ina",
       "page": 5,
       "quote": "200",
-      "text": "200 µA/V mal 0,2 V ergeben mit 100 kΩ genau 4 V bei 20 mA",
-      "calc": "4/(0.2*0.0002)",
+      "text": "200 µA/V mal 0,2 V ergeben mit 56 kΩ 2,24 V bei 20 mA; so bleibt Reserve, auch bei nur 4,75 V vom USB",
+      "calc": "2.24/(0.2*0.0002)",
       "kind": "berechnet",
-      "value": "100k"
+      "value": "56k"
     },
     "C41": {
       "source": "kit",

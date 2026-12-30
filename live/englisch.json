@@ -1338,5 +1338,8 @@
 "Schau auf das Display am Gerät.": "Look at the display of the device.",
 "Das Gerät misst gerade am PC": "The device is busy with the PC",
 "Die Messung wurde abgebrochen": "The measurement was stopped",
-"Zum Bedienen braucht es den Code vom Display": "To take control you need the code from the display"
+"Zum Bedienen braucht es den Code vom Display": "To take control you need the code from the display",
+"Der 36-V-Teil regelt nicht richtig. Gerät nicht verwenden": "The 36 V section does not regulate properly. Do not use the device",
+"Die hohe Spannung ist höher als eingestellt. Gerät nicht verwenden": "The high voltage is higher than set. Do not use the device",
+"Am Kontakt kommt keine hohe Spannung an: Kurzschluss im Bauteil, oder die Lötbrücke JP1 ist offen": "No high voltage arrives at the contact: short circuit in the part, or solder bridge JP1 is open"
 }

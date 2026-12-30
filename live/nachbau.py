@@ -413,13 +413,13 @@ class Nachbau:
         open_ = lambda k: v.get(k, 0.) if k and k not in self.broken else 0.
         contact = lambda k: v.get(k, 0.)
         w = s['wahl']
-        value = (v['B'], v['A'], open_(s['c']), v['D'], known_hv(self, s)/11, self.flow_hv(v, s)*200, s['volt']/10*.995, 3.31, 0., v['KRAFT'], v.get('DAC', 0.)+.0015,
+        value = (v['B'], v['A'], open_(s['c']), v['D'], known_hv(self, s)/11, self.flow_hv(v, s)*112, s['volt']/10*.995, 3.31, 0., v['KRAFT'], v.get('DAC', 0.)+.0015,
                  *[contact(k)*120/1120 if s['teiler'] or s['hv'] else 0. for k in range(1, 5)], .5+.01*24)[w]
         noise = lambda: self.dice.gauss(0, 4e-6)+.0007
         return min(5.16, value)*.997+noise(), (min(5.16, open_(s['c']))-min(5.16, v['D']))*.997+noise()
 
     def flow_hv(self, v, s):
-        return (v['HV']-v.get(s['hv'], 0))/12 if s['hv'] else 0.      # A, 0,2 V je mA
+        return (v['HV']-v.get(s['hv'], 0))/12 if s['hv'] else 0.      # A, 0,112 V je mA
 
     # ---- Regeln wie in grenzen.h ----
     def refuse(self, s):
@@ -562,6 +562,9 @@ class Nachbau:
             self.hv = mv/1e3
             v = self.volts(dt=8e-3)
             u, i, w = v.get(self.s['hv'], 0), self.flow_hv(v, self.s), self.site(v)[0]
+            if u < 2:
+                self.reset()
+                return dict(fehler='Am Kontakt kommt keine hohe Spannung an: Kurzschluss im Bauteil, oder die Lötbrücke JP1 ist offen')
             out.append((round(u*1e3), round(i*1e6), round(w*1e6)))
             if i*1e3 >= int(ma) or u*i*1e3 >= int(mw):
                 break

@@ -2060,7 +2060,7 @@
 				)
 			)
 		)
-		(property "Value" "B5819W"
+		(property "Value" "RB160M-60"
 			(at 194.31 57.097 0)
 			(show_name no)
 			(do_not_autoplace yes)

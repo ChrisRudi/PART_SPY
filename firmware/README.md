@@ -160,6 +160,7 @@ Geht ein Schritt schief: ausstecken und nicht weitermachen.
 
 - **Jede Schalterstellung wird geprüft,** bevor sie gilt. Die Regeln stehen in [grenzen.h](partspy/grenzen.h): kein Plus und Minus am selben Kontakt, hohe Spannung nur an Kontakt 1 bis 4, nur nach einem Tastendruck und nie zugleich mit der Versorgung.
 - **Vor dem Einschalten** sucht das Board mit wenigen Milliampere nach einem Kurzschluss zwischen Plus und Minus. Ausnahme: Läuft ein Chip schon und legt der Logiktest nur weitere Eingänge auf Plus oder Minus, wird nicht neu gesucht. Dann schützt die Strombegrenzung.
+- **Vor der hohen Spannung** läuft der Wandler kurz allein mit 8 V, alle Kontakte sind noch getrennt. Regelt er falsch, bleibt der Sockel aus. Beim Hochfahren vergleicht das Programm bei jedem Schritt die Spannung mit dem Sollwert.
 - **Nach der hohen Spannung** entlädt das Board das Bauteil und misst nach. Bleibt es geladen, etwa ein Kondensator, verbindet es nichts und bittet, das Bauteil herauszunehmen.
 - **Kommt 1,5 Sekunden kein Befehl,** schaltet das Board alles aus.
 - **Hängt das Programm,** setzt der Wächter auf der Platine die Portbausteine zurück. Dann ist alles aus.

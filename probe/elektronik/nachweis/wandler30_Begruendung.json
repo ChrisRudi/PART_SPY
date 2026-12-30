@@ -5,7 +5,7 @@
     "source": "ti",
     "page": 21,
     "quote": "Figure 18. 12-V to 24-V DCDC Power Conversion",
-    "text": "Bild 18 vollständig; Eingang 5 V, Ausgang bis 29,7 V statt 24 V. CTRL kommt vom ESP32 und stellt die Spannung ein (Datenblatt 8.4.2)",
+    "text": "Bild 18 vollständig; Eingang 5 V, Ausgang bis 35,6 V statt 24 V. CTRL kommt vom ESP32 und stellt die Spannung ein (Datenblatt 8.4.2)",
     "kind": "belegt"
   },
   "sources": {
@@ -30,7 +30,7 @@
       "source": "ti",
       "page": 21,
       "quote": "4.7",
-      "text": "C2 der Vorlage; 50 V, weil das Datenblatt das 1,5-Fache der Spannung verlangt",
+      "text": "C2 der Vorlage; 100 V, weil das Datenblatt auf Seite 19 das 1,5-Fache der Spannung empfiehlt, bei 37,1 V also 56 V",
       "kind": "aus der Vorlage",
       "value": "4.7u"
     },
@@ -46,9 +46,9 @@
       "source": "ti",
       "page": 21,
       "quote": "mbr0540t1",
-      "text": "D1 der Vorlage, 40 V und 1 A; das Datenblatt der Vorlage nennt MBR0540 (40 V, 0,5 A)",
+      "text": "D1 der Vorlage, hier 60 V und 1 A; das Datenblatt verlangt auf Seite 18 mehr als 40 V",
       "kind": "aus der Vorlage",
-      "value": "B5819W"
+      "value": "RB160M-60"
     },
     "L1": {
       "source": "ti",

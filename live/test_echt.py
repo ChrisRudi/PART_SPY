@@ -198,6 +198,14 @@ class High(Case):
         self.assertEqual(r['title'], 'Z-Diode')
         self.assertTrue(board.quiet)
 
+    def test_short_is_reported(self):
+        """Kurzschluss am Eingang: So tief misst der Strommesser nicht richtig, das darf kein Ergebnis werden"""
+        t, board = tester(widerstand(1, 2, 1))
+        board.press()
+        with self.assertRaisesRegex(echt.Trouble, 'JP1'):
+            t.regulator(1, 2, 3)
+        self.assertTrue(board.quiet)
+
     def test_happens_by_itself(self):
         """Passt das Bauteil, misst die Taste gleich bis 36 V mit"""
         def auto(part, press=True):

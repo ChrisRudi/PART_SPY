@@ -71,7 +71,7 @@ Mindestmenge ist 5 Stück, das sind Centbeträge. JLCPCB kann es nicht mitliefer
 
 ## Knappe Teile
 
-BAT54SDW (C77323), CD74HC4066 (C111285), MCP4822 (C16040) und der Kondensator C778722 hatten am 29.12.2026 nur rund 700 bis 4000 Stück auf Lager. Vor dem Bestellen nachsehen.
+BAT54SDW (C77323), CD74HC4066 (C111285), MCP4822 (C16040) hatten am 29.12.2026 nur rund 700 bis 4000 Stück auf Lager. Vor dem Bestellen nachsehen.
 
 ## Vor dem Bestellen
 

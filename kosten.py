@@ -68,7 +68,7 @@ STUECKLISTE = [(n, s, d, 0, l, g) for n, s, d, l, g in [
     ('USB-C (C165948)', 3, .189, 16, 1), ('FUSB302B (C132291)', 1, .9016, 15, 1), ('USBLC6 (C2827654)', 1, .045, 6, 1),
     ('Kabelstecker 30-polig (C262671)', 1, .117, 32, 1),
     ('Widerstände, Kondensatoren, Annahme', 143, .005, 2, 0), ('Widerstandsnetze (C25725, C25510)', 23, .0061, 8, 0),
-    ('Spule, Tantal, 1210 (C167937, C7198, C778722), Annahme', 3, .10, 2, 3), ('Diode B5819W, Messwiderstand, 1 kΩ 1206', 3, .02, 2, 0)]]
+    ('Spule, Tantal, 1210 (C167937, C7198, C697607), Annahme', 3, .10, 2, 3), ('Diode RB160M-60, Messwiderstand, 1 kΩ 1206', 3, .02, 2, 0)]]
 SORTEN_JLC = sum(t[5] for t in STUECKLISTE)      # Sorten mit Ladegebühr
 ENTWUERFE = 2                                   # Hauptplatine und SMD-Adapter
 
