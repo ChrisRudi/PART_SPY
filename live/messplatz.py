@@ -182,7 +182,17 @@ class Platz:
             a, b, area = contact('a'), contact('b'), w.get('bereich')
             if a == b or area not in (None, 1, 2, 3):
                 raise ValueError('Kontakte')
-            return 'Messe …', lambda: t.show_two(a, b, area), False
+            freq = w.get('frequenz')
+            if freq == 'alle':
+                return 'Messe …', lambda: t.course(a, b), False
+            if freq is not None and (type(freq) is not int or freq not in echt.FREQS):
+                raise ValueError('Frequenz')
+            return 'Messe …', lambda: t.show_two(a, b, area, freq), False
+        if kind == 'nullen':
+            a, b = contact('a'), contact('b')
+            if a == b:
+                raise ValueError('Kontakte')
+            return 'Messe …', lambda: t.shorted(a, b), False
         if kind == 'logik':
             typ, place = w.get('typ'), w.get('platz')
             if typ not in logik.TYPES or place not in logik.PLACES:

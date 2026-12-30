@@ -15,6 +15,7 @@ import kopf
 import logik
 
 VT = .02585
+REAR, BESIDE, LATE = 170e-12, 38e-12, 3e-6      # F von Leitung B zur Masse, F zwischen zwei Kontakten, s so viel kommt der zweite Kanal später
 MUX, FORE, BACK = 70., 200.8, {1: 99.4, 2: 3316., 3: 100300.}      # Ohm: Analogschalter, Leitung A, Rückweg
 MARK = b'PSPY '
 
@@ -671,26 +672,31 @@ class Nachbau:
         if isinstance(p, Viele):                     # von mehreren Teilen das an diesen zwei Kontakten, die anderen hängen frei
             p = next((x for x in p.parts if {self.s['a'], self.s['b']} == set(x.pins)), p)
         fits = p and {self.s['a'], self.s['b']} == set(p.pins)
-        if isinstance(p, Speicher) and fits:         # eingeschwungener Zustand mit komplexen Zahlen
-            back, wide = BACK[self.s['bereich']], turn/dt
-            own = p.ohm+(1/(1j*wide*p.farad) if p.farad else 1j*wide*p.henry)
-            whole = FORE+2*MUX+BACK[self.s['bereich']]
-            still = (middle, 0.) if p.farad else (middle*p.ohm/(whole+p.ohm), middle/(whole+p.ohm))
-            i = swing/(whole+own)
+        wide = turn/dt
+        empty = self.s['a'] != self.s['b'] and not (p and {self.s['a'], self.s['b']} <= set(p.pins))
+        if isinstance(p, Speicher) and fits or empty:      # eingeschwungener Zustand mit komplexen Zahlen
+            back = BACK[self.s['bereich']]
+            rear = 1/(1/back+1j*wide*REAR)
+            own = 1/(1j*wide*max(BESIDE, 1e-18)+(0 if empty else 1/(p.ohm+(1/(1j*wide*p.farad) if p.farad else 1j*wide*p.henry))))
+            whole = FORE+2*MUX+back
+            still = (middle, 0.) if empty or p.farad else (middle*p.ohm/(whole+p.ohm), middle/(whole+p.ohm))
+            i = swing/(FORE+2*MUX+rear+own)
             c = [still[0]+(i*own*cmath.exp(1j*turn*k)).imag for k in range(n)]
-            w = [(still[1]+(i*cmath.exp(1j*turn*k)).imag)*back for k in range(n)]
+            w = [still[1]*back+(i*rear*cmath.exp(1j*(turn*k-wide*LATE))).imag for k in range(n)]
         else:
             table = []
             for k in range(41):
-                self.dac = [round((middle-swing+2*swing*k/40)*1e3), -1]
+                self.dac[0] = round((middle-swing+2*swing*k/40)*1e3)
                 v = self.volts(dt=1.)
-                table.append((v.get(self.s['a'], 0)-v.get(self.s['b'], 0), v['B']))
+                table.append((v.get(self.s['c'], 0)-v['D'], v['B']))
             c, w = [], []
             for k in range(n):
-                x = 20+20*math.sin(turn*(k+before))
-                j = min(39, int(x))
-                q = [table[j][y]+(x-j)*(table[j+1][y]-table[j][y]) for y in (0, 1)]
-                c.append(q[0]), w.append(q[1])
+                for y, ys in enumerate((c, w)):
+                    x = 20+20*math.sin(turn*(k+before)-y*wide*LATE)
+                    j = min(39, int(x))
+                    ys.append(table[j][y]+(x-j)*(table[j+1][y]-table[j][y]))
+            if self.s['a'] != self.s['b']:           # neben dem Bauteil fließt etwas über die Kontakte
+                w = [y+BACK[self.s['bereich']]*BESIDE*(c[min(k+1, n-1)]-c[max(k-1, 0)])/2/dt for k, y in enumerate(w)]
         self.dac[0] = 0
         noise = lambda ys: [round((y+self.dice.gauss(0, 15e-6)+.0007)*1e6) for y in ys]
         return dict(rate=15625, c=noise(c), w=noise(w))

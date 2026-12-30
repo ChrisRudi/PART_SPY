@@ -154,7 +154,7 @@ Ein Federfeld für jedes beliebige Bauteil ist durchgerechnet und verworfen: Es 
 
 | Stufe | Bauteile | Ergebnis |
 |---|---|---|
-| 1 | Widerstand, Kondensator, Spule, Diode, LED, Transistor | Art, Pins, Werte, Kennlinie |
+| 1 | Widerstand, Kondensator, Spule, Diode, LED, Transistor | Art, Pins, Werte, Kennlinie, bei Spule und Kondensator auch [Güte, Verlust und Verhalten von 20 Hz bis 2 kHz](live/MESSGRENZEN.md) |
 | 2 | Drahtwiderstände und kleine Widerstände | Wert mit Vierleiter-Messung |
 | 3 | Logik-ICs (74xx, 40xx) | bestanden oder defekt, mit Angabe des Pins |
 | 4 | Sensormodule am I²C-Bus | Stromaufnahme, Adresse, vermuteter Typ |

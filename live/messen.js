@@ -1,14 +1,15 @@
 // Werkzeug „Messen“: nur da, wenn das Programm mit --geraet (echte Platine) oder --nachbau läuft. Alles andere bleibt Simulation
 const MESSEN = ['messen', 'Messen', 'Bauteil im Sockel mit dem Gerät messen', '<path d="M4 18a8 8 0 1 1 16 0M12 18l4-7"/><circle cx="12" cy="18" r="1.4"/>', [
   ['auto', 'Automatisch', {malen: () => messenSeite('auto', '<p>Bauteil einlegen und messen, oder die Taste am Gerät kurz drücken.</p>', () => ({}))}],
-  ['zwei', 'Zwei Kontakte', {malen: () => messenSeite('zwei', `<div class="zeile">${kontaktWahl('a', 'Bein 1', 1)}${kontaktWahl('b', 'Bein 2', 2)}<label>Messbereich<select id="mbereich"><option value="">automatisch</option><option value="1">100 Ω</option><option value="2">3,3 kΩ</option><option value="3">100 kΩ</option></select></label></div><p class="leise">Auch für kleine Kondensatoren unter 10 nF, die „Automatisch“ nicht findet.</p>`,
-    () => ({a: +$('ka').value, b: +$('kb').value, bereich: +$('mbereich').value || null}))}],
+  ['zwei', 'Zwei Kontakte', {malen: () => messenSeite('zwei', `<div class="zeile">${kontaktWahl('a', 'Bein 1', 1)}${kontaktWahl('b', 'Bein 2', 2)}<label>Frequenz<select id="mfrequenz"><option value="">automatisch</option>${[20, 50, 100, 200, 500, 1000, 2000].map(f => `<option value="${f}">${f} Hz</option>`).join('')}<option value="alle">alle vergleichen</option></select></label><label>Messbereich<select id="mbereich"><option value="">automatisch</option><option value="1">100 Ω</option><option value="2">3,3 kΩ</option><option value="3">100 kΩ</option></select></label></div><p class="leise">Auch für kleine Kondensatoren unter 10 nF, die „Automatisch“ nicht findet.</p>`,
+    () => ({a: +$('ka').value, b: +$('kb').value, bereich: +$('mbereich').value || null, frequenz: $('mfrequenz').value === 'alle' ? 'alle' : +$('mfrequenz').value || null}))}],
   ['logik', 'Logikchip', {malen: messenLogik}],
   ['hoch', 'Bis 36 V', {unter: [['diode', 'Z-Diode, Diac'], ['regler', 'Spannungsregler']], eigen: {
     diode: () => messenSeite('hoch', `${WARNUNG}<div class="zeile">${kontaktWahl('a', 'Bein 1', 1, info.geraet.hoch)}${kontaktWahl('b', 'Bein 2', 2)}</div>`, () => ({a: +$('ka').value, b: +$('kb').value})),
     regler: () => messenSeite('regler', `${WARNUNG}<div class="zeile">${kontaktWahl('a', 'Eingang', 1, info.geraet.hoch)}${kontaktWahl('b', 'Masse', 2, [2, 3])}${kontaktWahl('c', 'Ausgang', 3, info.geraet.hoch)}</div>`, () => ({a: +$('ka').value, b: +$('kb').value, c: +$('kc').value}))}}],
   ['verbunden', 'Verbindungen', {malen: () => messenSeite('verbunden', '<p>Zeigt, welche Kontakte direkt verbunden sind. Gut für Kabel, Brücken und den Kontakttest der Deckel.</p>', () => ({}))}],
-  ['selbsttest', 'Selbsttest', {malen: () => messenSeite('selbsttest', '<p>Sockel ganz leer machen. Der Test prüft Nullpunkt, Referenz, alle 32 Kontakte und alle Schalter. Danach gleicht er die Messbereiche ab.</p>', () => ({}))}],
+  ['nullen', 'Leitungen', {malen: () => messenSeite('nullen', `<p>Zwei Kontakte mit einem kurzen Draht verbinden und messen. Dieser Widerstand wird an diesen zwei Kontakten künftig abgezogen.</p><div class="zeile">${kontaktWahl('a', 'Kontakt', 1)}${kontaktWahl('b', 'Kontakt', 2)}</div>`, () => ({a: +$('ka').value, b: +$('kb').value}))}],
+  ['selbsttest', 'Selbsttest', {malen: () => messenSeite('selbsttest', '<p>Sockel ganz leer machen. Der Test prüft Nullpunkt, Referenz, alle 32 Kontakte und alle Schalter. Danach gleicht er Messbereiche, Phase und den leeren Sockel ab.</p>', () => ({}))}],
   ['kamera', 'Kamera', {malen: messenKamera}],
   ['info', 'Info', {text: '<p><b>Version 0.1</b> misst Widerstand, Kondensator, Spule, Dioden, LED, Z-Diode, Transistor, MOSFET, JFET, empfindliche Thyristoren, Gleichrichter, Potentiometer, Spannungsregler und Logikchips.</p><p><b>Noch nicht mit dem Gerät:</b> USB-Tester, Module, Triac, Optokoppler. Den Aufdruck liest noch kein Programm selbst, nur eine KI oder ein Mensch vom Bild. Die Werkzeuge dafür zeigen weiter die Simulation.</p><p><b>Vor dem ersten Bauteil:</b> Selbsttest mit leerem Sockel.</p>'}]]];
 const WARNUNG = '<p><b>Hohe Spannung.</b> Nach „Messen“ 30 Sekunden Zeit, um die Taste am Gerät zu drücken. Dabei nichts im Sockel berühren.</p>';
@@ -39,7 +40,7 @@ function messenZeigen() {                               // letztes Ergebnis, auc
   const box = $('ergebnis'), m = now?.messung;
   if (!box || !eigene() || tab[0] === 'kamera') return;
   $('pruefen').disabled = misst;
-  const passt = m && (tab[0] === 'auto' || m.art === {zwei: 'zwei', logik: 'logik', hoch: sub?.[0] === 'regler' ? 'regler' : 'hoch', verbunden: 'verbunden', selbsttest: 'selbsttest'}[tab[0]]);
+  const passt = m && (tab[0] === 'auto' || m.art === {zwei: 'zwei', logik: 'logik', hoch: sub?.[0] === 'regler' ? 'regler' : 'hoch', verbunden: 'verbunden', nullen: 'nullen', selbsttest: 'selbsttest'}[tab[0]]);
   box.innerHTML = misst ? `<p>${tab[0] === 'hoch' ? 'Jetzt die Taste am Gerät drücken …' : 'Messe …'}</p>` : messFehler ? `${verdict('defekt', 'Nicht gemessen')}<p>${sicher(messFehler)}</p>` : passt ? echtHtml(m) + '<p><button class="knopf" id="pdf">Als PDF speichern</button></p>' : '<p class="leise">Noch nichts gemessen.</p>';
   if ($('pdf')) $('pdf').onclick = () => alsPdf(m);
   $('messung').hidden = !(passt && m.kurve && !misst && !messFehler);

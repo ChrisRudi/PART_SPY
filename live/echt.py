@@ -26,6 +26,8 @@ FORE = 200.                                          # Vorwiderstand an Leitung 
 SITE = dict(MESS_B=0, MESS_A=1, C=2, D=3, HV=4, HV_STROM=5, DUT=6, V33=7, NULL=8, KRAFT=9, DAC_B=10, TEMP=15)
 TEILER = 1120/120                                    # Spannung an Kontakt 1 bis 4 über den Teiler
 TOP = 4095                                           # mV, höchste Spannung an Leitung A und D
+FREQS = 20, 50, 100, 200, 500, 1000, 2000            # Hz, die Platine gibt bis 2000 Hz aus
+REAR = 2e-10                                         # F, Leitung B zur Masse: zwei 74HC4067 mit je 45 pF laut Datenblatt, dazu Leitung D und Leiterbahnen
 STORE = Path(__file__).resolve().parent/'abgleich.json'
 de = bauteile.de
 
@@ -41,15 +43,18 @@ def bits(contacts):
 class Tester:
     def __init__(self, ask, store=None):
         self.ask, self.store, self.zero = ask, store, 0.
+        self.stray = None                            # F zwischen zwei Kontakten ohne Bauteil, misst der Selbsttest
+        self.turned, self.lead = {}, {}              # Phasenfehler je (Bereich, Hz); Ohm der Leitungen je Kontaktpaar
         self.gap = 0.                                # V, um so viel liest DAC_B höher als Leitung D ohne Strom
         self.ohm = {0: FORE, **OHM}                  # 0 = Vorwiderstand an Leitung A. Nach dem Selbsttest die gemessenen Werte
         if store and store.exists():
             try:
                 known = json.loads(store.read_text(encoding='utf-8'))
-                gap = float(known.pop('abstand', 0))
+                gap, stray = float(known.pop('abstand', 0)), known.pop('streu', None)
+                self.stray = float(stray) if stray is not None and 0 <= float(stray) < REAR else None
                 self.gap = gap if abs(gap) < .02 else 0.
                 self.ohm.update({int(k): float(v) for k, v in known.items() if int(k) in self.ohm and abs(float(v)/self.ohm[int(k)]-1) < .05})
-            except (ValueError, OSError, AttributeError):
+            except (ValueError, TypeError, OSError, AttributeError):
                 pass
 
     # ---- Grundbefehle ----
@@ -87,8 +92,8 @@ class Tester:
 
     # ---- Zwei Beine ----
     def wave(self, a, b, area, freq, count=1250):
-        """Wechselstromwiderstand und eine Periode als (V, mA) ohne den Gleichanteil"""
-        self.put(a=a, b=b, c=a, d=b, bereich=area, wahl=SITE['MESS_B'])
+        """Wechselstromwiderstand und eine Periode als (V, mA) ohne den Gleichanteil. a = b: Leitung D liegt auf Masse statt am Bauteil"""
+        self.put(a=a, b=b, c=a, d=b if a != b else 0, bereich=area, wahl=SITE['MESS_B'])
         r = self.ask(f'welle 600 500 {round(freq*10)} {count}')
         turn = r['rate']/freq                        # Werte je Periode
         whole = int(count/turn)
@@ -107,29 +112,92 @@ class Tester:
             (round((u*cmath.exp(2j*math.pi*k/64)).real, 5), round((i*cmath.exp(2j*math.pi*k/64)).real, 6)) for k in range(64)]      # zu wenige Werte je Periode: Grundwelle zeichnen
         return u, i, one+one[:1]
 
-    def reactive(self, a, b):
-        """Kondensator oder Spule? dict wie two_pins mit Kurve, sonst None"""
+    def late(self, a, b, area, freq):
+        """Um welchen Winkel sind die zwei Messkanäle gegeneinander verdreht? An einem freien Kontakt ohne Bauteil müsste er null sein"""
+        if (area, freq) not in self.turned:
+            k = next(k for k in range(5, 33) if k not in (a, b))
+            self.ask('dac 0 0')
+            u, i, _ = self.wave(k, k, area, freq, 2000)
+            self.ask('dac 0 -1')
+            self.turned[area, freq] = cmath.phase(u/i) if abs(i) > 2e-5 and abs(u) > 4e-4 else 0.
+        return self.turned[area, freq]
+
+    @staticmethod
+    def doubt(area, freq):
+        """Kleinster Verlust, den dieser Bereich noch unterscheidet, als Winkel. Die Kapazität von Leitung B lässt einen Teil des Stroms am Widerstand vorbei"""
+        return .003+2*math.pi*freq*OHM[area]*REAR
+
+    def impedance(self, a, b, area, freq, count=1250):
+        """Wechselstromwiderstand in Ohm nach Abzug von Phasenfehler, leerem Sockel und Leitungen, dazu eine Periode. None: zu wenig Signal"""
+        u, i, points = self.wave(a, b, area, freq, count)
+        if abs(i) < 2e-5 or abs(u) < 4e-4:
+            return None, points
+        z = u/i*1e3*cmath.exp(-1j*self.late(a, b, area, freq))
+        rest = 1/z-2j*math.pi*freq*(self.stray or 0.)
+        return (1/rest if abs(rest) > 1e-12 else 1e12)-self.lead.get(frozenset((a, b)), 0.), points
+
+    def reactive(self, a, b, wish=None):
+        """Kondensator oder Spule? dict wie two_pins mit Kurve, sonst None. wish: gewünschte Frequenz in Hz"""
         found = None
-        for area, freq in ((2, 100), (1, 1000), (3, 100), (1, 20), (3, 1000)):
-            u, i, _ = self.wave(a, b, area, freq)
-            if abs(i) < 2e-5 or abs(u) < 4e-4:       # zu wenig zum Rechnen
+        for area, freq in [(k, wish) for k in OHM] if wish else ((2, 100), (1, 1000), (3, 100), (1, 20), (3, 1000)):
+            z, _ = self.impedance(a, b, area, freq)
+            if z is None:                            # zu wenig zum Rechnen
                 continue
-            z = u/i*1e3
-            if abs(z.imag) > .12*abs(z):             # am besten misst es, wo Teil und Widerstand ähnlich groß sind
+            if abs(z.imag)/abs(z)**2 < 2*math.pi*freq*(.9e-10 if self.stray is not None else REAR):      # so viel macht schon der leere Sockel aus
+                continue
+            if abs(z.imag) > max(.04 if wish else .12, 2*self.doubt(area, freq))*abs(z):      # am besten misst es, wo Teil und Widerstand ähnlich groß sind
                 fits = abs(math.log(abs(z)/self.ohm[area]))
                 if found is None or fits < found[0]:
                     found = fits, z, freq, area
         if not found:
             return None
         _, z, freq, area = found
-        u, i, points = self.wave(a, b, area, freq, 2000)
-        z, w = u/i*1e3, 2*math.pi*freq
+        z, points = self.impedance(a, b, area, freq, 2000)
+        if z is None:
+            return None
+        w, real, doubt = 2*math.pi*freq, max(z.real, 0.), self.doubt(area, freq)
+        loss = real/abs(z.imag)                      # Verlustfaktor; bei der Spule nennt man den Kehrwert Güte
+        few = lambda x: f'{x:.2g}'.replace('.', ',') if x < 10 else f'{x:.0f}'
         if z.imag > 0:
-            r = dict(kind='spule', title='Spule', value=z.imag/w, fields=[['L', number(z.imag/w, 'H')+f' bei {freq} Hz'], ['RDC', number(max(z.real, 0), 'Ω')]])
+            r = dict(kind='spule', title='Spule', value=z.imag/w, fields=[['L', number(z.imag/w, 'H')+f' bei {freq} Hz'], ['RDC', number(real, 'Ω') if loss > 2*doubt else '< '+number(2*doubt*abs(z.imag), 'Ω')], ['Q', few(1/loss) if loss > 2*doubt else '> '+few(.5/doubt)]])
         else:
             c = -1/(w*z.imag)
-            r = dict(kind='kondensator', title='Kondensator', value=c, fields=[['C', number(c, 'F')+f' bei {freq} Hz'], *([['ESR', number(z.real, 'Ω')]] if z.real > .05*abs(z.imag) else [])])
-        return dict(result=r, points=points, area=area, freq=freq)
+            r = dict(kind='kondensator', title='Kondensator', value=c, fields=[['C', number(c, 'F')+f' bei {freq} Hz'], *([['ESR', number(real, 'Ω')]] if loss > max(.05, 2*doubt) else []), ['D', few(loss) if loss > 2*doubt else '< '+few(2*doubt)]])
+        r['fields'] += [['Z', number(abs(z), 'Ω')], ['φ', f'{math.degrees(cmath.phase(z)):.0f}°'.replace('-', '−') if loss > 2*doubt else '≈ 90°' if z.imag > 0 else '≈ −90°']]
+        return dict(result=r, points=points, area=area, freq=freq, z=z)
+
+    def course(self, a, b):
+        """Dasselbe Bauteil bei allen Frequenzen"""
+        self.begin()
+        try:
+            seen = [(f, self.reactive(a, b, f)) for f in FREQS]
+        finally:
+            self.off()
+        seen = [(f, m) for f, m in seen if m]
+        if not seen:
+            return dict(self.show_two(a, b), art='zwei')
+        kinds = {m['result']['title'] for _, m in seen}
+        rows = [(f'{f} Hz', 'ok', f"{m['result']['fields'][0][0]} {m['result']['fields'][0][1].split(' bei ')[0]}, Z {number(abs(m['z']), 'Ω')}, φ {m['result']['fields'][-1][1]}") for f, m in seen]
+        if len(seen) < len(FREQS):
+            rows.append(('Hinweis', 'normal', 'Bei den fehlenden Frequenzen ist die Wirkung zu klein zum Messen'))
+        if len(kinds) > 1:
+            rows.append(('Hinweis', 'normal', 'Je nach Frequenz wirkt es als Spule oder als Kondensator'))
+        return dict(signal='ok', title=seen[0][1]['result']['title'] if len(kinds) == 1 else 'Schwingkreis', rows=rows, pins={a: 'Bein 1', b: 'Bein 2'},
+                    charts=[bauteile.chart('Wechselstromwiderstand über Frequenz', ('f', 'kHz'), ('Z', 'Ω'), {'': [(f/1e3, round(abs(m['z']), 3)) for f, m in seen]})])
+
+    def shorted(self, a, b):
+        """Eine Drahtbrücke zwischen a und b: Ihren Widerstand samt Leitungen merken und künftig abziehen, bis das Programm endet"""
+        self.lead.pop(frozenset((a, b)), None)
+        self.begin()
+        try:
+            u, i, _ = self.wave(a, b, 1, 100, 2000)
+        finally:
+            self.off()
+        ohm = (u/i).real*1e3 if abs(i) > .1 else math.inf      # mA. Offen fließt fast nichts
+        if ohm > 5:
+            return dict(signal='teil', title='Keine Brücke gefunden', rows=[('Hinweis', 'teil', f'Kontakt {a} und {b} mit einem Draht verbinden')], charts=[], pins={a: 'Bein 1', b: 'Bein 2'})
+        self.lead[frozenset((a, b))] = max(0., ohm)
+        return dict(signal='ok', title='Leitungen gemerkt', rows=[('Abgezogen', 'ok', number(max(0., ohm), 'Ω')), ('Hinweis', 'normal', f'Gilt für Kontakt {a} und {b}, bis das Programm endet')], charts=[], pins={a: 'Bein 1', b: 'Bein 2'})
 
     def sweep(self, a, b, area, steps=16):
         """Gleichstrom langsam von 0 bis 4,1 V und zurück, danach umgepolt. (V, mA) in der Reihenfolge einer Periode"""
@@ -138,16 +206,17 @@ class Tester:
         for sign, plus, minus in ((1, a, b), (-1, b, a)):
             self.put(a=plus, b=minus, d=minus, bereich=area, wahl=SITE['MESS_B'])
             got = self.series([(v, -1) for v in up], ((plus, 'C'), (minus, 'C'), (0, 'MESS_B')), wait=1500 if area == 3 else 400)
-            half = [(round(sign*(p-m), 5), round(sign*w/self.ohm[area]*1e3, 7)) for p, m, w in got]
+            lead = self.lead.get(frozenset((a, b)), 0.)
+            half = [(round(sign*(p-m-w/self.ohm[area]*lead), 5), round(sign*w/self.ohm[area]*1e3, 7)) for p, m, w in got]
             out += half+half[-2:0:-1]
         self.off()
         return out+out[:1]
 
-    def two(self, a, b, area=None):
-        """Zweipol zwischen a und b. area: 1 bis 3 oder None = selbst wählen"""
+    def two(self, a, b, area=None, freq=None):
+        """Zweipol zwischen a und b. area: 1 bis 3 oder None = selbst wählen, ebenso freq in Hz"""
         self.begin()
         try:
-            found = self.reactive(a, b) if area is None else None
+            found = self.reactive(a, b, freq) if area is None or freq else None
             if found:
                 return found
             points = self.sweep(a, b, area or 1)
@@ -356,8 +425,8 @@ class Tester:
             return arten.coupler(self, by['Anode'], by['Kathode'], arten.opposite(by['Anode'], by['Kathode'])) or r
         return r
 
-    def show_two(self, a, b, area=None):
-        m = self.two(a, b, area)
+    def show_two(self, a, b, area=None, freq=None):
+        m = self.two(a, b, area, freq)
         r = m['result']
         signal = 'teil' if r['kind'] in ('offen', 'unklar') else 'ok'
         names = {a: 'Bein 1', b: 'Bein 2'}
@@ -368,7 +437,8 @@ class Tester:
         if r['kind'] == 'zener':                     # in Durchlassrichtung bleibt die Spannung kleiner
             plus = a if max(m['points'])[0] < -min(m['points'])[0] else b
             names = {plus: 'Anode', a+b-plus: 'Kathode'}
-        return dict(signal=signal, title=r['title'], rows=[(n, signal, t) for n, t in r['fields']], charts=[bauteile.chart('Strom über Spannung', ('U', 'V'), ('I', 'mA'), {'': m['points']})], pins=names, result=r, points=m['points'], area=m['area'], freq=m['freq'])
+        lead = self.lead.get(frozenset((a, b)))
+        return dict(signal=signal, title=r['title'], rows=[(n, signal, t) for n, t in r['fields']]+([('Abgezogen', 'normal', number(lead, 'Ω'))] if lead else []), charts=[bauteile.chart('Strom über Spannung', ('U', 'V'), ('I', 'mA'), {'': m['points']})], pins=names, result=r, points=m['points'], area=m['area'], freq=m['freq'])
 
     def pair(self, kinds):
         """Ein oder zwei gleichartige Teile aus kinds: an vier eigenen Kontakten, oder in Reihe an dreien. werte: einzeln, reihe: beide zusammen, falls gemessen"""
@@ -618,6 +688,7 @@ class Tester:
         rows, good = [], lambda name, ok, text: rows.append((name, 'ok' if ok else 'defekt', text))
         self.off()
         self.zero = 0.
+        self.turned, self.lead = {}, {}
         try:
             zero, main, high = self.look('NULL', 'V33', 'HV', count=64)
             good('Nullpunkt', abs(zero) < .01, number(zero, 'V'))
@@ -648,6 +719,12 @@ class Tester:
                 good(f"Messbereich {number(usual, 'Ω')}", abs(real/usual-1) < (.03 if exact else .1), number(real, 'Ω') if math.isfinite(real) else 'kein Strom')
                 if exact and abs(real/usual-1) < .03:
                     fresh[area] = real
+            angle = max((self.late(5, 5, area, 1000) for area in OHM), key=abs)
+            good('Phase', abs(angle) < .2, f'{de(math.degrees(angle), 1)}°'.replace('-', '−'))
+            u, i, _ = self.wave(5, 6, 3, 2000, 2000)
+            stray = max(0., (i/u*1e-3*cmath.exp(1j*self.late(5, 6, 3, 2000))).imag/(2*math.pi*2000)) if abs(u) > .1 else math.inf
+            good('Leere Kontakte', stray < REAR, number(stray, 'F') if stray < 1 else 'kein Signal')
+            self.off()
             self.put(d=5, c=5)                       # Leitung D ohne Strom: Wie weit liegt sie neben ihrer Quelle?
             gaps = []
             for mv in (500, 2000, 3500):
@@ -695,9 +772,9 @@ class Tester:
         bad = [r for r in rows if r[1] == 'defekt']
         if not bad:
             self.ohm.update(fresh)
-            self.gap = gap
+            self.gap, self.stray = gap, stray
             if self.store:
-                self.store.write_text(json.dumps(dict(fresh, abstand=gap)), encoding='utf-8')
+                self.store.write_text(json.dumps(dict(fresh, abstand=gap, streu=stray)), encoding='utf-8')
             rows.append(('Abgleich', 'ok', 'gespeichert'))
         return dict(signal='defekt' if bad else 'ok', title='Gerät nicht verwenden' if bad else 'Gerät in Ordnung', rows=rows, charts=[], pins={})
 

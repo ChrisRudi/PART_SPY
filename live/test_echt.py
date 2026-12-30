@@ -8,6 +8,7 @@ import unittest
 import urllib.error
 import urllib.request
 import sys
+import tempfile
 from pathlib import Path
 
 import bauteile
@@ -79,6 +80,66 @@ class TwoLegs(Case):
             r = self.auto(Speicher(3, 5, henry=henry, ohm=wire))
             self.assertEqual(r['title'], 'Spule', henry)
             self.near(r['result']['value'], henry, .06)
+
+    def test_losses(self):
+        """Güte, Verlustfaktor, Wechselstromwiderstand und Winkel. Was das Gerät nicht unterscheiden kann, steht als Grenze da"""
+        def seen(part, freq):
+            t, board = tester(part)
+            rows = {n: v for n, _, v in t.show_two(3, 5, None, freq)['rows']}
+            self.assertTrue(board.quiet)
+            return rows
+        coil = seen(Speicher(3, 5, henry=10e-3, ohm=12), 1000)
+        self.assertEqual((coil['Q'], coil['φ']), ('5,2', '79°'))
+        self.near(float(coil['Z'].split()[0].replace(',', '.')), 63.97, .02)
+        self.assertEqual(seen(Speicher(3, 5, farad=1e-6, ohm=20), 1000)['D'], '0,13')
+        clean = seen(Speicher(3, 5, farad=1e-6, ohm=.01), 1000)
+        self.assertEqual((clean['D'][0], clean['φ']), ('<', '≈ −90°'))
+        self.assertNotIn('ESR', clean)
+
+    def test_big_resistor_is_no_coil(self):
+        """Der leere Sockel streut nicht überall gleich, daraus darf kein Bauteil werden"""
+        usual = nachbau.BESIDE
+        try:
+            for ready in (False, True):
+                for there in (0, 20e-12, 38e-12, 80e-12):
+                    t, board = tester()
+                    if ready:
+                        self.assertEqual(t.selftest()['signal'], 'ok')
+                    nachbau.BESIDE = there
+                    self.assertEqual(t.show_two(3, 5)['title'], 'Kein Durchgang', (ready, there))
+                    for ohm in (100e3, 1e6, 4.7e6):
+                        board.part = widerstand(3, 5, ohm)
+                        self.assertEqual(t.show_two(3, 5)['title'], 'Widerstand', (ready, there, ohm))
+                    nachbau.BESIDE = usual
+        finally:
+            nachbau.BESIDE = usual
+
+    def test_all_frequencies(self):
+        t, board = tester(Speicher(3, 5, farad=1e-6))
+        r = t.course(3, 5)
+        self.assertEqual((r['title'], len(r['rows']), len(r['charts'][0]['lines'][0]['points'])), ('Kondensator', 7, 7))
+        self.assertTrue(board.quiet)
+        board.part = widerstand(3, 5, 1000)
+        self.assertEqual(t.course(3, 5)['title'], 'Widerstand')
+
+    def test_leads_are_taken_off(self):
+        t, board = tester()
+        self.assertEqual(t.shorted(3, 5)['signal'], 'teil')
+        board.part = widerstand(3, 5, .3)
+        self.near(float(t.shorted(3, 5)['rows'][0][2].split()[0]), 300)
+        board.part = widerstand(3, 5, 5.3)
+        self.near(t.show_two(3, 5)['result']['value'], 5, .01)
+        board.part = widerstand(3, 6, 5.3)           # andere Kontakte, andere Leitungen
+        self.near(t.show_two(3, 6)['result']['value'], 5.3, .01)
+
+    def test_calibration_is_kept(self):
+        with tempfile.TemporaryDirectory() as d:
+            store = Path(d)/'abgleich.json'
+            t = echt.Tester(tester()[0].ask, store)
+            t.selftest()
+            self.assertAlmostEqual(echt.Tester(t.ask, store).stray, nachbau.BESIDE, delta=5e-12)
+            store.write_text('{"abstand": 0, "streu": 1}')
+            self.assertIsNone(echt.Tester(t.ask, store).stray)
 
     def test_nothing_and_short(self):
         self.assertEqual(self.auto(None)['title'], 'Kein Bauteil gefunden')

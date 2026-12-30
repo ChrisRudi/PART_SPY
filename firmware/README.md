@@ -46,7 +46,7 @@ Beine findet das Gerät selbst. Ein isoliertes Gate sucht es bis zu drei Kontakt
 | Grüne und blaue LED unterscheiden | fast dieselbe Flussspannung |
 | Schottky- und Germaniumdiode | Bei manchen Typen überschneiden sich die Werte, dann stehen beide da |
 | IGBT ohne Diode oder mit über 4 V Schwellspannung | Die Messleitungen reichen bis 4 V |
-| Verluste einer Spule | nur der Widerstand des Drahts wird gemessen |
+| Verluste von Spulen und Kondensatoren | nur bis 2 kHz und so fein, wie es die [Messgrenzen](../live/MESSGRENZEN.md) erlauben |
 
 ### Farbringe
 
@@ -219,6 +219,7 @@ Geht ein Schritt schief: ausstecken und nicht weitermachen.
 | `partspy/anzeige.h`, `kamera.h` | Display, Kamera und Licht |
 | `partspy/pruefwerte.h`, `schrift.h` | von `erzeugen.py` geschrieben |
 | `../live/display.py`, `geraeteansicht.js` | Seiten fürs Display, dieselbe Anzeige im Browser |
+| `../live/messgrenzen.py` | rechnet aus, [was sich messen lässt](../live/MESSGRENZEN.md). Läuft nur am PC |
 | `../live/schaltzeichen.py`, `kennwerte.py` | [Schaltzeichen und Schreibweise der Werte](../live/SCHALTZEICHEN.md), für Display und Oberfläche |
 | `../live/echt.py` | Messreihen und Urteile |
 | `../live/arten.py`, `farbringe.py` | weitere Bauteilarten, Farbringe lesen |

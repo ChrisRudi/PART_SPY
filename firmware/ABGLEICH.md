@@ -38,6 +38,7 @@ Was die Oberfläche zeigt, soll das Gerät auch können. Und das Display soll so
 |---|---|---|
 | Logikchip | Der Nachbau hatte keine Schutzdioden, das Gerät meldete „Transistor“ oder „LED“ | findet Lage und Typ und prüft jedes Gatter |
 | Schottky-, Germanium-, Foto- und Doppeldiode, mehrfarbige LED, Anzeige, Netzwerk, Darlington, Digitaltransistor, P-JFET, IGBT, TL431, Optokoppler, Fototransistor | „Diode“, „Transistor“ oder „Art nicht erkannt“ | eigene Art mit Schaltzeichen, [Liste und Grenzen](README.md#was-version-01-kann) |
+| Kondensator, Spule | nur C und ESR oder L und RDC | dazu Verlustfaktor oder Güte, Wechselstromwiderstand und Phasenwinkel. Frequenz wählen, alle vergleichen und Leitungen abziehen geht am PC, siehe [Messgrenzen](../live/MESSGRENZEN.md) |
 | Widerstand, Spule mit Farbringen | nur der Messwert | [Nennwert laut Farbringen](README.md#farbringe) und Abweichung |
 
 ## Oberfläche

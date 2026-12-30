@@ -9,6 +9,7 @@ NAMES = {
     'hFE': 'Stromverstärkung', 'hFE rev.': 'Stromverstärkung, umgekehrt gepolt', 'UBE': 'Spannung Basis–Emitter', 'UCE(sat)': 'Spannung eingeschaltet',
     'UGS(th)': 'Schwellspannung', 'UGE(th)': 'Schwellspannung', 'IR': 'Sperrstrom', 'UREF': 'Referenzspannung', 'RBE': 'Widerstand Basis–Emitter', 'ICEO': 'Strom ohne Basisstrom', 'I dunkel': 'Strom, Licht aus', 'I hell': 'Strom, Licht an', 'Anzahl': 'gefundene Dioden', 'RDS(on)': 'Widerstand eingeschaltet', 'IGSS': 'Strom ins Gate', 'IDSS': 'Strom ohne Ansteuerung', 'UGS(off)': 'Abschnürspannung',
     'IGT': 'Zündstrom', 'IH': 'Haltestrom', 'UT': 'Spannung eingeschaltet', 'UA': 'Ausgangsspannung ohne Last', 'UE(min)': 'Eingang mindestens', 'IQ': 'Eigenverbrauch',
+    'Q': 'Güte, hoch = wenig Verlust', 'D': 'Verlustfaktor, klein = wenig Verlust', 'Z': 'Wechselstromwiderstand', 'φ': 'Phasenwinkel', 'Abgezogen': 'Leitungen und Kontakte',
     'CTR': 'Übertragung', 'Logikpegel': 'schaltet mit 3,3 V voll ein', 'R kalt': 'vor dem Wärmen', 'R warm': 'nach dem Wärmen mit den Fingern', 'R dunkel': 'Licht aus', 'R hell': 'Licht an', 'Stellung': 'Schleifer',
 }
 
