@@ -19,6 +19,7 @@ PARTS = {   # Name: (Anzeige, Strom bei Spannung v); typische Werte zum Zeigen, 
     'kurz': ('Kurzschluss', None),
     'widerstand': ('Widerstand 1 kΩ', lambda v: v/1e3),
     'diode': ('Siliziumdiode', silicon),
+    'schottky': ('Schottky-Diode', junction(2e-7, 1.05)),
     'led_rot': ('LED rot', red),
     'led_blau': ('LED blau', blue),
     'zener': ('Z-Diode 2,7 V', lambda v: silicon(v)-1e-6*(math.exp(min((-v-2.3)/.09, 200))-math.exp(-2.3/.09))),
@@ -26,14 +27,16 @@ PARTS = {   # Name: (Anzeige, Strom bei Spannung v); typische Werte zum Zeigen, 
     'spule': ('Spule 10 mH', (12., 10e-3)),            # Ohm des Drahts, Henry
 }
 
-KIND = {'offen': 'durchgang', 'kurz': 'durchgang', 'widerstand': 'widerstand', 'diode': 'diode', 'led_rot': 'diode', 'led_blau': 'diode',
-        'zener': 'diode', 'kondensator': 'kondensator', 'spule': 'spule', 'npn_300': 'transistor', 'npn_120': 'transistor'}     # Reiter in der Oberfläche
+KIND = {'offen': 'durchgang', 'kurz': 'durchgang', 'widerstand': 'widerstand', 'diode': 'diode', 'schottky': 'diode', 'led_rot': 'diode', 'led_blau': 'diode',
+        'zener': 'diode', 'kondensator': 'kondensator', 'spule': 'spule', 'npn_300': 'transistor', 'npn_120': 'transistor', 'pnp_200': 'transistor'}     # Reiter in der Oberfläche
 
-# Transistoren (NPN) für das Kennlinienfeld mit vier Quadranten: Anzeige, Stromverstärkung, Early-Spannung
+# Transistoren für das Kennlinienfeld mit vier Quadranten: Anzeige, Stromverstärkung, Early-Spannung
 TRANSISTORS = {
     'npn_300': ('Transistor NPN, Verstärkung um 300', 300, 70),
     'npn_120': ('Transistor NPN, Verstärkung um 120', 120, 90),
+    'pnp_200': ('Transistor PNP, Verstärkung um 200', 200, 90),
 }
+PNP = {'pnp_200'}                                    # gemessen wird mit umgekehrten Vorzeichen, gezeigt werden Beträge
 BASE = [.1, .5, 1, 2.5, 5, 7.5, 10, 12.5, 15, 17.5, 20, 22.5, 25]     # Basisströme in µA
 SHOWN = [5, 10, 15, 20, 25]                                           # diese werden als Kurven gezeichnet
 DRIVE, PATH = 4.1, 280                             # Volt und Ohm: 200 Ω im Gerät, dazu geschätzt 80 Ω für die Analogschalter
@@ -56,7 +59,7 @@ def transistor(part):
             mid = (low+high)/2
             low, high = (mid, high) if mid+at(base, mid)[0]/1e3*PATH < DRIVE else (low, mid)
         steps = [i*.02 for i in range(20)]+[.4+i*.2 for i in range(19)]
-        out.append(dict(ib=base, points=[(round(u, 4), round(max(0, i), 5), round(b, 5)) for u in [s for s in steps if s < low]+[low] for i, b in [at(base, u)]]))
+        out.append(dict(ib=base, sign=-1 if part in PNP else 1, points=[(round(u, 4), round(max(0, i), 5), round(b, 5)) for u in [s for s in steps if s < low]+[low] for i, b in [at(base, u)]]))
     return out
 
 

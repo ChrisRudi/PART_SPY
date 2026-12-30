@@ -4,8 +4,8 @@ Das Finden kennt nur, was man messen kann: Wo leitet es, und wie viel Strom flie
 """
 from itertools import permutations
 
-KINDS = {'npn': 'Transistor NPN', 'pnp': 'Transistor PNP', 'nmos': 'MOSFET N-Kanal'}
-ORDERS = {'npn': 'BCE', 'pnp': 'BCE', 'nmos': 'GDS'}
+KINDS = {'npn': 'Transistor NPN', 'pnp': 'Transistor PNP', 'nmos': 'MOSFET N-Kanal', 'pmos': 'MOSFET P-Kanal', 'jfet': 'JFET N-Kanal'}
+ORDERS = {'npn': 'BCE', 'pnp': 'BCE', 'nmos': 'GDS', 'pmos': 'GDS', 'jfet': 'GDS'}
 NAMES = dict(B='Basis', C='Kollektor', E='Emitter', G='Gate', D='Drain', S='Source')
 
 
@@ -20,7 +20,7 @@ class Part:
     def conducts(self, plus, minus):
         """Fließt mit 1 kΩ und offenem drittem Bein Strom von plus nach minus?"""
         way = self.order[plus]+self.order[minus]
-        return not self.broken and way in {'npn': ('BC', 'BE'), 'pnp': ('CB', 'EB'), 'nmos': ('SD',)}[self.kind]
+        return not self.broken and way in {'npn': ('BC', 'BE'), 'pnp': ('CB', 'EB'), 'nmos': ('SD',), 'pmos': ('DS',), 'jfet': ('GD', 'GS', 'DS', 'SD')}[self.kind]
 
     def gain(self, control, a, b, polarity):
         """Strom zwischen a und b geteilt durch Steuerstrom. polarity 1: a an Plus, Steuerung nach Plus; -1 umgekehrt"""
@@ -28,9 +28,9 @@ class Part:
             return 0
         return 250 if self.order[a] == 'C' else 4       # vertauscht verstärkt er kaum
 
-    def switches(self, gate, drain, source):
-        """Leitet drain nach source erst, wenn am Gate 5 V liegen?"""
-        return not self.broken and self.order[gate]+self.order[drain]+self.order[source] == 'GDS'
+    def switches(self, gate, drain, source, polarity):
+        """Schaltet das Gate den Weg zwischen drain und source ein? polarity 1: Gate nach Plus, -1: Gate nach Minus"""
+        return not self.broken and self.kind == {1: 'nmos', -1: 'pmos'}[polarity] and self.order[gate]+self.order[drain]+self.order[source] == 'GDS'
 
 
 def find(part):
@@ -49,10 +49,16 @@ def find(part):
             return dict(signal='ok', title='Transistor '+('NPN' if polarity == 1 else 'PNP'), pins={base+1: 'Basis', c+1: 'Kollektor', e+1: 'Emitter'},
                         rows=rows+[('Verstärkung', 'ok', f'{high}, umgekehrt gepolt nur {low}')])
     if len(ways) == 1:
-        (source, drain), = ways
-        gate = 3-source-drain
-        if part.switches(gate, drain, source):
-            return dict(signal='ok', title='MOSFET N-Kanal', pins={gate+1: 'Gate', drain+1: 'Drain', source+1: 'Source'}, rows=rows+[('Gate', 'ok', 'schaltet mit 5 V ein und mit 0 V aus')])
+        (a, b), = ways                               # die eingebaute Diode: beim N-Kanal von Source nach Drain, beim P-Kanal umgekehrt
+        gate = 3-a-b
+        for polarity, drain, source in ((1, b, a), (-1, a, b)):
+            if part.switches(gate, drain, source, polarity):
+                return dict(signal='ok', title='MOSFET '+('N-Kanal' if polarity > 0 else 'P-Kanal'), pins={gate+1: 'Gate', drain+1: 'Drain', source+1: 'Source'},
+                            rows=rows+[('Gate', 'ok', 'schaltet ein, wenn es um 5 V '+('über' if polarity > 0 else 'unter')+' der Source liegt')])
+    for gate in range(3):
+        a, b = [p for p in range(3) if p != gate]
+        if ways == {(gate, a), (gate, b), (a, b), (b, a)}:
+            return dict(signal='ok', title='JFET N-Kanal', pins={gate+1: 'Gate', a+1: 'D oder S', b+1: 'D oder S'}, rows=rows+[('Drain und Source', 'normal', 'elektrisch gleich, nicht zu unterscheiden')])
     return dict(signal='teil' if ways else 'defekt', title='Nicht erkannt' if ways else 'Kein Transistor oder defekt', pins={}, rows=rows)
 
 

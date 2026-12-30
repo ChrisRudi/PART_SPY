@@ -20,6 +20,7 @@ from urllib.parse import unquote
 
 import aufdruck
 import auswertung
+import bauteile
 import beine
 import ki
 import kopf
@@ -37,8 +38,8 @@ HERE = Path(__file__).resolve().parent
 LOCAL = {'127.0.0.1', '::1'}
 TRANSISTORS = getattr(quelle, 'TRANSISTORS', {})      # eine eigene Messquelle darf ohne auskommen
 FILES = {'/': ('seite.html', 'text/html'), '/stil.css': ('stil.css', 'text/css'), '/kennlinie.js': ('kennlinie.js', 'text/javascript'),
-         '/decoder.js': ('decoder.js', 'text/javascript'), '/pruefungen.js': ('pruefungen.js', 'text/javascript'), '/oberflaeche.js': ('oberflaeche.js', 'text/javascript'), '/belegung.json': ('../koepfe/smd/belegung.json', 'application/json')}
-TOOLS = {'usb': usb.check, 'logik': logik.check, 'kopf': kopf.check, 'beine': beine.check, 'modul': module.check, 'licht': licht.check, 'aufdruck': aufdruck.check, 'muster': muster.check, 'selbsttest': selbsttest.check}
+         '/typen.js': ('typen.js', 'text/javascript'), '/decoder.js': ('decoder.js', 'text/javascript'), '/pruefungen.js': ('pruefungen.js', 'text/javascript'), '/oberflaeche.js': ('oberflaeche.js', 'text/javascript'), '/belegung.json': ('../koepfe/smd/belegung.json', 'application/json')}
+TOOLS = {'teil': bauteile.check, 'usb': usb.check, 'logik': logik.check, 'kopf': kopf.check, 'beine': beine.check, 'modul': module.check, 'licht': licht.check, 'aufdruck': aufdruck.check, 'muster': muster.check, 'selbsttest': selbsttest.check}
 HEADS = {0: 'Nur der Hebelsockel', 16: 'SMD-Platte ohne Deckel', **kopf.HEADS}
 CHOICES = {'widerstand': 'Widerstand', 'kondensator': 'Kondensator', 'spule': 'Spule', 'diode': 'Diode', 'led': 'LED', 'zener': 'Z-Diode', 'kurz': 'Durchgang', 'offen': 'Nichts'}
 MOST = 80                                            # gleichzeitige Zuschauer
@@ -207,7 +208,7 @@ def handler(live, place):
                 return self.reply(qr.svg(place.address), 'image/svg+xml')
             if self.path == '/info':
                 return self.reply(json.dumps(dict(teacher=self.may(), here=self.teacher(), address=place.address, wlan='immer' if place.always else 'an' if place.second else 'aus', parts={k: v[0] for k, v in [*quelle.PARTS.items(), *TRANSISTORS.items()]}, ranges=list(quelle.RANGES),
-                                                  kinds=getattr(quelle, 'KIND', {}), cables={k: v[0] for k, v in usb.CABLES.items()}, supplies={k: v[0] for k, v in usb.SUPPLIES.items()},
+                                                  kinds=getattr(quelle, 'KIND', {}), more=bauteile.info(), groups=bauteile.GROUPS, cables={k: v[0] for k, v in usb.CABLES.items()}, supplies={k: v[0] for k, v in usb.SUPPLIES.items()},
                                                   chips={k: f'{k}, {len(g)} × {r}' for k, (r, g, _) in logik.TYPES.items()}, samples=logik.SAMPLES,
                                                   places={k: [p for p in logik.PLACES if logik.fits(k, p)] for k in logik.TYPES},
                                                   heads=kopf.HEADS, all_heads=HEADS, modules=module.INFO, surfaces=licht.SURFACES, tries=licht.TRIES, spread={k: v[0] for k, v in muster.SPREAD.items()}, selftests=selbsttest.SAMPLES, choices=CHOICES, legs={k: [v, beine.ORDERS[k]] for k, v in beine.KINDS.items()}, pictures=kopf.SAMPLES,

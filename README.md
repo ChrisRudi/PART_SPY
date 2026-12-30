@@ -14,6 +14,8 @@ Zusammenbau, Prüfung eines Logikchips, versteckte Schublade und geplante Funkti
 
 - 📏 **Widerstand, Kondensator, Spule:** Art und Wert, kleine Widerstände mit Vierleiter-Messung
 - 📈 **Diode, LED, Transistor:** Pins, Werte und Kennlinie
+- 🎚️ **MOSFET, JFET, Darlington, Thyristor, Triac:** Schwellspannung, Einschaltwiderstand, Zündstrom
+- 🧰 **Spannungsregler, Optokoppler, Gleichrichter, 7-Segment-Anzeigen, Potis, NTC, LDR:** in Ordnung oder nicht, mit Werten
 - 🔲 **Logikchips (74xx, 40xx):** in Ordnung oder defekt, mit Angabe des Pins
 - 🌡️ **Sensormodule (I²C):** Stromaufnahme, Adresse und vermuteter Typ
 - 📡 **ESP-Module:** Stromaufnahme, Chip, Speicher und jeder Pin
@@ -94,7 +96,7 @@ Der genaue Plan steht im [Projektumfang](UMFANG.md). Was noch kommen könnte, sa
 
 ## Eigene Messquelle anschließen
 
-`live/quelle.py` ist die Vorlage. Eine Messquelle braucht nur `PARTS`, `RANGES` und `measure(part, range)`; zurück kommt eine Liste aus Spannung (V) und Strom (mA). Für das Transistor-Kennlinienfeld mit vier Quadranten kommen `TRANSISTORS` und `transistor(part)` dazu, beides darf fehlen. `KIND` ordnet jedes Bauteil einem Reiter zu, ohne Eintrag steht es nur unter „Automatisch“ und in der Live-Ansicht. Welche Art es ist, erkennt `auswertung.py` allein aus den Messpunkten.
+`live/quelle.py` ist die Vorlage. Eine Messquelle braucht nur `PARTS`, `RANGES` und `measure(part, range)`; zurück kommt eine Liste aus Spannung (V) und Strom (mA). Für das Transistor-Kennlinienfeld mit vier Quadranten kommen `TRANSISTORS` und `transistor(part)` dazu, beides darf fehlen. `KIND` ordnet jedes Bauteil einem Reiter zu, ohne Eintrag steht es nur unter „Automatisch“ und in der Live-Ansicht. Welche Art es ist, erkennt `auswertung.py` allein aus den Messpunkten. Bauteile mit eigenem Ablauf wie MOSFET, Triac oder Spannungsregler stehen in `live/bauteile.py`, jedes mit Simulation, Messung in den Grenzen der Schaltung und Urteil.
 
 Tests: im Ordner `live` mit `python -m unittest`, der Decoder mit `node --test test_decoder.js`
 

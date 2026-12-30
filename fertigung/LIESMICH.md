@@ -41,7 +41,9 @@ Angebot am 30.12.2026 auf der [Angebotsseite](https://www.nextpcb.com/pcb-assemb
 
 ## Verbindung zum Kameraboard
 
-`J2` führt alle Leitungen zum Kopf. Dort sitzt statt der eigenen Platine ein Adapter „Flachkabel 30-polig, 0,5 mm, auf Stiftleiste“, von ihm gehen Drähte zum Kameraboard und zu den LEDs. So passt jedes Board, egal wie seine Stifte liegen. **Der Adapter ist noch nicht ausgesucht.**
+`J2` führt alle Leitungen zum Kopf. Dort sitzt statt der eigenen Platine ein Adapter „Flachkabel 30-polig, 0,5 mm, auf Stiftleiste“, von ihm gehen Drähte zum Kameraboard und zu den LEDs. So passt jedes Board, egal wie seine Stifte liegen.
+
+**Ausgesucht, noch nicht gekauft (30.12.2026):** [AliExpress, Ausführung 30P](https://de.aliexpress.com/item/1005011913042939.html), Stecker und Stiftleiste sind schon gelötet, 3,05 € und 5,03 € Versand, Lieferung um den 2. bis 9. Februar. Schneller, aber Stiftleiste selbst einlöten: [dieser, 30Pin](https://de.aliexpress.com/item/33023708509.html), 3,87 €, Lieferung um den 12. bis 18. Jänner. Auf welcher Seite die Kontakte im Stecker liegen, geben beide nicht an.
 
 | Stift von `J2` | Leitung |
 |---|---|

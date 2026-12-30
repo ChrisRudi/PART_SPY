@@ -170,7 +170,22 @@ const DEC = {
     const t = v.trim().toUpperCase(), b = t.match(/^BLM(03|15|18|21|31|41)[A-Z]{2}(\d{2})(\d)/), k = b || t.match(/^()(\d{2})(\d)$/); if (!k) return nein;
     return {html: felderHtml([['Impedanz bei 100 MHz', wert(k[2] * 10 ** k[3], 'Ω')], ...(b ? [['Baugröße', {'03': '0201', 15: '0402', 18: '0603', 21: '0805', 31: '1206', 41: '1806'}[b[1]]]] : [])]) + '<p class="leise">Bei Gleichstrom hat eine Ferritperle fast 0 Ω. PART_SPY zeigt dann „Durchgang“, die Impedanz bei 100 MHz kann es nicht messen.</p>'};
   }),
-  halbleiter: () => maske('halb', [['v', 'Aufdruck, zum Beispiel BC547B, 1N4148 oder BZX55C5V1', 'BC547B']], ({v}) => { const r = halbleiterArt(v); return r ? {html: felderHtml(r)} : nein; }),
+  halbleiter: () => {
+    const m = merk.halb ||= {v: '', g: 'Alle', typ: null};
+    $('inhalt').innerHTML = `<label>Typ oder SMD-Code, zum Beispiel BC547B, IRLZ44N, 7805 oder A7<input id="f_v" value="${m.v.replace(/[&"<]/g, '')}" autocomplete="off" maxlength="24"></label><div class="pillen" role="group" aria-label="Gruppe" id="gruppen">${['Alle', ...GRUPPEN].map(g => `<button data-g="${g}">${g}</button>`).join('')}</div><div id="liste" class="liste"></div><div id="aus" role="status"></div>`;
+    const neu = () => {
+      const alle = typSuche(m.v, m.g), r = m.v.trim() && halbleiterArt(m.v), z = alle.find(t => t[0] === m.typ) || (m.v.trim() ? alle[0] : null);
+      for (const b of $('gruppen').children) b.setAttribute('aria-pressed', b.dataset.g === m.g);
+      $('liste').innerHTML = alle.map(t => `<button data-t="${t[0]}" aria-pressed="${t === z}"><b>${t[0]}</b> ${t[2]}</button>`).join('');
+      for (const b of $('liste').children) b.onclick = () => { m.typ = b.dataset.t; neu(); };
+      const [a, u] = z?.[6] ? z[6].split('/') : [];
+      $('aus').innerHTML = (z ? `<h2>${z[0]}: ${z[2]}</h2>` + felderHtml([['Gruppe', z[1]], ['Gehäuse', z[3]], ...(z[4] ? [[z[4].includes('=') ? 'Markierung' : 'Beine von links, Schrift nach vorne', z[4]]] : []), ['Grenzen und Merkmale', z[5]]]) + (a ? `<p><a class="knopf" href="#/pruefen/${a}${u ? '/' + u : ''}">So prüft PART_SPY dieses Teil</a></p>` : '') : '')
+        + (r ? '<h2>Was der Name verrät</h2>' + felderHtml(r) : !z && m.v.trim() ? `<p class="leise">${nein}</p>` : '') + '<p class="leise">Übliche Werte, es gilt das Datenblatt.</p>';
+    };
+    $('f_v').oninput = e => { m.v = e.target.value; m.typ = null; neu(); };
+    for (const b of $('gruppen').children) b.onclick = () => { m.g = b.dataset.g; m.typ = null; neu(); };
+    neu();
+  },
   quarz: () => maske('quarz', [['v', 'Aufdruck in MHz, zum Beispiel 16.000', '16.000'], ['c', 'Lastkapazität laut Datenblatt in pF', '18'], ['s', 'Leiterbahn und Pins, geschätzt in pF', '4']], ({v, c, s}) => {
     const f = zahl(v), l = zahl(c), p = zahl(s); if (!(f > 0) || !(l > 0) || !(p >= 0)) return 'Bitte Zahlen eingeben.';
     const k = 2 * (l - p), hz = f === 32.768 ? 32768 : f * 1e6; if (k <= 0) return 'Die Lastkapazität muss größer sein als die geschätzte Kapazität der Leiterbahn.';

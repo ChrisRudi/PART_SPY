@@ -25,7 +25,7 @@ Stand 29.12.2026, Warenkorb bei AliExpress vor dem Bezahlen: 58,04 € und 10,36
 
 **Noch nötig, falls nicht vorhanden:** eine Diode 1N4001 oder 1N4007 für den LED-Streifen, weiches TPU für die Deckel, PETG fürs Gehäuse.
 
-**Später, zur bestückten Platine:** Stiftleisten, Buchsenleisten 2,54 mm, Taster 6 × 6 × 5 mm, Summer 5 V (12 × 9,5 mm), zwei Buchsen Electro-PJP 3265 das [Flachkabel](fertigung/LIESMICH.md#flachkabel-dazu-bei-lcsc) und ein **Adapter „Flachkabel 30-polig, 0,5 mm, auf Stiftleiste“**. Kameraboard und LED-Streifen aus dieser Bestellung kommen ins erste Gerät. Ein zweites Gerät braucht noch einmal Kameraboard, Display und Hebelsockel.
+**Später, zur bestückten Platine:** Stiftleisten, Buchsenleisten 2,54 mm, Taster 6 × 6 × 5 mm, Summer 5 V (12 × 9,5 mm), zwei Buchsen Electro-PJP 3265 das [Flachkabel](fertigung/LIESMICH.md#flachkabel-dazu-bei-lcsc) und ein [Adapter „FPC-30P 0,5 mm“ mit fertig gelöteter Stiftleiste](https://de.aliexpress.com/item/1005011913042939.html), Ausführung **30P**, 3,05 € und 5,03 € Versand (30.12.2026). Kameraboard und LED-Streifen aus dieser Bestellung kommen ins erste Gerät. Ein zweites Gerät braucht noch einmal Kameraboard, Display und Hebelsockel.
 
 **Wenn die Teile da sind, zuerst prüfen:**
 

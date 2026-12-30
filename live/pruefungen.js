@@ -97,7 +97,7 @@ function raten(q) {                                     // Ansicht für die Klas
 
 // ---- Verlauf ----
 function protokoll() {
-  const m = merk.protokoll ||= {artikel: '', wer: ''}, rows = log.map(l => [l.time, m.artikel, l.result?.title ?? info.parts[l.part], (l.result?.fields || []).map(f => f.join(': ')).join('; '), l.range + 'Ω', 'Simulation']);
+  const m = merk.protokoll ||= {artikel: '', wer: ''}, rows = log.map(l => [l.time, m.artikel, l.result?.title ?? info.parts[l.part], (l.result?.fields || []).map(f => f.join(': ')).join('; '), l.range ? l.range + 'Ω' : '', 'Simulation']);
   $('inhalt').innerHTML = `<div class="zeile"><label>Artikel oder Auftrag<input id="artikel" value="${sicher(m.artikel)}" maxlength="60" autocomplete="off"></label><label>Bemerkung<input id="wer" value="${sicher(m.wer)}" maxlength="120" autocomplete="off"></label></div><p>${log.length} ${log.length === 1 ? 'Messung' : 'Messungen'} seit dem Öffnen</p><p><button class="knopf" id="csv">Als Tabelle speichern (CSV)</button> <button class="knopf" id="druck">Drucken oder als PDF</button></p><p class="leise">Die Datei bleibt auf diesem Rechner. Ein Foto kommt dazu, sobald es eine Kamera gibt.</p>`;
   $('artikel').onchange = e => { m.artikel = e.target.value; protokoll(); }; $('wer').onchange = e => { m.wer = e.target.value; };
   const tag = new Date().toLocaleDateString('de', {day: '2-digit', month: '2-digit', year: 'numeric'});

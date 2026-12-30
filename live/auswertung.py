@@ -26,7 +26,8 @@ def two_pins(points, freq):
     if z and z.imag > .05*abs(z) and z.real > 0:
         coil = z.imag/(2*math.pi*freq)
         return dict(kind='spule', title='Spule', value=coil, fields=[['Induktivität', number(coil, 'H')], ['Widerstand des Drahts', number(z.real, 'Ω')]])
-    if max((abs(i) for v, i in points if abs(v) < .1*volt), default=0) > .5*amp:     # Strom, wenn die Spannung null ist
+    small = .1*min(max(v for v, _ in points), -min(v for v, _ in points))            # die kleinere Seite, sonst fällt eine Schottky-Diode hinein
+    if max((abs(i) for v, i in points if abs(v) < small), default=0) > .5*amp:       # Strom, wenn die Spannung null ist
         return dict(kind='kondensator', title='Kondensator', value=amp/1e3/(2*math.pi*freq*volt), fields=[['Kapazität', number(amp/1e3/(2*math.pi*freq*volt), 'F')]])
     slope = sum(v*i for v, i in points)/sum(v*v for v, _ in points)
     if max(abs(i-slope*v) for v, i in points) < .02*amp:
@@ -36,7 +37,7 @@ def two_pins(points, freq):
     if min(there, back) < .02*max(there, back):
         forward, flow = (up, there) if there > back else (down, back)
         led = forward > 1.4
-        return dict(kind='led' if led else 'diode', title='LED' if led else 'Diode', fields=[
+        return dict(kind='led' if led else 'diode', title='LED' if led else 'Schottky-Diode' if forward < .32 else 'Diode', fields=[
             ['Flussspannung', f"{number(forward, 'V')} bei {number(flow/1e3, 'A')}"], ['Richtung', 'Anode an Plus' if there > back else 'Anode an Minus']])
     if min(up, down) < 1.2 and max(up, down) > 1.5*min(up, down):
         return dict(kind='zener', title='Z-Diode', fields=[['Flussspannung', number(min(up, down), 'V')], ['Leitet rückwärts ab rund', number(max(up, down), 'V')]])
@@ -47,5 +48,5 @@ def three_pins(field, volt=2):
     """field: je Basisstrom eine Kurve aus (UCE, IC in mA, UBE). Verstärkung bei etwa 2 V"""
     curve = field[len(field)//2]
     uce, ic, ube = min(curve['points'], key=lambda p: abs(p[0]-volt))
-    return dict(kind='transistor', title='Transistor NPN', fields=[
+    return dict(kind='transistor', title='Transistor '+('PNP' if field[0].get('sign', 1) < 0 else 'NPN'), fields=[
         ['Stromverstärkung', f"{ic*1e3/curve['ib']:.0f} bei {number(ic/1e3, 'A')}"], ['UBE', number(ube, 'V')]])

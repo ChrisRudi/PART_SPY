@@ -109,7 +109,7 @@ function show(state) {
   if (field) c.tabIndex = 0; else c.removeAttribute('tabindex');
   c.setAttribute('aria-label', field ? 'Kennlinienfeld mit vier Quadranten. Pfeiltasten verschieben den Arbeitspunkt' : 'Kennlinie: Strom über Spannung');
   $('name').textContent = state.name;
-  $('mehr').textContent = field ? (state.simulated ? 'Simulation' : 'Gemessen') + '. Tippen oder ziehen verschiebt den Arbeitspunkt' + (kept ? `. Gestrichelt: ${kept.name}` : '') : `Vorwiderstand ${state.range}Ω` + (state.simulated ? ', Simulation' : ', gemessen') + (kept ? `. Gestrichelt: ${kept.name}` : '');
+  $('mehr').textContent = field ? (state.simulated ? 'Simulation' : 'Gemessen') + '. Tippen oder ziehen verschiebt den Arbeitspunkt' + (state.field[0].sign < 0 ? '. Beträge, beim PNP sind alle Werte negativ' : '') + (kept ? `. Gestrichelt: ${kept.name}` : '') : `Vorwiderstand ${state.range}Ω` + (state.simulated ? ', Simulation' : ', gemessen') + (kept ? `. Gestrichelt: ${kept.name}` : '');
   const r = state.result;
   $('felder').innerHTML = r ? [['Erkannt', r.title], ...r.fields].map(([a, v]) => `<dt>${a}</dt><dd>${v}</dd>`).join('') : '';
   $('part').value = state.part; $('range').value = state.range;

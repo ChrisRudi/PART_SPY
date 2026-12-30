@@ -8,6 +8,7 @@ from itertools import permutations
 
 import aufdruck
 import auswertung
+import bauteile
 import beine
 import geraet
 import ki
@@ -48,7 +49,7 @@ class Curves(unittest.TestCase):
 
 class Recognise(unittest.TestCase):
     def test_every_part_in_every_range(self):
-        want = dict(offen='offen', kurz='kurz', widerstand='widerstand', diode='diode', led_rot='led', led_blau='led', zener='zener', kondensator='kondensator', spule='spule')
+        want = dict(offen='offen', kurz='kurz', widerstand='widerstand', diode='diode', schottky='diode', led_rot='led', led_blau='led', zener='zener', kondensator='kondensator', spule='spule')
         for part in quelle.PARTS:
             for area in quelle.RANGES:
                 self.assertEqual(auswertung.two_pins(quelle.measure(part, area), quelle.FREQ)['kind'], 'kurz' if part == 'spule' and area == '100k' else want[part], (part, area))     # 12 Ω sind dort zu wenig
@@ -195,8 +196,51 @@ class Legs(unittest.TestCase):
             for order in permutations(letters):
                 r = beine.check(kind, ''.join(order), 'gut')
                 self.assertEqual(r['title'], beine.KINDS[kind])
-                self.assertEqual([r['pins'][i] for i in (1, 2, 3)], [beine.NAMES[x] for x in order])
+                self.assertEqual([r['pins'][i] for i in (1, 2, 3)], [beine.NAMES[x] if kind != 'jfet' or x == 'G' else 'D oder S' for x in order])
                 self.assertEqual(beine.check(kind, ''.join(order), 'defekt')['signal'], 'defekt')
+
+
+class Parts(unittest.TestCase):
+    def test_good_and_broken(self):
+        for kind in bauteile.KINDS:
+            r = {s: bauteile.check(kind, s) for s in bauteile.STATES}
+            json.dumps(r)
+            self.assertEqual(r['gut']['signal'], 'teil' if kind == 'triac_gross' else 'ok', kind)      # mehr als 12 mA fürs Gate hat das Gerät nicht
+            self.assertIn(r['defekt']['signal'], ('teil', 'defekt'), kind)
+            self.assertTrue(r['gut']['simulated'])
+        for bad in (('nix', 'gut'), ('triac', 'nix')):
+            self.assertRaises(KeyError, bauteile.check, *bad)
+
+    def test_values_are_found_again(self):
+        row = lambda kind, name: next(x[2] for x in bauteile.check(kind, 'gut')['rows'] if x[0].startswith(name))
+        self.assertIn('1,56 V', row('n_logik', 'Schwell'))
+        self.assertTrue(row('n_logik', 'Für 3,3 V').startswith('ja'))
+        self.assertTrue(row('n_normal', 'Für 3,3 V').startswith('nein'))
+        self.assertTrue(row('n_logik', 'Widerstand').startswith('unter 50 mΩ'))
+        self.assertEqual(row('jfet', 'Abschnür'), 'rund −2,5 V')
+        self.assertTrue(row('zener_12', 'Zener').startswith('12,'))
+        self.assertIn('Kontakt 1', row('bruecke', 'Plus'))
+        self.assertEqual(bauteile.check('regler_33', 'gut')['title'], 'Spannungsregler 3,3 V')
+
+    def test_limits_of_the_circuit(self):
+        most = {'mosfet': 15, 'verwandt': 15, 'hoch': bauteile.HIGH_MA}
+        for kind, (group, *_) in bauteile.KINDS.items():
+            for c in bauteile.check(kind, 'gut')['charts']:
+                for x, y in (p for line in c['lines'] for p in line['points']):
+                    self.assertLessEqual(abs(x), geraet.HIGH_MOST)
+                    self.assertLessEqual(abs(y), most.get(group, 36))
+                    if group == 'hoch':
+                        self.assertLessEqual(abs(x*y)/1e3, bauteile.WATT*1.05)
+        self.assertLess(max(x for x, _ in bauteile.check('regler_33', 'gut')['charts'][0]['lines'][0]['points']), 15)      # manche 3,3-V-Regler halten nicht mehr aus
+
+    def test_places_fit_the_circuit(self):
+        both = geraet.PLUS & geraet.MINUS
+        can = {'mosfet': dict(Gate=geraet.HIGH, Drain=geraet.PLUS, Source=geraet.MINUS), 'thyristor': dict(Kathode=both, Anode=both, MT1=both, MT2=both), 'regler': dict(Eingang=geraet.HIGH, Masse=geraet.MINUS),
+               'optokoppler': dict(Kathode=geraet.MINUS, Kollektor=geraet.PLUS), 'hoch': {n: geraet.HIGH for n in ('Anode', 'Kathode', 'Bein 1', 'Bein 2')}}
+        for kind, (group, *_, pins) in bauteile.KINDS.items():
+            for contact, name in (pins or {}).items():
+                allowed = dict(Gate=range(1, 33), Drain=geraet.MINUS, Source=geraet.PLUS) if kind == 'p_kanal' else can.get(group, {})
+                self.assertIn(contact, allowed.get(name, range(1, 33)), (kind, name))
 
 
 class Modules(unittest.TestCase):
@@ -342,11 +386,11 @@ class Server(unittest.TestCase):
         self.assertEqual(self.code('/set', [1]), 400)
 
     def test_pages(self):
-        for path, kind in (('/', 'text/html'), ('/stil.css', 'text/css'), ('/kennlinie.js', 'text/javascript'), ('/oberflaeche.js', 'text/javascript'), ('/belegung.json', 'application/json'), ('/usb/kabel/daten', 'application/json'), ('/logik/74HC00/gut/1', 'application/json'), ('/kopf/1/gut', 'application/json'), ('/decoder.js', 'text/javascript'), ('/pruefungen.js', 'text/javascript'), ('/livebild', 'image/png'), ('/modul/opv/LM358/100/gut', 'application/json'), ('/aufdruck/SN74HC00%20N%2F1', 'application/json'), ('/muster/diode/diode/gleich/1k', 'application/json'), ('/selbsttest/gut', 'application/json'), ('/licht/glanz/255', 'application/json'), ('/beine/npn/CBE/gut', 'application/json')):
+        for path, kind in (('/', 'text/html'), ('/stil.css', 'text/css'), ('/kennlinie.js', 'text/javascript'), ('/oberflaeche.js', 'text/javascript'), ('/belegung.json', 'application/json'), ('/usb/kabel/daten', 'application/json'), ('/logik/74HC00/gut/1', 'application/json'), ('/kopf/1/gut', 'application/json'), ('/decoder.js', 'text/javascript'), ('/pruefungen.js', 'text/javascript'), ('/livebild', 'image/png'), ('/modul/opv/LM358/100/gut', 'application/json'), ('/aufdruck/SN74HC00%20N%2F1', 'application/json'), ('/muster/diode/diode/gleich/1k', 'application/json'), ('/selbsttest/gut', 'application/json'), ('/licht/glanz/255', 'application/json'), ('/beine/npn/CBE/gut', 'application/json'), ('/teil/n_logik/gut', 'application/json'), ('/typen.js', 'text/javascript')):
             with self.ask(path) as r:
                 self.assertTrue(r.headers['Content-Type'].startswith(kind))
                 self.assertTrue(r.read())
-        for bad in ('/usb/kabel/nix', '/usb/nix/daten', '/usb/', '/usb/kabel/daten/x', '/logik/74HC00/gut/99', '/logik/74HC00/gut/x', '/logik/nix/gut/1', '/kopf/0/gut', '/kopf/16/gut', '/kopf/1/nix', '/beine/npn/BBE/gut', '/modul/opv/LM358/7/gut', '/licht/glanz/9999', '/licht/glanz/x', '/muster/a/b/c/d', '/selbsttest/', '/quelle.py'):
+        for bad in ('/usb/kabel/nix', '/usb/nix/daten', '/usb/', '/usb/kabel/daten/x', '/logik/74HC00/gut/99', '/logik/74HC00/gut/x', '/logik/nix/gut/1', '/kopf/0/gut', '/kopf/16/gut', '/kopf/1/nix', '/beine/npn/BBE/gut', '/teil/nix/gut', '/teil/n_logik/x', '/modul/opv/LM358/7/gut', '/licht/glanz/9999', '/licht/glanz/x', '/muster/a/b/c/d', '/selbsttest/', '/quelle.py'):
             self.assertEqual(self.code(bad), 404)
 
     def test_operate_with_the_code(self):

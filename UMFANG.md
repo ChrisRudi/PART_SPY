@@ -65,7 +65,7 @@ Gerechnet mit [messplan.py](probe/messplan.py) gegen die Netzliste. Geprüft ist
 | Version 1 | danach, jedes für sich |
 |---|---|
 | Grundbauteile, Dioden, LEDs | Operationsverstärker, LDR mit Leuchtring, Diac und Triac |
-| Transistoren mit vier Quadranten | Sensor- und ESP-Module, Programmieren |
+| Transistoren mit vier Quadranten. MOSFET, JFET, Darlington, Thyristor, Triac, Diac, Regler, Optokoppler und weitere laufen [in der Simulation](live/bauteile.py) | Sensor- und ESP-Module, Programmieren |
 | einfache Logikchips | Röntgenblick im Livebild, Lötstellen |
 | Durchgang mit Piepser, Selbsttest | SPICE-Modelle aus gemessenen Teilen |
 | Eine Taste am Gerät, Ergebnis am Display, Live-Ansicht am Handy | Kabeltester, Blackbox, Bauteile paaren, Protokoll |
@@ -226,7 +226,7 @@ Die KI liefert nur Typ und Lage. Gezeichnet wird im Browser, damit es flüssig b
 
 1. ~~Kosten und Fläche grob rechnen~~ erledigt: [KOSTEN.md](KOSTEN.md)
 2. ~~Gehäuse festlegen, Schaltplan mit Belegen und Platine zeichnen~~ erledigt, noch nicht gebaut
-3. Prüfsoftware beginnen, zuerst mit simulierten Messwerten
+3. Prüfsoftware: läuft [mit simulierten Messwerten](live/). Es fehlt das Programm, das die echte Hauptplatine schaltet und misst
 4. [Vorversuch](VERSUCH.md) mit Kamera und SMD-Kopf, danach Messteil mit fertigen Modulen. **Erst danach die Platinen bestellen**
 5. Ein Gerät bauen, messen, im Unterricht testen
 6. Erst dann als Bauanleitung empfehlen

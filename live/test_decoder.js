@@ -1,7 +1,7 @@
 // node --test test_decoder.js
 const test = require('node:test'), eq = require('node:assert').deepStrictEqual, near = (a, b) => require('node:assert')(Math.abs(a - b) <= Math.abs(b) * 1e-9, `${a} statt ${b}`);
-const code = require('node:fs').readFileSync(__dirname + '/decoder.js', 'utf8');
-const d = new Function(code + ';return {wert, eingabe, ringeWert, wertRinge, smdWert, kondensatorWert, kondensatorCode, spuleWert, halbleiterArt, varistorArt, sicherungArt, ntc, ntcGrad, naechster, E24, E96, DECODER, TRIMM}')();
+const code = ['typen', 'decoder'].map(f => require('node:fs').readFileSync(`${__dirname}/${f}.js`, 'utf8')).join('\n');
+const d = new Function(code + ';return {TYPEN, GRUPPEN, typSuche, wert, eingabe, ringeWert, wertRinge, smdWert, kondensatorWert, kondensatorCode, spuleWert, halbleiterArt, varistorArt, sicherungArt, ntc, ntcGrad, naechster, E24, E96, DECODER, TRIMM}')();
 
 test('Eingaben und Anzeige', () => {
   for (const [t, v] of [['4k7', 4700], ['4,7k', 4700], ['100n', 1e-7], ['470', 470], ['2R2', 2.2], ['1M', 1e6], ['10 kΩ', 1e4]]) near(d.eingabe(t), v);
@@ -42,4 +42,14 @@ test('14 Reiter', () => eq(d.DECODER[4].length, 14));
 test('Protokoll: Zellen führen in Excel nichts aus', () => {
   const p = require('node:fs').readFileSync(__dirname + '/pruefungen.js', 'utf8'), csv = new Function(p.match(/const csv = [\s\S]*?;\n/)[0] + 'return csv')();
   eq(csv([['=1+1', 'a"b', '-5 V', '1,00 kΩ']]), `"'=1+1";"a""b";"'-5 V";"1,00 kΩ"`);
+});
+
+test('Typenliste', () => {
+  const erster = (t, g) => d.typSuche(t, g)[0]?.[0];
+  for (const [t, n] of [['irlz44n', 'IRLZ44N'], ['L7805CV', '7805'], ['LM7812', '7812'], ['BC547B', 'BC547'], ['74LS00', '74HC00'], ['sn74hc08n', '74HC08'], ['1N4735A', '1N4735'], ['1N4007', '1N4007'], ['BT136-600E', 'BT136'], ['LM358N', 'LM358']]) eq(erster(t), n);
+  eq(erster('BC547', 'MOSFETs'), undefined);
+  eq(new Set(d.TYPEN.map(z => z[0])).size, d.TYPEN.length);
+  for (const z of d.TYPEN) { eq(z.length, 7, z[0]); eq(d.GRUPPEN.includes(z[1]), true, z[0]); }
+  for (const g of d.GRUPPEN) eq(d.typSuche('', g).length > 5, true, g);
+  eq(d.TYPEN.find(z => z[0] === '1N4733')[2], 'Z-Diode 5,1 V'); eq(d.TYPEN.find(z => z[0] === '1N4742')[2], 'Z-Diode 12 V');
 });
