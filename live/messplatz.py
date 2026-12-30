@@ -1,6 +1,6 @@
 """Das echte Gerät im laufenden Programm: ein Auftrag nach dem anderen, Taste, Display, Licht und Weitergabe an alle Zuschauer.
 
-Taste kurz: messen. Taste lang: QR-Code zum Bedienen am Handy. Für alles mit hoher Spannung wartet das Programm auf die Taste.
+Taste kurz: messen. Taste lang: QR-Code zum Bedienen am Handy, ohne PC der Selbsttest. Für alles mit hoher Spannung wartet das Programm auf die Taste.
 """
 import sys
 import threading
@@ -69,7 +69,7 @@ class Platz:
 
     def show_ready(self):
         checked = {None: 'noch nicht gemacht', 'ok': 'in Ordnung'}.get(self.checked, 'Fehler gefunden')
-        self.show('bereit', lambda: [display.text_page('normal', 'PART_SPY', ['Bauteil einlegen,', 'Taste drücken.', '', 'Lang drücken: Handy oder PC verbinden', '', 'Selbsttest: '+checked])])
+        self.show('bereit', lambda: [display.text_page('normal', 'PART_SPY', ['Bauteil einlegen,', 'Taste drücken.', '', 'Lang drücken: '+('Handy oder PC verbinden' if self.code else 'Selbsttest'), '', 'Selbsttest: '+checked])])
 
     def announce(self, wish, button=False):
         """Was gleich passiert, bei hoher Spannung mit den Kontakten in Rot"""
@@ -96,6 +96,7 @@ class Platz:
             return self.show_ready()
         if self.redraw and self.make:
             self.redraw = False
+            self.tell_language()
             return self.show(self.kind, self.make)
         if len(self.leaves) > 1 and now > self.turn:
             self.leaf, self.turn = (self.leaf+1) % len(self.leaves), now+display.SECONDS
@@ -104,6 +105,9 @@ class Platz:
     def speak(self, english):
         if english != englisch.an:
             englisch.an, self.redraw = english, True
+
+    def tell_language(self):                         # das Board merkt sie sich für den Betrieb ohne PC
+        self.quiet('sprache '+('en' if englisch.an else 'de'))
 
     def quiet(self, *texts):                         # Display und Licht sind nie ein Grund, eine Messung zu verlieren
         for text in texts:
@@ -215,8 +219,6 @@ class Platz:
         return what
 
     def show_code(self):
-        if not self.code:
-            return
         address, code = self.code()
         square = qr.matrix(address)
         grid = [int(x) for row in square for x in row]
@@ -233,20 +235,21 @@ class Platz:
             return True
         try:
             what = self.poll()
-            if what == 'lang':
+            if what == 'lang' and self.code:
                 self.show_code()
             elif what == 'kurz' and self.kind == 'qr':      # zurück, der Code gilt dann nicht mehr
                 what = None
                 self.live.access.close()
-            if what != 'kurz':
+            started = what == 'kurz' or what == 'lang' and not self.code
+            if not started:
                 self.news()
         except echt.Trouble:
             return False
         finally:
             self.lock.release()
-        if what == 'kurz':
+        if started:
             wish = self.live.extra.get('wish') or {}
-            job = dict(art='auto')
+            job = dict(art='auto' if what == 'kurz' else 'selbsttest')
             if wish.get('tool') == 'chip_pruefen':
                 job = dict(art='logik', typ=wish['typ'], platz=next(p for p in logik.PLACES if logik.fits(wish['typ'], p)))
             if wish:
@@ -263,6 +266,7 @@ class Platz:
             now = self.once()
             if now and not there:
                 self.told = (None, None, None)
+                self.tell_language()
                 self.show_ready()
             there = now
             self.stop.wait(.25 if now else 2)

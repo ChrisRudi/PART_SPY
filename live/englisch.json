@@ -1201,6 +1201,8 @@
 "Kurz drücken misst. Eine Sekunde drücken zeigt den QR-Code fürs Handy. Kurven zum Einstellen, Decoder und Unterricht gibt es unter „PC“.": "A short press measures. Hold for one second to show the QR code for your phone. Adjustable curves, decoders and classroom tools are under “PC”.",
 "Hier siehst du das Display des echten Geräts. Gedrückt wird die Taste am Gerät. Kurven zum Einstellen, Decoder und Unterricht gibt es unter „PC“.": "This is the display of the real device. Press the button on the device itself. Adjustable curves, decoders and classroom tools are under “PC”.",
 "Lang drücken: Handy oder PC verbinden": "Long press: connect phone or PC",
+"Lang drücken: Selbsttest": "Long press: self-test",
+"Programmfehler": "Program error",
 "Selbsttest: noch nicht gemacht": "Self-test: not done yet",
 "Selbsttest: in Ordnung": "Self-test: OK",
 "Selbsttest: Fehler gefunden": "Self-test: fault found",

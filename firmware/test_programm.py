@@ -37,11 +37,14 @@ for case in json.load(open('/faelle.json')):
     try:
         place = allein.start()
         englisch.an = case['englisch']
-        clock = time.monotonic()
         try:
-            place.run(case['wunsch'])
+            if 'schritte' in case:
+                for n in range(case['schritte']):
+                    allein.schritt(n == 0)
+            else:
+                place.run(case['wunsch'])
             r = place.live.last
-            entry['ergebnis'] = dict(signal=r['signal'], title=r['title'], rows=r['rows'], pins=[[k, v] for k, v in (r.get('pins') or {}).items()])
+            entry['ergebnis'] = r and dict(signal=r['signal'], title=r['title'], rows=r['rows'], pins=[[k, v] for k, v in (r.get('pins') or {}).items()])
         except Exception as e:
             entry['fehler'] = str(e)
             if type(e).__name__ != 'Trouble':
@@ -112,25 +115,31 @@ def cases():
     return parts
 
 
-def record(name, make, wish, english):
-    """Eine Messung am PC, mit allen Befehlen und Antworten"""
-    part = make()
-    b, script, live = nachbau.Nachbau(part), [], Live()
+def result(r):
+    return dict(signal=r['signal'], title=r['title'], rows=r['rows'], pins=[[k, v] for k, v in (r.get('pins') or {}).items()])
 
+
+def recorder(b, script):
     def do(text):
         r = b.answer(text)
         script.append([text, json.dumps(r[0], ensure_ascii=False)])
         if 'fehler' in r[0]:
             raise messplatz.board.Trouble(r[0]['fehler'])
         return r
+    return do
+
+
+def record(name, make, wish, english):
+    """Eine Messung am PC, mit allen Befehlen und Antworten"""
+    part = make()
+    b, script, live = nachbau.Nachbau(part), [], Live()
     englisch.an = english
-    place = messplatz.Platz(do, live)
+    place = messplatz.Platz(recorder(b, script), live)
     if wish['art'] in ('hoch', 'regler'):
         b.press()
     try:
         place.run(wish)
-        r = live.last
-        want = dict(ergebnis=dict(signal=r['signal'], title=r['title'], rows=r['rows'], pins=[[k, v] for k, v in (r.get('pins') or {}).items()]))
+        want = dict(ergebnis=result(live.last))
     except messplatz.echt.Trouble as e:
         want = dict(fehler=str(e))
     finally:
@@ -162,6 +171,40 @@ class Same(unittest.TestCase):
                     self.assertIsNone(have['falsch'])
                     self.assertEqual(have['rest'], 0)
                     self.assertEqual({k: have.get(k) for k in want}, want)
+
+    def test_button(self):
+        """Taste kurz misst, lang startet den Selbsttest, dazwischen bleibt das Ergebnis stehen"""
+        both = []
+        for name, make in (('Diode', nachbau.PARTS['Diode an 7 und 11']), ('Leer', lambda: None)):
+            b, script, live = nachbau.Nachbau(make()), [], Live()
+            place = messplatz.Platz(recorder(b, script), live)
+            englisch.an = True                       # so startet das Gerät, wenn der PC nichts anderes gesagt hat
+            try:
+                place.show_ready()
+                for press in (None, 'kurz', None, 'lang', None):
+                    if press:
+                        b.press(press)
+                    place.once()
+            finally:
+                englisch.an = False
+            both.append((dict(name=name, schritte=5, englisch=True, ablauf=script), json.loads(json.dumps(dict(ergebnis=result(live.last), seiten=place.leaves)))))
+        for (case, want), have in zip(both, self.play(both, programm.files())):
+            with self.subTest(case['name']):
+                self.assertIsNone(have.get('absturz'))
+                self.assertIsNone(have['falsch'])
+                self.assertEqual(have['rest'], 0)
+                self.assertEqual({k: have.get(k) for k in want}, want)
+        self.assertIn('Device OK', both[1][1]['seiten'][0][0])
+
+    def test_crash_is_shown(self):
+        """Ein Fehler im Programm steht am Display und hält das Gerät nicht an"""
+        files = programm.files()
+        files['messplatz.py'] = files['messplatz.py'].replace('def poll(self):', 'def poll(self):\n        1/0', 1)
+        ready = [['aus', '{}']]+[['egal', '{}']]*20
+        have, = self.play([(dict(name='Absturz', schritte=3, englisch=True, ablauf=ready), None)], files)
+        self.assertIsNone(have.get('absturz'))
+        self.assertIn('Program error', have['seiten'][0][0])
+        self.assertIn('ZeroDivisionError', have['seiten'][0][0])
 
     def test_the_test_notices(self):
         """Ein anderer Grenzwert im Programm muss auffallen"""

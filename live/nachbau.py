@@ -444,7 +444,7 @@ class Nachbau:
             self.screen, self.drawn = text, []
 
     def do_info(self):
-        return dict(board='partspy', version='0.1', kamera='Nachbau', problem='', mangel='')
+        return dict(board='partspy', version='0.1', kamera='Nachbau', problem='', mangel='', allein=0)
 
     def do_aus(self):
         self.reset()
@@ -458,6 +458,9 @@ class Nachbau:
         return dict(licht=self.light)
 
     def do_piep(self, ms): pass
+
+    def do_sprache(self, name):
+        self.language = name
 
     def do_foto(self, size):
         self.reset()

@@ -1,8 +1,11 @@
 """Das Gerät ohne PC: Taste, Messen, Erkennen und Display. Derselbe Ablauf wie am PC, siehe messplatz.py in live/"""
 import board
+import display
 import echt
 import englisch
 import messplatz
+
+place = None
 
 
 class Live:
@@ -20,6 +23,20 @@ class Live:
         self.last = r
 
 
-def start():
-    englisch.an = board.load('sprache') != 'de'
-    return messplatz.Platz(board.do, Live(), echt.STORE)
+def start(_=True):
+    global place
+    place = messplatz.Platz(board.do, Live(), echt.STORE)
+    return place
+
+
+def schritt(new):
+    """Ein Durchgang: Taste ansehen, messen, umblättern. new: Der PC war dran oder es wurde abgebrochen, also von vorn"""
+    try:
+        if new:
+            englisch.an = board.load('sprache') != 'de'      # stellt der PC mit um
+            place.show_ready()
+        place.once()
+    except Exception as e:                           # nicht KeyboardInterrupt: So holt sich der PC das Gerät
+        why = type(e).__name__+': '+str(e)
+        place.quiet('aus')
+        place.show('fehler', lambda: [display.text_page('defekt', 'Programmfehler', why)])

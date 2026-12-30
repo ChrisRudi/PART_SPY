@@ -25,7 +25,7 @@ Zusammenbau, Prüfung eines Logikchips, versteckte Schublade und geplante Funkti
 
 ## Was es sonst können soll
 
-- 🔋 **Hauptziel: funktioniert ohne PC.** Bauteil einlegen, Taste drücken, Ergebnis am Display ablesen, ein USB-Netzteil genügt. *Noch nicht so weit: In Version 0.1 misst das Gerät, rechnen muss noch der PC. [So geht es weiter](firmware/README.md#ohne-pc).*
+- 🔋 **Hauptziel: funktioniert ohne PC.** Bauteil einlegen, Taste drücken, Ergebnis am Display ablesen, ein USB-Netzteil genügt. *Zwei- und dreibeinige Bauteile und den Selbsttest rechnet das Gerät in Version 0.1 selbst, geprüft bisher nur am PC, nicht mit echter Hardware. Logikchips und 36 V brauchen noch den PC. [Stand](firmware/README.md#ohne-pc).*
 - 🔍 **Erkennt das Bauteil:** Die Messung zeigt Art, [Schaltzeichen](live/SCHALTZEICHEN.md) und Belegung. **Geplant:** Die Kamera liest den Aufdruck und erkennt den aufgesteckten Kopf, das Licht stellt sich selbst ein.
 - 🚦 **Zeigt das Ergebnis sofort:** Grünes Licht heißt in Ordnung, Schaltzeichen, Werte und Belegung stehen am Display.
 - 📱 **Alle sehen mit:** Kennlinien live auf jedem Handy, Beitritt per QR-Code. *Läuft schon, mit simulierten Bauteilen.*
@@ -114,4 +114,4 @@ Tests: im Ordner `live` mit `python -m unittest`, der Decoder mit `node --test t
 
 ## Mitmachen
 
-Ideen, Fehler und Erfahrungen aus dem Unterricht bitte als [Issue](https://github.com/ChrisRudi/PART_SPY/issues). Lizenz: [GPL-3.0](LICENSE), KiCad-Symbole in `eye` CC BY-SA 4.0. Der Aufbau der Oberfläche lehnt sich an die Workbench Toolbox von [TheMakersWorkbench.com](https://themakersworkbench.com) an, der Code ist eigener.
+Ideen, Fehler und Erfahrungen aus dem Unterricht bitte als [Issue](https://github.com/ChrisRudi/PART_SPY/issues). Lizenz: [GPL-3.0](LICENSE), KiCad-Symbole in `eye` CC BY-SA 4.0, in der Firmware steckt [MicroPython](https://micropython.org) (MIT). Der Aufbau der Oberfläche lehnt sich an die Workbench Toolbox von [TheMakersWorkbench.com](https://themakersworkbench.com) an, der Code ist eigener.

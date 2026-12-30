@@ -31,21 +31,35 @@ Beine findet das Gerät selbst. Ein isoliertes Gate sucht es bis zu drei Kontakt
 
 ## Ohne PC
 
-**Ziel:** Das Gerät misst, rechnet und zeichnet selbst. In Version 0.1 geht das noch nicht: Der PC rechnet und schickt dem Display, was es zeichnen soll.
+**Ziel:** Das Gerät misst, rechnet und zeichnet selbst, der PC ist Zugabe.
 
-**Weg:** Auf dem Board sollen dieselben Python-Dateien laufen wie am PC (`echt.py`, `bauteile.py`, `beine.py`, `logik.py`, `display.py` …), ausgeführt von [MicroPython](https://github.com/micropython/micropython/tree/master/ports/embed) innerhalb dieser Firmware. So steht jede Messregel nur einmal im Projekt. Schalten, Lesen und alle Sperren bleiben in C++.
+**So geht es:** Auf dem Board laufen dieselben Python-Dateien wie am PC (`echt.py`, `bauteile.py`, `beine.py`, `logik.py`, `display.py` …), ausgeführt von [MicroPython](https://github.com/micropython/micropython/tree/master/ports/embed) innerhalb dieser Firmware. So steht jede Messregel nur einmal im Projekt. Schalten, Lesen und alle Sperren bleiben in C++.
+
+- **Kein PC** (3 Sekunden kein Befehl): Taste kurz misst, Taste lang startet den Selbsttest. Das Display spricht die Sprache, die der PC zuletzt eingestellt hat, am Anfang Englisch.
+- **PC meldet sich:** Er übernimmt sofort, eine laufende Messung am Gerät bricht ab.
+- **Stürzt das Board ab,** startet es danach ohne die Messprogramme und braucht den PC, bis es einmal ohne Strom war.
+- **Rechnet ein Programm zu lange** (8 Sekunden ohne Befehl), schaltet die Firmware alles aus.
 
 | Schritt | Stand |
 |---|---|
 | Taste am Gerät: Der PC springt zum Ergebnis | fertig, mit dem Nachbau getestet |
-| Messprogramme laufen unverändert in MicroPython, geprüft mit dem Nachbau am PC | offen |
-| MicroPython in die Firmware einbauen, Speicher und Tempo prüfen | offen |
-| Gerät misst allein und meldet jedes Ergebnis auch an den PC | offen |
+| Messprogramme laufen in MicroPython, gleiche Befehle und gleiche Displayseiten wie am PC | fertig, [`test_programm.py`](test_programm.py) prüft alle Bauteile des Nachbaus in beiden Sprachen |
+| MicroPython in die Firmware einbauen | übersetzt, **noch auf keinem Board gelaufen** |
+| Speicher und Tempo prüfen: Start, Wechselstrommessung, Stapel | offen, braucht das Board |
+| Ergebnisse, die das Gerät allein gemessen hat, später am PC zeigen | offen |
+| 36 V ohne PC: Kontakte am Gerät wählen | offen |
 | Logikchips ohne PC: Typ finden statt wählen | offen |
 | Oberfläche kommt über WLAN vom Gerät selbst, für PC und Handy | offen |
 | Aufdruck lesen | offen, braucht zuerst echte Fotos |
 
-**Platz:** Die Oberfläche hat 203 kB, gepackt 70 kB, die Messprogramme 121 kB, die Firmware bisher 457 kB. Der Speicher am Board fasst 16 MB, eine SD-Karte ist dafür nicht nötig.
+| Datei | Aufgabe |
+|---|---|
+| [`programm.py`](programm.py) | schreibt die Dateien aus `live/` für MicroPython um |
+| [`python/`](python) | kleine Ersatzbibliotheken und `allein.py`, der Ablauf ohne PC |
+| [`micropython.py`](micropython.py), [`micropython/`](micropython) | baut daraus die Bibliothek für den Übersetzer |
+| [`partspy/allein.h`](partspy/allein.h) | Verbindung zu Schaltern, Taste und Speicher |
+
+**Platz:** Die Oberfläche hat 203 kB, gepackt 70 kB, die Messprogramme 121 kB, die Firmware mit MicroPython und Messprogrammen rund 850 kB. Der Speicher am Board fasst 16 MB, eine SD-Karte ist dafür nicht nötig.
 
 **SD-Karte nicht einplanen:** Auf Kameraboards dieser Art hängt der Steckplatz [an GPIO 38 bis 40](https://basic-starter-kit-for-esp32-s3-wroom.readthedocs.io/en/latest/preparation/Notes_For_GPIO.html). Dieselben Leitungen wählen hier Messwandler, Spannungsgeber und Portbausteine aus. Ob das bestellte Board einen Steckplatz hat, ist offen. Wenn ja, muss er leer bleiben.
 
@@ -61,11 +75,12 @@ Beine findet das Gerät selbst. Ein isoliertes Gate sucht es bis zu drei Kontakt
 
 1. Arduino IDE und das Paket **esp32** installieren, wie beim [Vorversuch](../versuch/README.md#aufspielen).
 2. `firmware/partspy/partspy.ino` öffnen. Einstellungen: Board **ESP32S3 Dev Module**, PSRAM **OPI PSRAM**, Flash Size **16MB**, USB CDC On Boot **Enabled**.
-3. Hochladen.
+3. [MicroPython 1.29.0](https://micropython.org/download/) als Quelltext entpacken und die Bibliothek bauen: `python firmware/micropython.py QUELLE ZIEL COMPILER`. Der Compiler `xtensa-esp32s3-elf-gcc` kam mit dem Paket esp32. `ZIEL` ist in der Arduino IDE ein neuer Ordner in `Arduino/libraries`. Nach jeder Änderung in `live/` wiederholen.
+4. Hochladen.
 
 **Enabled** gilt für den USB-Anschluss der Hauptplatine und die Buchse „USB“ am Kameraboard. An der Buchse „UART“ oder „COM“ braucht es **Disabled**.
 
-**Neue Fassung auf die Seite legen:** beide Varianten mit arduino-cli übersetzen, dann `python veroeffentlichen.py ORDNER_USB ORDNER_UART`. Das Programm bricht ab, wenn der Compiler einen persönlichen Pfad hineingeschrieben hat.
+**Neue Fassung auf die Seite legen:** beide Varianten mit arduino-cli und `--library ZIEL` übersetzen, dann `python veroeffentlichen.py ORDNER_USB ORDNER_UART`. Das Programm bricht ab, wenn der Compiler einen persönlichen Pfad hineingeschrieben hat.
 
 ## Verdrahten
 

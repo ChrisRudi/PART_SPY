@@ -18,6 +18,7 @@ SPIClass bus(FSPI);
 Stellung jetzt;
 int gebA = 0, gebB = -1;                     // Spannungsgeber in mV, B: -1 = abgeschaltet
 String mangel;                               // was beim Start nicht geantwortet hat
+uint32_t stilleMs = STILLE_MS;               // ohne PC länger, siehe allein.h
 uint32_t befehlUm = 0, wdiUm = 0, tasteUm = 0, gedruecktSeit = 0;
 bool tasteUnten = false, tasteFrisch = false, ina = false;
 const char *ereignis = "";                   // "kurz" oder "lang", bis der PC es abholt
@@ -312,21 +313,23 @@ void platineStart() {
 }
 
 // ---- In jeder Schleife ----
-void platineLauf() {
+bool platineLauf() {                         // true: Es kam zu lange kein Befehl, alles ist aus
   static uint32_t taste = 0, probe = 0;
   lebenszeichen();
-  if (millis() - befehlUm > STILLE_MS && (jetzt.volt || jetzt.hv || gebA || gebB >= 0 || jetzt.dig)) alles_aus();
+  bool still = millis() - befehlUm > stilleMs && (jetzt.volt || jetzt.hv || gebA || gebB >= 0 || jetzt.dig);
+  if (still) alles_aus();
   if (millis() - probe > 500) {                        // hat der Wächter die Bausteine neu gestartet?
     probe = millis();
     if (!mangel.length() && !bausteineDa()) bausteineStart(), gib('a', 0), gib('b', -1);
   }
-  if (millis() - taste < 10) return;
+  if (millis() - taste < 10) return still;
   taste = millis();
   bool unten = !mangel.length() && !(io(3, GPIO_LESEN, 0, true) & 0x02);
   if (unten && !tasteUnten) gedruecktSeit = millis();
   if (unten && gedruecktSeit && millis() - gedruecktSeit >= LANG_MS) ereignis = "lang", gedruecktSeit = 0;
   if (!unten && tasteUnten && gedruecktSeit && millis() - gedruecktSeit > 25) ereignis = "kurz", tasteUm = millis(), tasteFrisch = true;
   tasteUnten = unten;
+  return still;
 }
 void piep(int ms) {
   bedienung |= 0x20, io(3, OLAT, bedienung);

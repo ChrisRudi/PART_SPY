@@ -1,8 +1,9 @@
 // PART_SPY, Version 0.1: Programm für das Kameraboard ESP32-S3 (N16R8) an der Hauptplatine.
 // Der PC schickt über USB eine Zeile, das Board antwortet mit einer Zeile „PSPY {…}“, bei Fotos danach mit dem Bild.
-// Gemessen und geurteilt wird am PC (live/echt.py). Hier wird nur geschaltet, gelesen und geschützt: Regeln in grenzen.h.
+// Gemessen und geurteilt wird in live/echt.py: am PC oder, wenn keiner da ist, mit denselben Programmen hier am Board (allein.h).
+// Dieser Teil schaltet, liest und schützt: Regeln in grenzen.h.
 //
-//   info                                   Version, Mängel, Kamera
+//   info                                   Version, Mängel, Kamera, allein = Ladezeit der Messprogramme in ms, 0 = laufen nicht
 //   aus                                    alles aus
 //   stelle plus=HEX minus=HEX dig=HEX pegel=HEX volt=0|33|50 gross= a= b= c= d= bereich= hv= senke= teiler= ref= wahl=
 //                                          ganze Schalterstellung; was fehlt, ist aus
@@ -14,12 +15,16 @@
 //   hv <von mV> <bis mV> <Schritt mV> <mA> <mW> <flach>    hohe Spannung langsam hochfahren, dann aus
 //   dig | strom | taste                    digitale Kontakte lesen | Strom und Fehler | Taste seit der letzten Frage
 //   licht <0..4095> <0..255> [RRGGBB] | foto klein|gross | piep <ms>
+//   sprache de|en                          Sprache des Displays, wenn das Gerät ohne PC läuft
 //   anzeige ok|Titel|Zeile|…               qr <Felder> <HEX> <Text>
 //   bild F…|L…|T…                          Flächen, Linien und Text dazuzeichnen, siehe anzeige.h
 // Übersetzen und Aufspielen: siehe ../README.md. Kein WLAN, kein Passwort.
 #include "platine.h"
 #include "anzeige.h"
 #include "kamera.h"
+#include "allein.h"
+
+SET_LOOP_TASK_STACK_SIZE(STAPEL);
 
 #if ESP_ARDUINO_VERSION_MAJOR < 3
 #error "Bitte das ESP32-Paket ab Version 3 installieren"
@@ -27,7 +32,6 @@
 
 char zeile[900];
 size_t belegt = 0;
-bool pcDa = false;
 
 // ---- Antworten ----
 uint32_t crc32(const uint8_t *p, size_t n) {
@@ -45,7 +49,10 @@ void sende(const uint8_t *p, size_t n) {
     else delay(1);
   }
 }
-void antwort(const String &felder) { String s = "\nPSPY {" + felder + "}\n"; sende((const uint8_t *)s.c_str(), s.length()); }
+void antwort(const String &felder) {
+  if (mitschrift) { *mitschrift = "{" + felder + "}"; return; }
+  String s = "\nPSPY {" + felder + "}\n"; sende((const uint8_t *)s.c_str(), s.length());
+}
 void fehler(const char *text) { antwort(String("\"fehler\":\"") + text + "\""); }
 template <class T, class F> String liste(const T *p, int n, F wert) {
   String s = "[";
@@ -179,10 +186,10 @@ void fuehreAus(char *p) {
   if (ist("info")) {
     sensor_t *s = kameraMangel.length() ? nullptr : esp_camera_sensor_get();
     camera_sensor_info_t *i = s ? esp_camera_sensor_get_info(&s->id) : nullptr;
-    return antwort(String("\"board\":\"partspy\",\"version\":\"0.1\",\"kamera\":\"") + (i ? i->name : "") + "\",\"problem\":\"" + kameraMangel + "\",\"mangel\":\"" + mangel + "\"");
+    return antwort(String("\"board\":\"partspy\",\"version\":\"0.1\",\"kamera\":\"") + (i ? i->name : "") + "\",\"problem\":\"" + kameraMangel + "\",\"mangel\":\"" + mangel + "\",\"allein\":" + String(pythonDa ? ladezeit : 0));
   }
   if (ist("licht") && sscanf(rest, "%u %u %x", &u, &v, &farbe) >= 2 && u < 1u << LEDS && v < 256) return licht(u, v, farbe), antwort("\"licht\":" + String(u));
-  if (ist("foto") && (!strcmp(rest, "klein") || !strcmp(rest, "gross"))) {
+  if (ist("foto") && !mitschrift && (!strcmp(rest, "klein") || !strcmp(rest, "gross"))) {
     if (kameraMangel.length()) return fehler(kameraMangel.c_str());
     alles_aus();
     camera_fb_t *fb = foto(rest[0] == 'g');
@@ -196,6 +203,7 @@ void fuehreAus(char *p) {
     ereignis = "";
     return;
   }
+  if (ist("sprache") && (!strcmp(rest, "de") || !strcmp(rest, "en"))) return partspy_merken("sprache", rest), antwort("\"ok\":1");
   if (ist("aus")) return alles_aus(), antwort("\"ok\":1");
   if (mangel.length()) return fehler(("Hauptplatine: " + mangel).c_str());      // ab hier braucht es die Platine
   if (ist("stelle")) {
@@ -226,7 +234,7 @@ void fuehreAus(char *p) {
     return antwort("\"ma\":" + String(strom(), 1) + ",\"ueberlast\":" + String(!(u17 & 0x40) || !(u18 & 0x40) ? 1 : 0) + ",\"hv_ueberlast\":" + String(u18 & 0x4000 ? 0 : 1));
   }
   if (ist("piep") && sscanf(rest, "%d", &a) == 1 && a > 0 && a <= 1000) return piep(a), antwort("\"ok\":1");
-  if (ist("anzeige")) return pcDa = true, zeige(rest), antwort("\"ok\":1");
+  if (ist("anzeige")) return zeige(rest), antwort("\"ok\":1");
   if (ist("bild")) return male_liste(rest) ? antwort("\"ok\":1") : fehler("bild: Angaben falsch");
   if (ist("qr") && sscanf(rest, "%d %n", &a, &n) == 1) {
     char *text = strchr(rest + n, ' ');
@@ -244,10 +252,12 @@ void setup() {
 #endif
   Wire.begin(P_SDA, P_SCL, 100000);
   platineStart();                            // zuerst die Platine, damit alles sicher aus ist
-  if (!mangel.length()) displayStart(), zeige("normal|PART_SPY 0.1|Bereit / ready||Am PC starten:|Start on the PC:||python start.py --geraet");
+  if (!mangel.length()) displayStart(), zeige("normal|PART_SPY 0.1|Startet / starting …");
   if (rmtInit(P_LICHT, RMT_TX_MODE, RMT_MEM_NUM_BLOCKS_1, 10000000)) licht(0, 0);
   kameraStart();
-  if (!mangel.length() && kameraMangel.length()) zeige(("teil|Kamera fehlt|" + kameraMangel).c_str());
+  if (!mangel.length() && kameraMangel.length()) zeige(("teil|Kamera fehlt|" + kameraMangel).c_str()), delay(3000);
+  if (!mangel.length()) alleinStart();
+  if (!mangel.length() && !pythonDa) zeige("teil|PART_SPY 0.1|Nur mit PC / PC only:||python start.py --geraet");
 }
 
 void loop() {
@@ -256,7 +266,7 @@ void loop() {
     if (c == '\n' || c == '\r') {
       zeile[belegt] = 0;
       if (belegt == sizeof zeile - 1) fehler("Zeile zu lang");
-      else if (belegt) fuehreAus(zeile), befehlUm = millis();
+      else if (belegt) fuehreAus(zeile), befehlUm = pcUm = millis();
       belegt = 0;
     } else if (belegt < sizeof zeile - 1) {
       zeile[belegt++] = c;
@@ -264,5 +274,6 @@ void loop() {
   }
   platineLauf();
   if (lichtJetzt && millis() - lichtUm > LICHT_AUS_MS) licht(0, 0);
+  alleinLauf();
   delay(1);
 }
