@@ -52,6 +52,36 @@ Vermerkt am 30.12.2026. Alles liegt über dem **gemessenen** Kennlinienfeld des 
 - **MOSFET beim schnellen Schalten:** Verlustleistung über der Frequenz, getrennt nach Leiten, Umschalten und Gate-Ansteuerung. Einschaltwiderstand und Schwelle sind gemessen. Schaltzeiten und Gate-Ladung kommen **aus dem Datenblatt**, für Nanosekunden ist das Gerät zu langsam. Das muss im Bild dabeistehen.
 - **Bereich ohne Messung:** Das Gerät misst nur mit einigen Milliampere und wenigen Volt. Was darüber hinausgeht, ist gerechnet und wird anders gezeichnet.
 
+## Basiswissen am eingelegten Bauteil
+
+Vermerkt am 30.12.2026. Unter jedem Messergebnis ein Knopf **„Verstehen“** mit immer denselben vier Teilen:
+
+1. **Merksatz** in einem Satz
+2. **Formel** mit den gerade gemessenen Werten
+3. **Ausprobieren** mit einem Schieberegler
+4. **Typischer Fehler**, etwa „LED ohne Vorwiderstand“
+
+| Bauteil | Basiswissen | Was man am echten Teil sieht |
+|---|---|---|
+| Widerstand | Ohmsches Gesetz, Toleranz, E12-Reihe, Leistung | Gerade durch den Nullpunkt, Farbringe gegen Messwert |
+| Zwei Widerstände | Reihe, parallel, belasteter Spannungsteiler | Rechnung und Messung nebeneinander |
+| Kondensator | Laden und Entladen, τ = R · C, Blindwiderstand | nach 1 τ sind es 63 %, nach 5 τ fast voll |
+| Spule | Trägheit des Stroms, Güte, warum die Freilaufdiode nötig ist | der Wechselstromwiderstand steigt mit der Frequenz |
+| RC-Glied | Tiefpass, Hochpass, Grenzfrequenz | Bode-Diagramm, aus den gemessenen Werten gerechnet |
+| Diode | Flussspannung, Silizium, Schottky und Germanium im Vergleich | drei Kurven übereinander |
+| LED | Vorwiderstand berechnen, Farbe und Flussspannung | der passende Normwert für genau diese LED |
+| Gleichrichter | Einweg, Brücke, Glättung, Restwelligkeit | Kurven, aus der gemessenen Diode gerechnet |
+| Z-Diode | Spannung stabilisieren, kleinster und größter Strom | Knick bei der Zenerspannung |
+| Transistor | Stromverstärkung, UBE sinkt mit der Wärme | Finger drauf, der Wert wandert |
+| MOSFET | Spannung statt Strom steuert, reichen 3,3 V vom ESP32? | klare Antwort für genau diesen MOSFET |
+| NTC, Fotowiderstand | Sensor im Spannungsteiler, Schaltschwelle | Kurve beim Erwärmen oder Beleuchten |
+| Taster, Relais | Prellen, Entprellen, Freilaufdiode | das Prellen, [gibt es schon](live/VERSUCHE.md) |
+| Logikchip | Wahrheitstabelle, Pegel, offene Eingänge | Gatter schalten und zusehen |
+
+- **Zuerst:** LED-Vorwiderstand, „Reichen 3,3 V vom ESP32?“ beim MOSFET und der belastete Spannungsteiler.
+- **Gerechnetes kennzeichnen:** Was nicht gemessen, sondern aus Messwerten gerechnet ist, steht als „gerechnet“ dabei.
+- **Fürs Quiz:** Aus Merksatz, Formel und typischem Fehler lassen sich neue Fragen für die Challenge bauen.
+
 ## Genau messen
 
 Die Taste am Gerät misst schnell. Am PC und über MCP könnte es zusätzlich eine genaue Messung geben: länger, mit mehr Punkten und mit Streuung, etwa „283 ± 2“. Am meisten bringt das bei Transistorkennlinien, Transistorpaaren und beim Vergleich mit einem Gutmuster. Vorher ist ein Selbsttest nötig, denn mehr Zeit hilft nur gegen Rauschen, nicht gegen feste Fehler.
