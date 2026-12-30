@@ -69,7 +69,7 @@ Der Assistent schreibt das Programm, das Gerät lädt es nach Tastendruck und **
 
 ### Challenge: das Klassenspiel
 
-Die erste Version läuft in [live](live/spiel.py), bisher mit der nachgerechneten Platine. Das Gerät misst ein echtes Bauteil, behält das Ergebnis für sich und stellt daraus die Frage. Die Klasse antwortet am Handy.
+Die erste Version läuft in [live](live/spiel.py), bisher mit der nachgerechneten Platine.  [Die ganze Spiellogik](live/SPIEL.md). Das Gerät misst ein echtes Bauteil, behält das Ergebnis für sich und stellt daraus die Frage. Die Klasse antwortet am Handy.
 
 **Eine Runde:** Bauteil verdeckt einlegen, Taste drücken, raten lassen, Taste drücken, Auflösung. Die Lehrkraft braucht nur die eine Taste.
 

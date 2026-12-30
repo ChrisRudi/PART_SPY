@@ -300,6 +300,7 @@ addEventListener('keydown', e => {
   if (info.geraet) WERKZEUGE.unshift(MESSEN);
   $('lehrer').hidden = !info.teacher; $('wo').textContent = info.address;
   for (const [k, v] of Object.entries(info.parts)) $('part').add(new Option(v, k));
+  $('part').add(Object.assign(new Option('Im Gerät gemessen', 'gemessen'), {hidden: true, disabled: true}));
   for (const r of info.ranges) $('range').add(new Option(r + 'Ω', r));
   $('part').onchange = $('range').onchange = () => send();
   if (!info.teacher) $('messung').hidden = $('anmelden').hidden = false;

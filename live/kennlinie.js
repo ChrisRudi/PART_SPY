@@ -109,8 +109,9 @@ function show(state) {
   $('werte').hidden = !field; $('bereich').hidden = field || state.part === 'gemessen'; c.style.touchAction = field ? 'none' : ''; c.style.cursor = field ? 'crosshair' : '';
   if (field) c.tabIndex = 0; else c.removeAttribute('tabindex');
   c.setAttribute('aria-label', field ? 'Kennlinienfeld mit vier Quadranten. Pfeiltasten verschieben den Arbeitspunkt' : 'Kennlinie: Strom über Spannung');
-  $('name').textContent = state.name;
-  $('mehr').textContent = field ? (!state.simulated ? 'Gemessen' : state.part === 'gemessen' ? 'Nachbau' : 'Simulation') + '. Tippen oder ziehen verschiebt den Arbeitspunkt' + (state.field[0].sign < 0 ? '. Beträge, beim PNP sind alle Werte negativ' : '') + (kept ? `. Gestrichelt: ${kept.name}` : '') : !state.range && state.part === 'gemessen' ? '' : `Vorwiderstand ${ohm(state.range)}` + (state.simulated ? ', Simulation' : ', gemessen') + (kept ? `. Gestrichelt: ${kept.name}` : '');
+  const wert = ['widerstand', 'kondensator', 'spule'].includes(state.result?.kind) && state.part === 'gemessen' ? ' ' + state.result.fields[0][1].split(' bei ')[0] : '';
+  $('name').textContent = state.name + wert;
+  $('mehr').textContent = field ? (!state.simulated ? 'Gemessen' : state.part === 'gemessen' ? 'Nachbau' : 'Simulation') + '. Tippen oder ziehen verschiebt den Arbeitspunkt' + (state.field[0].sign < 0 ? '. Beträge, beim PNP sind alle Werte negativ' : '') + (kept ? `. Gestrichelt: ${kept.name}` : '') : state.part === 'gemessen' ? (state.simulated ? 'Nachbau' : 'Gemessen') : `Simulation, im Gerät liegt ein Vorwiderstand von ${ohm(state.range)} davor` + (kept ? `. Gestrichelt: ${kept.name}` : '');
   const r = state.result;
   $('felder').innerHTML = r ? `${schaltbild(r)}<div><h2>${r.title}</h2>${table(r.fields.map(([a, v]) => [a, 'normal', v]))}</div>` : '';
   $('part').value = state.part; if ([...$('range').options].some(o => o.value === state.range)) $('range').value = state.range;      // ein gemessenes Teil hat keinen Vorwiderstand aus der Liste

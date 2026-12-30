@@ -104,19 +104,29 @@ def nominal(value):
     return near if abs(near/value-1) < .06 else value
 
 
-def choose(right, wrong, show):
-    """Vier Antworten der Größe nach, dazu der Schlüssel der richtigen. Zu ähnliche falsche fallen weg"""
+def choose(right, wrong, show, dice, fill=True):
+    """Vier Antworten der Größe nach und der Schlüssel der richtigen. An welcher Stelle sie steht, ist Zufall.
+    wrong: typische Rechenfehler; reichen sie auf einer Seite nicht, füllt fill mit Bruchteilen und Vielfachen auf"""
+    low, high = [x for x in wrong if 0 < x < right], [x for x in wrong if x > right]
+    dice.shuffle(low), dice.shuffle(high)
+    if fill:
+        low, high = low+[right*x for x in (.7, .5, .35, .25)], high+[right*x for x in (1.4, 2, 2.8, 4)]
     kept = [right]
-    for x in wrong:
-        if len(kept) < 4 and x > 0 and not (show is ohms and x < 1) and all(abs(x/y-1) > .08 for y in kept):
-            kept.append(x)
+
+    def add(side, most):
+        for x in side:
+            if len(kept) < most and not (show is ohms and x < 1) and all(abs(x/y-1) > .08 and abs(y/x-1) > .08 for y in kept):
+                kept.append(x)
+    add(low, 1+dice.randrange(4))
+    add(high, 4)
+    add(low, 4)
     kept.sort()
     return {str(i): show(x) for i, x in enumerate(kept)}, str(kept.index(right))
 
 
-def tens(right, dice):
+def tens(right):
     """Falsche Antworten, bei denen das Komma verrutscht ist"""
-    return [right*x for x in (*dice.choice(((.01, .1, 10), (.1, 10, 100), (10, 100, 1000))), 100, 1000)]
+    return [right*10.**x for x in (-3, -2, -1, 1, 2, 3)]
 
 
 def rings(ohm):
@@ -136,24 +146,23 @@ def resistor(what, r, dice):
     ohm = r['werte'][0]
     near = nominal(ohm)
     if what == 'farben':
-        right, wrong = near, [near*10, near/10, near*100] if 10 <= near < 1e6 else [near*10, near*100, near*1000] if near < 10 else [near/10, near/100, near/1000]
-        choices, answer = choose(right, wrong, rings)
+        choices, answer = choose(near, [x for x in tens(near) if 1 <= x < 1e8], rings, dice, False)
         return 'Welche Farbringe hat er?', [f'R = {ohms(near)}'], choices, answer, ['Die ersten zwei Ringe sind Ziffern, der dritte zählt die Nullen.', 'Schwarz 0, Braun 1, Rot 2, Orange 3, Gelb 4, Grün 5, Blau 6, Violett 7, Grau 8, Weiß 9'], f'{ohms(near)} = {rings(near)}'
     if what == 'strom':
         amp = TEN/ohm
-        choices, answer = choose(amp, tens(amp, dice), lambda x: number(x, 'A'))
+        choices, answer = choose(amp, tens(amp), lambda x: number(x, 'A'), dice, False)
         return 'Du legst 10 V an. Wie viel Strom fließt?', [f'R = {ohms(ohm)}'], choices, answer, ['I = U / R'], f"I = {TEN} V / {ohms(ohm)} = {number(amp, 'A')}"
     if what == 'leistung':
         watt = TEN**2/ohm
-        choices, answer = choose(watt, [TEN/ohm, *tens(watt, dice)], lambda x: number(x, 'W'))
+        choices, answer = choose(watt, tens(watt), lambda x: number(x, 'W'), dice, False)
         return 'Du legst 10 V an. Wie viel Leistung wird zu Wärme?', [f'R = {ohms(ohm)}'], choices, answer, ['P = U · I', 'P = U² / R'], f"P = (10 V)² / {ohms(ohm)} = {number(watt, 'W')}"
     volt, amp = max(r['points'], key=lambda p: p[0])[:2]
-    choices, answer = choose(near, tens(near, dice), ohms)
+    choices, answer = choose(near, tens(near), ohms, dice, False)
     volt, amp = number(volt, 'V'), number(amp/1e3, 'A')
     return 'Wie groß ist der Widerstand?', [f'U = {volt}', f'I = {amp}'], choices, answer, ['R = U / I'], f'R = {volt} / {amp} = {ohms(ohm)}'
 
 
-def two(what, r):
+def two(what, r, dice):
     """Aufgabe zu zwei gemessenen gleichen Teilen. Beim Kondensator ist es genau umgekehrt wie bei Widerstand und Spule"""
     a, b = r['werte']
     name, unit = UNITS[r['art_teil']]
@@ -161,16 +170,16 @@ def two(what, r):
     given, one, second = [f'{name}1 = {show(a)}', f'{name}2 = {show(b)}'], f'{name}1', f'{name}2'
     if what == 'teiler':
         volt = TEN*b/(a+b)
-        return 'Beide in Reihe an 10 V: Welche Spannung liegt an R2?', given, *choose(volt, [TEN-volt, TEN, TEN/2, volt/2, volt/4, TEN/4], lambda x: number(x, 'V')), ['Am größeren Widerstand liegt mehr Spannung.', 'U2 = 10 V · R2 / (R1 + R2)'], f"U2 = {number(volt, 'V')}"
+        return 'Beide in Reihe an 10 V: Welche Spannung liegt an R2?', given, *choose(volt, [TEN-volt, TEN, TEN/2, volt/2, volt/4, TEN/4], lambda x: number(x, 'V'), dice), ['Am größeren Widerstand liegt mehr Spannung.', 'U2 = 10 V · R2 / (R1 + R2)'], f"U2 = {number(volt, 'V')}"
     if what == 'leistung':
         watt = TEN**2/(a+b)
-        choices, answer = choose(watt, [TEN**2*(a+b)/(a*b), TEN**2/a, TEN**2/b, watt/2, watt*10], lambda x: number(x, 'W'))
+        choices, answer = choose(watt, [TEN**2*(a+b)/(a*b), TEN**2/a, TEN**2/b, watt/2, watt*10], lambda x: number(x, 'W'), dice)
         return 'Beide in Reihe an 10 V: Welche Leistung nehmen sie zusammen auf?', given, choices, answer, ['Zuerst den Gesamtwiderstand, dann P = U² / R.', 'R = R1 + R2'], f"P = (10 V)² / {show(a+b)} = {number(watt, 'W')}"
     adds = (what == 'reihe') != cap
     total, other = (a+b, a*b/(a+b)) if adds else (a*b/(a+b), a+b)
     if what == 'reihe' and r['reihe']:
         total = r['reihe']                           # wirklich in Reihe gemessen
-    choices, answer = choose(total, [other, (a+b)/2, abs(b-a) if abs(b-a) > .08*a else 0, 2*(a+b), a*b/(a+b)/2, b, a], show)
+    choices, answer = choose(total, [other, (a+b)/2, abs(b-a) if abs(b-a) > .08*a else 0, a*b/(a+b)/2, b, a], show, dice)
     why = {'R': ('In Reihe fließt durch beide derselbe Strom.', 'Parallel hat der Strom zwei Wege.'), 'L': ('In Reihe fließt durch beide derselbe Strom.', 'Parallel teilt sich der Strom auf.'), 'C': ('In Reihe teilt sich die Spannung auf.', 'Parallel speichern beide zusammen mehr Ladung.')}[name][what == 'parallel']
     rule = f'{name} = {one} + {second}' if adds else f'{name} = {one} · {second} / ({one} + {second})'
     return 'Beide in Reihe: Wie groß ist das Ganze?' if what == 'reihe' else 'Beide parallel: Wie groß ist das Ganze?', given, choices, answer, [why, 'Es ist mehr als jedes einzelne.' if adds else 'Es ist weniger als das kleinere der beiden.', rule], f'{rule} = {show(total)}'
@@ -180,7 +189,7 @@ def reactance(kind, r, dice):
     """Kondensator oder Spule: Wert aus Frequenz und Wechselstromwiderstand"""
     value, speed = r['result']['value'], 2*math.pi*r['freq']
     cap = kind == 'Kondensator'
-    choices, answer = choose(nominal(value), tens(nominal(value), dice), lambda x: number(x, 'F' if cap else 'H'))
+    choices, answer = choose(nominal(value), tens(nominal(value)), lambda x: number(x, 'F' if cap else 'H'), dice, False)
     seen = ohms(1/(speed*value) if cap else speed*value)
     rule = 'C = 1 / (2 · π · f · X)' if cap else 'L = X / (2 · π · f)'
     return 'Wie groß ist die Kapazität?' if cap else 'Wie groß ist die Induktivität?', [f"f = {r['freq']} Hz", f'X = {seen}'], choices, answer, [rule], f"{rule} = {number(value, 'F' if cap else 'H')}"
@@ -225,7 +234,7 @@ class Challenge:
             return False
         if len(r.get('werte') or ()) == 2:
             what = self.other(('reihe', 'parallel', 'teiler', 'leistung') if r['art_teil'] == 'widerstand' else ('reihe', 'parallel'))
-            new = (what, *two(what, r))
+            new = (what, *two(what, r, self.dice))
         elif kind == 'Widerstand' and (self.only or self.dice.random() < .5):
             what = self.other(('wert', 'farben', 'strom', 'leistung'))
             new = (what, *resistor(what, dict(r, werte=[r['result']['value']]), self.dice))

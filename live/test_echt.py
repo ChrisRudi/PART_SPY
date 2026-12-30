@@ -348,7 +348,7 @@ class Tasks(unittest.TestCase):
         r = t.pair((kind,))
         self.assertEqual(r['signal'], 'ok')
         self.assertEqual(bool(r['reihe']), chain)
-        _, _, choices, answer, _, _ = spiel.two(what, r)
+        _, _, choices, answer, _, _ = spiel.two(what, r, random.Random(1))
         self.assertEqual(len(set(choices.values())), 4)
         return choices[answer]
 
@@ -358,6 +358,17 @@ class Tasks(unittest.TestCase):
             got = self.right(what, kind, a, b, chain)
             size = float(got.split()[0].replace(',', '.'))*{'k': 1e3, 'm': 1e-3, 'µ': 1e-6, 'n': 1e-9}.get(got.split()[1][0], 1)
             self.assertAlmostEqual(size/want, 1, delta=.03, msg=f'{what} {kind} {got}')
+
+    def test_place_of_the_answer_tells_nothing(self):
+        dice = random.Random(3)
+        for what in ('reihe', 'parallel', 'teiler', 'leistung'):
+            seen = [0]*4
+            for _ in range(800):
+                r = dict(werte=sorted(dice.choice((1e3, 2.2e3, 4.7e3, 33e3))*dice.uniform(.98, 1.02) for _ in 'ab'), art_teil='widerstand', reihe=None)
+                choices, answer = spiel.two(what, r, dice)[2:4]
+                self.assertEqual(len(set(choices.values())), 4)
+                seen[int(answer)] += 1
+            self.assertTrue(all(130 < x < 270 for x in seen) or what == 'teiler' and min(seen) > 60, (what, seen))
 
     def test_no_tiny_resistors(self):
         game = spiel.Challenge(start.Live(), 'erste')

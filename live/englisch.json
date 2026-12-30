@@ -1482,5 +1482,12 @@
 "Neue Frage, gleiche Bauteile": "New question, same parts",
 "Du legst # V an. Wie viel Leistung wird zu Wärme?": "You apply # V. How much power turns into heat?",
 "Beide in Reihe an # V: Welche Leistung nehmen sie zusammen auf?": "Both in series on # V: how much power do they take together?",
-"Zuerst den Gesamtwiderstand, dann P = U² / R.": "First the total resistance, then P = U² / R."
+"Zuerst den Gesamtwiderstand, dann P = U² / R.": "First the total resistance, then P = U² / R.",
+"Im Gerät gemessen": "Measured in the device",
+"Messung ansehen": "Show measurement",
+"Simulation, im Gerät liegt ein Vorwiderstand von # Ω davor": "Simulation, with a # Ω series resistor inside the device",
+"Simulation, im Gerät liegt ein Vorwiderstand von # kΩ davor": "Simulation, with a # kΩ series resistor inside the device",
+"Kondensator # pF": "Capacitor # pF",
+"Kondensator # mF": "Capacitor # mF",
+"Spule # H": "Inductor # H"
 }
