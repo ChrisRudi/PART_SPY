@@ -4,7 +4,7 @@ let ENGLISCH = null, sprache = 'de';
 const FEHLT = new Set(), MERKE = new WeakMap(), ATTRIBUTE = ['aria-label', 'alt', 'title', 'placeholder'];
 const ZAHL = /(?:(?<![\p{L}\d])|(?<=\bGP|\bGPIO))\d+(?:[.,]\d+)*(?![A-Za-z\d])/gu, TRENNER = [' | ', '. ', '; ', ' · ', ': ', ', ', ' / ', ' + ', ' = ', ' oder ', ' und ', ' bei ', ' bis '];
 const KURZ = /[\p{L}\d]*\d[\p{L}\d]*/gu;
-const EINHEIT = /^(V|mV|µV|kV|A|mA|µA|nA|W|mW|k|M|Ω|kΩ|MΩ|mΩ|F|pF|nF|µF|mF|H|nH|µH|mH|mm|ns|Hz|kHz|MHz|s|ms|µs|°C|C|K|x|e|g|b|c|d|a|f|Pin|Pico|Code|LED|LEDs|Typ)$/;
+const EINHEIT = /^(V|mV|µV|kV|A|mA|µA|nA|W|mW|µW|π|k|M|Ω|kΩ|MΩ|mΩ|F|pF|nF|µF|mF|H|nH|µH|mH|mm|ns|Hz|kHz|MHz|s|ms|µs|°C|C|K|x|e|g|b|c|d|a|f|Pin|Pico|Code|LED|LEDs|Typ)$/;
 const zahlEn = z => /^\d{1,3}(\.\d{3}){1,2}(,\d+)?$/.test(z) || /^\d+,\d+$/.test(z) ? z.replace(/[.,]/g, c => c === '.' ? ',' : '.') : z;
 const neutral = t => (t.match(/[\p{L}\d]+/gu) || []).every(w => EINHEIT.test(w) || /\d/.test(w) || !/\p{Ll}/u.test(w));
 function suche(t) {

@@ -59,7 +59,6 @@ Der Assistent schreibt das Programm, das Gerät lädt es nach Tastendruck und **
 
 ## Für den Unterricht
 
-- **Blackbox:** Ein Bauteil steckt verdeckt im Sockel. Die Klasse sieht nur die Kennlinie und tippt am Handy, was es ist. Danach löst die Kamera auf.
 - **Fehler finden:** Defekte Teile aus der Restekiste werden zur Prüfungsaufgabe.
 - **Vorhersage zeichnen:** Jeder malt zuerst die erwartete Kurve aufs Handy, dann kommt die echte darüber.
 - **LED rückwärts:** Eine LED ist auch ein Lichtsensor. Das Gerät zeigt es live.
@@ -68,23 +67,24 @@ Der Assistent schreibt das Programm, das Gerät lädt es nach Tastendruck und **
 - **Hörbare Kennlinie:** Der Ton steigt mit dem Strom. Hilft auch, wenn jemand schlecht sieht.
 - **Kurven-Duell:** Welche Gruppe findet in der Restekiste das Teil, das am besten zur vorgegebenen Kurve passt?
 
-### Challenge: Vorschlag für ein Klassenspiel
+### Challenge: das Klassenspiel
 
-Ausbau der Blackbox, noch nicht programmiert. Das Gerät misst ein echtes Bauteil, behält das Ergebnis für sich und stellt daraus die Frage. Die Klasse antwortet am Handy.
+Die erste Version läuft in [live](live/spiel.py), bisher mit der nachgerechneten Platine. Das Gerät misst ein echtes Bauteil, behält das Ergebnis für sich und stellt daraus die Frage. Die Klasse antwortet am Handy.
 
 **Eine Runde:** Bauteil verdeckt einlegen, Taste drücken, raten lassen, Taste drücken, Auflösung. Die Lehrkraft braucht nur die eine Taste.
 
 | Teil | Erste Version |
 |---|---|
-| Fragen | Welche Bauteilart? Wie groß ist der Wert? Beides folgt direkt aus der Messung, ohne Fragensammlung. Ist die Messung unklar, gibt es keine Frage |
-| Hinweise | Jeder holt sie selbst am Handy: Zahl der Beine, leitende Richtungen, Durchlassspannung, Kennlinie. Jeder Hinweis kostet Punkte |
+| Auswahl | Erste Klasse: nur Widerstände. Kondensatoren und Spulen. Alle Bauteile gemischt |
+| Fragen | Welche Bauteilart, welcher Wert, Farbringe, Strom, Leistung. Bei zwei gleichen Teilen auch in Reihe, parallel und Spannungsteiler. Ein eingelegtes Set reicht für viele Fragen, sie kommen zufällig. Alles folgt aus der Messung, ohne Fragensammlung. Ist sie unklar, gibt es keine Frage |
+| Hinweise | Die Zahl der Beine steht dabei. Weitere holt jeder selbst am Handy, jeder kostet Punkte: zwei gemessene Punkte im Diagramm, vier Punkte, „Wird eingesetzt für“, ganze Kennlinie, zuletzt das Foto. Bei Bauteilen mit drei Beinen sagt das Gerät statt der Punkte, was es gemessen hat |
 | Punkte | Richtig 1000, je Hinweis weniger. Kein Bonus für Schnelligkeit, sonst wird geraten statt überlegt |
 | Teams | Es zählt der Durchschnitt, damit ungleich große Teams fair sind. Eine Rangliste einzelner Schüler gibt es nicht |
 | Auflösung | Messwerte, Kennlinie, Schaltzeichen, Beine und wie die Klasse geantwortet hat |
 
 - **Die Lösung bleibt geheim:** Bis zur Auflösung darf sie weder am Display noch in `/live`, im Verlauf oder über MCP stehen.
 - **Ohne Namen:** nur Team und Zufallsnummer, nach der Stunde ist alles weg.
-- **Später:** Beine zuordnen, defekt oder in Ordnung, „Welche Messung brauchst du?“, ein blickdichter Deckel für den Sockel.
+- **Später:** Punkte bis 30 V in beide Richtungen, Beine zuordnen, defekt oder in Ordnung, „Welche Messung brauchst du?“, ein blickdichter Deckel für den Sockel.
 
 ## Für Werkstatt und Reparatur
 
@@ -106,7 +106,7 @@ Ausbau der Blackbox, noch nicht programmiert. Das Gerät misst ein echtes Bautei
 
 ## Meine drei Favoriten
 
-1. **Blackbox:** wenig Aufwand, geht schon mit der Simulation in [live](live/), und jede Klasse versteht es sofort.
+1. **Challenge:** wenig Aufwand, geht schon mit der Simulation in [live](live/), und jede Klasse versteht es sofort.
 2. **Lötstellen beurteilen:** nutzt Licht und Kamera, die ohnehin da sind.
 3. **LDR mit Leuchtring:** misst und beleuchtet zugleich, ganz ohne Zubehör.
 

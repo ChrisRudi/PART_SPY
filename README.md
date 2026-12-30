@@ -68,7 +68,7 @@ python start.py --wlan
 1. Am Rechner öffnet sich die Übersicht mit acht Werkzeugen. Unter **Prüfen** die blaue Taste drücken.
 2. Unter **Unterricht** steht der QR-Code, die Klasse scannt ihn. Die Handys müssen im selben WLAN sein.
 3. Bauteil wechseln: Die Kurve ändert sich auf allen Handys gleichzeitig.
-4. **Unterricht → Blackbox:** Die Klasse sieht nur die Kurve und rät am Handy, was im Sockel steckt.
+4. **Unterricht → Challenge:** Das Gerät misst ein verdecktes Bauteil und stellt die Frage dazu. Die Klasse rät in Teams am Handy.
 
 Ohne `--wlan` läuft alles nur auf dem eigenen Rechner. Freigeben geht auch später unter **Gerät → WLAN**. Windows fragt beim ersten Mal nach der Firewall: nur für **private Netzwerke** erlauben.
 
@@ -76,7 +76,7 @@ Ohne `--wlan` läuft alles nur auf dem eigenen Rechner. Freigeben geht auch spä
 
 **Klappt es im Schul-WLAN nicht?** Viele Schulnetze trennen die Geräte voneinander. Dann hilft ein eigener Router oder der Hotspot des Rechners.
 
-Zuschauer können nichts verstellen. Wer den Code vom Gerät eingibt, bedient wie am Rechner, höchstens sechs Stunden. **Gerät → WLAN** meldet alle ab. Es gibt keine Anmeldung, keine Namen, keine Cookies, und es wird nichts gespeichert. Nur am Lehrerrechner merkt sich der Browser Sprache, Hell oder Dunkel und die Favoriten.
+Zuschauer können nichts verstellen. Wer den Code vom Gerät eingibt, bedient wie am Rechner, höchstens sechs Stunden. **Gerät → WLAN** meldet alle ab. Es gibt keine Anmeldung, keine Namen, keine Cookies, und es wird nichts gespeichert. In der Challenge gibt es nur Teams. Nur am Lehrerrechner merkt sich der Browser Sprache, Hell oder Dunkel und die Favoriten.
 
 Unterrichtsblatt: [Kennlinien erraten](unterricht/kennlinien.md)
 

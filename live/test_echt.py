@@ -1,5 +1,6 @@
 """python -m unittest test_echt      Messen mit der nachgebauten Platine"""
 import json
+import random
 import re
 import threading
 import time
@@ -19,6 +20,7 @@ import logik
 import messplatz
 import nachbau
 import schaltzeichen
+import spiel
 import start
 from nachbau import Chip, Jfet, Mosfet, Nachbau, Regler, Speicher, Thyristor, Transistor, Viele, diode, widerstand
 
@@ -338,6 +340,44 @@ class Device(Case):
         self.assertTrue(board.quiet)
 
 
+class Tasks(unittest.TestCase):
+    """Die Rechenaufgaben der Challenge, siehe spiel.py"""
+    def right(self, what, kind, a, b, chain=False):
+        make = {'widerstand': widerstand, 'kondensator': lambda x, y, v: Speicher(x, y, farad=v), 'spule': lambda x, y, v: Speicher(x, y, henry=v, ohm=5)}[kind]
+        t, _ = tester(Viele(make(5, 7, a), make(*((7, 9) if chain else (8, 10)), b)))
+        r = t.pair((kind,))
+        self.assertEqual(r['signal'], 'ok')
+        self.assertEqual(bool(r['reihe']), chain)
+        _, _, choices, answer, _, _ = spiel.two(what, r)
+        self.assertEqual(len(set(choices.values())), 4)
+        return choices[answer]
+
+    def test_two_parts(self):
+        for what, kind, a, b, chain, want in (('reihe', 'widerstand', 1000, 1000, False, 2e3), ('reihe', 'widerstand', 1000, 2200, True, 3.2e3), ('parallel', 'widerstand', 1000, 1000, False, 500), ('teiler', 'widerstand', 1000, 3000, False, 7.5), ('leistung', 'widerstand', 1000, 1000, False, .05),
+                                              ('reihe', 'kondensator', 1e-6, 1e-6, False, .5e-6), ('parallel', 'kondensator', 1e-6, 1e-6, False, 2e-6), ('reihe', 'spule', .01, .03, False, .04), ('parallel', 'spule', .01, .01, False, .005)):
+            got = self.right(what, kind, a, b, chain)
+            size = float(got.split()[0].replace(',', '.'))*{'k': 1e3, 'm': 1e-3, 'µ': 1e-6, 'n': 1e-9}.get(got.split()[1][0], 1)
+            self.assertAlmostEqual(size/want, 1, delta=.03, msg=f'{what} {kind} {got}')
+
+    def test_no_tiny_resistors(self):
+        game = spiel.Challenge(start.Live(), 'erste')
+        for ohm, fits in ((2.2, False), (15, True)):
+            game.live.portrait, game.live.game = lambda kind: None, game
+            self.assertEqual(game.ask(tester(widerstand(5, 9, ohm))[0].pair(('widerstand',))), fits)
+        for n in range(200):
+            shown = spiel.resistor('wert', dict(werte=[15], points=[(1, 66)]), random.Random(n))[2].values()
+            self.assertEqual(len(shown), 4)
+            self.assertFalse([x for x in shown if 'm' in x])
+
+    def test_colour_rings(self):
+        for ohm, want in ((4700, 'Gelb, Violett, Rot'), (10, 'Braun, Schwarz, Schwarz'), (1e6, 'Braun, Schwarz, Grün'), (220e3, 'Rot, Rot, Gelb'), (3.3, 'Orange, Orange, Gold'), (.47, 'Gelb, Violett, Silber')):
+            self.assertEqual(spiel.rings(ohm), want)
+
+    def test_wrong_kind_is_refused(self):
+        for part in (widerstand(5, 9, 1000), Viele(widerstand(5, 7, 1000), Speicher(8, 10, farad=1e-6)), None):
+            self.assertEqual(tester(part)[0].pair(('kondensator', 'spule'))['signal'], 'teil')
+
+
 class Server(unittest.TestCase):
     """Ganzer Weg: Seite -> Programm -> Zeilen am Anschluss -> Nachbau"""
 
@@ -536,6 +576,89 @@ class Server(unittest.TestCase):
             self.assertIn('beschäftigt', self.tool('foto'))
         self.live.allowed['kamera'] = False
         self.assertIn('Nicht freigegeben', self.tool('foto'))
+
+    def play(self, who, **more):
+        code, body = self.post('/spielen', id=who, **more)
+        return body if code == 200 else code
+
+    def test_challenge(self):
+        self.ready()
+        self.assertEqual(self.post('/spiel', tu='weiter')[0], 400)
+        self.assertEqual(self.post('/spiel', tu='start', modus='gemischt')[0], 200)
+        self.assertEqual(self.post('/messen', art='auto')[0], 409)      # sonst stünde die Lösung da
+        self.post('/einlegen', teil='Transistor NPN an 5, 6, 7')
+        self.assertEqual(self.post('/spiel', tu='weiter')[0], 200)
+        self.play('handy-0001', team='blau')
+        self.play('handy-0002', team='blau')
+        self.play('handy-0003', team='rot')
+        for shown in (json.dumps(self.live.state).replace('"Transistor NPN": "Transistor NPN"', ''), json.dumps([dict(x) for x in self.live.history]), json.dumps(self.platz.view), json.dumps(self.tool('status')), json.dumps(self.tool('verlauf', anzahl=5))):
+            self.assertNotIn('NPN', shown)
+            self.assertNotIn('hFE', shown)
+        self.assertIn('Challenge', self.tool('foto'))
+        self.assertIn('Challenge', self.tool('messen'))
+        self.assertEqual(self.play('handy-0001', choice='Transistor NPN')['hints'], [])
+        one = self.play('handy-0002', hint=True)
+        self.assertEqual(len(one['hints']), 1)
+        self.assertIsNone(one['points'])
+        self.play('handy-0002', choice='Transistor NPN')
+        self.play('handy-0003', choice='Diode')
+        for bad in (dict(choice='Unfug'), dict(choice=['LED'])):
+            self.assertEqual(self.play('handy-0003', **bad), 400)
+        self.assertEqual(self.play('handy-0009'), dict(team=None))
+        self.assertEqual(self.play('handy-0009', team='lila'), 400)
+        self.board.press()                           # Auflösen geht auch mit der Taste
+        self.until(lambda: self.live.state['spiel']['phase'] == 'geloest')
+        s = self.live.state
+        self.assertEqual((s['spiel']['answer'], s['spiel']['stand'], s['spiel']['tally']), ('Transistor NPN', dict(blau=950, rot=0), {'Transistor NPN': 2, 'Diode': 1}))
+        self.assertEqual((s['messung']['title'], self.live.history[0]['name']), ('Transistor NPN', 'Transistor NPN'))
+        self.assertEqual(self.play('handy-0002')['points'], 900)
+        self.assertEqual(self.play('handy-0002', choice='Diode'), 400)
+        self.post('/einlegen', teil='Nichts')
+        self.assertEqual(self.post('/spiel', tu='weiter')[0], 409)      # nichts gefunden: keine Frage
+        self.post('/spiel', tu='ende')
+        self.assertNotIn('spiel', self.live.state)
+        self.assertEqual(self.post('/messen', art='auto')[0], 200)
+
+    def test_challenge_hints(self):
+        """Messwerte zuerst, das Bild zuletzt und nur für den, der es geholt hat. Kein Hinweis nennt die Lösung"""
+        self.ready()
+        self.assertEqual(self.post('/spiel', tu='start', modus='unfug')[0], 400)
+        self.post('/spiel', tu='start', modus='gemischt')
+        self.play('handy-0001', team='rot')
+        for part in ('LED rot an 11 und 7', 'MOSFET P-Kanal an 8, 9, 10', 'Thyristor an 9, 10, 11', 'Diode an 7 und 11'):
+            self.post('/einlegen', teil=part)
+            self.assertEqual(self.post('/spiel', tu='weiter')[0], 200, part)
+            g = self.live.game
+            self.assertNotIn(g.answer.split()[0], json.dumps(g.hints, ensure_ascii=False))
+            self.assertEqual((g.hints[-1], g.unsure), (spiel.PHOTO, part.startswith('Diode')))
+            for _ in g.hints[1:]:
+                self.play('handy-0001', hint=True)
+            self.assertIsNone(g.picture('handy-0001'))
+            self.assertIn({'foto': True}, self.play('handy-0001', hint=True)['hints'])
+            with urllib.request.urlopen(self.base+'/raetselbild/handy-0001', timeout=5) as x:
+                self.assertIn(b'<svg', x.read())
+            self.play('handy-0001', choice='Z-Diode')
+            self.assertEqual(self.post('/spiel', tu='weiter')[0], 200)
+            self.assertEqual(bool(self.play('handy-0001')['points']), part.startswith('Diode'))
+
+    def test_challenge_for_one_kind(self):
+        """Nur Widerstände: anderes wird abgelehnt, zwei Teile werden gemessen und aufgelöst"""
+        self.ready()
+        self.post('/spiel', tu='start', modus='erste')
+        self.post('/einlegen', teil='Diode an 7 und 11')
+        self.assertEqual(self.post('/spiel', tu='weiter')[0], 409)
+        self.board.part = nachbau.Viele(widerstand(5, 7, 1000), widerstand(8, 10, 2200))
+        self.assertEqual(self.post('/spiel', tu='weiter')[0], 200)
+        self.assertIn(self.live.state['spiel']['sorte'], ('reihe', 'parallel', 'teiler'))
+        self.assertNotIn('rechnung', self.live.state['spiel'])
+        self.assertEqual(self.post('/spiel', tu='weiter')[0], 200)
+        self.assertEqual(self.live.state['messung']['title'], 'Zwei Widerstände')
+        for _ in range(4):                           # dasselbe Set, immer eine andere Frage
+            before = self.live.game.what
+            self.assertEqual(self.post('/spiel', tu='weiter')[0], 200)
+            self.assertNotEqual(self.live.game.what, before)
+            self.assertEqual(self.post('/spiel', tu='weiter')[0], 200)
+        self.assertEqual(self.post('/spiel', tu='weiter', zufall=True)[0], 200)
 
     def test_old_press_starts_no_high_voltage(self):
         self.ready()

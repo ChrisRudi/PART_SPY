@@ -60,4 +60,4 @@ Mit der Firmware 0.1 geht das noch nicht. Es gibt diese Seiten nur im Programm a
 - Triac und Optokoppler
 - Aufdruck selbst lesen (bis dahin liest ihn eine KI oder ein Mensch vom Foto), Kopf erkennen, Licht automatisch einstellen
 
-Decoder, Unterricht und Verlauf brauchen kein Gerät. Kommt die Oberfläche vom Gerät, fehlen im Unterricht Blackbox und Vergleichen, im Verlauf das Protokoll.
+Decoder, Unterricht und Verlauf brauchen kein Gerät. Kommt die Oberfläche vom Gerät, fehlen im Unterricht Challenge und Vergleichen, im Verlauf das Protokoll.

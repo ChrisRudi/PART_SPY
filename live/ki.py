@@ -75,6 +75,8 @@ def call(name, given, live):
     group = TOOLS[name][3]
     if not live.allowed[group]:
         raise ValueError(f'Nicht freigegeben. Ein Mensch kann es in der Oberfläche unter Gerät → KI (MCP) einschalten: „{GROUPS[group]}“')
+    if live.game and (group != 'werte' or name == 'anzeigen'):
+        raise ValueError('In der Klasse läuft eine Challenge. Bilder und Vorschläge gehen erst danach wieder')
     if name == 'geraet':
         there = live.platz and live.platz.there
         test = {None: 'fehlt noch', 'ok': 'in Ordnung'}.get(live.platz.checked, 'Fehler gefunden') if there else None

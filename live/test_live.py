@@ -426,30 +426,6 @@ class Server(unittest.TestCase):
         with self.ask('/live') as v:
             return v.readline()[6:].decode()
 
-    def test_class_guesses(self):
-        away = dict(Host='192.168.0.5:8088')
-        self.assertEqual(self.code('/quiz', dict(part='zener'), **away), 403)
-        self.ask('/quiz', dict(part='zener')).close()
-        hidden = self.state()
-        for word in ('zener', 'Z-Diode 2'):              # die Lösung darf nirgends stehen, nur in der Auswahl
-            self.assertNotIn(word, hidden.replace('"zener": "Z-Diode"', ''))
-        self.assertIsNone(json.loads(hidden)['result'])
-        self.ask('/ki', dict.fromkeys(ki.GROUPS, True)).close()
-        self.assertIsNone(json.loads(self.mcp('tools/call', dict(name='status'))['result']['content'][0]['text'])['result'])
-        for who, choice in (('handy-0001', 'led'), ('handy-0002', 'zener'), ('handy-0001', 'zener'), ('handy-0003', 'diode')):
-            self.ask('/vote', dict(id=who, choice=choice), **away).close()
-        for bad in (dict(id='x', choice='led'), dict(id='handy-0009', choice='npn'), dict(id=5, choice='led'), [], dict(id='handy-0009', choice=['led'])):
-            self.assertEqual(self.code('/vote', bad, **away), 400)
-        self.assertEqual(json.loads(self.state())['quiz']['count'], 3)
-        self.assertNotIn('tally', json.loads(self.state())['quiz'])
-        self.ask('/quiz', dict(solve=True)).close()
-        q = json.loads(self.state())['quiz']
-        self.assertEqual((q['answer'], q['tally']), ('zener', dict(zener=2, diode=1)))
-        self.assertEqual(self.code('/vote', dict(id='handy-0004', choice='led')), 400)
-        self.assertEqual(self.code('/quiz', dict(solve=True)), 400)
-        self.ask('/set', dict(part='diode', range='1k')).close()
-        self.assertNotIn('quiz', json.loads(self.state()))
-
     def test_wlan_and_head(self):
         real, start.own_address = start.own_address, lambda: '127.0.0.2'
         try:

@@ -309,6 +309,37 @@ PARTS = {   # zum Ausprobieren in der Oberfläche: Name -> Teil
 }
 
 
+def riddle(mode, dice=random):
+    """Ein Bauteil, das niemand kennt, je nach Auswahl in spiel.py: ein oder zwei Widerstände, Kondensatoren oder Spulen, oder irgendeines"""
+    if mode == 'gemischt':
+        return PARTS[dice.choice([k for k in PARTS if not k.startswith(('Nichts', 'Logikchip'))])]()
+    some = lambda *x: dice.choice((1, 1.5, 2.2, 3.3, 4.7, 6.8))*dice.choice(x)
+    coil = lambda a, b: (lambda h: Speicher(a, b, henry=h, ohm=5+300*h))(some(.01, .1))
+    make = (lambda a, b: widerstand(a, b, some(100, 1000, 10000))) if mode == 'erste' else dice.choice((coil, lambda a, b: Speicher(a, b, farad=some(1e-7, 1e-6))))
+    if mode == 'erste' and dice.random() < .3:       # am mittleren Kontakt zusammengesteckt
+        first = some(100, 1000, 10000)
+        return Viele(widerstand(5, 7, first), widerstand(7, 9, first*dice.choice((1, 1.5, 2.2, 4.7))))
+    return make(5, 9) if dice.random() < .4 else Viele(make(5, 7), make(8, 10))
+
+
+def sketch(kind):
+    """So sieht das Bauteil etwa aus: Ersatz für das Kamerafoto, das der Nachbau nicht machen kann"""
+    wire = lambda *xs: ''.join(f'<path d="M{x} 95V190" stroke="#9aa3ad" stroke-width="5"/>' for x in xs)
+    lying = '<path d="M20 100H300" stroke="#9aa3ad" stroke-width="6"/>'
+    three = lambda body: wire(130, 160, 190)+body
+    small = three('<path d="M112 100V50a48 40 0 0 1 96 0v50z" fill="#23262b"/>')
+    power = three('<path d="M100 20h120v45H100z" fill="#aab2bb"/><circle cx="160" cy="40" r="10" fill="#e9edf2"/><path d="M100 55h120v60H100z" fill="#23262b"/>')
+    band = lambda x, colour: f'<path d="M{x} 76v48" stroke="{colour}" stroke-width="9"/>'
+    looks = {'Widerstand': lying+'<rect x="95" y="76" width="130" height="48" rx="20" fill="#d9bd8b"/>'+band(120, '#777')+band(145, '#777')+band(170, '#777')+band(205, '#b08d2e'),
+             'Diode': lying+'<rect x="105" y="78" width="110" height="44" fill="#23262b"/><path d="M196 78v44" stroke="#dfe4ea" stroke-width="10"/>',
+             'Z-Diode': lying+'<rect x="115" y="82" width="90" height="36" rx="14" fill="#d9773f"/><path d="M188 82v36" stroke="#23262b" stroke-width="9"/>',
+             'LED': wire(145, 175)+'<path d="M120 100V55a40 40 0 0 1 80 0v45z" fill="#e04a3f" opacity=".85"/><path d="M112 98h96v12h-96z" fill="#c23a30"/>',
+             'Kondensator': wire(135, 185)+'<circle cx="160" cy="70" r="46" fill="#d98b2b"/>',
+             'Spule': lying+'<rect x="90" y="80" width="140" height="40" fill="#555"/>'+''.join(f'<path d="M{x} 74v52" stroke="#b8692d" stroke-width="8"/>' for x in range(98, 230, 10)),
+             'Transistor NPN': small, 'Transistor PNP': small}
+    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200"><rect width="320" height="200" fill="#e6eaf0"/>{looks.get(kind, power)}</svg>'
+
+
 def drawable(part):
     """Dieselben Regeln wie male_liste() in anzeige.h"""
     try:
@@ -514,6 +545,8 @@ class Nachbau:
         middle, swing, n, dt = int(middle)/1e3, int(swing)/1e3, int(n), 1/15625
         turn, p = 2*math.pi*int(tenth)/10*dt, self.part
         before = max(256, int(3/dt*10/int(tenth)))
+        if isinstance(p, Viele):                     # von mehreren Teilen das an diesen zwei Kontakten, die anderen hängen frei
+            p = next((x for x in p.parts if {self.s['a'], self.s['b']} == set(x.pins)), p)
         fits = p and {self.s['a'], self.s['b']} == set(p.pins)
         if isinstance(p, Speicher) and fits:         # eingeschwungener Zustand mit komplexen Zahlen
             back, wide = BACK[self.s['bereich']], turn/dt

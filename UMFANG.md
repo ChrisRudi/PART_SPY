@@ -70,7 +70,7 @@ Gerechnet mit [messplan.py](probe/messplan.py) gegen die Netzliste. Geprüft ist
 | Transistoren mit vier Quadranten. MOSFET, JFET, Darlington, Thyristor, Triac, Diac, Regler, Optokoppler und weitere laufen [in der Simulation](live/bauteile.py) | Sensor- und ESP-Module, Programmieren |
 | einfache Logikchips | Röntgenblick im Livebild, Lötstellen |
 | Durchgang mit Piepser, Selbsttest | SPICE-Modelle aus gemessenen Teilen |
-| Eine Taste am Gerät, Ergebnis am Display, Live-Ansicht am Handy | Kabeltester, Blackbox, Bauteile paaren, Protokoll |
+| Eine Taste am Gerät, Ergebnis am Display, Live-Ansicht am Handy | Kabeltester, [Challenge](live/spiel.py), Bauteile paaren, Protokoll |
 | MCP: `status`, `foto`, `erkennen`, `messen`, `kennlinie`, `chip_pruefen`, `vergleichen`, `anzeigen`, `verlauf`, `geraet`, `vorschlag_loeschen`. Alle laufen [mit simulierten Werten](live/ki.py), `messen` und `chip_pruefen` startet nur die Taste. Bilder, Messwerte und Vorschläge gibt man einzeln frei | MCP: `livebild`, `ueberblenden`, `pegel`, `pin_setzen`, `takt`, `wahrheitstabelle`, `schwelle`, `spice_modell`, `sichern`, `programmieren`, `serielle_ausgabe` |
 
 ### Mit Datenblättern belegt

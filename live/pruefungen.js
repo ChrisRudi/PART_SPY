@@ -79,21 +79,60 @@ function gutmuster() {
     () => `<p><button class="knopf" id="zaehl">Zählen und nächstes Stück</button> <button class="knopf" id="null">Neu beginnen</button></p><dl><dt>Gut</dt><dd>${guteStueck[0]}</dd><dt>Unklar</dt><dd>${guteStueck[1]}</dd><dt>Schlecht</dt><dd>${guteStueck[2]}</dd></dl><p class="leise">Der Vergleich zeigt Abweichungen. Er beweist nicht, dass ein Bauteil echt ist.</p>`,
     (r, m, run) => { $('zaehl').onclick = () => { guteStueck[['ok', 'teil', 'defekt'].indexOf(r.signal)]++; run().then(() => $('zaehl')?.focus()); }; $('null').onclick = () => { guteStueck = [0, 0, 0]; run(); }; $('p_a').addEventListener('change', () => { guteStueck = [0, 0, 0]; }); })();
 }
+// ---- Challenge, siehe spiel.py ----
 const balken = q => { const most = Math.max(1, ...Object.values(q.tally)); return `<dl class="stimmen">${Object.entries(q.choices).filter(([k]) => q.tally[k] || k === q.answer).map(([k, n]) => `<dt class="${k === q.answer ? 'ok' : ''}">${k === q.answer ? '✓ ' : ''}${n}</dt><dd><i style="width:${(q.tally[k] || 0) / most * 100}%"></i><b>${q.tally[k] || 0}</b></dd>`).join('')}</dl>`; };
-function blackbox() {                                   // Ansicht für den, der bedient
-  const q = now?.quiz, m = merk.blackbox ||= {t: 'diode'};
-  const teile = Object.fromEntries(Object.entries(info.parts).filter(([k]) => info.kinds[k] !== 'transistor'));
-  $('inhalt').innerHTML = q?.open ? `<p class="urteil normal"><i aria-hidden="true">?</i><span>${q.count} ${q.count === 1 ? 'Stimme' : 'Stimmen'}</span></p><p>Die Klasse sieht nur die Kurve und tippt am Handy.</p><button class="knopf" id="loesen">Auflösen</button>`
-    : `${q ? verdict('ok', 'Es war: ' + q.choices[q.answer]) + balken(q) : ''}<label>Im Sockel (simuliert, sieht die Klasse nicht)<select id="geheim">${options(teile, m.t)}</select></label><p><button class="knopf" id="raten">Raten lassen</button></p>${info.address.includes('127.0.0.1') ? '<p class="leise">Handys können noch nicht mitmachen. Unter „Gerät → WLAN“ freigeben.</p>' : ''}`;
-  if (q?.open) $('loesen').onclick = () => post('/quiz', {solve: true}); else { $('geheim').onchange = e => { m.t = e.target.value; }; $('raten').onclick = () => post('/quiz', {part: m.t}); }
+const aufgabe = q => q.angaben.length ? `<div class="aufgabe">${schaltung(q)}<ul>${q.angaben.map(a => `<li><b>${a}</b></li>`).join('')}</ul></div>` : '';
+const schaltung = q => {                                // Schaltbild nach DIN EN 60617: Widerstand offen, Spule gefüllt, Kondensator als zwei Platten
+  const art = q.angaben[0][0], teil = (x, y, n) => (art === 'C' ? `<path d="M${x} ${y}h21m8 0h21M${x + 21} ${y - 12}v24m8-24v24"/>` : `<rect x="${x}" y="${y - 10}" width="50" height="20"${art === 'L' ? ' fill="currentColor"' : ''}/>`) + `<text x="${x + 25}" y="${y - 16}">${art + n}</text>`;
+  const bild = {reihe: `<path d="M5 45h30m50 0h30m50 0h30"/>${teil(35, 45, 1)}${teil(115, 45, 2)}`, parallel: `<path d="M75 35H35v50h40m50 0h40V35h-40M5 60h30m130 0h30"/>${teil(75, 35, 1)}${teil(75, 85, 2)}`}[q.sorte === 'teiler' || q.sorte === 'leistung' && q.angaben.length === 2 ? 'reihe' : q.sorte];
+  return bild ? `<svg class="schaltung" viewBox="0 0 200 105" role="img" aria-label="Schaltbild" translate="no">${bild}</svg>` : '';
+};
+const teamtafel = q => { const alle = Object.entries(q.stand).sort((a, b) => b[1] - a[1]); return alle.length ? `<h2>Teams</h2><dl class="stimmen">${alle.map(([t, n]) => `<dt>${q.teams[t]}</dt><dd><i class="team ${t}" style="width:${n / Math.max(1, alle[0][1]) * 100}%"></i><b>${n}</b></dd>`).join('')}</dl><p class="leise">Es zählt der Durchschnitt im Team.</p>` : ''; };
+const aufloesung = (q, m) => `${verdict('ok', (q.sorte === 'art' ? 'Es war: ' : 'Richtig ist: ') + q.choices[q.answer])}${q.unsicher ? '<p>Z-Diode zählt auch als richtig: Die Sperrspannung wurde nicht gemessen.</p>' : ''}${q.sorte !== 'art' ? `<h2>So rechnet man</h2>${aufgabe(q)}<ul>${q.merkmale.map(h => `<li>${h}</li>`).join('')}</ul><p><b>${q.rechnung}</b></p>` : `<h2>Daran erkennt man es</h2><ul><li>Es hat ${q.beine} Beine.</li>${q.merkmale.map(h => `<li>${h}</li>`).join('')}</ul>${q.punkte ? diagramm(q.punkte) : ''}`}${q.foto ? sockelfoto(q) : ''}<h2>Antworten</h2>${balken(q)}${m ? echtHtml({...m, kurve: false}) : ''}${teamtafel(q)}`;
+function challenge() {                                  // Ansicht für den, der bedient
+  const q = now?.spiel, n = info.geraet?.nachbau, m = merk.challenge ||= {modus: 'erste', fehler: ''};
+  if (!info.geraet) { $('inhalt').innerHTML = '<p>Dafür braucht es das Gerät.</p>'; return; }
+  const messen = `<p><button class="knopf haupt" data-tu="weiter">${q?.phase === 'geloest' ? 'Neue Frage, gleiche Bauteile' : 'Messen und fragen'}</button>${n ? ' <button class="knopf haupt" data-tu="weiter" data-zufall="1">Zufallsbauteil einlegen und fragen</button>' : ''}</p>`, ende = '<button class="knopf" data-tu="ende">Challenge beenden</button>';
+  $('inhalt').innerHTML = (m.fehler ? `<p role="alert">${sicher(m.fehler)}</p>` : '') + (!q ? `<p>Du steckst ein Bauteil ins Gerät, ohne dass es jemand sieht. Das Gerät misst es und verrät nichts. Die Klasse holt sich am Handy Hinweise und rät, was es ist. Dann löst du auf.</p><label>Frage<select id="modus">${options(info.modes, m.modus)}</select></label><p><button class="knopf haupt" data-tu="start">Challenge starten</button></p>`
+    : q.phase === 'offen' ? `<p class="urteil normal"><i aria-hidden="true">?</i><span>${q.count} von ${q.dabei} haben geantwortet</span></p><p>${q.frage}</p>${aufgabe(q)}<p><button class="knopf haupt" data-tu="weiter">Auflösen</button> ${ende}</p>${teamtafel(q)}`
+    : `${q.phase === 'geloest' ? aufloesung(q, now.messung) + '<h2>Nächste Runde</h2>' : ''}<p>Bauteile verdeckt einlegen, dann messen. Die Taste am Gerät geht auch. Ein Set reicht für viele Fragen.</p>${messen}<p>${q.dabei} ${q.dabei === 1 ? 'spielt' : 'spielen'} mit</p>${ende}`)
+    + (location.pathname !== '/' ? '' : info.address.includes('127.0.0.1') ? '<p class="leise">Handys können noch nicht mitmachen. Unter „Gerät → WLAN“ freigeben.</p>' : `<div class="mitmachen"><img src="${$('code').firstElementChild.src}" alt="QR-Code zum Mitspielen"><p>${info.address}</p></div>`)
+    + (location.pathname === '/' ? '<p><a href="?handy" target="_blank" rel="noopener">Handyansicht zum Mitspielen öffnen</a></p>' : '');
+  ladeFoto($('inhalt'));
+  if ($('modus')) $('modus').onchange = e => { m.modus = e.target.value; };
+  for (const b of $('inhalt').querySelectorAll('[data-tu]')) b.onclick = async () => {
+    for (const x of $('inhalt').querySelectorAll('[data-tu]')) x.disabled = true;
+    b.textContent = b.dataset.tu === 'weiter' && q?.phase !== 'offen' ? 'Messe …' : b.textContent;
+    const r = await post('/spiel', {tu: b.dataset.tu, modus: m.modus, zufall: !!b.dataset.zufall});
+    m.fehler = r.ok ? '' : (await r.json()).fehler || 'Das hat nicht geklappt'; if (tab?.[0] === 'challenge') challenge();
+  };
 }
-function raten(q) {                                     // Ansicht für die Klasse
-  const box = $('raetsel'); box.hidden = !q || !!info?.teacher; if (box.hidden) return;
-  let me = null; try { me = sessionStorage.getItem('stimme') || crypto.getRandomValues(new Uint32Array(3)).join('-'); sessionStorage.setItem('stimme', me); } catch { me = raten.id ||= 'x' + Math.random().toString(36).slice(2).padEnd(10, '0'); }
-  if (!q.open) { const mein = raten.wahl; raten.wahl = null; box.innerHTML = `<div class="innen">${verdict(mein && mein !== q.answer ? 'teil' : 'ok', 'Es war: ' + q.choices[q.answer])}${mein ? `<p>Du hast „${q.choices[mein]}“ getippt.</p>` : ''}${balken(q)}</div>`; raten.offen = false; return; }
-  if (!raten.offen) { raten.wahl = null; raten.offen = true; }
-  box.innerHTML = `<div class="innen"><h1>Was ist das?</h1><div class="pillen">${Object.entries(q.choices).map(([k, n]) => `<button data-k="${k}" aria-pressed="${k === raten.wahl}">${n}</button>`).join('')}</div><p class="leise">${q.count} ${q.count === 1 ? 'Stimme' : 'Stimmen'}. Du kannst deine Wahl ändern.</p></div>`;
-  for (const b of box.querySelectorAll('button')) b.onclick = async () => { const r = await post('/vote', {id: me, choice: b.dataset.k}); if (r.ok) { raten.wahl = b.dataset.k; if (now?.quiz) raten(now.quiz); } };
+const sockelfoto = q => `<img class="foto" data-bild="${q.runde}" alt="Das Bauteil im Sockel"><p class="leise">${info?.geraet?.nachbau ? 'Gezeichnet. Mit dem echten Gerät steht hier das Kamerabild.' : ''}</p>`;
+const fotos = {};
+async function ladeFoto(box) {                          // über fetch, damit es auch in der Demo geht
+  for (const b of box.querySelectorAll('[data-bild]')) {
+    const mein = `${now?.spiel?.runde}`; if (fotos.runde !== mein) { fotos.runde = mein; fotos.url = null; }
+    if (!fotos.url) { const r = await ask('/raetselbild/' + (spieler.id || '')); if (!r.ok) return; fotos.url = URL.createObjectURL(await r.blob()); }
+    b.src = fotos.url;
+  }
+}
+const spieler = {id: null, ich: {}, team: null};
+async function spielzug(was = {}) {                     // schickt eine Eingabe, zurück kommt nur der eigene Stand
+  try { spieler.id = sessionStorage.getItem('stimme') || crypto.getRandomValues(new Uint32Array(3)).join('-'); sessionStorage.setItem('stimme', spieler.id); } catch { spieler.id ||= 'x' + Math.random().toString(36).slice(2).padEnd(10, '0'); }
+  const r = await post('/spielen', {id: spieler.id, ...was});
+  if (r.ok) { spieler.ich = await r.json(); mitspielen(now); }
+}
+function mitspielen(state) {                            // Ansicht für die Klasse
+  const q = state?.spiel, box = $('raetsel'); box.hidden = !q || !!info?.teacher; for (const id of ['messung', 'werkzeug', 'anmelden']) $(id).classList.toggle('fort', !box.hidden); if (box.hidden) { spieler.schritt = null; return; }
+  const ich = spieler.ich, schritt = [q.runde, q.phase, q.dabei > 0].join();
+  if (spieler.schritt !== schritt) { spieler.schritt = schritt; spielzug(); }      // neue Runde, Auflösung oder neues Spiel: eigenen Stand holen
+  const dran = ich.runde === q.runde, preis = q.kosten[(ich.hints || []).length], bis = q.voll - q.kosten.slice(0, (ich.hints || []).length).reduce((a, b) => a + b, 0);
+  box.innerHTML = `<div class="innen">${!ich.team ? `<h1>Challenge</h1><p>Wähle dein Team. Namen braucht es keine.</p><div class="pillen">${Object.entries(q.teams).map(([t, n]) => `<button class="team ${t}" data-was='{"team":"${t}"}'>${n}</button>`).join('')}</div>`
+    : `<p class="leise"><b class="team ${ich.team}">${q.teams[ich.team]}</b></p>` + (q.phase === 'bereit' ? '<h1>Gleich geht es los</h1><p>Das Gerät misst ein verdecktes Bauteil.</p>'
+    : q.phase === 'offen' ? `<h1>${q.frage}</h1>${q.sorte !== 'art' ? '<p>Das Gerät hat gemessen. Rechne und tippe auf deine Antwort. Jeder Hinweis kostet Punkte.</p>' + aufgabe(q) : '<p>Im Gerät steckt ein verstecktes Bauteil. Finde heraus, welches es ist: Hol dir Hinweise, dann tippe auf deine Antwort. Je weniger Hinweise, desto mehr Punkte.</p>' + `<p class="hinweis">Es hat ${q.beine} Beine.</p>`}${dran ? ich.hints.filter((h, i) => !h.lines || !ich.hints.slice(i + 1).some(x => x.lines)).map(h => typeof h === 'string' ? `<p class="hinweis">${h}</p>` : h.foto ? sockelfoto(q) : diagramm(h)).join('') : ''}<div class="pillen">${Object.entries(q.choices).map(([k, n]) => `<button data-was='${JSON.stringify({choice: k})}' aria-pressed="${dran && k === ich.choice}">${n}</button>`).join('')}</div>${preis ? `<p><button class="knopf" data-was='{"hint":true}'>Hinweis holen, kostet ${preis} Punkte</button></p>` : ''}<p>Richtig bringt dir jetzt ${bis} Punkte.</p><p class="leise">${q.count} von ${q.dabei} haben geantwortet. Du kannst deine Wahl ändern.</p>`
+    : `${dran && ich.choice ? verdict(ich.points ? 'ok' : 'teil', ich.points ? `Richtig, ${ich.points} Punkte` : 'Diesmal nicht') : ''}${aufloesung(q, state.messung)}`)}</div>`;
+  ladeFoto(box);
+  for (const b of box.querySelectorAll('[data-was]')) b.onclick = () => spielzug(JSON.parse(b.dataset.was));
 }
 
 // ---- Verlauf ----

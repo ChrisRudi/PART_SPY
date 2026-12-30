@@ -348,6 +348,29 @@ class Tester:
             r = dict(r, fields=[f for f in r['fields'] if f[0] != 'Richtung'])
         return dict(signal=signal, title=r['title'], rows=[(n, signal, t) for n, t in r['fields']], charts=[bauteile.chart('Strom über Spannung', ('U', 'V'), ('I', 'mA'), {'': m['points']})], pins=names, result=r, points=m['points'], area=m['area'], freq=m['freq'])
 
+    def pair(self, kinds):
+        """Ein oder zwei gleichartige Teile aus kinds: an vier eigenen Kontakten, oder in Reihe an dreien. werte: einzeln, reihe: beide zusammen, falls gemessen"""
+        pairs = sorted({tuple(sorted(w)) for w in self.scan()})
+        used = sorted({k for p in pairs for k in p})
+        no = dict(signal='teil', title='Passt nicht zur Aufgabe', rows=[('Hinweis', 'normal', 'Ein oder zwei gleiche Bauteile einlegen, jedes in zwei eigene Kontakte')], charts=[], pins={k: 'leitet' for k in used})
+        if (len(pairs), len(used)) not in ((1, 2), (2, 4), (3, 3)):
+            return no
+        seen = [(self.show_two(*p), p) for p in pairs]
+        kind = seen[0][0]['result']['kind']
+        if kind not in kinds or any(r['result']['kind'] != kind for r, _ in seen):
+            return no
+        name, unit, many = {'widerstand': ('R', 'Ω', 'Widerstände'), 'kondensator': ('C', 'F', 'Kondensatoren'), 'spule': ('L', 'H', 'Spulen')}[kind]
+        if len(seen) == 1:
+            return dict(seen[0][0], werte=[seen[0][0]['result']['value']])
+        own = lambda x: x[0]['result']['value']
+        seen.sort(key=own, reverse=kind == 'kondensator')
+        both = own(seen.pop()) if len(seen) == 3 else None      # in Reihe: bei Widerstand und Spule der größte Wert, beim Kondensator der kleinste
+        a, b = map(own, seen)
+        if both and abs((a*b/(a+b) if kind == 'kondensator' else a+b)/both-1) > .06:
+            return no
+        rows = [(f'{name}{i+1}', 'ok', f"{auswertung.number(own(x), unit)} an Kontakt {x[1][0]} und {x[1][1]}") for i, x in enumerate(seen)]
+        return dict(signal='ok', title=f'Zwei {many}', rows=rows+([('In Reihe', 'ok', auswertung.number(both, unit))] if both else []), charts=[], pins={k: 'Bein' for k in used}, werte=[a, b], reihe=both, art_teil=kind)
+
     def show_mosfet(self, g, d, s, sign):
         m = self.mosfet(g, d, s, sign)
         r = bauteile.judge_mosfet(m)

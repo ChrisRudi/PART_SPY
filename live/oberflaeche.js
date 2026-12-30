@@ -30,7 +30,7 @@ const WERKZEUGE = [
     ['info', 'Info', {text: '<p>Die Kamera zeigt nur den Sockel. Das Bild allein schaltet nie eine Spannung ein, die Messung muss dazu passen.</p>'}]]],
   ['unterricht', 'Unterricht', 'Alle sehen am Handy mit', '<path d="M3 4h18v12H3zM12 16v4m-4 1h8"/>', [
     ['live', 'Live-Ansicht', {kurve: 1, handy: 1}], ['vergleichen', 'Vergleichen', {kurve: 1, unter: [['zwei', 'Zwei Teile'], ['gutmuster', 'Gutmuster']], eigen: {gutmuster}}],
-    ['blackbox', 'Blackbox', {malen: blackbox, kurve: 1, handy: 1}],
+    ['challenge', 'Challenge', {malen: challenge, handy: 1}],
     ['info', 'Info', {text: '<p>Mit diesem QR-Code sehen Handys nur zu und können nichts verstellen. Bedienen darf nur, wer den Code vom Gerät hat: Taste lang drücken. Es gibt keine Anmeldung und keine Namen.</p>'}]]],
   ['verlauf', 'Verlauf', 'Was seit dem Öffnen gemessen wurde', '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/>', [
     ['messungen', 'Messungen', {malen: messungen}], ['protokoll', 'Protokoll', {malen: protokoll}],
@@ -107,7 +107,6 @@ function route() {
     if (want && want !== now?.part) send(undefined, want);
   }
   if (!plan && o.malen) o.malen();
-  if (tool[0] === 'unterricht' && tab[0] === 'blackbox') $('bauteil').hidden = $('bereich').hidden = $('merken').hidden = true;
 }
 function measure(on) {                                  // Messfläche passend zum Reiter
   $('messung').hidden = !on;
@@ -155,7 +154,7 @@ function diagramm(c) {                                  // Linien mit Beschriftu
   const stufen = q => Array.from({length: Math.round((q.b - q.a) / q.s) + 1}, (_, k) => +(q.a + k * q.s).toPrecision(6)), z = v => v.toLocaleString('de', {maximumFractionDigits: 3}).replace('-', '−');
   let vorher = 1e9;
   const namen = [...c.lines].sort((a, b) => a.points.at(-1)[1] - b.points.at(-1)[1]).map(x => { const y = vorher = Math.min(Y(x.points.at(-1)[1]) + 4, vorher - 15); return x.name && `<text x="${X(x.points.at(-1)[0]) + 6}" y="${y}">${x.name}</text>`; }).join('');
-  return `<figure class="diagramm"><figcaption>${c.title}</figcaption><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${c.title}">${stufen(ax).map(v => `<path class="${v ? 'netz' : 'null'}" d="M${X(v)} ${o}V${H - u}"/><text class="mitte" x="${X(v)}" y="${H - u + 18}">${z(v)}</text>`).join('')}${stufen(ay).map(v => `<path class="${v ? 'netz' : 'null'}" d="M${l} ${Y(v)}H${W - rr}"/><text class="ende" x="${l - 8}" y="${Y(v) + 4}">${z(v)}</text>`).join('')}${c.lines.map(x => `<polyline points="${x.points.map(p => X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1)).join(' ')}"/>`).join('')}${namen}<text class="mitte" x="${(l + W - rr) / 2}" y="${H - 6}">${c.x[0]} in ${c.x[1]}</text><text class="mitte" transform="translate(14 ${(H - u + o) / 2}) rotate(-90)">${c.y[0]} in ${c.y[1]}</text></svg></figure>`;
+  return `<figure class="diagramm"><figcaption>${c.title}</figcaption><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${c.title}">${stufen(ax).map(v => `<path class="${v ? 'netz' : 'null'}" d="M${X(v)} ${o}V${H - u}"/><text class="mitte" x="${X(v)}" y="${H - u + 18}">${z(v)}</text>`).join('')}${stufen(ay).map(v => `<path class="${v ? 'netz' : 'null'}" d="M${l} ${Y(v)}H${W - rr}"/><text class="ende" x="${l - 8}" y="${Y(v) + 4}">${z(v)}</text>`).join('')}${c.lines.map(x => c.punkte ? x.points.map(p => `<circle cx="${X(p[0]).toFixed(1)}" cy="${Y(p[1]).toFixed(1)}" r="8"/>`).join('') : `<polyline points="${x.points.map(p => X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1)).join(' ')}"/>`).join('')}${namen}<text class="mitte" x="${(l + W - rr) / 2}" y="${H - 6}">${c.x[0]} in ${c.x[1]}</text><text class="mitte" transform="translate(14 ${(H - u + o) / 2}) rotate(-90)">${c.y[0]} in ${c.y[1]}</text></svg></figure>`;
 }
 function vorschlag(state) {                             // die KI möchte etwas; auslösen kann nur die Taste
   const w = state.wish, g = state.gelesen, box = $('vorschlag'); box.hidden = !w && !g;
@@ -165,11 +164,11 @@ function vorschlag(state) {                             // die KI möchte etwas;
 function afterShow(state) {                             // aus kennlinie.js, nach jeder neuen Messung
   if (!info) return;
   nachMessung(state);
-  raten(state.quiz);
+  mitspielen(state);
   if (!info.teacher) return;
   vorschlag(state);
-  if (tab?.[0] === 'blackbox' && $('inhalt').dataset.nr !== String(state.nr)) { $('inhalt').dataset.nr = state.nr; blackbox(); }
-  if (state.quiz?.open) return;
+  if (tab?.[0] === 'challenge' && $('inhalt').dataset.nr !== String(state.nr)) { $('inhalt').dataset.nr = state.nr; challenge(); }
+  if (state.part === 'challenge') return;
   if (state.part === 'gemessen' && !state.result) return;      // noch nichts gemessen
   const last = log.find(m => m.part);
   if (!last || last.nr !== state.nr) {
@@ -296,6 +295,7 @@ addEventListener('keydown', e => {
 });
 (async () => {
   info = await (await ask('/info')).json();
+  if (location.search === '?handy') info.teacher = false;      // zum Mitspielen am selben Rechner, siehe challenge()
   if (info.allein) { nurGeraet(); $('ansicht').lastElementChild.textContent = 'Werkzeuge'; }      // hier ist kein PC dabei
   if (info.geraet) WERKZEUGE.unshift(MESSEN);
   $('lehrer').hidden = !info.teacher; $('wo').textContent = info.address;

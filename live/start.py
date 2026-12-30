@@ -38,6 +38,7 @@ import qr
 import quelle
 import schaltzeichen
 import selbsttest
+import spiel
 import stand
 import usb
 import zugang
@@ -45,11 +46,10 @@ import zugang
 HERE = Path(__file__).resolve().parent
 LOCAL = {'127.0.0.1', '::1'}
 TRANSISTORS = getattr(quelle, 'TRANSISTORS', {})      # eine eigene Messquelle darf ohne auskommen
-FILES = {'/': ('seite.html', 'text/html'), '/stil.css': ('stil.css', 'text/css'), '/kennlinie.js': ('kennlinie.js', 'text/javascript'),
+FILES = {'/': ('seite.html', 'text/html'), '/?handy': ('seite.html', 'text/html'), '/stil.css': ('stil.css', 'text/css'), '/kennlinie.js': ('kennlinie.js', 'text/javascript'),
          '/englisch.js': ('englisch.js', 'text/javascript'), '/englisch.json': ('englisch.json', 'application/json'), '/geraeteansicht.js': ('geraeteansicht.js', 'text/javascript'), '/schrift.json': ('schrift.json', 'application/json'), '/typen.js': ('typen.js', 'text/javascript'), '/decoder.js': ('decoder.js', 'text/javascript'), '/pruefungen.js': ('pruefungen.js', 'text/javascript'), '/messen.js': ('messen.js', 'text/javascript'), '/oberflaeche.js': ('oberflaeche.js', 'text/javascript'), '/belegung.json': ('../koepfe/smd/belegung.json', 'application/json')}
 TOOLS = {'teil': bauteile.check, 'usb': usb.check, 'logik': logik.check, 'kopf': kopf.check, 'beine': beine.check, 'modul': module.check, 'licht': licht.check, 'aufdruck': aufdruck.check, 'zeichen': schaltzeichen.check, 'muster': muster.check, 'selbsttest': selbsttest.check}
 HEADS = {0: 'Nur der Hebelsockel', 16: 'SMD-Platte ohne Deckel', **kopf.HEADS}
-CHOICES = {'widerstand': 'Widerstand', 'kondensator': 'Kondensator', 'spule': 'Spule', 'diode': 'Diode', 'led': 'LED', 'zener': 'Z-Diode', 'kurz': 'Durchgang', 'offen': 'Nichts'}
 MOST = 80                                            # gleichzeitige Zuschauer
 
 
@@ -62,7 +62,7 @@ class Live(stand.Stand):
         self.history = deque(maxlen=50)              # neueste zuerst, für die KI
         self.access = zugang.Access()
         self.asked, self.allowed = 0, dict.fromkeys(ki.GROUPS, False)      # Nummer des letzten Vorschlags; was die KI darf, nach jedem Start nichts
-        self.mounted, self.secret, self.votes = (1, 'gut'), None, {}      # simulierter Kopf; Blackbox: Teil und Stimmen
+        self.mounted = 1, 'gut'                      # simulierter Kopf
         self.platz = None                            # das echte Gerät, siehe messplatz.py
         self.set('diode', '1k')
 
@@ -81,15 +81,13 @@ class Live(stand.Stand):
         kind, what, sure = next(iter(aufdruck.suggest(text)), (None, None, False))
         self.tell(gelesen=dict(text=text, typ=kind, art=what, sicher=sure) if text else None)
 
-    def measured(self, r):
-        self.secret = None
-        super().measured(r)
-
     def head_name(self):
         head = self.extra.get('head')
         return None if head is None else HEADS[head]
 
     def set(self, part, area, point=None):
+        if self.game:
+            raise ValueError('Challenge')
         extra = {}
         if self.state_measured() and part in ('', 'gemessen'):      # nur der Arbeitspunkt in einem gemessenen Feld
             return self.move(point)
@@ -106,8 +104,7 @@ class Live(stand.Stand):
         else:
             points, name = quelle.measure(part, area), quelle.PARTS[part][0]     # wirft KeyError bei unbekannten Namen
             extra = dict(result=auswertung.two_pins(points, getattr(quelle, 'FREQ', 100)))
-        self.secret = None
-        for gone in ('quiz', 'note', 'messung', 'gelesen'):     # eine neue Messung beendet das Raten
+        for gone in ('note', 'messung', 'gelesen'):
             self.extra.pop(gone, None)
         extra['result'] = schaltzeichen.give(extra['result'])
         self.publish(dict(part=part, name=name, range=area, points=points, **extra), keep=True)
@@ -134,29 +131,59 @@ class Live(stand.Stand):
         self.publish()
         return wish
 
-    # ---- Blackbox: Die Klasse sieht nur die Kurve und rät ----
-    def ask_class(self, part):
-        points = quelle.measure(part, '1k')
-        self.secret, self.votes = part, {}
-        self.extra = {**{k: v for k, v in self.extra.items() if k != 'note'}, 'quiz': dict(open=True, count=0, choices=CHOICES)}
-        self.publish(dict(part='blackbox', name='Blackbox: Was ist das?', range='1k', points=points, result=None))
+    # ---- Challenge, siehe spiel.py ----
+    def play(self):
+        """Der Stand des Spiels für alle, ohne die Lösung"""
+        self.tell(spiel=self.game and self.game.shown())
 
-    def vote(self, who, choice):
-        with self.news:
-            if not self.extra.get('quiz', {}).get('open') or choice not in CHOICES or not (isinstance(who, str) and 8 <= len(who) <= 40) or who not in self.votes and len(self.votes) >= MOST:
-                raise ValueError('nicht möglich')
-            self.votes[who] = choice
-        self.tell(quiz=dict(self.extra['quiz'], count=len(self.votes)))
+    def challenge(self, w):
+        """Auftrag der Lehrkraft: start (Frage), weiter (messen oder auflösen), ende. zufall legt in den Nachbau ein Teil, das niemand kennt"""
+        do, p = w['tu'], self.platz
+        if do == 'start':
+            game = spiel.Challenge(self, w['modus'])
+            p.alone(lambda: self.begin(game))
+        elif not self.game:
+            raise ValueError(do)
+        elif do == 'ende':
+            p.alone(self.finish)
+        elif do == 'weiter' and self.game.open:
+            p.alone(p.reveal)
+        elif do == 'weiter':
+            if w.get('zufall') and p.sample:
+                p.sample.pressed = True              # wie mit der Taste gestartet, sonst gäbe es nie eine Z-Diode
+                p.sample.part = nachbau.riddle(self.game.mode)
+            p.run(dict(art='raetsel'))
+        else:
+            raise ValueError(do)
 
-    def solve(self):
-        if self.secret is None:
-            raise ValueError('kein Rätsel')
-        part, points = self.secret, self.state['points']
-        self.secret = None
-        result, given = auswertung.two_pins(points, quelle.FREQ), list(self.votes.values())
-        self.votes = {}
-        self.extra['quiz'] = dict(open=False, count=len(given), choices=CHOICES, answer=result['kind'], tally={k: given.count(k) for k in CHOICES if k in given})
-        self.publish(dict(part=part, name=quelle.PARTS[part][0], range='1k', points=points, result=result), keep=True)
+    def begin(self, game):
+        if not self.game:
+            self.before = {k: v for k, v in self.state.items() if k not in (*stand.OUTSIDE, 'nr', 'time', 'messung_nr')}
+        self.game = game
+        self.extra = {k: v for k, v in self.extra.items() if k == 'head'}
+        self.extra['spiel'] = game.shown()
+        self.publish(dict(part='challenge', name='Challenge', range='', points=[], result=None))
+        self.platz.show_ready()
+
+    def finish(self):
+        done, self.game = self.game.phase == 'geloest', None
+        self.extra.pop('spiel', None)
+        self.publish(None if done else self.before)
+        self.platz.show_ready()
+
+    def portrait(self, kind):
+        """(Bild, Art) vom Bauteil im Sockel: Foto, beim Nachbau eine Zeichnung. None, wenn die Kamera nicht will; aufgerufen bei gesperrtem Gerät"""
+        if self.platz.sample:
+            return nachbau.sketch(kind).encode(), 'image/svg+xml'
+        try:
+            image = self.platz.picture()
+        except echt.Trouble:
+            return None
+        return image, 'image/png' if image[:4] == b'\x89PNG' else 'image/jpeg'
+
+    def reveal(self, r):
+        self.extra['spiel'] = self.game.shown()
+        self.measured(r)
 
     def after(self, number, patience=15):
         with self.news:
@@ -233,9 +260,12 @@ def handler(live, place):
                 return self.reply(json.dumps(dict(dict(stand.facts(list(nachbau.PARTS) if live.platz and live.platz.sample else None), **({} if live.platz else dict(geraet=None))), teacher=self.may(), here=self.teacher(), address=place.address, wlan='immer' if place.always else 'an' if place.second else 'aus', parts={k: v[0] for k, v in [*quelle.PARTS.items(), *TRANSISTORS.items()]}, ranges=list(quelle.RANGES),
                                                   kinds=getattr(quelle, 'KIND', {}), more=bauteile.info(), groups=bauteile.GROUPS, cables={k: v[0] for k, v in usb.CABLES.items()}, supplies={k: v[0] for k, v in usb.SUPPLIES.items()},
                                                   samples=logik.SAMPLES,
-                                                  heads=kopf.HEADS, all_heads=HEADS, modules=module.INFO, surfaces=licht.SURFACES, tries=licht.TRIES, spread={k: v[0] for k, v in muster.SPREAD.items()}, selftests=selbsttest.SAMPLES, choices=CHOICES, legs={k: [v, beine.ORDERS[k]] for k, v in beine.KINDS.items()}, pictures=kopf.SAMPLES,
+                                                  heads=kopf.HEADS, all_heads=HEADS, modules=module.INFO, surfaces=licht.SURFACES, tries=licht.TRIES, spread={k: v[0] for k, v in muster.SPREAD.items()}, selftests=selbsttest.SAMPLES, modes=spiel.MODES, legs={k: [v, beine.ORDERS[k]] for k, v in beine.KINDS.items()}, pictures=kopf.SAMPLES,
                                                   mcp={k: v[0] for k, v in ki.TOOLS.items()}, mcp_planned=ki.PLANNED, ki_gruppen=ki.GROUPS, ki_darf=live.allowed)))
             parts = [unquote(p) for p in self.path.split('/')[1:]]
+            if parts[0] == 'raetselbild':
+                image = live.game and live.game.picture(parts[1] if len(parts) > 1 else '')
+                return self.reply(*image) if image else self.reply('{}', code=404)
             tool = TOOLS.get(parts[0])
             if tool and not self.may():              # am echten Gerät schaltet das etwas ein
                 return self.reply('{}', code=403)
@@ -314,18 +344,22 @@ def handler(live, place):
             if self.path == '/anmelden' and self.headers.get('Origin') in (None, 'http://'+self.headers.get('Host', '')):
                 token = access.enter(body.decode('utf-8', 'replace'))
                 return self.reply(json.dumps(dict(token=token))) if token else self.reply('{}', code=403)
-            if self.path == '/vote' and self.headers.get('Origin') in (None, 'http://'+self.headers.get('Host', '')):
+            if self.path == '/spielen' and self.headers.get('Origin') in (None, 'http://'+self.headers.get('Host', '')):
                 try:
                     wish = json.loads(body)
-                    live.vote(wish['id'], wish['choice'])
-                    return self.reply('{"ok": true}')
+                    game = live.game
+                    return self.reply(json.dumps(game.join(wish['id'], wish.get('team'), wish.get('choice'), wish.get('hint') is True) if game else {}))
                 except (ValueError, KeyError, TypeError):
                     return self.reply('{}', code=400)
-            jobs = {'/quiz': lambda w: live.solve() if w.get('solve') else live.ask_class(w['part']), '/head': lambda w: HEADS[w['head']] and live.tell(head=w['head']) if w['head'] is not None else live.tell(head=None),
+            jobs = {'/head': lambda w: HEADS[w['head']] and live.tell(head=w['head']) if w['head'] is not None else live.tell(head=None),
                     '/wunsch': lambda w: live.tell(wish=None, note=None), '/gelesen': lambda w: live.read(w['text'])}
-            if self.path == '/messen' and self.may() and live.platz:
+            if self.path in ('/messen', '/spiel') and self.may() and live.platz:
                 try:
-                    r = live.platz.run(json.loads(body))
+                    wish = json.loads(body)
+                    if self.path == '/spiel':
+                        live.challenge(wish)
+                        return self.reply('{"ok": true}')
+                    r = live.platz.run(wish)
                     return self.reply(json.dumps(dict(title=r['title'])))
                 except echt.Trouble as e:
                     return self.reply(json.dumps(dict(fehler=str(e))), code=409)

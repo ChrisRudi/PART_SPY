@@ -7,7 +7,7 @@
 1. Im Ordner `live` starten: `python start.py --wlan`
 2. **Unterricht → Live-Ansicht** öffnen. Die Klasse scannt den QR-Code.
 
-**Zum Raten:** **Unterricht → Blackbox** öffnen, ein Bauteil wählen und „Raten lassen“ drücken. Die Handys zeigen dann nur die Kurve und acht Antworten. „Auflösen“ zeigt die Lösung und die Stimmen, ohne Namen. Die Auswahl dabei nicht am Beamer zeigen.
+**Zum Raten und Rechnen:** **Unterricht → Challenge** öffnen, eine Auswahl treffen und starten. Bauteile verdeckt einlegen und „Messen und fragen“ drücken, ohne Gerät „Zufallsbauteil einlegen und fragen“. Zwei gleiche Bauteile kommen in je zwei eigene Kontakte. „Auflösen“ zeigt Lösung, Rechnung, Messwerte und Teams, ohne Namen.
 
 ## Was zeigt das Bild?
 

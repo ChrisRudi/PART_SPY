@@ -106,7 +106,7 @@ function show(state) {
   now = state;
   const field = !!state.field, c = $('kurve');
   if (field && !drag) point = state.point;
-  $('werte').hidden = !field; $('bereich').hidden = field || !!state.quiz?.open || state.part === 'gemessen'; c.style.touchAction = field ? 'none' : ''; c.style.cursor = field ? 'crosshair' : '';
+  $('werte').hidden = !field; $('bereich').hidden = field || state.part === 'gemessen'; c.style.touchAction = field ? 'none' : ''; c.style.cursor = field ? 'crosshair' : '';
   if (field) c.tabIndex = 0; else c.removeAttribute('tabindex');
   c.setAttribute('aria-label', field ? 'Kennlinienfeld mit vier Quadranten. Pfeiltasten verschieben den Arbeitspunkt' : 'Kennlinie: Strom über Spannung');
   $('name').textContent = state.name;

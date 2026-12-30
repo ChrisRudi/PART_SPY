@@ -78,3 +78,9 @@ a.knopf{display:inline-flex;align-items:center;color:inherit;text-decoration:non
 @media(max-width:560px){header{gap:.3rem;padding:0 .4rem}header .marke,#stand,#voll{display:none}#ansicht{margin-left:auto}.schalter button{padding:.2rem .6rem}}
 .haken { display: flex; gap: .6em; align-items: center; min-height: 44px; }
 .haken input { width: 1.3em; height: 1.3em; }
+.fort{display:none!important}.haupt{background:var(--blau);border-color:var(--blau);color:var(--aufblau);font-weight:600}.knopf:disabled{opacity:.5}
+.blau{--team:#2a64d6}.rot{--team:#b3261e}.gruen{--team:#0b6b4f}.gelb{--team:#d9a400}
+.pillen .team{background:var(--team);color:#fff}.pillen .gelb{color:#191c20}b.team::before{content:"";display:inline-block;width:.8em;height:.8em;margin-right:.4em;border-radius:50%;background:var(--team)}.stimmen i.team{background:var(--team);opacity:.45}
+.hinweis{padding:.5rem .8rem;border-left:4px solid var(--kupfer);background:var(--feld)}.mitmachen{display:flex;flex-wrap:wrap;align-items:center;gap:1rem}.mitmachen img{width:150px;background:#fff}
+.diagramm circle{fill:var(--kupfer)}
+.aufgabe{display:flex;flex-wrap:wrap;align-items:center;gap:0 1rem}.schaltung{width:260px;fill:none;stroke:var(--tinte);stroke-width:2}.schaltung text{fill:var(--tinte);stroke:none;font-size:14px;text-anchor:middle}

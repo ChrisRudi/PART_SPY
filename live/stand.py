@@ -9,7 +9,7 @@ import logik
 import quelle
 import schaltzeichen
 
-OUTSIDE = 'head', 'note', 'wish', 'quiz', 'messung', 'gelesen'      # steht neben der Messung, siehe extra
+OUTSIDE = 'head', 'note', 'wish', 'spiel', 'messung', 'gelesen'      # steht neben der Messung, siehe extra
 
 
 def facts(sample=None):
@@ -22,7 +22,8 @@ def facts(sample=None):
 class Stand:
     def __init__(self):
         self.news, self.number, self.runs = threading.Condition(), 0, 0
-        self.extra = {}                              # head, gelesen (Aufdruck), note (Text der KI), wish (Vorschlag der KI), quiz (Blackbox), messung
+        self.extra = {}                              # head, gelesen (Aufdruck), note (Text der KI), wish (Vorschlag der KI), spiel (Challenge), messung
+        self.game = None                             # die laufende Challenge, siehe spiel.py. Gibt es nur am PC
         self.point = [15, 2.]                        # Arbeitspunkt: Basisstrom in µA, UCE in V
         self.state = {}
 
@@ -57,7 +58,7 @@ class Stand:
         points, field = r.pop('points', None), r.pop('field', None)
         seen = r.pop('result', None) or dict(kind='bauteil', title=r['title'], fields=[[a, c] for a, _, c in r['rows']])
         with self.news:
-            self.extra = {k: v for k, v in self.extra.items() if k not in ('quiz', 'note', 'gelesen', 'wish')}      # ein Vorschlag galt für das vorige Bauteil
+            self.extra = {k: v for k, v in self.extra.items() if k not in ('note', 'gelesen', 'wish')}      # ein Vorschlag galt für das vorige Bauteil
             self.runs += 1
             self.extra['messung'] = dict(schaltzeichen.give(r), kurve=bool(points or field), lauf=self.runs)
         base = dict(part='gemessen', name=r['title'], simulated=r['simulated'], result=seen)

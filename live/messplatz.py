@@ -76,6 +76,9 @@ class Platz:
             self.offer = offer
 
     def show_ready(self):
+        if self.live.game:
+            name, text = self.live.game.page()
+            return self.show('spiel', lambda: [display.text_page('normal', name, text)])
         how = 'zweimal lang drücken' if self.code else 'lang drücken'
         checked = {None: ['Selbsttest fehlt noch:', how], 'ok': ['Selbsttest: in Ordnung']}.get(self.checked, ['Selbsttest: Fehler gefunden'])
         self.show('bereit', lambda: [display.text_page('normal', 'PART_SPY', ['Bauteil einlegen,', 'Taste drücken.', '', *(['Lang drücken: Handy oder PC verbinden', ''] if self.code else []), *checked])])
@@ -150,6 +153,9 @@ class Platz:
             if area not in (None, 1, 2, 3):
                 raise ValueError('Bereich')
             return 'Messe …', lambda: t.auto(area), False
+        if kind == 'raetsel':
+            kinds = self.live.game and self.live.game.only
+            return 'Messe …', (lambda: t.pair(kinds)) if kinds else t.auto, False
         if kind == 'zwei':
             a, b, area = contact('a'), contact('b'), w.get('bereich')
             if a == b or area not in (None, 1, 2, 3):
@@ -178,6 +184,9 @@ class Platz:
         if not self.lock.acquire(timeout=2):
             raise echt.Trouble('Das Gerät ist gerade beschäftigt')
         try:
+            game = self.live.game
+            if bool(game) != (wish['art'] == 'raetsel') or game and game.open:
+                raise echt.Trouble('Zuerst die Challenge beenden' if game else 'Es läuft keine Challenge')
             if high:
                 if not self.announce(wish, True):
                     raise echt.Trouble('Das Display antwortet nicht, deshalb keine hohe Spannung')
@@ -200,16 +209,16 @@ class Platz:
                 self.show('ergebnis', lambda: display.pages(dict(signal='defekt', title='Nicht gemessen', rows=[('Grund', '', why)])))
                 self.quiet('licht 255 0 '+COLOUR['defekt'])
                 self.clear = time.monotonic()+8
+                if game:
+                    raise echt.Trouble(why) from None
                 rows = [('Grund', 'defekt', why)]
                 self.live.measured(dict(signal='defekt', title='Nicht gemessen', rows=rows, charts=[], pins={}, art=wish['art'], taste=button, simulated=bool(self.sample), result=dict(kind='fehler', title='Nicht gemessen', fields=[['Grund', why]])))
                 raise echt.Trouble(str(e)) from None
+            if game:
+                return self.riddle(game, r)
             if wish['art'] == 'selbsttest':
                 self.checked = r['signal']
-            r = dict(r, art=wish['art'], taste=button, simulated=bool(self.sample), aufdruck=self.live.extra.get('gelesen'))
-            kept = {k: r.get(k) for k in ('signal', 'title', 'rows', 'kurz', 'pins', 'bad', 'charts', 'name', 'gatter', 'aufdruck')}
-            self.show('ergebnis', lambda: display.pages(kept))
-            self.quiet('licht 255 0 '+COLOUR.get(r['signal'], '000000'), 'piep 60')
-            self.clear = time.monotonic()+4
+            r = self.present(r, wish['art'], button)
         finally:
             if self.waiting:
                 self.waiting = False
@@ -218,6 +227,38 @@ class Platz:
         self.live.measured(r)
         return r
 
+    def present(self, r, art, button):
+        """Ergebnis ans Display, dazu Licht und Ton. Zurück kommt, was alle sehen sollen"""
+        r = dict(r, art=art, taste=button, simulated=bool(self.sample), aufdruck=self.live.extra.get('gelesen'))
+        kept = {k: r.get(k) for k in ('signal', 'title', 'rows', 'kurz', 'pins', 'bad', 'charts', 'name', 'gatter', 'aufdruck')}
+        self.show('ergebnis', lambda: display.pages(kept))
+        self.quiet('licht 255 0 '+COLOUR.get(r['signal'], '000000'), 'piep 60')
+        self.clear = time.monotonic()+4
+        return r
+
+    # ---- Challenge, siehe spiel.py ----
+    def alone(self, work):
+        """work() bei gesperrtem Gerät"""
+        if not self.lock.acquire(timeout=5):
+            raise echt.Trouble('Das Gerät ist gerade beschäftigt')
+        try:
+            work()
+        finally:
+            self.lock.release()
+
+    def riddle(self, game, r):
+        """Verdeckt gemessen: Das Ergebnis bleibt im Spiel, bis aufgelöst wird"""
+        if not game.ask(r):
+            self.show('spiel', lambda: [display.text_page('normal', 'Keine Frage', ['Die Messung passt nicht', 'zu dieser Frage.', '', 'Anderes Bauteil einlegen.'])])
+            raise echt.Trouble('Die Messung passt nicht zu dieser Frage. Anderes Bauteil einlegen')
+        self.show_ready()
+        self.quiet('piep 60', 'taste')               # wer während der Messung drückt, löst nicht gleich auf
+        return dict(title='Challenge')
+
+    def reveal(self):
+        """Auflösen, nur bei gesperrtem Gerät"""
+        self.live.reveal(self.present(self.live.game.solve(), 'raetsel', False))
+
     def photo(self, big=False, mask=0xFF, white=80, ki=False):
         if not self.lock.acquire(timeout=5):
             raise echt.Trouble('Das Gerät ist gerade beschäftigt')
@@ -225,18 +266,22 @@ class Platz:
         try:
             if ki and not self.show('ki', lambda: [display.text_page('normal', 'Foto für die KI', ['Die KI bekommt gerade', 'ein Bild vom Sockel.'])]):
                 raise echt.Trouble('Das Display antwortet nicht, deshalb kein Foto')
-            self.ask(f'licht {mask} {white}')
-            try:
-                return self.do('foto '+('gross' if big else 'klein'))[1]
-            except board.Trouble as e:
-                raise echt.Trouble(str(e)) from None
-            finally:
-                self.quiet('licht 0 0')
+            return self.picture(big, mask, white)
         finally:
             if ki and before[1]:
                 self.kind, self.make, self.offer = before
                 self.again()
             self.lock.release()
+
+    def picture(self, big=False, mask=0xFF, white=80):
+        """Licht an, Foto, Licht aus; nur bei gesperrtem Gerät"""
+        self.ask(f'licht {mask} {white}')
+        try:
+            return self.do('foto '+('gross' if big else 'klein'))[1]
+        except board.Trouble as e:
+            raise echt.Trouble(str(e)) from None
+        finally:
+            self.quiet('licht 0 0')
 
     # ---- Taste ----
     def forget(self):
@@ -284,7 +329,12 @@ class Platz:
             else:
                 started = bool(what)
             job = dict(art='auto' if what == 'kurz' else 'selbsttest')      # langes Drücken ist nie ein Ja zum Vorschlag
-            if started and what == 'kurz' and self.offer:      # ausgeführt wird nur genau das, was am Display steht
+            if started and what == 'kurz' and self.live.game:
+                job = dict(art='raetsel')
+                if self.live.game.open:
+                    self.reveal()
+                    started = False
+            elif started and what == 'kurz' and self.offer:      # ausgeführt wird nur genau das, was am Display steht
                 wish = self.live.take(self.offer[0]) if time.monotonic() > self.offer[1]+HURRY else None
                 if wish:
                     job = self.wished(wish)

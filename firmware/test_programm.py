@@ -87,7 +87,7 @@ AUTO = dict(art='auto')
 
 
 class Live:
-    extra, access = {}, None
+    extra, access, game = {}, None, None
 
     def tell(self, **_): pass
 
