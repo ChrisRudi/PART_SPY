@@ -1,6 +1,7 @@
 """Baut die 3D-Ansicht des Zusammenbaus: docs/zusammenbau/index.html aus vorlage.html, dem Gehäusemodell und den Platinen aus KiCad.
 GitHub Pages zeigt sie unter https://chrisrudi.github.io/PART_SPY/zusammenbau/
 Aufruf: py -3.12 bauen.py --text  übernimmt nur Texte und Programm aus vorlage.html, die 3D-Daten bleiben
+        py -3.12 bauen.py --teil schrift   erneuert nur dieses Teil des Gehäuses, braucht nur OpenSCAD
         py -3.12 bauen.py         braucht OpenSCAD, KiCad 11 und die Pakete trimesh, numpy, opencv-python
 """
 import base64, gzip, json, os, re, subprocess, sys, tempfile, uuid
@@ -69,13 +70,24 @@ def schreiben(daten):
     SEITE.write_text(seite, encoding='utf-8', newline='\n'); print(SEITE.name, round(len(seite)/1e6, 1), 'MB')
 
 
+def scad(teil, ordner):
+    return [SCAD, '-D', f'teil="{teil}"', '--backend=manifold', '--export-format=binstl', '-o', str(ordner/f'{teil}.stl'), str(HIER.parent/'part_spy.scad')]
+
+
 def main():
-    if '--text' in sys.argv: return schreiben(re.search(r'window\.DATEN=(.*);</script>', SEITE.read_text(encoding='utf-8'))[1])
+    alt = lambda: re.search(r'window\.DATEN=(.*);</script>', SEITE.read_text(encoding='utf-8'))[1]
+    if '--text' in sys.argv: return schreiben(alt())
+    if '--teil' in sys.argv:
+        t = sys.argv[-1]; daten = json.loads(alt())
+        if t not in TEILE or t not in daten: raise SystemExit(f'Einzeln geht das nicht: {t}')
+        with tempfile.TemporaryDirectory() as tmp:
+            lauf(scad(t, Path(tmp))); m = trimesh.load(Path(tmp)/f'{t}.stl'); daten[t] = [packen(m.vertices, m.faces)]
+        return schreiben(json.dumps(daten, separators=(',', ':')))
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp); hauptplatine(tmp/'haupt.kicad_pcb')
         for n, q in dict(smd='koepfe/smd/elektronik/smd').items():
             (tmp/f'{n}.kicad_pcb').write_bytes((WURZEL/f'{q}.kicad_pcb').read_bytes())
-        befehle = [[SCAD, '-D', f'teil="{t}"', '--backend=manifold', '--export-format=binstl', '-o', str(tmp/f'{t}.stl'), str(HIER.parent/'part_spy.scad')] for t in TEILE]
+        befehle = [scad(t, tmp) for t in TEILE]
         platinen = [[str(KICAD), 'pcb', 'export', 'glb', '--force', '--subst-models', '--no-dnp', '--include-pads', '--user-origin', '140x110mm' if n == 'haupt' else '0x0mm',
                      '-o', str(tmp/f'{n}.glb'), str(tmp/f'{n}.kicad_pcb')] for n in ('haupt', 'smd')]
         with ThreadPoolExecutor(10) as p:      # Platinen nacheinander: gleichzeitig gestartet liefert KiCad manchmal kaputte Dateien

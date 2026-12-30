@@ -443,9 +443,11 @@ module b_r() { strich(0,0,d,6); translate([3,3,0]) bogen(3,50,180); }
 module b_t() { strich(1.2,0,d,8.6); strich(0,6-d,3.8,d); }
 module b_s() { translate([1.83,4.17,0]) bogen(1.83,20,270); translate([1.83,1.83,0]) bogen(1.83,-160,90); }
 module b_y() { translate([3,3,0]) bogen(3,180,360); strich(0,3,d,3); strich(6-d,-3,d,9); }
-module schrift() auf_schraege([-90,-41]) translate([-17.6,-2.2,-.2]) scale([.75,.75,.8]) {        // links neben dem Display, wie die Taste rechts
-    b_p(); translate([7.6,0,0]) b_a(); translate([15.6,0,0]) b_r(); translate([20.8,0,0]) b_t(); strich(26,-d,5.4,d);
-    translate([32.8,0,0]) b_s(); translate([38.2,0,0]) b_p(); translate([45.6,0,0]) b_y(); }
+schriftfeld = [mitte.x-(aussen.x-11.2)/2, schirm.x-(fenster.x+5)/2];      // von der feinen Linie bis zum Rand des Displayfensters
+schriftmass = [47.4, 5.6];       // Breite, und Unter- plus Oberkante der Buchstaben: p und y reichen bis -3, t bis 8,6
+module schrift() auf_schraege([(schriftfeld[0]+schriftfeld[1])/2,-41]) scale([.75,.75,.8]) translate([-schriftmass.x/2,-schriftmass.y/2,-.25]) {        // mittig im Feld links neben dem Display
+    b_p(); translate([7.6,0,0]) b_a(); translate([15.6,0,0]) b_r(); translate([20.8,0,0]) b_t();
+    translate([28.6,0,0]) { b_s(); translate([5.4,0,0]) b_p(); translate([12.8,0,0]) b_y(); } }
 // nur zur Ansicht
 // Hebelsockel: Umriss und Hebel nach 3M 232-1285, Hebel links unten bei Pin 1, Höhe angenommen
 module sockel() translate([kopf.x,kopf.y,deck-10]) difference() {
