@@ -82,6 +82,49 @@ Vermerkt am 30.12.2026. Unter jedem Messergebnis ein Knopf **„Verstehen“** m
 - **Gerechnetes kennzeichnen:** Was nicht gemessen, sondern aus Messwerten gerechnet ist, steht als „gerechnet“ dabei.
 - **Fürs Quiz:** Aus Merksatz, Formel und typischem Fehler lassen sich neue Fragen für die Challenge bauen.
 
+## Gleichstromtechnik
+
+Vermerkt am 30.12.2026. Steht in der HTL Elektrotechnik im 1. Jahrgang, mit Leistung, Wirkungsgrad, Anpassung und linearen Netzwerken. Die Widerstände sind gemessen, die Kurven über der Last gerechnet und so gekennzeichnet.
+
+| Thema | Was man am Gerät machen könnte |
+|---|---|
+| Belasteter Spannungsteiler | zwei Widerstände einlegen, die Last mit dem Schieberegler ändern und zusehen, wie die Spannung einbricht |
+| Innenwiderstand | ein eingelegter Widerstand spielt den Innenwiderstand, aus Leerlauf und Last wird er berechnet |
+| Leistungsanpassung | Leistung über dem Lastwiderstand, am größten bei Last = Innenwiderstand |
+| Wirkungsgrad | dieselbe Kurve dazu: Bei Anpassung sind es nur 50 % |
+| Ersatzspannungsquelle | der Spannungsteiler verhält sich wie eine Quelle mit Innenwiderstand |
+| Messgerät belastet mit | warum ein Voltmeter an hochohmigen Teilen zu wenig anzeigt |
+| Kennlinie und Last | Arbeitsgerade: Wo treffen sich Quelle und LED? |
+
+**Echte Batterie:** erst, wenn geklärt ist, ob das Messteil eine fremde Spannung verträgt.
+
+## Filter und Oszillatoren
+
+Vermerkt am 30.12.2026. Im Lehrplan stehen Filter in der HTL Elektrotechnik im 2. und 5. Jahrgang, Filter und Oszillatoren in der HTL Elektronik im 4. Jahrgang, Kippschaltungen dort im 3. Jahrgang.
+
+| Filter | Was man sehen könnte |
+|---|---|
+| RC-Tiefpass und RC-Hochpass | Bode-Diagramm mit Betrag und Phase, Grenzfrequenz f = 1 / (2π · R · C) mit den gemessenen Werten |
+| RL-Glied | dasselbe mit einer Spule, ihr Drahtwiderstand verschiebt die Kurve |
+| Schwingkreis | Resonanz, Güte und Bandbreite. Mit 10 mH und 1 µF liegt sie bei etwa 1,6 kHz |
+| Bandpass, Bandsperre | aus zwei Gliedern zusammengesetzt |
+| Aktiver Filter mit Operationsverstärker | Verstärkung und Steilheit, 1. gegen 2. Ordnung |
+| Filter hören und sehen | Rechteck hinein: Was bleibt nach dem Tiefpass übrig? |
+
+| Oszillator | Was man sehen könnte |
+|---|---|
+| Schmitt-Trigger mit RC-Glied | die gemessenen Schaltschwellen bestimmen die Frequenz |
+| NE555 | Frequenz und Tastverhältnis, f ≈ 1,44 / ((R1 + 2 · R2) · C) |
+| Astabile Kippstufe | zwei Transistoren schalten sich gegenseitig um |
+| Wien-Brücke | schwingt ab dreifacher Verstärkung: darunter klingt es ab, darüber wird es verzerrt |
+| Phasenschieber | drei gleiche RC-Glieder und mindestens 29-fache Verstärkung |
+| LC-Oszillator | Colpitts und Hartley, nur gerechnet |
+
+- **Mit dem Schieberegler:** Verstärkung ändern und zusehen, wann es zu schwingen beginnt.
+- **Gemessen oder gerechnet:** Einzelne Bauteile misst das Gerät, die Kurve der ganzen Schaltung wird daraus gerechnet. Ob sich ein eingelegtes RC-Glied auch direkt bis 2 kHz nachmessen lässt, ist zu prüfen.
+- **Grenze:** Über 2 kHz gibt es nur Rechnung. Quarze und Hochfrequenz kann das Gerät nicht messen.
+- **Zuerst:** RC-Tiefpass und Schmitt-Trigger-Oszillator. Beide brauchen nur wenige Teile.
+
 ## Genau messen
 
 Die Taste am Gerät misst schnell. Am PC und über MCP könnte es zusätzlich eine genaue Messung geben: länger, mit mehr Punkten und mit Streuung, etwa „283 ± 2“. Am meisten bringt das bei Transistorkennlinien, Transistorpaaren und beim Vergleich mit einem Gutmuster. Vorher ist ein Selbsttest nötig, denn mehr Zeit hilft nur gegen Rauschen, nicht gegen feste Fehler.
