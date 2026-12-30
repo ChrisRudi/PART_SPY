@@ -5,7 +5,7 @@ Stand: 30.12.2026. Nachrechnen mit `python kosten.py`. Gezählt sind die Teile d
 ## Ergebnis
 
 - **Platz:** Hauptplatine und SMD-Platte mit USB-C kommen aus **einer** Tafel, 124,5 × 100 mm. KiCad meldet keine Fehler. Kamera, ESP32 und Lichter werden fertig gekauft.
-- **Erste Bestellung, wirklich angeboten:** zwei bestückte und drei leere Tafeln kosten bei JLCPCB rund **308 €** mit Versand und Steuer, siehe [unten](#echte-angebote-vom-30122026). Vor dem Vereinfachen waren es 633 €.
+- **Erste Bestellung, wirklich angeboten:** zwei bestückte und drei leere Tafeln kosten bei JLCPCB rund **310 €** mit Versand und Steuer, siehe [unten](#echte-angebote-vom-30122026). Vor dem Vereinfachen waren es 633 €.
 - **Kosten in Serie, geschätzt:** etwa **115 € je Gerät bei 25 Stück**, einseitig bestückt, mit allen gekauften Teilen. Die ursprüngliche Grenze war 65 €.
 
 | Je Gerät, mit 20 % Umsatzsteuer | 5 Stück | 10 Stück | 25 Stück | 50 Stück |
@@ -13,7 +13,7 @@ Stand: 30.12.2026. Nachrechnen mit `python kosten.py`. Gezählt sind die Teile d
 | **einseitig bestückt** (jetziger Entwurf) | 150 € | 128 € | 115 € | 111 € |
 | beidseitig bestückt | 173 € | 140 € | 120 € | 113 € |
 
-Für zwei Geräte rechnet das Modell 312 €, das echte Angebot ergibt 308 €. Die Zahlen für 5 bis 50 Stück sind hochgerechnet und nicht angefragt.
+Für zwei Geräte rechnet das Modell 312 €, das echte Angebot ergibt 310 €. Die Zahlen für 5 bis 50 Stück sind hochgerechnet und nicht angefragt.
 
 Eingerechnet sind alle Zusätze der [Umfangsliste](UMFANG.md): hohe Spannung im Sockel, digitale Kontakte, OPV-Messung, USB-C-Prüfung.
 
@@ -29,15 +29,15 @@ Dateien hochgeladen, nichts bestellt. 5 Leiterplatten, 2 davon bestückt, 4 Lage
 |---|---|---|---|---|
 | Entwürfe, Sorten, Teile je Tafel | 2, 68, 352 | 2, 68, 352 | 5, 88, 419 | 5, 88, 419 |
 | 5 Leiterplatten | 67,24 $ | 106,58 $ | 160,83 $ | 191,23 $ |
-| Bauteile | 75,90 $ | 98,78 $ | 97,74 $ | 114,04 $ |
-| Bestückung und Gebühren | 108,76 $ | 242,86 $ (442,86 $ minus 200 $ Aktion) | 283,02 $ | 308,44 $ (508,44 $ minus 200 $ Aktion) |
-| **Summe ohne Versand und Steuer** | **251,90 $ = 236 €** | **448,22 $ = 420 €** | 541,59 $ = 507 € | 613,71 $ = 575 € |
-| **mit 20 % Umsatzsteuer** | **rund 308 € mit Versand** | **rund 504 € ohne Versand** | rund 633 € mit Versand | rund 690 € ohne Versand |
-| Fertigung | 3 Tage Platine, 3 bis 4 Tage Bestückung | 13 bis 16 Werktage | wie jetzt | 12 bis 16 Werktage |
+| Bauteile | 75,10 $ | 88,45 $ | 97,74 $ | 114,04 $ |
+| Bestückung und Gebühren | 111,86 $ | 242,86 $ (442,86 $ minus 200 $ Aktion) | 283,02 $ | 308,44 $ (508,44 $ minus 200 $ Aktion) |
+| **Summe ohne Versand und Steuer** | **254,20 $ = 238 €** | **437,89 $ = 410 €** | 541,59 $ = 507 € | 613,71 $ = 575 € |
+| **mit 20 % Umsatzsteuer** | **rund 310 € mit Versand** | **rund 492 € ohne Versand** | rund 633 € mit Versand | rund 690 € ohne Versand |
+| Fertigung | 3 Tage Platine, 3 bis 4 Tage Bestückung | 12 bis 16 Werktage | wie jetzt | 12 bis 16 Werktage |
 
-- Der Versand (21,84 $) ist eine Schätzung von JLCPCB. Gutscheine sind nicht abgezogen, Zoll ist nicht enthalten. Beide Angebote liegen im jeweiligen Warenkorb. NextPCB hat die Bauteile geprüft und bestätigt, die Zahlen oben sind von dort.
+- Der Versand (21,84 $) ist eine Schätzung von JLCPCB. Gutscheine sind nicht abgezogen, Zoll ist nicht enthalten. Beide Angebote liegen im jeweiligen Warenkorb. Beide Stücklisten enthalten die drei am 30.12.2026 getauschten Teile (D1, C6, R55). NextPCB prüft die geänderte Liste noch, der Bauteilpreis dort ist vorläufig.
 - **NextPCB bietet acht Teile von anderen Herstellern an,** ohne wie verlangt zu fragen: AO3400A, AO3401A, BCP53-16, MMBT5401, BAT54S, 1N4148W, SMAJ5.0A, SMAJ40A. Vor einer Bestellung klären, vor allem die Transistoren und die SMAJ40A im 36-V-Teil.
-- **Größter Rest:** 83,43 $ Ladegebühr für die 35 Sorten, die bei JLCPCB nicht zum Grundbestand gehören.
+- **Größter Rest:** 86,52 $ Ladegebühr für die 36 Sorten, die bei JLCPCB nicht zum Grundbestand gehören.
 
 **Was die Ersparnis gebracht hat:**
 
@@ -60,7 +60,7 @@ Dazu kommen je Gerät 50 bis 70 € Zukauf (Hebelsockel, Kameraboard, LEDs, Disp
 
 **Warum kosten ein und zwei Geräte bei JLCPCB gleich viel?** Weniger als zwei bestückte Tafeln nimmt JLCPCB nicht an. Bei PCBWay gilt dasselbe für fünf.
 
-**Warum ist AISLER teurer?** Jede der 68 Bauteilsorten kostet dort 7,50 €, zusammen 510 €. JLCPCB verlangt nur für 35 Sorten eine Gebühr, höchstens 3,07 $. Grund- und Vorzugsteile sind frei, deshalb sind möglichst viele Werte darauf gelegt.
+**Warum ist AISLER teurer?** Jede der 68 Bauteilsorten kostet dort 7,50 €, zusammen 510 €. JLCPCB verlangt nur für 36 Sorten eine Gebühr, zusammen 86,52 $. Grund- und Vorzugsteile sind frei, deshalb sind möglichst viele Werte darauf gelegt.
 
 Annahmen für die anderen:
 
