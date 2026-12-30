@@ -1,4 +1,5 @@
 import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -12,10 +13,14 @@ import bauen  # noqa: E402
 
 
 class Demo(unittest.TestCase):
-    def test_up_to_date(self):
-        """docs/demo passt zum Programm. Sonst: python demo/bauen.py"""
-        old = [n for n, t in bauen.files().items() if not (bauen.OUT/n).exists() or (bauen.OUT/n).read_text(encoding='utf-8') != t]
-        self.assertEqual(old, [])
+    def test_build(self):
+        """Der Aufruf von GitHub legt alle Dateien an, die die Seite lädt"""
+        with tempfile.TemporaryDirectory() as tmp:
+            subprocess.run([sys.executable, '-B', '-X', 'utf8', str(HERE/'demo/bauen.py'), tmp], check=True, capture_output=True)
+            there = {p.name for p in Path(tmp).iterdir()}
+            page = (Path(tmp)/'index.html').read_text(encoding='utf-8')
+        self.assertEqual(there, set(bauen.files()))
+        self.assertLessEqual(set(re.findall(r'(?:src|href)="([\w.]+\.(?:js|css|svg))"', page)), there)
 
     def test_complete(self):
         """Das Programm startet nur mit den Dateien, die auch der Browser bekommt"""

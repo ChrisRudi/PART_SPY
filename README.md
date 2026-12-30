@@ -107,7 +107,7 @@ Wie die echte Platine misst, steht in [firmware/README.md](firmware/README.md). 
 
 Die englischen Texte stehen in `live/englisch.json`. Wer einen deutschen Text ändert, trägt ihn dort nach, sonst bleibt er deutsch.
 
-Nach Änderungen an der Oberfläche oder am Programm die Demo neu zusammenstellen: `python demo/bauen.py` im Ordner `live`.
+Die [Demo im Browser](https://chrisrudi.github.io/PART_SPY/demo/) baut GitHub bei jedem Hochladen auf `main` selbst aus dem Ordner `live` ([seite.yml](.github/workflows/seite.yml)). Zum Ausprobieren am eigenen Rechner: `python demo/bauen.py ORDNER` im Ordner `live`.
 
 Tests: im Ordner `live` mit `python -m unittest`, der Decoder mit `node --test test_decoder.js`
 

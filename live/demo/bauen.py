@@ -1,5 +1,6 @@
-"""Stellt die Demo für GitHub Pages zusammen: docs/demo, zu sehen unter https://chrisrudi.github.io/PART_SPY/demo/
-Aufruf: python demo/bauen.py        nach jeder Änderung an der Oberfläche oder am Programm, test_demo.py prüft das
+"""Stellt die Demo für GitHub Pages zusammen, zu sehen unter https://chrisrudi.github.io/PART_SPY/demo/
+GitHub ruft das bei jedem Hochladen auf main selbst auf (.github/workflows/seite.yml), im Repo liegt keine Kopie.
+Aufruf: python demo/bauen.py ORDNER
 Die Oberfläche und das Python-Programm sind die echten Dateien, nur Adressen und ein Hinweis kommen dazu.
 """
 import json
@@ -8,7 +9,6 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 LIVE, ROOT = HERE.parent, HERE.parent.parent
-OUT = ROOT/'docs/demo'
 sys.path.insert(0, str(LIVE))
 import qr  # noqa: E402
 
@@ -43,7 +43,10 @@ def files():
 
 
 if __name__ == '__main__':
-    OUT.mkdir(parents=True, exist_ok=True)
+    if len(sys.argv) != 2:
+        raise SystemExit('Aufruf: python demo/bauen.py ORDNER')
+    out = Path(sys.argv[1])
+    out.mkdir(parents=True, exist_ok=True)
     for name, text in files().items():
-        (OUT/name).write_text(text, encoding='utf-8', newline='\n')
-    print('docs/demo', round(sum(p.stat().st_size for p in OUT.iterdir())/1e3), 'kB')
+        (out/name).write_text(text, encoding='utf-8', newline='\n')
+    print(out, round(sum(p.stat().st_size for p in out.iterdir())/1e3), 'kB')

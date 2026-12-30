@@ -1,0 +1,43 @@
+# Baut bei jedem Hochladen auf main die Seiten unter https://chrisrudi.github.io/PART_SPY/ und stellt sie online:
+# der Ordner docs, dazu die Demo der Software aus dem Ordner live
+name: Seiten
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Laufende Veröffentlichung zu Ende bringen, nicht abbrechen
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  seite:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.online.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Demo prüfen
+        run: python -X utf8 test_demo.py
+        working-directory: live
+      - name: Seiten zusammenstellen
+        run: |
+          cp -r docs _site
+          python -X utf8 live/demo/bauen.py _site/demo
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+      - id: online
+        uses: actions/deploy-pages@v5
