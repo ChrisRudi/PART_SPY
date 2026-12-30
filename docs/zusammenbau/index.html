@@ -1,6 +1,7 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PART_SPY Zusammenbau und Prüfung</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PART_SPY assembly and test</title>
+<meta name="description" content="Build the PART_SPY component tester step by step in 3D">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.167.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.167.1/examples/jsm/"}}</script>
 <style>
 :root{--grund:#e9edf0;--flaeche:#fbfcfd;--linie:#cfd6db;--text:#1d262d;--leise:#5b6871;--akzent:#1f4e9c;--gelb:#e8b10a}
@@ -9,6 +10,7 @@ html,body{height:100%;overflow:hidden;font:14px/1.45 "Segoe UI",system-ui,sans-s
 #app{display:grid;height:100dvh;grid-template:1fr auto/330px 1fr;grid-template-areas:"liste bild" "leiste leiste"}
 #liste{grid-area:liste;overflow:auto;background:var(--flaeche);border-right:1px solid var(--linie);padding:16px 14px}
 h1{font-size:17px;font-weight:650}
+#sprache{float:right;margin:-3px 0 6px 8px}
 #liste>p{color:var(--leise);font-size:12.5px;margin:3px 0 12px}
 #schritte{list-style:none;padding:0}
 #schritte button{display:grid;grid-template-columns:24px 1fr;gap:8px;width:100%;text-align:left;font:inherit;color:inherit;background:none;border:0;border-left:3px solid transparent;padding:6px 6px;cursor:pointer}
@@ -36,8 +38,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--akzent);outline
 #lade{position:absolute;inset:0;display:grid;place-items:center;color:var(--leise);text-align:center;padding:20px}
 @media(max-width:760px){#app{grid-template:minmax(0,1fr) 30dvh auto/1fr;grid-template-areas:"bild" "liste" "leiste"}#liste{border-right:0;border-top:1px solid var(--linie)}#schalter{top:52px;left:12px;right:auto;justify-content:flex-start;max-width:none}#info{display:none}#leiste{padding:8px}#leiste .lang{display:none}}
 </style></head><body><div id="app">
-<nav id="liste"><h1>PART_SPY Zusammenbau und Prüfung</h1><p>Alles rastet mit Kunststofffedern ein. Einzige Schraube: M3 × 6 aus Stahl, 13 Stück, weil daran die Magnete halten. Ab Schritt 13 folgt der geplante Prüfablauf als Animation, ab Schritt 19 die versteckte Schublade und die Biegelehre, ab Schritt 23 weitere geplante Funktionen mit simulierten Werten. Die Software dafür und die gezeigten Schärfewerte sind noch erfunden, die Chipdaten stammen aus dem Datenblatt von TI (SCLS181H).</p><ol id="schritte"></ol></nav>
-<main id="bild"><div id="lade">Lade 3D-Modell …</div>
+<nav id="liste"><button class="k" id="sprache" translate="no">English</button><h1>PART_SPY Zusammenbau und Prüfung</h1><p>Alles rastet mit Kunststofffedern ein. Einzige Schraube: M3 × 6 aus Stahl, 13 Stück, weil daran die Magnete halten. Ab Schritt 13 folgt der geplante Prüfablauf als Animation, ab Schritt 19 die versteckte Schublade und die Biegelehre, ab Schritt 23 weitere geplante Funktionen mit simulierten Werten. Die Software dafür und die gezeigten Schärfewerte sind noch erfunden, die Chipdaten stammen aus dem Datenblatt von TI (SCLS181H).</p><ol id="schritte"></ol></nav>
+<main id="bild"><div id="lade" translate="no">Lade 3D-Modell …<br>Loading 3D model …</div>
 <div id="ansichten"></div><div id="schalter"><label class="k"><input type="checkbox" id="glasig">Gehäuse durchsichtig</label><label class="k"><input type="checkbox" id="schnitt">Schnitt</label><label class="k"><input type="checkbox" id="folgt" checked>Blick folgt</label></div>
 <div id="info"><b>Teil anklicken</b><span>zeigt Name und Befestigung</span></div></main>
 <div id="leiste"><button class="k" id="zurueck">◀ <span class="lang">Zurück</span></button><button class="k" id="los">Abspielen</button><button class="k" id="weiter"><span class="lang">Weiter</span> ▶</button><input id="zeit" type="range" min="0" step="0.005" aria-label="Fortschritt"><span id="stand"></span></div>
@@ -48,6 +50,268 @@ import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 const $=q=>document.getElementById(q), HELL='#e6eaed', DUNKEL='#343b43', GELB='#e8b10a', BLAU='#1f4e9c', ROT='#c8261c', STAHL='#b9c0c6', GOLD='#d9b13b', SCHWARZ='#191c20';
+
+// Die Seite startet auf Englisch, der Knopf schaltet um. Deutsch bleibt die Vorlage, wort() übersetzt beim Anzeigen. # steht für eine Zahl. Neuer deutscher Text: hier nachtragen, was fehlt, sammelt window.FEHLT
+const EN={
+"PART_SPY Zusammenbau und Prüfung": "PART_SPY assembly and test",
+"Alles rastet mit Kunststofffedern ein. Einzige Schraube: M3 × 6 aus Stahl, 13 Stück, weil daran die Magnete halten. Ab Schritt 13 folgt der geplante Prüfablauf als Animation, ab Schritt 19 die versteckte Schublade und die Biegelehre, ab Schritt 23 weitere geplante Funktionen mit simulierten Werten. Die Software dafür und die gezeigten Schärfewerte sind noch erfunden, die Chipdaten stammen aus dem Datenblatt von TI (SCLS181H).": "Everything snaps together with plastic clips. The only screw is M3 × 6, made of steel, 13 pieces, because the magnets hold on to them. From step 13 the planned test runs as an animation, from step 19 you see the hidden drawer and the bending jig, from step 23 further planned functions with simulated values. The software for this and the sharpness values shown are still made up, the chip data comes from the TI datasheet (SCLS181H).",
+"Gehäuse durchsichtig": "Transparent case",
+"Schnitt": "Section",
+"Blick folgt": "View follows",
+"Teil anklicken": "Click a part",
+"zeigt Name und Befestigung": "shows its name and how it is held",
+"Zurück": "Back",
+"Weiter": "Next",
+"Abspielen": "Play",
+"Fortschritt": "Progress",
+"Vorn": "Front",
+"Schräg": "Angled",
+"Hinten": "Back",
+"Oben": "Top",
+"Unten": "Bottom",
+"Prüfung, so ist es geplant": "Testing, as planned",
+"Versteckt und praktisch": "Hidden and handy",
+"Geplant, mit simulierten Werten": "Planned, with simulated values",
+"Das Modell ließ sich nicht laden": "The model could not be loaded",
+"Hauptplatine in den Boden legen": "Place the main board in the base",
+"Die Platine sitzt auf vier Zapfen. Vier Stützen tragen sie von unten, drei davon unter dem Sockel. USB-C zeigt nach hinten.": "The board sits on four pegs. Four posts support it from below, three of them under the socket. USB-C faces the back.",
+"Buchsen ins Oberteil": "Banana sockets into the upper case",
+"Von außen durch die Seitenwände stecken, innen die beiliegende Mutter aufdrehen. Links Rot, rechts Schwarz, für Prüfspitzen.": "Push them through the side walls from outside and tighten the supplied nut inside. Red on the left, black on the right, for test probes.",
+"Display einrasten": "Snap in the display",
+"Von unten: links unter die zwei festen Haken schieben, rechts eindrücken, bis die zwei Federn einrasten.": "From below: slide it under the two fixed hooks on the left, then press the right side in until the two clips snap.",
+"Taste und Summer einrasten": "Snap in the button and buzzer",
+"Blaue Kappe von unten einlegen, Halter mit dem Taster darunter eindrücken. Vier Federn halten ihn. Den Summer hinten rechts zwischen seine vier Federn drücken, Beinchen nach unten.": "Insert the blue cap from below, then press in the holder with the switch beneath it. Four clips hold it. Press the buzzer between its four clips at the back right, legs facing down.",
+"Drähte anlöten, Gehäuse schließen": "Solder the wires, close the case",
+"Drähte der Buchsen an die Kupferringe, die der Taste an SW1 und die des Summers an J17 löten. Je vier dünne Drähte für die Seitenlichter an J4 und J5 löten und durch die Schlitze im Oberteil führen. Dann das Oberteil aufdrücken, bis acht Federn einrasten. Öffnen: Schraubendreher von unten in die Schlitze.": "Solder the banana socket wires to the copper rings, the button wires to SW1 and the buzzer wires to J17. Solder four thin wires each for the side lights to J4 and J5 and pass them through the slots in the upper case. Then press the upper case on until eight clips snap. To open: insert a screwdriver into the slots from below.",
+"Gelbe Platte und Hebelsockel": "Yellow plate and lever socket",
+"Platte eindrücken, vier Federn rasten unter dem Deckel ein. Danach den Hebelsockel durch die Platte auf die Buchsenleisten stecken.": "Press the plate in, four clips snap under the lid. Then push the lever socket through the plate onto the female headers.",
+"Kamerasäule einstecken": "Insert the camera column",
+"Das Flachkabel an der Platine anstecken und von unten durch den Zapfen fädeln. Säule 18 mm tief eindrücken, bis sie seitlich einrastet. Kabel in den Adapter stecken, Adapter von hinten in den Fuß stellen, Drähte aufstecken und nach oben führen. Rückwand eindrücken.": "Connect the flat cable to the board and thread it through the peg from below. Press the column in 18 mm deep until it snaps at the sides. Plug the cable into the adapter, place the adapter in the foot from behind, push on the wires and lead them upwards. Press in the back panel.",
+"Deckel des Kamerakopfs": "Lid of the camera head",
+"Von vorn auf den oberen Zapfen schieben, bis er einrastet.": "Slide it onto the upper peg from the front until it snaps.",
+"Kamerakopf schließen": "Close the camera head",
+"Weißen Lichtring von unten eindrücken, Streifen mit acht LEDs unter die Nasen schieben, Kamera in die Mulde setzen. Kameraboard mit den Teilen nach unten in den gelben Schlitten drücken und auf die Zähne setzen. Unterteil von vorn unter den Deckel schieben und nach oben drücken, vier Federn rasten ein.": "Press in the white light ring from below, slide the strip with eight LEDs under the tabs, place the camera in its recess. Press the camera board into the yellow carriage with its components facing down and set it on the teeth. Slide the lower part under the lid from the front and press it up, four clips snap in.",
+"Seitenlichter": "Side lights",
+"Säule über die Drähte schieben, vorn einhaken und hinten eindrücken. Drähte an den Streifen mit zwei LEDs löten, Streifen auf den schrägen Keil kleben, Deckel eindrücken.": "Slide the column over the wires, hook it in at the front and press it in at the back. Solder the wires to the strip with two LEDs, stick the strip onto the sloped wedge, press in the cover.",
+"Ablage anschrauben": "Screw on the storage rack",
+"Acht Schrauben M3 × 6. Die unteren vier halten die Ablage am Gehäuse, an allen acht haften die Magnete.": "Eight M3 × 6 screws. The lower four hold the rack on the case, the magnets stick to all eight.",
+"SMD-Köpfe einstellen": "Put in the SMD heads",
+"Platine mit fünf Schrauben M3 × 6. Der Deckel hält mit vier Magneten. Beide Deckel schnappen hinten an die Ablage.": "Board with five M3 × 6 screws. The lid holds with four magnets. Both lids snap onto the rack at the back.",
+"Bauteil einlegen": "Insert a part",
+"Hebel hoch, Bauteil einlegen, Hebel umlegen. Hier ein Logikchip 74HC00.": "Lever up, insert the part, flip the lever down. Here a 74HC00 logic chip.",
+"Blaue Taste drücken": "Press the blue button",
+"Mehr ist nicht zu tun, der Rest läuft allein.": "That is all you do, the rest runs by itself.",
+"Licht einstellen": "Adjusting the light",
+"Das Gerät probiert Richtungen und Helligkeiten durch und merkt sich, wo der Aufdruck am schärfsten ist.": "The device tries directions and brightness levels and remembers where the marking is sharpest.",
+"Foto": "Photo",
+"Das Display wird dunkel, damit es nicht spiegelt. Dann nimmt die Kamera das beste Licht und macht das Bild.": "The display goes dark so that it does not reflect. Then the camera uses the best light and takes the picture.",
+"Messen und Signal": "Measurement and signal",
+"Der Aufdruck verrät den Typ. Danach misst das Gerät alle vier Gatter durch. Grün kreist: erkannt und in Ordnung.": "The marking reveals the type. Then the device measures all four gates. Circling green: recognised and OK.",
+"Ergebnis am Display": "Result on the display",
+"Typ, Belegung, Gatter und die wichtigsten Daten. Die Gatter schalten live durch: gelbe Leitungen führen Spannung.": "Type, pinout, gates and the key data. The gates switch live: yellow lines carry voltage.",
+"Unterbau einrasten": "Snap on the drawer base",
+"Vier Haken rasten von unten im Boden ein, ohne Schrauben. Das Gerät wird 23 mm höher und geht auch ohne den Unterbau.": "Four hooks snap into the bottom from below, without screws. The device gets 23 mm taller and also works without this base.",
+"Die versteckte Schublade": "The hidden drawer",
+"Kein Griff: rechts hineindrücken, dann kommt sie links heraus. Hier liegt der Pico-Kopf. Und darunter …": "No handle: push it in on the right and it comes out on the left. This is where the Pico head is kept. And underneath …",
+"Und zur anderen Seite": "And to the other side",
+"Links hineindrücken: rechts liegt der ESP-Kopf, für beide üblichen Reihenabstände. Hinten ist Platz für Klemmkabel und Prüfspitzen.": "Push in on the left: the ESP head is on the right, for both common row spacings. There is room at the back for clip leads and test probes.",
+"Biegelehre für seitlich beschriftete Teile": "Bending jig for parts marked on the side",
+"Transistor, PTC und Ähnliches flach mit der Schrift nach oben einlegen. Die Beinchen nach unten biegen, am Boden der Hebelmulde abschneiden und daneben einstecken. So ist jedes Teil gleich weit von der Kamera entfernt, und sie kann es lesen.": "Lay transistors, PTCs and similar parts flat with the marking facing up. Bend the legs down, cut them off at the bottom of the lever recess and insert the part next to it. That way every part is the same distance from the camera, which can then read it.",
+"Widerstand mit Farbringen": "Resistor with colour bands",
+"Die Kamera liest die Ringe, das Gerät misst nach. Beides steht nebeneinander.": "The camera reads the bands, the device checks by measuring. Both are shown side by side.",
+"Transistor mit vier Quadranten bis 30 V": "Transistor in four quadrants up to 30 V",
+"Alle vier Kennlinien zugleich, der Arbeitspunkt wandert durch alle vier. Die hohe Spannung liegt direkt an Kontakt 1 bis 4. Rot ist die Grenze, gepunktet nur ergänzt. Berechnet mit denselben Formeln wie die Live-Ansicht.": "All four characteristic curves at once, the operating point moves through all four. The high voltage is applied directly to contacts 1 to 4. Red is the limit, dotted parts are only filled in. Calculated with the same formulas as the live view.",
+"SPICE-Modell aus dem echten Teil": "SPICE model from the real part",
+"Aus den Messpunkten entsteht ein Modell von genau diesem Transistor, für KiCad und LTspice.": "The measured points become a model of exactly this transistor, for KiCad and LTspice.",
+"Frequenzgang eines Operationsverstärkers": "Frequency response of an op-amp",
+"Verstärkung 1000, 100, 10 und 1: Je mehr Verstärkung, desto weniger Bandbreite. Reicht bis in den kHz-Bereich.": "Gain 1000, 100, 10 and 1: the more gain, the less bandwidth. Reaches into the kHz range.",
+"Röntgenblick": "X-ray view",
+"Die Gatter liegen über dem echten Chip, gelbe Leitungen führen Spannung. Am PC oder Handy liegt das über dem Livebild.": "The gates are laid over the real chip, yellow lines carry voltage. On a PC or phone this is laid over the live image.",
+"Pico programmieren und nachmessen": "Program a Pico and check it",
+"Alten Inhalt sichern, neues Programm laden, dann prüft das Gerät, ob der Pin wirklich tut, was er soll.": "Back up the old contents, load the new program, then the device checks whether the pin really does what it should.",
+"Und noch mehr": "And more",
+"Diese Funktionen kommen nach Version 1, jede für sich. Die Hardware dafür ist vorgesehen.": "These functions come after version 1, one at a time. The hardware for them is planned in.",
+"rastet mit Kunststofffedern ein": "snaps in with plastic clips",
+"Zapfen, rastet mit Kunststofffedern ein": "peg, snaps in with plastic clips",
+"rastet mit Kunststofffedern ein, Maßstab 50 mm für die Kamera": "snaps in with plastic clips, 50 mm scale for the camera",
+"rastet mit Kunststofffedern ein, acht Felder": "snaps in with plastic clips, eight fields",
+"<b>Zuerst die Firmware aufspielen,<\/b> solange das Kameraboard noch lose ist: per USB an den PC stecken und <a href=\"https://chrisrudi.github.io/PART_SPY/\" target=\"_blank\" rel=\"noopener\">chrisrudi.github.io/PART_SPY<\/a> in Chrome oder Edge öffnen. Danach ausstecken und die Drähte vom Adapter anlöten.": "<b>Install the firmware first,<\/b> while the camera board is still loose: connect it to the PC by USB and open <a href=\"https://chrisrudi.github.io/PART_SPY/\" target=\"_blank\" rel=\"noopener\">chrisrudi.github.io/PART_SPY<\/a> in Chrome or Edge. Then unplug it and solder on the wires from the adapter.",
+"Unterteil": "Lower case",
+"Grundteil mit acht Rastfedern und vier Zapfen": "base with eight clips and four pegs",
+"Hauptplatine": "Main board",
+"liegt auf vier Zapfen, das Oberteil hält sie von oben fest": "sits on four pegs, the upper case holds it from above",
+"Oberteil": "Upper case",
+"acht Federn des Unterteils rasten hier ein": "eight clips of the lower case snap in here",
+"Beschriftung": "Lettering",
+"aufgedruckt": "printed on",
+"Messbuchse links": "Left banana socket",
+"Messbuchse rechts": "Right banana socket",
+"eigene Mutter innen": "its own nut inside",
+"Rote Buchse, Messen +": "Red socket, measure +",
+"Schwarze Buchse, Messen −": "Black socket, measure −",
+"Muttern der Buchsen": "Nuts of the banana sockets",
+"liegen den Buchsen bei": "supplied with the sockets",
+"Display 2,8 Zoll": "2.8 inch display",
+"links zwei feste Haken, rechts zwei Federn": "two fixed hooks on the left, two clips on the right",
+"Taste": "Button",
+"liegt lose in der Führung, der Halter sichert sie": "sits loose in its guide, secured by the holder",
+"Taster 6 × 6 × 5 mm": "Switch 6 × 6 × 5 mm",
+"sitzt mit vier Beinchen im Halter": "sits in the holder on four legs",
+"Summer 12 × 9,5 mm": "Buzzer 12 × 9.5 mm",
+"vier Federn, zwei Drähte zur Hauptplatine": "four clips, two wires to the main board",
+"Tastenhalter": "Button holder",
+"Gelbe Platte": "Yellow plate",
+"Hebelsockel": "Lever socket",
+"steckt auf den Buchsenleisten der Hauptplatine": "plugged onto the female headers of the main board",
+"Hebel": "Lever",
+"gehört zum Sockel, umgelegt klemmt er das Bauteil": "belongs to the socket, flipped down it clamps the part",
+"Kamerasäule": "Camera column",
+"Adapter vom Flachkabel auf Stifte": "Adapter from flat cable to pins",
+"steht im Fuß der Säule, die Rückwand hält ihn": "stands in the foot of the column, held by the back panel",
+"Stiftleiste und Stecker": "Pin header and connector",
+"auf dem Adapter gelötet": "soldered to the adapter",
+"Steckdrähte": "Jumper wires",
+"stecken auf der Stiftleiste": "pushed onto the pin header",
+"Rückwand des Fußes": "Back panel of the foot",
+"Kamerakopf Unterteil": "Camera head, lower part",
+"vier Federn, von außen mit einem Stift lösbar": "four clips, released from outside with a pin",
+"Lichtring": "Light ring",
+"Streifen mit acht LEDs": "Strip with eight LEDs",
+"liegt flach auf den Feldern, dazwischen ein Bogen": "lies flat on the fields, with a bend in between",
+"LEDs SK6812 mit eigenem Weiß": "SK6812 LEDs with separate white",
+"am Streifen gelötet": "soldered to the strip",
+"Kamera OV2640": "OV2640 camera",
+"sitzt in einer Mulde, ein Tropfen Heißkleber hält sie": "sits in a recess, held by a drop of hot glue",
+"Schlitten": "Carriage",
+"hält das Kameraboard, Zähne im Raster von 2 mm": "holds the camera board, teeth spaced 2 mm apart",
+"ESP32-S3-Kameraboard": "ESP32-S3 camera board",
+"zwei Federn je Seite, Maße teils angenommen": "two clips per side, some dimensions assumed",
+"Funkmodul und USB-Buchsen": "Radio module and USB sockets",
+"auf dem Kameraboard": "on the camera board",
+"Lichtsäule links": "Left light column",
+"Lichtsäule rechts": "Right light column",
+"vorn fester Haken, hinten Feder": "fixed hook at the front, clip at the back",
+"Streifen mit zwei LEDs": "Strip with two LEDs",
+"klebt auf dem schrägen Keil": "stuck onto the sloped wedge",
+"Deckel der Lichtsäule": "Cover of the light column",
+"Ablage": "Storage rack",
+"vier der acht Schrauben halten sie": "held by four of the eight screws",
+"4 Schrauben M3 × 6": "4 screws M3 × 6",
+"halten die Ablage und die Magnete": "hold the rack and the magnets",
+"Gegenstück für die Magnete": "counterpart for the magnets",
+"SMD-Platine": "SMD board",
+"fünf Schrauben M3 × 6 mit Muttern": "five M3 × 6 screws with nuts",
+"Stiftleisten": "Pin headers",
+"eingelötet": "soldered in",
+"5 Schrauben M3 × 6 mit Muttern": "5 screws M3 × 6 with nuts",
+"Deckel für SMD-Bauteile": "Lid for SMD parts",
+"vier Magnete 6 × 2 mm je Deckel": "four 6 × 2 mm magnets per lid",
+"Magnete 6 × 2 mm": "Magnets 6 × 2 mm",
+"eingeklebt": "glued in",
+"Beispiel: Logikchip 74HC00": "Example: 74HC00 logic chip",
+"klemmt im Hebelsockel": "clamped in the lever socket",
+"Beinchen": "Legs",
+"klemmen im Hebelsockel": "clamped in the lever socket",
+"Unterbau": "Drawer base",
+"vier Rasthaken greifen durch den Boden": "four hooks reach through the bottom",
+"Schublade": "Drawer",
+"ohne Griff, zwei Federn halten sie in der Mitte": "no handle, two springs keep it centred",
+"psst": "psst",
+"Pico-Kopf": "Pico head",
+"ESP-Kopf": "ESP head",
+"Lochrasterplatine, selbst gelötet": "perfboard, soldered by hand",
+"Pico-Kopf, Buchsenleisten": "Pico head, female headers",
+"ESP-Kopf, Buchsenleisten": "ESP head, female headers",
+"Pico-Kopf, Stifte für den Hebelsockel": "Pico head, pins for the lever socket",
+"ESP-Kopf, Stifte für den Hebelsockel": "ESP head, pins for the lever socket",
+"gesteckt oder gelötet": "plugged or soldered",
+"an beiden Enden gesteckt": "plugged in at both ends",
+"Draht Messen +": "Wire, measure +",
+"Draht Messen −": "Wire, measure −",
+"Draht der Taste": "Button wire",
+"Kabel des Displays": "Display cable",
+"Flachkabel zum Adapter": "Flat cable to the adapter",
+"Draht zum Kameraboard": "Wire to the camera board",
+"Draht zum Seitenlicht": "Wire to the side light",
+"USB-C-Buchse": "USB-C socket",
+"auf der Hauptplatine gelötet, vereinfacht gezeichnet": "soldered to the main board, drawn simplified",
+"Transistor im TO-92-Gehäuse": "Transistor in a TO-92 package",
+"Beispiel BC547": "Example: BC547",
+"Widerstand 4,7 kΩ": "4.7 kΩ resistor",
+"Operationsverstärker, DIP-8": "Op-amp, DIP-8",
+"Raspberry Pi Pico": "Raspberry Pi Pico",
+"steckt im Pico-Kopf, vereinfacht gezeichnet": "plugged into the Pico head, drawn simplified",
+"Muster": "Sample",
+"part_spy": "part_spy",
+"Bauteil einlegen,": "Insert a part,",
+"dann blaue Taste drücken": "then press the blue button",
+"Prüfung läuft": "Test running",
+"Bitte nicht berühren": "Please do not touch",
+"Bestes Licht gefunden": "Best light found",
+"Arme mit etwas Ring": "Arms with some ring light",
+"alle Felder": "all fields",
+"Ring, volle Kraft": "ring, full power",
+"von links": "from the left",
+"von rechts": "from the right",
+"von vorn": "from the front",
+"von hinten": "from behind",
+"Arm links": "left arm",
+"Arm rechts": "right arm",
+"beide Arme": "both arms",
+"Arme und Ring": "arms and ring",
+"# von #": "# of #",
+"Schärfe des Aufdrucks": "Sharpness of the marking",
+"Aufdruck gelesen: 74HC00": "Marking read: 74HC00",
+"Gatter # von # messen": "measuring gate # of #",
+"erkannt und in Ordnung": "recognised and OK",
+"4 × NAND mit 2 Eingängen": "4 × NAND, 2 inputs each",
+"Versorgung": "Supply",
+"Laufzeit": "Delay",
+"Ausgang": "Output",
+"Temperatur": "Temperature",
+"Widerstand": "Resistor",
+"gelb": "yellow",
+"violett": "violet",
+"rot": "red",
+"gold": "gold",
+"Farbringe": "Colour bands",
+"gemessen": "measured",
+"✓ in der Toleranz (−0,9 %)": "✓ in tolerance (−0.9 %)",
+"NPN, vier Quadranten bis 30 V": "NPN, 4 quadrants, to 30 V",
+"Grenze: 20 mA, 0,5 W": "Limit: 20 mA, 0.5 W",
+"UCE # V IC # mA IB # µA Leistung # W": "VCE # V   IC # mA   IB # µA   Power # W",
+"UCE": "VCE",
+"UBE": "VBE",
+"Modell aus deinem Transistor": "Model from your transistor",
+"Modell": "Model",
+"für KiCad und LTspice": "for KiCad and LTspice",
+".model MEIN_T1 NPN(IS=20f BF=300": ".model MY_T1 NPN(IS=20f BF=300",
+"Operationsverstärker: Frequenzgang": "Op-amp: frequency response",
+"Mehr Verstärkung kostet Bandbreite: 1000 × 1 kHz = 1 MHz": "More gain costs bandwidth: 1000 × 1 kHz = 1 MHz",
+"Verstärkung #: Ton von # Hz bis # kHz": "Gain #: tone from # Hz to # kHz",
+"Pico programmieren": "Program a Pico",
+"Alten Inhalt sichern": "Back up the old contents",
+"Neues Programm laden": "Load the new program",
+"Nachmessen: Was tut der Pin?": "Check: what does the pin do?",
+"✓ GP15 blinkt wie programmiert: 1 Hz": "✓ GP15 blinks as programmed: 1 Hz",
+"Startet nur mit der blauen Taste": "Only starts with the blue button",
+"Lötstellen ansehen": "Inspect solder joints",
+"Kabel und Stecker prüfen": "Test cables and plugs",
+"LDR mit dem Leuchtring testen": "Test an LDR with the light ring",
+"Bauteile paarweise auswählen": "Match parts in pairs",
+"Sensoren am I²C-Bus erkennen": "Detect sensors on the I²C bus",
+"Fragen in normaler Sprache": "Questions in plain language",
+"Und das ist noch geplant": "And this is still planned",
+"gemessene Pegel": "measured levels",
+"Pin im Bild antippen: Der Eingang schaltet um": "Tap a pin in the image: the input toggles"
+};
+let gemerkt=null; try{ gemerkt=localStorage.getItem('sprache'); }catch{}
+const wurzel=document.documentElement, SPRACHE=wurzel.dataset.sprache||/^\?(de|en)$/.exec(location.search)?.[1]||(gemerkt==='de'?'de':'en'), FEHLT=window.FEHLT=new Set();
+function wort(t){ if(SPRACHE==='de'||typeof t!=='string') return t; const k=t.trim().replace(/\s+/g,' '), z=k.match(/\d+(,\d+)?/g)||[], punkt=x=>x.replace(/(\d),(\d)/g,'$1.$2'), m=k.replace(/\d+(,\d+)?/g,'#');
+ if(Object.hasOwn(EN,k)) return EN[k]; if(Object.hasOwn(EN,m)){ let i=0; return EN[m].replace(/#/g,()=>punkt(z[i++])); } if(k.includes(': ')) return k.split(': ').map(wort).join(': '); if(/\p{Ll}{3}/u.test(k)) FEHLT.add(k); return punkt(t); }
+wurzel.lang=SPRACHE; document.title=wort('PART_SPY Zusammenbau und Prüfung'); $('zeit').setAttribute('aria-label',wort('Fortschritt'));
+{ const w=document.createTreeWalker($('app'),NodeFilter.SHOW_TEXT), n=[]; while(w.nextNode()) if(w.currentNode.data.trim()&&!w.currentNode.parentElement.closest('[translate=no]')) n.push(w.currentNode); for(const x of n) x.data=x.data.replace(/\S[^]*\S|\S/,m=>wort(m)); }
+$('sprache').textContent=SPRACHE==='de'?'English':'Deutsch'; $('sprache').onclick=()=>{ const n=SPRACHE==='de'?'en':'de'; try{ localStorage.setItem('sprache',n); }catch{} location.href='?'+n+'#'+(Math.round(P*1000)/1000); };
 
 // Schritte: Titel, Anleitung, Blick [von, auf]
 const NAH=[[-30,-118,135],[-30,-20,35]];
@@ -141,7 +405,7 @@ function stoff(farbe,metall){ return new THREE.MeshStandardMaterial({color:farbe
 const teile=[];
 async function laden(){
  for(const [k,name,halt,farbe,s,a,b,v,g,huelle] of T){ const d=DATEN[k]; if(!d) throw Error('Teil fehlt: '+k);
-  const gr=new THREE.Group(); gr.userData={name,halt};
+  const gr=new THREE.Group(); gr.userData={name:wort(name),halt:wort(halt)};
   for(const n of d){ const geo=new THREE.BufferGeometry(); geo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(await feld(n.p,Int16Array)).map(x=>x/100),3)); geo.setIndex(new THREE.BufferAttribute(await feld(n.f,n.weit?Uint32Array:Uint16Array),1));
    const m=stoff(farbe||n.farbe,farbe===STAHL||farbe===GOLD); alle.push(m); if(huelle) huellen.push(m); gr.add(new THREE.Mesh(geo,m)); }
   szene.add(gr); teile.push({k,gr,s,a,b,v:new THREE.Vector3(...v),g:g&&G[g]}); } }
@@ -149,10 +413,10 @@ async function laden(){
 // Kabel: erscheinen, wenn ihre beiden Enden am Platz sind
 const kabel=[];
 function draht(s,farbe,name,...p){ const k=new THREE.CatmullRomCurve3(p.map(q=>new THREE.Vector3(...q)),false,'catmullrom',.4), m=stoff(farbe); alle.push(m);
- const n=new THREE.Mesh(new THREE.TubeGeometry(k,60,name.includes(' zum ')?.6:.75,8),m); n.userData={name,halt:'gesteckt oder gelötet'}; szene.add(n); kabel.push({n,s}); }
+ const n=new THREE.Mesh(new THREE.TubeGeometry(k,60,name.includes(' zum ')?.6:.75,8),m); n.userData={name:wort(name),halt:wort('gesteckt oder gelötet')}; szene.add(n); kabel.push({n,s}); }
 // breite > 0 liegt quer zum Gerät, breite < 0 von vorn nach hinten
 function band(s,farbe,name,breite,...p){ const pos=[],idx=[]; p.forEach(([x,y,z],i)=>{ if(breite>0) pos.push(x-breite/2,y,z,x+breite/2,y,z); else pos.push(x,y+breite/2,z,x,y-breite/2,z); if(i){const a=2*i;idx.push(a-2,a-1,a,a-1,a+1,a);} });
- const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); g.setIndex(idx); const m=stoff(farbe); alle.push(m); const n=new THREE.Mesh(g,m); n.userData={name,halt:'an beiden Enden gesteckt'}; szene.add(n); kabel.push({n,s}); }
+ const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); g.setIndex(idx); const m=stoff(farbe); alle.push(m); const n=new THREE.Mesh(g,m); n.userData={name:wort(name),halt:wort('an beiden Enden gesteckt')}; szene.add(n); kabel.push({n,s}); }
 function kabelbau(){
  draht(5,ROT,'Draht Messen +',[-82,10,24.3],[-73,-2,19],[-40,-22,14],[-18,-25.5,8.4]); draht(5,SCHWARZ,'Draht Messen −',[22,10,24.3],[30,-6,18],[16,-34,13],[-18,-44.5,8.4]);
  for(const y of [-1.3,1.3]) draht(5,BLAU,'Draht der Taste',[33+y,-42+y,16],[39,-43+y,12],[42,-46.4+y,8.4]);
@@ -160,7 +424,7 @@ function kabelbau(){
  band(7.4,'#eef0f2','Flachkabel zum Adapter',15.5,[-30.5,46,9.2],[-30.5,49,9.4],[-30.3,51,11.5],[-30,51.7,17],[-30,51.7,35],[-30,49,38.5],[-30,43.5,45],[-30,42.2,48]);
  [ROT,SCHWARZ,GELB,BLAU,'#2f8f5b','#c9ced2','#d9772b','#7a4fa3'].forEach((f,i)=>{ const x=-46+i*4.6, n=-30+(i-3.5)*1.7; draht(8.9,f,'Draht zum Kameraboard',[x,57.6,68+(i%2)*2.4],[x,58.6,70],[-30+(x+30)*.7,57,77],[n,54,84],[n,54,99],[n,50,104],[n,40,104],[n,31,104.5]); });
  for(const s of [-1,1]) for(const i of [0,1,2,3]) draht(5,[ROT,GELB,'#2f8f5b',SCHWARZ][i],'Draht zum Seitenlicht',...[[-72.5,8.8],[-77,10],[-81.4,17],[-82,30],[-82,60],[-81.5,68]].map(q=>[-30+s*(-30-q[0]),16.2+i*1.4,q[1]]));
- const usb=new THREE.Mesh(new THREE.BoxGeometry(8.94,7.35,3.2),stoff(STAHL,1)); usb.geometry.translate(-14,46.8,9.6); teile[1].gr.add(usb); usb.userData={name:'USB-C-Buchse',halt:'auf der Hauptplatine gelötet, vereinfacht gezeichnet'}; alle.push(usb.material); }
+ const usb=new THREE.Mesh(new THREE.BoxGeometry(8.94,7.35,3.2),stoff(STAHL,1)); usb.geometry.translate(-14,46.8,9.6); teile[1].gr.add(usb); usb.userData={name:wort('USB-C-Buchse'),halt:wort('auf der Hauptplatine gelötet, vereinfacht gezeichnet')}; alle.push(usb.material); }
 
 // Prüfablauf: Tastendruck, Licht, Kamerabild und Display. Alles hängt nur von P ab, der Schieber geht also auch hier vor und zurück
 const KOPF=new THREE.Vector3(-33,10,98.4), NEIG=Math.atan2(9.5,55), NORM=new THREE.Vector3(0,-Math.sin(NEIG),Math.cos(NEIG));
@@ -179,12 +443,12 @@ const druecker=new THREE.Group(); { const m=new THREE.MeshBasicMaterial({color:G
 const welle=fest(new THREE.RingGeometry(.93,1,64),leuchten({color:GELB}),31,-42,0); welle.rotation.x=NEIG;
 // Aufdruck auf dem Chip
 function tafel(b,h){ const c=document.createElement('canvas'); c.width=b; c.height=h; const x=c.getContext('2d'), t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=8; return {c,x,t}; }
-const druck=tafel(512,170); druck.x.fillStyle='#d5dade'; druck.x.textAlign='center'; druck.x.font='600 74px "Segoe UI",sans-serif'; druck.x.fillText('74HC00',270,82); druck.x.font='500 44px "Segoe UI",sans-serif'; druck.x.fillText('Muster',270,142); druck.t.needsUpdate=true;
+const druck=tafel(512,170); druck.x.fillStyle='#d5dade'; druck.x.textAlign='center'; druck.x.font='600 74px "Segoe UI",sans-serif'; druck.x.fillText('74HC00',270,82); druck.x.font='500 44px "Segoe UI",sans-serif'; druck.x.fillText(wort('Muster'),270,142); druck.t.needsUpdate=true;
 const aufdruck=new THREE.Mesh(new THREE.PlaneGeometry(17,5.6),new THREE.MeshBasicMaterial({map:druck.t,transparent:true})); aufdruck.raycast=()=>{}; szene.add(aufdruck);
 // Display: gezeichnet in 320 x 240 Punkten wie das echte, nur feiner gerastert
 const D=tafel(1280,960), schirm=new THREE.Mesh(new THREE.PlaneGeometry(57.6,43.2),new THREE.MeshBasicMaterial({map:D.t,toneMapped:false})); schirm.rotation.x=NEIG; schirm.position.set(-30,-40,35-27*Math.tan(NEIG)).addScaledVector(NORM,-2.38); schirm.raycast=()=>{}; szene.add(schirm);
 const F={grund:'#0c1318',text:'#f2f5f7',leise:'#a9b7c0',gruen:'#3ddc84',gelb:'#ffc928',linie:'#3a4a55',chip:'#1c2830'};
-let Q=0, K=D.x; const schrift=(t,x,y,g=12,f=F.text,a='left',w=500)=>{K.fillStyle=f;K.textAlign=a;K.font=`${w} ${g}px "Segoe UI",sans-serif`;K.fillText(t,x,y)}, strich=(f,b,...p)=>{K.strokeStyle=f;K.lineWidth=b;K.beginPath();p.forEach(([x,y],i)=>i?K.lineTo(x,y):K.moveTo(x,y));K.stroke()};
+let Q=0, K=D.x; const schrift=(t,x,y,g=12,f=F.text,a='left',w=500)=>{K.fillStyle=f;K.textAlign=a;K.font=`${w} ${g}px "Segoe UI",sans-serif`;K.fillText(wort(t),x,y)}, strich=(f,b,...p)=>{K.strokeStyle=f;K.lineWidth=b;K.beginPath();p.forEach(([x,y],i)=>i?K.lineTo(x,y):K.moveTo(x,y));K.stroke()};
 function kopfzeile(t,f=F.text){ schrift(t,12,26,18,f,'left',650); strich(F.linie,1,[12,36],[308,36]); }
 const STELLEN=[['alle Felder',[1,1,1,1,1,1,1,1],0,.45],['Ring, volle Kraft',[1,1,1,1,1,1,1,1],0,1],['von links',[0,0,0,1,1,1,0,0],0,1],['von rechts',[1,1,0,0,0,0,0,1],0,1],['von vorn',[0,0,0,0,0,1,1,1],0,1],['von hinten',[0,1,1,1,0,0,0,0],0,1],['Arm links',[0,0,0,0,0,0,0,0],1,1],['Arm rechts',[0,0,0,0,0,0,0,0],2,1],['beide Arme',[0,0,0,0,0,0,0,0],3,1],['Arme und Ring',[1,1,1,1,1,1,1,1],3,.3]], WERT=[.46,.31,.55,.52,.6,.49,.71,.68,.83,.94], BEST=9;
 // Vier NAND-Gatter: Eingang, Eingang, Ausgang als Stelle in der Pinreihe, oben oder unten. Belegung: TI SCLS181H, Tabelle 5-1
@@ -209,7 +473,7 @@ function anzeige(){ const n=Math.floor(P), f=P-n, takt=Math.floor(Q*1.1)%4; let 
  D.t.needsUpdate=true; }
 // Schublade, Köpfe und Biegelehre ab Schritt 19
 const to92=new THREE.Group(), beine=[-1,0,1].map(()=>new THREE.Mesh(new THREE.BufferGeometry(),stoff(STAHL,1)));
-{ const f=new THREE.Shape(); f.moveTo(-2.1,0); f.lineTo(2.1,0); f.absarc(0,1.35,2.35,-.45,Math.PI+.45,false); const g=new THREE.ExtrudeGeometry(f,{depth:5.2,bevelEnabled:false,curveSegments:20}); g.rotateX(Math.PI/2); const m=new THREE.Mesh(g,stoff('#17191c')); to92.add(m,...beine); to92.userData={name:'Transistor im TO-92-Gehäuse',halt:'Beispiel BC547'}; szene.add(to92); }
+{ const f=new THREE.Shape(); f.moveTo(-2.1,0); f.lineTo(2.1,0); f.absarc(0,1.35,2.35,-.45,Math.PI+.45,false); const g=new THREE.ExtrudeGeometry(f,{depth:5.2,bevelEnabled:false,curveSegments:20}); g.rotateX(Math.PI/2); const m=new THREE.Mesh(g,stoff('#17191c')); to92.add(m,...beine); to92.userData={name:wort('Transistor im TO-92-Gehäuse'),halt:wort('Beispiel BC547')}; szene.add(to92); }
 function helfer(){ const s=P<=19?0:P<=20?-100*weich((P-19)/.35):P<=21?-100+200*weich((P-20.2)/.4):100*(1-weich((P-21)/.15)), hub=[P<=20?45*weich((P-19.45)/.25):45*(1-weich((P-20)/.18)), P<=21?45*weich((P-20.65)/.25):45*(1-weich((P-21)/.06))];
  for(const t of teile){ const k=t.k; if(k==='schublade'||k==='psst'||/^(pico|esp)/.test(k)) t.gr.position.x+=s; if(k.startsWith('pico')) t.gr.position.z+=hub[0]; if(k.startsWith('esp')) t.gr.position.z+=hub[1]; }
  tisch.position.z=-.2-23*weich((P-18)/.25);
@@ -252,7 +516,7 @@ function seiteTransistor(f){ const X=150,Y=140,bx=156/31,by=98/21,ib=122/48,uy=7
 function seiteSpice(f){ kopfzeile('Modell aus deinem Transistor'); const X=34,Y=158,bx=270/4.2,by=112/8; strich(F.linie,1.2,[X,44],[X,Y],[310,Y]); schrift('IC',X-6,52,11,F.leise,'right'); schrift('UCE',310,Y+13,11,F.leise,'right');
  const n=weich(f/.45)*5, m=weich((f-.45)/.25); KURVEN.forEach((k,j)=>{ if(m>0) strich(V1,1.8,...k.p.slice(0,2+Math.floor(59*m)).map(([u,c])=>[X+u*bx,Y-c*by])); const e=k.p.at(-1)[0]; for(let q=0;q<14;q++) if(j+q/14<n){ const u=e*(q+.6)/14.6, c=npn(k.ib,u)[0]*(1+.018*Math.sin(q*5.3+j*2)); punkt(X+u*bx,Y-c*by,2.1,F.gelb); } });
  punkt(60,178,3,F.gelb); schrift('gemessen',68,182,12,F.leise); if(m>0){ strich(V1,2,[142,178],[156,178]); schrift('Modell',162,182,12,F.leise); }
- if(f>.72){ kasten(10,190,300,42,F.chip); K.font='600 12.5px Consolas,monospace'; K.textAlign='left'; K.fillStyle=F.gruen; K.fillText('.model MEIN_T1 NPN(IS=20f BF=300',18,207); K.fillText('+ VAF=70 BR=5)',18,224); schrift('für KiCad und LTspice',302,224,11.5,F.text,'right',600); } }
+ if(f>.72){ kasten(10,190,300,42,F.chip); K.font='600 12.5px Consolas,monospace'; K.textAlign='left'; K.fillStyle=F.gruen; K.fillText(wort('.model MEIN_T1 NPN(IS=20f BF=300'),18,207); K.fillText('+ VAF=70 BR=5)',18,224); schrift('für KiCad und LTspice',302,224,11.5,F.text,'right',600); } }
 function seiteOpv(f){ kopfzeile('Operationsverstärker: Frequenzgang'); const X0=42,X1=308,lx=q=>X0+(Math.log10(q)-1)/3.301*(X1-X0), dy=d=>196-d*2.1; for(const [q,t] of [[10,'10 Hz'],[100,'100'],[1e3,'1 kHz'],[1e4,'10 kHz']]){ strich(F.linie,.8,[lx(q),58],[lx(q),200]); schrift(t,lx(q),214,11,F.leise,'center'); } for(const d of [0,20,40,60]){ strich(F.linie,.8,[X0,dy(d)],[X1,dy(d)]); schrift('× '+10**(d/20),X0-4,dy(d)+4,11,F.leise,'right'); }
  const g=[1e3,100,10,1], n=Math.min(3.999,f/.86*4), j=Math.floor(n), farbe=[F.gelb,V1,V2,F.gruen], db=(v,q)=>20*Math.log10(v/Math.hypot(1,q*v/1e6)); g.forEach((v,i)=>{ if(i>j) return; const bis=i<j||f>.86?1:n-j, p=[]; for(let a=0;a<=60*bis+.01;a++){ const q=10**(1+3.301*a/60); p.push([lx(q),dy(db(v,q))]); } if(p.length>1) strich(farbe[i],2.2,...p); if(i===j&&f<=.86) punkt(...p.at(-1),4,farbe[i]); });
  if(n>1){ K.setLineDash([3,3]); strich(F.text,1,[lx(1e3),dy(57)],[lx(1e3),dy(0)]); K.setLineDash([]); punkt(lx(1e3),dy(57),3.5,F.text); }
@@ -269,9 +533,9 @@ const SEITEN=[seiteWiderstand,seiteTransistor,seiteSpice,seiteOpv,seiteXray,seit
 // Bauteile dazu im Hebelsockel
 const probe=new THREE.Group(), opv=new THREE.Group(), board=new THREE.Group(), klotz=(g,b,t,h,x,y,z,f,m)=>{ const n=new THREE.Mesh(new THREE.BoxGeometry(b,t,h),stoff(f,m)); n.position.set(x,y,z); g.add(n); return n; };
 { const rolle=(r,l,y,f)=>{ const n=new THREE.Mesh(new THREE.CylinderGeometry(r,r,l,28),stoff(f)); n.position.set(0,y,0); probe.add(n); return n; }; rolle(1.15,6.4,0,'#d8bf94'); rolle(1.3,1.3,-2.6,'#d8bf94'); rolle(1.3,1.3,2.6,'#d8bf94'); [-1.75,-.75,.25,2.6].forEach((y,i)=>rolle(i===3?1.34:1.19,.55,-y,RINGE[i][0]));
- const w=new THREE.CatmullRomCurve3([[0,-6,-9],[0,-6,-1.2],[0,-5.2,0],[0,0,0],[0,5.2,0],[0,6,-1.2],[0,6,-9]].map(p=>new THREE.Vector3(...p)),false,'catmullrom',.2); probe.add(new THREE.Mesh(new THREE.TubeGeometry(w,60,.3,8),stoff(STAHL,1))); probe.position.set(-46.5,10,41); probe.userData={name:'Widerstand 4,7 kΩ',halt:'klemmt im Hebelsockel'};
- klotz(opv,9.6,6.4,3.6,-45.2,10,37.4,'#191c20'); for(let i=0;i<4;i++) for(const s of [-1,1]) klotz(opv,.6,.4,4.5,-49.05+i*2.54,10+s*3.9,36,STAHL,1); opv.userData={name:'Operationsverstärker, DIP-8',halt:'klemmt im Hebelsockel'};
- klotz(board,51,21,1,0,0,.5,'#1f7a46'); klotz(board,7.5,8,2.7,-23.5,0,2.3,STAHL,1); klotz(board,7,7,.9,3,0,1.4,'#17191c'); klotz(board,3,5,1,-8,3,1.5,'#17191c'); for(let i=0;i<20;i++) for(const s of [-1,1]) klotz(board,1.5,1.5,.15,-24.13+i*2.54,s*8.89,1.05,GOLD,1); board.userData={name:'Raspberry Pi Pico',halt:'steckt im Pico-Kopf, vereinfacht gezeichnet'}; szene.add(probe,opv,board); }
+ const w=new THREE.CatmullRomCurve3([[0,-6,-9],[0,-6,-1.2],[0,-5.2,0],[0,0,0],[0,5.2,0],[0,6,-1.2],[0,6,-9]].map(p=>new THREE.Vector3(...p)),false,'catmullrom',.2); probe.add(new THREE.Mesh(new THREE.TubeGeometry(w,60,.3,8),stoff(STAHL,1))); probe.position.set(-46.5,10,41); probe.userData={name:wort('Widerstand 4,7 kΩ'),halt:wort('klemmt im Hebelsockel')};
+ klotz(opv,9.6,6.4,3.6,-45.2,10,37.4,'#191c20'); for(let i=0;i<4;i++) for(const s of [-1,1]) klotz(opv,.6,.4,4.5,-49.05+i*2.54,10+s*3.9,36,STAHL,1); opv.userData={name:wort('Operationsverstärker, DIP-8'),halt:wort('klemmt im Hebelsockel')};
+ klotz(board,51,21,1,0,0,.5,'#1f7a46'); klotz(board,7.5,8,2.7,-23.5,0,2.3,STAHL,1); klotz(board,7,7,.9,3,0,1.4,'#17191c'); klotz(board,3,5,1,-8,3,1.5,'#17191c'); for(let i=0;i<20;i++) for(const s of [-1,1]) klotz(board,1.5,1.5,.15,-24.13+i*2.54,s*8.89,1.05,GOLD,1); board.userData={name:wort('Raspberry Pi Pico'),halt:wort('steckt im Pico-Kopf, vereinfacht gezeichnet')}; szene.add(probe,opv,board); }
 const led=new THREE.Mesh(new THREE.SphereGeometry(.9,16,12),new THREE.MeshBasicMaterial({color:'#39ff7d',toneMapped:false})), schein=new THREE.Mesh(new THREE.SphereGeometry(3.2,20,14),leuchten({color:'#39ff7d',...dunst})); led.position.set(-17,-6.5,1.6); schein.position.copy(led.position); board.add(led,schein);
 const R4=tafel(1280,528), roentgen=new THREE.Mesh(new THREE.PlaneGeometry(54,22.3),new THREE.MeshBasicMaterial({map:R4.t,transparent:true,opacity:.95,side:THREE.DoubleSide,toneMapped:false})); roentgen.raycast=()=>{}; roentgen.rotation.x=.42; szene.add(roentgen);
 const faden=new THREE.LineSegments(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:GELB,transparent:true,opacity:.7})); faden.raycast=()=>{}; szene.add(faden);
@@ -309,9 +573,9 @@ function lage(){
 function schau([v,z]){ const eng=Math.max(1,1.25/kam.aspect), a=new THREE.Vector3(...z); blick={v:new THREE.Vector3(...v).sub(a).multiplyScalar(eng*1.12).add(a),z:a}; }
 const dauer=()=>S[Math.min(N-1,Math.floor(P+1e-6))][3]||3.3;
 function gehe(x){ ziel=Math.max(0,Math.min(N,x)); }
-S.forEach(([t,text],i)=>{ const l=document.createElement('li'); if(i===BAU) l.dataset.teil='Prüfung, so ist es geplant'; if(i===EXTRA) l.dataset.teil='Versteckt und praktisch'; if(i===FUNK) l.dataset.teil='Geplant, mit simulierten Werten'; l.innerHTML=`<button><i>${i+1}</i><b></b><div></div></button>`; l.querySelector('b').textContent=t; l.querySelector('div').textContent=text; if(VORHER[i+1]) l.insertAdjacentHTML('afterbegin',`<p class="vorher">${VORHER[i+1]}</p>`); l.querySelector('button').onclick=()=>{spielt=false;P=i+.001;gehe(i+1);knopf()}; $('schritte').append(l); });
-for(const [n,v,z] of [['Vorn',[-30,-420,190],[-30,0,65]],['Schräg',[190,-300,230],[-30,0,65]],['Hinten',[130,340,220],[-30,0,65]],['Oben',[-30,-20,520],[-30,0,40]],['Unten',[60,-220,-300],[-30,0,20]]]){ const b=document.createElement('button'); b.className='k'; b.textContent=n; b.onclick=()=>schau([v,z]); $('ansichten').append(b); }
-const knopf=()=>$('los').textContent=spielt?'Pause':'Abspielen';
+S.forEach(([t,text],i)=>{ const l=document.createElement('li'); if(i===BAU) l.dataset.teil=wort('Prüfung, so ist es geplant'); if(i===EXTRA) l.dataset.teil=wort('Versteckt und praktisch'); if(i===FUNK) l.dataset.teil=wort('Geplant, mit simulierten Werten'); l.innerHTML=`<button><i>${i+1}</i><b></b><div></div></button>`; l.querySelector('b').textContent=wort(t); l.querySelector('div').textContent=wort(text); if(VORHER[i+1]) l.insertAdjacentHTML('afterbegin',`<p class="vorher">${wort(VORHER[i+1])}</p>`); l.querySelector('button').onclick=()=>{spielt=false;P=i+.001;gehe(i+1);knopf()}; $('schritte').append(l); });
+for(const [n,v,z] of [['Vorn',[-30,-420,190],[-30,0,65]],['Schräg',[190,-300,230],[-30,0,65]],['Hinten',[130,340,220],[-30,0,65]],['Oben',[-30,-20,520],[-30,0,40]],['Unten',[60,-220,-300],[-30,0,20]]]){ const b=document.createElement('button'); b.className='k'; b.textContent=wort(n); b.onclick=()=>schau([v,z]); $('ansichten').append(b); }
+const knopf=()=>$('los').textContent=spielt?'Pause':wort('Abspielen');
 $('los').onclick=()=>{ spielt=!spielt; if(spielt&&P>=N-.001) P=0; if(!spielt) ziel=P; knopf(); };
 $('weiter').onclick=()=>{spielt=false;knopf();gehe(Math.floor(P+1e-3)+1)}; $('zurueck').onclick=()=>{spielt=false;knopf();gehe(Math.ceil(P-1e-3)-1)};
 $('zeit').max=N; $('zeit').oninput=e=>{spielt=false;knopf();P=ziel=+e.target.value;lage()};
@@ -331,5 +595,5 @@ function bild(dt){ let neu=false;
 // Für film.py: feste Bildgröße, ein Aufruf je Bild
 window.filmstart=(b,h)=>{ window.film=true; r.setPixelRatio(1); r.setSize(b,h,false); kam.aspect=b/h; kam.updateProjectionMatrix(); return r.domElement; };
 window.filmbild=(p,dt,hoch=0)=>{ const c=r.domElement; kam.setViewOffset(c.width,c.height,0,hoch,c.width,c.height); P=ziel=p; lage(); if(!dt&&blick){ kam.position.copy(blick.v); o.target.copy(blick.z); blick=null; } bild(dt); };
-laden().then(()=>{ kabelbau(); $('lade').remove(); const h=+(location.hash.slice(1)||BAU); P=ziel=Math.min(N,Math.max(0,h)); lage(); if(blick){kam.position.copy(blick.v);o.target.copy(blick.z);} takt(performance.now()); window.fertig=true; window.zeige=x=>{P=ziel=x;lage()}; }).catch(e=>{ $('lade').textContent='Das Modell ließ sich nicht laden: '+e.message; });
+laden().then(()=>{ kabelbau(); $('lade').remove(); const h=+(location.hash.slice(1)||BAU); P=ziel=Math.min(N,Math.max(0,h)); lage(); if(blick){kam.position.copy(blick.v);o.target.copy(blick.z);} takt(performance.now()); window.fertig=true; window.zeige=x=>{P=ziel=x;lage()}; }).catch(e=>{ $('lade').textContent=wort('Das Modell ließ sich nicht laden')+': '+e.message; });
 </script></body></html>

@@ -1,9 +1,9 @@
 """Schreibt ../../bilder/gehaeuse-signal.png: das Gerät mit grünem, gelbem und rotem Signal, aus der 3D-Ansicht.
-Aufruf: py -3.12 signalbild.py        braucht index.html (bauen.py), Chrome und das Paket pillow
+Aufruf: py -3.12 signalbild.py        braucht docs/zusammenbau/index.html (bauen.py), Chrome und das Paket pillow
 """
 import http.server, io, subprocess, sys, tempfile, threading
 from PIL import Image
-from film import BILDER, CHROME, HIER
+from film import BILDER, CHROME, lesen
 
 ALT_FARBE = "farbe='#2dff7a'"; ALT_SCHIRM = "if(s==='ok'){"
 SCHIRM = '''if(s==='ok'&&window.signal){ const g=window.signal; schrift(g.zeichen,160,112,92,g.farbe,'center',700); schrift('74HC00',160,166,34,F.text,'center',700); schrift(g.text,160,198,19,g.farbe,'center',600); }
@@ -20,7 +20,7 @@ try {
 
 
 def main():
-    seite = (HIER/'index.html').read_text(encoding='utf-8')
+    seite = lesen()
     for alt, neu in ((ALT_FARBE, "farbe=window.signal?window.signal.farbe:'#2dff7a'"), (ALT_SCHIRM, SCHIRM)):
         if seite.count(alt) != 1: sys.exit(f'index.html hat sich geändert, nicht gefunden: {alt}')
         seite = seite.replace(alt, neu)

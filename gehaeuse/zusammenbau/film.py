@@ -1,12 +1,12 @@
 """Schreibt das Erklärvideo: ../../bilder/erklaervideo.mp4, das Vorschaubild erklaervideo.jpg und erklaervideo.webp.
-Aufruf: python film.py        braucht index.html (bauen.py), Chrome und ffmpeg im Pfad. Dauert einige Minuten.
+Aufruf: python film.py        braucht docs/zusammenbau/index.html (bauen.py), Chrome und ffmpeg im Pfad. Dauert einige Minuten.
 Das erste Bild ist gleich dem letzten: das Ergebnis am Display.
 GitHub spielt MP4-Dateien aus dem Repo nicht ab. Die README zeigt deshalb die kleine, animierte WebP-Fassung.
 """
 import http.server, json, shutil, subprocess, sys, tempfile, threading
 from pathlib import Path
 
-HIER = Path(__file__).resolve().parent; BILDER = HIER.parents[1]/'bilder'
+HIER = Path(__file__).resolve().parent; BILDER = HIER.parents[1]/'bilder'; SEITE = HIER.parents[1]/'docs/zusammenbau/index.html'
 CHROME = shutil.which('chrome') or r'C:\Program Files\Google\Chrome\Application\chrome.exe'
 B, H, FPS = 1920, 1080, 30
 TITEL = ['PART_SPY', 'Welches Bauteil ist das, und funktioniert es?']
@@ -83,8 +83,13 @@ def drehen(seite, ziel):
     print(ziel.name, anzahl[0], 'Bilder', round(anzahl[0]/FPS, 1), 's', round(ziel.stat().st_size/1e6, 1), 'MB')
 
 
+def lesen():
+    """Die Seite, fest auf Deutsch"""
+    return SEITE.read_text(encoding='utf-8').replace('<html lang="en">', '<html lang="de" data-sprache="de">', 1)
+
+
 def main():
-    seite = (HIER/'index.html').read_text(encoding='utf-8').replace('</body>', SKRIPT+'</body>').encode()
+    seite = lesen().replace('</body>', SKRIPT+'</body>').encode()
     drehen(seite, BILDER/'erklaervideo.mp4')
 
 

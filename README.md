@@ -46,7 +46,7 @@ Das Projekt fängt gerade an. **Bisher gibt es Software, aber noch keine gebaute
 | **[Kamerakopf](kamerakopf/)** | runde Platine mit ESP32, Kamera und Leuchtring | gezeichnet, vorerst ersetzt durch ein gekauftes Kameraboard |
 | **[Seitenlicht](seitenlicht/)** | zwei schmale Platinen für Licht von der Seite | gezeichnet, vorerst ersetzt durch LEDs vom Streifen |
 | **[eye](eye/)** | erkennt Bauteile mit einem USB-Mikroskop | läuft als Chrome-Erweiterung, noch nicht mit allen Bauteilarten getestet |
-| **[gehaeuse](gehaeuse/)** | zum Einrasten, für den 3D-Drucker, mit [Zusammenbau in 3D](gehaeuse/zusammenbau/) | Entwurf 4, noch nicht gedruckt |
+| **[gehaeuse](gehaeuse/)** | zum Einrasten, für den 3D-Drucker, mit [Zusammenbau in 3D](https://chrisrudi.github.io/PART_SPY/zusammenbau/) | Entwurf 4, noch nicht gedruckt |
 | **[koepfe/smd](koepfe/smd/)** | drückt SMD-Bauteile mit einem Deckel auf die Platine | Platine und Druckteile gezeichnet, noch nicht gebaut |
 | **MCP** | Ein KI-Assistent liest die Messungen mit und schlägt neue vor, gestartet wird mit der Taste. Anleitung unter **Gerät → KI (MCP)** | läuft mit simulierten Werten, nur vom selben Rechner |
 

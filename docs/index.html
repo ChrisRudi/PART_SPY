@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="de">
+<html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Firmware aufspielen | PART_SPY</title>
-<meta name="description" content="Die Firmware für den Bauteiltester PART_SPY direkt im Browser aufspielen">
+<title>Install firmware | PART_SPY</title>
+<meta name="description" content="Install the PART_SPY component tester firmware from your browser">
 <script type="module" src="https://unpkg.com/esp-web-tools@10.5.2/dist/web/install-button.js?module"></script>
 <style>
 :root{--tinte:#14213d;--leise:#4b5a73;--grund:#f0f3f9;--papier:#fff;--feld:#f4f7fb;--leiste:#e2e8f3;--linie:#c3cedf;--blau:#2a64d6;--gelb:#8a5a00;--rot:#b3261e;color-scheme:light}
@@ -75,6 +75,7 @@ html[lang=de] body [lang=en],html[lang=en] body [lang=de]{display:none}
 
 <section>
 <h2><span lang="de">Und dann?</span><span lang="en">What next?</span></h2>
+<p><a href="zusammenbau/"><span lang="de">Zusammenbau in 3D, Schritt für Schritt</span><span lang="en">Assembly in 3D, step by step</span></a></p>
 <p><span lang="de">Kurz RESET drücken. Ohne Hauptplatine kann das Board noch nichts messen. Wie es weitergeht, steht in der <a href="https://github.com/ChrisRudi/PART_SPY/blob/main/firmware/README.md#verdrahten">Anleitung zum Verdrahten und zur Inbetriebnahme</a>.</span><span lang="en">Briefly press RESET. Without the main board it cannot measure anything yet. The next steps are in the <a href="https://github.com/ChrisRudi/PART_SPY/blob/main/firmware/README.md#verdrahten">wiring and start-up guide</a> (in German).</span></p>
 <p class="leise"><span lang="de">Quelltext: <a href="https://github.com/ChrisRudi/PART_SPY/tree/main/firmware">firmware</a>, Lizenz GPL-3.0. Zum Aufspielen dient <a href="https://esphome.github.io/esp-web-tools/">ESP Web Tools</a> (Apache-2.0), geladen von unpkg.com.</span><span lang="en">Source: <a href="https://github.com/ChrisRudi/PART_SPY/tree/main/firmware">firmware</a>, GPL-3.0 licence. Installing uses <a href="https://esphome.github.io/esp-web-tools/">ESP Web Tools</a> (Apache-2.0), loaded from unpkg.com.</span></p>
 </section>
@@ -83,7 +84,7 @@ html[lang=de] body [lang=en],html[lang=en] body [lang=de]{display:none}
 const TITEL = {de: 'Firmware aufspielen | PART_SPY', en: 'Install firmware | PART_SPY'};
 const sprache = l => { document.documentElement.lang = l; document.title = TITEL[l]; const b = document.getElementById('sprache'); b.textContent = l === 'de' ? 'English' : 'Deutsch'; };
 let gewaehlt = null; try { gewaehlt = localStorage.getItem('sprache'); } catch {}
-sprache(gewaehlt === 'de' || gewaehlt === 'en' ? gewaehlt : navigator.language.startsWith('de') ? 'de' : 'en');
+sprache(gewaehlt === 'de' ? 'de' : 'en');
 document.getElementById('sprache').onclick = () => { const l = document.documentElement.lang === 'de' ? 'en' : 'de'; sprache(l); try { localStorage.setItem('sprache', l); } catch {} };
 const knopf = document.getElementById('knopf');
 const wahl = () => {

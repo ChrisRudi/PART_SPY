@@ -1,12 +1,14 @@
-"""Baut die 3D-Ansicht des Zusammenbaus: index.html aus vorlage.html, dem Gehäusemodell und den Platinen aus KiCad.
-Aufruf: py -3.12 bauen.py        braucht OpenSCAD, KiCad 11 und die Pakete trimesh, numpy, opencv-python
+"""Baut die 3D-Ansicht des Zusammenbaus: docs/zusammenbau/index.html aus vorlage.html, dem Gehäusemodell und den Platinen aus KiCad.
+GitHub Pages zeigt sie unter https://chrisrudi.github.io/PART_SPY/zusammenbau/
+Aufruf: py -3.12 bauen.py --text  übernimmt nur Texte und Programm aus vorlage.html, die 3D-Daten bleiben
+        py -3.12 bauen.py         braucht OpenSCAD, KiCad 11 und die Pakete trimesh, numpy, opencv-python
 """
 import base64, gzip, json, os, re, subprocess, sys, tempfile, uuid
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import numpy as np, trimesh
 
-HIER = Path(__file__).resolve().parent; WURZEL = HIER.parents[1]
+HIER = Path(__file__).resolve().parent; WURZEL = HIER.parents[1]; SEITE = WURZEL/'docs/zusammenbau/index.html'
 KICAD = Path(os.environ['LOCALAPPDATA'])/'Programs/KiCad/11.0/bin/kicad-cli.exe'
 SCAD = os.environ.get('OPENSCAD', r'C:\Program Files\OpenSCAD (Nightly)\openscad.com')
 TEILE = '''unten oben kopfplatte saeule rueckwand adapterplatte adapterstecker steckdraehte kopfdeckel kamerakopf ring schlitten kameraboard boardteile kameramodul ledstreifen leds
@@ -62,7 +64,13 @@ def netze(glb, lage):
     return aus
 
 
+def schreiben(daten):
+    seite = (HIER/'vorlage.html').read_text(encoding='utf-8').replace('/*DATEN*/null', daten)
+    SEITE.write_text(seite, encoding='utf-8', newline='\n'); print(SEITE.name, round(len(seite)/1e6, 1), 'MB')
+
+
 def main():
+    if '--text' in sys.argv: return schreiben(re.search(r'window\.DATEN=(.*);</script>', SEITE.read_text(encoding='utf-8'))[1])
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp); hauptplatine(tmp/'haupt.kicad_pcb')
         for n, q in dict(smd='koepfe/smd/elektronik/smd').items():
@@ -86,9 +94,8 @@ def main():
                 del daten[t]
         daten['haupt'] = netze(tmp/'haupt.glb', lambda X, Y, Z: np.c_[X, -Z, 6.4+Y])
         daten['smd'] = netze(tmp/'smd.glb', lambda X, Y, Z: np.c_[-61+X-87, 63+5-1.2+4.5-(Y-1.6), 39.5-(Z-82)])
-    seite = (HIER/'vorlage.html').read_text(encoding='utf-8').replace('/*DATEN*/null', json.dumps(daten, separators=(',', ':')))
-    (HIER/'index.html').write_text(seite, encoding='utf-8', newline='\n')
-    print('index.html', round(len(seite)/1e6, 1), 'MB,', len(daten), 'Teile,', sum(n['n'] for d in daten.values() for n in d), 'Dreiecke')
+    schreiben(json.dumps(daten, separators=(',', ':')))
+    print(len(daten), 'Teile,', sum(n['n'] for d in daten.values() for n in d), 'Dreiecke')
 
 
 if __name__ == '__main__': main()
