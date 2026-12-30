@@ -67,6 +67,26 @@ function home() {
     card.append(open, star); return card;
   }));
 }
+function quizCode() {
+  if (location.search === '?handy') return;
+  return location.hash.match(/^#(?:\/lehrer\/)?(\d{6})$/)?.[1];
+}
+async function quizLogin(code) {
+  history.replaceState(null, '', '/#/unterricht/challenge');
+  const message = $('falsch');
+  try {
+    const response = await fetch('/lehrkraft', {method: 'POST', body: code});
+    if (response.ok) {
+      sessionStorage.setItem('zugang', (await response.json()).token);
+      location.reload();
+      return;
+    }
+    message.textContent = 'Der Lehrer-Code ist ungültig oder abgelaufen.';
+  } catch {
+    message.textContent = 'Anmeldung fehlgeschlagen. Verbindung und Browserspeicher prüfen.';
+  }
+  $('anmelden').hidden = false;
+}
 async function enter(code = (location.hash.match(/^#\/code\/(\d{6})$/) || [])[1]) {   // vom QR-Code oder eingetippt
   if (!code) return;
   history.replaceState(null, '', '/');
@@ -78,6 +98,7 @@ const waiting = o => !!o.plan || !!o.unter && o.unter.every(u => u[2]);
 const soon = text => `<p><span class="schild">geplant</span></p><p>${text}</p>`;
 
 function route() {
+  if (location.search === '?handy') return;
   if (!info?.teacher) return enter();
   if (ansicht === 'geraet') { if (location.hash.length > 2) waehleAnsicht('pc', false); return; }
   const [a, b, c] = location.hash.replace(/^#\/?/, '').split('/');
@@ -114,7 +135,7 @@ function measure(on) {                                  // Messfläche passend z
   const free = tool[0] === 'unterricht', kind = tab[0] === 'transistor', o = tab[2], alone = info.address.includes('127.0.0.1');
   $('bauteil').hidden = !free && !kind; $('merken').hidden = tab[0] === 'automatisch' || tab[0] === 'durchgang';
   for (const x of $('part').options) x.hidden = x.disabled = kind && info.kinds[x.value] !== 'transistor';
-  $('code').hidden = !o.handy || alone; $('allein').hidden = !o.handy || !alone;
+  $('code').hidden = !o.handy || alone || tab[0] === 'challenge'; $('allein').hidden = !o.handy || !alone;
   if (now) show(now);
 }
 
@@ -287,13 +308,20 @@ $('design').onclick = () => { root.dataset.design = root.dataset.design === 'dun
 $('voll').onclick = () => document.fullscreenElement ? document.exitFullscreen() : root.requestFullscreen?.();
 $('zurueck').onclick = () => go();
 $('anmelden').onsubmit = e => { e.preventDefault(); enter($('ziffern').value); };
-addEventListener('hashchange', () => { route(); scrollTo(0, 0); });
+addEventListener('hashchange', () => {
+  const code = quizCode();
+  if (code) return quizLogin(code);
+  route();
+  scrollTo(0, 0);
+});
 addEventListener('keydown', e => {
   if (!info?.teacher || ansicht === 'geraet' || e.ctrlKey || e.altKey || e.metaKey || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
   if (e.key === 'Escape' && !document.fullscreenElement) go();
   const w = !tool && WERKZEUGE[+e.key - 1]; if (w) go(w[0]);
 });
 (async () => {
+  const code = quizCode();
+  if (code) return quizLogin(code);
   info = await (await ask('/info')).json();
   if (location.search === '?handy') info.teacher = false;      // zum Mitspielen am selben Rechner, siehe challenge()
   if (info.allein) { nurGeraet(); $('ansicht').lastElementChild.textContent = 'Werkzeuge'; }      // hier ist kein PC dabei
@@ -303,7 +331,10 @@ addEventListener('keydown', e => {
   $('part').add(Object.assign(new Option('Im Gerät gemessen', 'gemessen'), {hidden: true, disabled: true}));
   for (const r of info.ranges) $('range').add(new Option(r + 'Ω', r));
   $('part').onchange = $('range').onchange = () => send();
-  if (!info.teacher) $('messung').hidden = $('anmelden').hidden = false;
+  if (!info.teacher) {
+    $('messung').hidden = false;
+    $('anmelden').hidden = location.search === '?handy';
+  }
   let first = true;
   const live = new EventSource('/live');
   addEventListener('hashchange', () => { $('inhalt').dataset.nr = ''; });

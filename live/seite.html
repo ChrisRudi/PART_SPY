@@ -49,7 +49,7 @@
 <script>
 // Schlüssel fürs Bedienen, gilt nur in diesem Fenster
 const ask = async (url, o = {}) => {
-  let key = null; try { key = sessionStorage.getItem('zugang'); } catch {}
+  let key = null; try { if (location.search !== '?handy') key = sessionStorage.getItem('zugang'); } catch {}
   const r = await fetch(url, {...o, headers: key ? {'X-Zugang': key} : {}});
   if (r.status === 403 && key && url !== '/anmelden') { sessionStorage.removeItem('zugang'); location.hash = ''; location.reload(); }   // jemand anderer bedient jetzt
   return r;

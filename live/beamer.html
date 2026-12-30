@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spielstand · PART_SPY</title>
+<link rel="stylesheet" href="/stil.css">
+<style>
+body{background:#101a2d;color:white;padding:3vmin 4vw;font:600 clamp(14px,2.6vmin,32px)/1.2 system-ui;display:grid;grid-template-rows:auto 1fr auto;min-height:100dvh;gap:2vmin}
+.top,footer,.platz{display:flex;align-items:center;justify-content:space-between;gap:1.5vmin}
+.top,footer{flex-wrap:wrap}
+h1{font:750 4.5vmin/1.1 system-ui;margin:0;color:white;letter-spacing:normal;text-transform:none}
+#netz,footer{color:#c6d6ef;font-size:.85em}
+#netz{margin-left:auto}
+#vollbild{border:1px solid #7286a4;background:transparent;color:white;font-size:.78em;padding:.5em .9em;border-radius:.6em}
+#plaetze{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(5,1fr);gap:1.5vmin 4vw}
+.platz{background:#fff;color:#15233d;border-radius:1.6vmin;padding:1vmin 2vw;border-left:1.6vmin solid var(--team);font-variant-numeric:tabular-nums}
+.platz b{display:flex;align-items:center;gap:1vw;font-size:clamp(14px,4vmin,4vw)}
+.platz b:before{content:"";width:.8em;height:.8em;background:var(--team);border-radius:50%}
+.platz small{display:block;color:#465873;margin-top:.4em;font-size:clamp(11px,2.25vmin,2.8vw)}
+.platz strong{font-size:clamp(17px,5.6vmin,5.4vw);letter-spacing:-.04em}
+#plaetze:empty{display:none}
+#beitritt{display:flex;align-items:center;justify-content:center;gap:2vmin}
+#beitritt img{background:white;width:clamp(140px,26vmin,300px);border-radius:8px}
+body:has(#beitritt:not([hidden])){grid-template-rows:auto auto 1fr auto}
+#warte{align-self:center;text-align:center}
+@media(max-width:600px){.platz{flex-direction:column;justify-content:center;align-items:start}.platz strong{font-size:7vw}}
+</style>
+<body>
+<div class="top"><h1 id="rundentitel">Spielstand</h1><span id="netz">Verbinde …</span><button id="vollbild">Vollbild</button></div>
+<div id="warte">Die nächste Challenge startet in Kürze.</div>
+<div id="beitritt" hidden><img alt="QR-Code für die Klasse" src="/klasse.svg"><span>Mitspielen<br>QR-Code scannen</span></div>
+<div id="plaetze"></div>
+<footer><span id="phase"></span><span id="anzahl"></span></footer>
+<script>
+const el = id => document.getElementById(id);
+function zeige(q, ende) {
+  el('warte').hidden = true;
+  el('beitritt').hidden = ende || q.phase !== 'bereit' || !q.klassenQR;
+  el('rundentitel').textContent = ende ? 'Endstand' : q.runde ? 'Spielstand · Runde ' + q.runde : 'Spielstand';
+  const offen = !ende && q.phase === 'offen';
+  el('phase').textContent = ende ? 'Challenge beendet' : offen ? 'Frage offen' : q.phase === 'bereit' ? 'Teamwahl' : 'Runde aufgelöst';
+  el('anzahl').textContent = offen ? q.count+' / '+q.dabei+' Antworten' : q.dabei+' dabei';
+  const karten = Object.entries(q.teams).map(([farbe, name]) => {
+    const g = q.gruppen[farbe], platz = document.createElement('div');
+    platz.className = 'platz '+farbe;
+    platz.innerHTML = '<div><b></b><small></small></div><strong></strong>';
+    platz.querySelector('b').textContent = name;
+    platz.querySelector('strong').textContent = (q.stand[farbe] ?? 0).toLocaleString('de-AT');
+    platz.querySelector('small').textContent = ende ? 'Punkte' :
+      q.zuletzt?.[farbe] != null ? '+'+q.zuletzt[farbe]+' Punkte' :
+      !g.dabei ? 'Frei' : offen ? g.fertig+' / '+g.dabei+' Antworten' : g.dabei+' dabei';
+    return platz;
+  });
+  el('plaetze').replaceChildren(...karten);
+}
+let letzte;
+const live = new EventSource('/live');
+live.onmessage = event => {
+  el('netz').textContent = '● Live';
+  const q = JSON.parse(event.data).spiel;
+  if (q) zeige(q, false);
+  else if (letzte) zeige(letzte, true);
+  letzte = q;
+};
+live.onerror = () => el('netz').textContent = 'Verbindung unterbrochen';
+el('vollbild').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+document.onfullscreenchange = () => el('vollbild').textContent = document.fullscreenElement ? 'Vollbild verlassen' : 'Vollbild';
+</script>
+</body></html>

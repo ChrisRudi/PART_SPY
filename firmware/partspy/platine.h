@@ -12,7 +12,8 @@ const int P_DRDY = 1, P_ADC_TAKT = 2, P_HV = 46, P_SDA = 4, P_SCL = 5;
 const uint32_t TAKT = 8000000;               // Takt des Messwandlers. Er treibt auch die Pumpe für die Trennschalter
 const uint32_t STILLE_MS = 1500;             // so lange ohne Befehl, dann alles aus
 const uint32_t TASTE_GILT_MS = 15000;        // so lange nach dem Drücken darf die hohe Spannung angehen
-const uint32_t LANG_MS = 1000;
+const uint32_t LANG_MS = 1000, LEHRER_MS = 10000;
+bool pcDa();  // allein.h
 
 SPIClass bus(FSPI);
 Stellung jetzt;
@@ -21,7 +22,7 @@ String mangel;                               // was beim Start nicht geantwortet
 uint32_t stilleMs = STILLE_MS;               // ohne PC länger, siehe allein.h
 uint32_t befehlUm = 0, wdiUm = 0, tasteUm = 0, gedruecktSeit = 0;
 bool tasteUnten = false, tasteFrisch = false, ina = false;
-const char *ereignis = "";                   // "kurz" oder "lang", bis der PC es abholt
+const char *ereignis = "";                   // "kurz", "lang" oder "lehrer", bis der PC es abholt
 
 // ---- Portbausteine MCP23S17: 0 = U17, 1 = U18, 2 = U33 (digital), 3 = U34 (Bedienung) ----
 const uint8_t IODIR = 0x00, IOCON = 0x0A, GPPU = 0x0C, GPIO_LESEN = 0x12, OLAT = 0x14;
@@ -355,8 +356,20 @@ bool platineLauf() {                         // true: Es kam zu lange kein Befeh
   taste = millis();
   bool unten = !mangel.length() && !(io(3, GPIO_LESEN, 0, true) & 0x02);
   if (unten && !tasteUnten) gedruecktSeit = millis();
-  if (unten && gedruecktSeit && millis() - gedruecktSeit >= LANG_MS) ereignis = "lang", gedruecktSeit = 0;
-  if (!unten && tasteUnten && gedruecktSeit && millis() - gedruecktSeit > 25) ereignis = "kurz", tasteUm = millis(), tasteFrisch = true;
+  if (tasteUnten && gedruecktSeit) {
+    const uint32_t dauer = millis() - gedruecktSeit;
+    if (dauer >= LEHRER_MS && pcDa()) {
+      ereignis = "lehrer";
+      gedruecktSeit = 0;
+    } else if (dauer >= LANG_MS && (!unten || !pcDa())) {
+      ereignis = "lang";
+      gedruecktSeit = 0;
+    } else if (!unten && dauer > 25) {
+      ereignis = "kurz";
+      tasteUm = millis();
+      tasteFrisch = true;
+    }
+  }
   tasteUnten = unten;
   return still;
 }

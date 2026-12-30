@@ -89,6 +89,10 @@ Findet die Messung einen Widerstand oder eine Spule, macht die Kamera ein Foto u
 | [`partspy/netz.h`](partspy/netz.h) | WLAN, Zugang und Webserver |
 | [`seite.py`](seite.py), [`seite/`](seite) | packt die Oberfläche aus `live/` in eine Datei, dazu die Seite zum Einrichten |
 
+## Quiz mit Lehrer-PC
+
+Bei laufendem PC-Programm mit USB-Verbindung erzeugen zehn Sekunden Tastendruck das Ereignis `lehrer`. Ein kürzerer langer Druck meldet beim Loslassen weiterhin `lang`. Ohne PC bleibt das bisherige Verhalten erhalten. Die Antwort auf `taste` enthält zusätzlich die Startkennung des ESP32. Details zum Anmelden stehen in [SPIEL.md](../live/SPIEL.md). Diese Änderung erfordert eine neu übersetzte und aufgespielte Firmware.
+
 ## Oberfläche im WLAN
 
 Das eigene WLAN des Geräts dient nur zum Einrichten, wie bei Smart-Home-Geräten. Danach arbeitet es im vorhandenen.

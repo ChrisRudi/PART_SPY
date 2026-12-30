@@ -80,7 +80,7 @@ function gutmuster() {
     (r, m, run) => { $('zaehl').onclick = () => { guteStueck[['ok', 'teil', 'defekt'].indexOf(r.signal)]++; run().then(() => $('zaehl')?.focus()); }; $('null').onclick = () => { guteStueck = [0, 0, 0]; run(); }; $('p_a').addEventListener('change', () => { guteStueck = [0, 0, 0]; }); })();
 }
 // ---- Challenge, siehe spiel.py ----
-const balken = q => { const most = Math.max(1, ...Object.values(q.tally)); return `<dl class="stimmen">${Object.entries(q.choices).filter(([k]) => q.tally[k] || k === q.answer).map(([k, n]) => `<dt class="${k === q.answer ? 'ok' : ''}">${k === q.answer ? '✓ ' : ''}${n}</dt><dd><i style="width:${(q.tally[k] || 0) / most * 100}%"></i><b>${q.tally[k] || 0}</b></dd>`).join('')}</dl>`; };
+const balken = (q, markieren = true) => { const most = Math.max(1, ...Object.values(q.tally)); return `<dl class="stimmen">${Object.entries(q.choices).filter(([k]) => q.tally[k] || k === q.answer).map(([k, n]) => `<dt class="${markieren && k === q.answer ? 'ok' : ''}">${markieren && k === q.answer ? '✓ ' : ''}${n}</dt><dd><i style="width:${(q.tally[k] || 0) / most * 100}%"></i><b>${q.tally[k] || 0}</b></dd>`).join('')}</dl>`; };
 const aufgabe = q => q.angaben.length ? `<div class="aufgabe">${schaltung(q)}<ul>${q.angaben.map(a => `<li><b>${a}</b></li>`).join('')}</ul></div>` : '';
 const schaltung = q => {                                // Schaltbild nach DIN EN 60617: Widerstand offen, Spule gefüllt, Kondensator als zwei Platten
   const art = q.angaben[0][0], teil = (x, y, n) => (art === 'C' ? `<path d="M${x} ${y}h21m8 0h21M${x + 21} ${y - 12}v24m8-24v24"/>` : `<rect x="${x}" y="${y - 10}" width="50" height="20"${art === 'L' ? ' fill="currentColor"' : ''}/>`) + `<text x="${x + 25}" y="${y - 16}">${art + n}</text>`;
@@ -107,7 +107,7 @@ const wege = q => {                                      // Welches Bein leitet 
   return `<p>${sicher(q.angaben[0])}</p><table class="wege"><thead><tr><th>von → zu</th>${b.map(n => `<th scope="col">Bein ${n}</th>`).join('')}</tr></thead><tbody>${b.map(x => `<tr><th scope="row">Bein ${x}</th>${b.map(y => x === y ? '<td>–</td>' : an.includes(x + ' → ' + y) ? '<td class="ok"><b>leitet</b></td>' : '<td>sperrt</td>').join('')}</tr>`).join('')}</tbody></table>`;
 };
 const basisdaten = q => q.sorte === 'matrix' ? wege(q) : q.sorte === 'logik' ? gatterbild(q) : q.sorte === 'art' ? q.angaben.map(s => `<p>${sicher(s)}</p>`).join('') || `${q.beine} Anschlüsse` : aufgabe(q);
-const spielkopf = q => `<div class="spielkopf"><b>Runde ${q.runde} · ${info.geraet?.nachbau ? 'Simulation' : 'Gerät'}</b><span>${q.count} / ${q.dabei} Antworten</span></div>`;
+const spielkopf = q => `<div class="spielkopf"><b>${q.runde ? "Runde " + q.runde : "Challenge"} · ${info.geraet?.nachbau ? 'Simulation' : 'Gerät'}</b><span>${q.count} / ${q.dabei} Antworten</span></div>`;
 function karten(q, teile, key) {
   const tabs = Object.keys(teile);
   const stamp = [q.session, q.runde, q.phase, key, tabs.length].join('/');
@@ -128,13 +128,23 @@ function zeichneSpiel(box) {
     zeige(offen.get(key) ?? (key.includes('/hilfe/') ? Math.max(0, buttons.length - 1) : 0));
   }
 }
-function aufloesung(q, m) {
+function rueckmeldung(q, ich) {
+  const antwort = ich.runde === q.runde && ich.choice;
+  if (!antwort) return '<b>Keine Antwort</b>';
+  if (antwort === q.answer) return `<b class="ok">✓ Richtig${ich.points == null ? '' : ' · +'+ich.points}</b>`;
+  return `<h2 class="defekt" role="status">Falsche Antwort</h2><p>Richtige Antwort: <strong>${sicher(q.choices[q.answer])}</strong></p><p>Deine Antwort: ${sicher(q.choices[antwort])}</p>`;
+}
+function aufloesung(q, m, ich = null) {
+  const falsch = ich && ich.runde === q.runde && ich.choice && ich.choice !== q.answer;
+  const titel = falsch ? '' : `<h2>Richtige Antwort: ${sicher(q.choices[q.answer])}</h2>`;
   const grund = q.rechnung || q.angaben.join(' ') || q.merkmale[0] || q.punkte?.title || '';
-  const teile = {Lösung: `<h2 class="ok">✓ ${q.choices[q.answer]}</h2>${q.sorte === 'logik' ? gatterbild(q) : q.sorte === 'matrix' ? wege(q) : ''}<p>${sicher(grund)}</p>${q.unsicher ? '<p>Auch Z-Diode zählt. Die Sperrspannung wurde nicht gemessen.</p>' : ''}`};
+  const teile = {Lösung: `${titel}${q.sorte === 'logik' ? gatterbild(q) : q.sorte === 'matrix' ? wege(q) : ''}<p>${sicher(grund)}</p>`};
   if (q.punkte) teile.Kurve = diagramm(q.punkte);
   if (q.foto) teile.Foto = sockelfoto(q);
   if (m?.rows?.length) teile.Werte = `<div class="werteSpiel">${m.rows.slice(0, 6).map(([k,,v]) => `<p><b>${sicher(k)}</b> ${sicher(v)}</p>`).join('')}</div>`;
-  teile.Klasse = balken(q);
+  if (ich) teile.Klasse = balken(q, false);
+  else return `<h2>${sicher(q.frage)}</h2>` + karten(q, teile, 'resultat') +
+    `<section><h3>Antworten der Klasse</h3>${balken(q)}</section>`;
   return karten(q, teile, 'resultat') + `<div class="ergebnisTeams">${Object.entries(q.stand).sort((a,b) => b[1]-a[1]).map(([t,n]) => `<b class="team ${t}">${q.teams[t]} ${n}</b>`).join('')}</div>`;
 }
 function mannschaften(q) {
@@ -145,10 +155,60 @@ function mannschaften(q) {
       ${namen ? `<span>${sicher(namen)}</span>` : ''}<small>${status}</small></div>`;
   }).join('') + (!q.gruppen ? '<small>Teamdetails nach Serverneustart</small>' : '');
 }
+async function beamerStatus(box, m) {
+  const link = box.querySelector('.beamerlink');
+  if (!link) return;
+  try {
+    m.beamerCheck ||= ask('/beamer').then(r => r.status);
+    if (await m.beamerCheck === 404) {
+      link.removeAttribute('href');
+      link.textContent = 'Beamer fehlt. Bitte den PART_SPY-Server neu starten.';
+    }
+  } catch { delete m.beamerCheck; }
+}
+async function lehrerloesung(box, q, m) {
+  const feld = box.querySelector('.lehrerloesung');
+  if (!feld) return;
+  const zeige = async () => {
+    m.verborgen = !feld.open;
+    const ziel = feld.querySelector('strong');
+    ziel.textContent = '';
+    if (!feld.open) return;
+    try {
+      const r = await ask('/spiel/loesung');
+      if (r.status === 404) {
+        ziel.textContent = 'Alte Serverversion. Bitte den PART_SPY-Server neu starten.';
+        return;
+      }
+      const data = await r.json();
+      if (feld.open && data.session === q.session && data.runde === q.runde) {
+        ziel.textContent = data.antwort;
+        return;
+      }
+    } catch {}
+    if (feld.open) ziel.textContent = 'Lösung nicht verfügbar';
+  };
+  let offen = feld.open;
+  feld.ontoggle = () => {
+    if (offen === feld.open) return;
+    offen = feld.open;
+    zeige();
+  };
+  if (feld.open) await zeige();
+}
 function challenge() {
   const q = now?.spiel, n = info.geraet?.nachbau, m = merk.challenge ||= {modus: 'basis', fehler: ''}, box = $('inhalt');
   if (!info.geraet) { box.innerHTML = '<p>Dafür braucht es das Gerät.</p>'; return; }
-  const qr = info.address.includes('127.0.0.1') ? '<p>Für Handys unter Gerät → WLAN freigeben.</p>' : `<div class="mitmachen"><img src="${$('code').firstElementChild.src}" alt="QR-Code zum Mitspielen">${info.address}</div>`;
+  if (info.quizleiter === false) {
+    box.innerHTML = `<h2>Spielleitung anmelden</h2>
+      <p>Taste am Gerät 10 Sekunden halten. Am Stand-PC den Link unter dem QR-Code im Browser öffnen oder hier die sechs Ziffern eingeben. Am Handy den QR-Code privat scannen.</p>
+      <form id="quizlogin"><label>Lehrer-Code <input inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required></label>
+      <button class="knopf">Anmelden</button></form>
+      <a href="/beamer" target="_blank" rel="noopener">Beamer öffnen ↗</a>`;
+    $('quizlogin').onsubmit = e => { e.preventDefault(); quizLogin(e.target.querySelector('input').value); };
+    return;
+  }
+  const qr = info.address.includes('127.0.0.1') ? '<p>Für Handys unter Gerät → WLAN freigeben.</p>' : `<div class="mitmachen"><b>QR-Code für die Klasse</b><img src="/klasse.svg" alt="QR-Code zum Mitspielen">${info.address}?handy</div>`;
   let body;
   if (!q) {
     body = `<h2>Challenge</h2><label>Aufgaben<select id="modus">${options(info.modes, m.modus)}</select></label>
@@ -156,15 +216,18 @@ function challenge() {
       <button class="knopf haupt" data-tu="start">Challenge starten</button>`;
   } else {
     const frage = q.phase === 'offen', fehlt = q.dabei - q.count;
-    body = '<div class="spielbrett"><aside><h2>Teams · Punkte</h2><div class="gruppen">'+mannschaften(q)+'</div></aside><div class="spielmitte">' + spielkopf(q) + (frage ? `<h2>${q.frage}</h2>${basisdaten(q)}<p role="status"><b>${!q.dabei ? 'Warte auf den ersten Mitspieler.' : fehlt ? nochOffen(q) : 'Alle haben geantwortet, du kannst auflösen.'}</b></p>` :
+    body = '<div class="spielbrett"><aside><h2>Teams · Punkte</h2><div class="gruppen">'+mannschaften(q)+'</div></aside><div class="spielmitte">' + spielkopf(q) + `<b>${frage ? 'Frage offen' : q.phase === 'bereit' ? 'Bereit' : 'Runde aufgelöst'}</b>` + (frage ? `<h2>${q.frage}</h2>${basisdaten(q)}<ul class="optionen">${Object.values(q.choices).map(x => `<li>${sicher(x)}</li>`).join('')}</ul>${info.teacher ? `<details class="lehrerloesung" ${m.verborgen ? '' : 'open'}><summary>Lösung für die Lehrkraft</summary><strong></strong></details>` : ''}<p role="status"><b>${!q.dabei ? 'Warte auf den ersten Mitspieler.' : fehlt ? nochOffen(q) : 'Alle haben geantwortet, du kannst auflösen.'}</b></p>` :
       q.phase === 'bereit' ? `<h2>${q.modus === 'kombi' ? 'Logik-IC mit 14 Pins einlegen' : 'Verdeckt einlegen'}</h2><p>${info.modes[q.modus]} · ${q.dabei} dabei</p>` : aufloesung(q, now.messung)) + '</div><aside><h2>Spielleitung</h2>' +
-      `<div class="wahlspiel"><button class="knopf haupt" data-tu="weiter">${frage ? (m.sicher === q.session + '/' + q.runde && fehlt ? 'Trotzdem auflösen' : 'Auflösen') : 'Messen und fragen'}</button>
-      ${n && !frage ? '<button class="knopf" data-tu="weiter" data-zufall="1">Zufall</button>' : ''}
-      <button class="knopf" data-tu="ende">Beenden</button></div>${q.phase === 'bereit' ? qr + '<a href="?handy" target="_blank" rel="noopener">Handyansicht</a>' : ''}</aside></div>`;
+      `<div class="wahlspiel"><button class="knopf haupt" data-tu="weiter"${n && q.phase === 'geloest' ? ' data-zufall="1"' : ''}>${frage ? (m.sicher === q.session + '/' + q.runde && fehlt ? 'Trotzdem auflösen' : 'Auflösen') : q.phase === 'bereit' ? 'Messen und fragen' : 'Nächste Runde'}</button>
+      ${n && !frage ? (q.phase === 'bereit' ? '<button class="knopf" data-tu="weiter" data-zufall="1">Zufallsbauteil</button>' : '<button class="knopf" data-tu="weiter">Gleiches Bauteil</button>') : ''}
+      <button class="knopf" data-tu="ende">Challenge beenden</button></div>${q.phase === 'bereit' ? qr + '<a href="?handy" target="_blank" rel="noopener">Handyansicht</a>' : ''}</aside></div>`;
   }
   box.innerHTML = `<div class="spielfeld leitung">${m.fehler ? `<p role="alert">${sicher(m.fehler)}</p>` : ''}${body}
-    ${!q ? qr + '<a href="?handy" target="_blank" rel="noopener">Handyansicht öffnen</a>' : ''}</div>`;
+    ${info.teacher ? '<a class="beamerlink" href="/beamer" target="_blank" rel="noopener">Beamer öffnen ↗</a>' : ''}
+    ${!q ? '<a href="?handy" target="_blank" rel="noopener">Handyansicht öffnen</a>' : ''}</div>`;
   zeichneSpiel(box);
+  if (info.teacher) beamerStatus(box, m);
+  if (info.teacher && q?.phase === 'offen') lehrerloesung(box, q, m);
   if ($('modus')) $('modus').onchange = e => { m.modus = e.target.value; };
   for (const b of $('inhalt').querySelectorAll('[data-tu]')) b.onclick = async () => {
     const jetzt = now?.spiel, marke = jetzt?.session + '/' + jetzt?.runde;
@@ -242,7 +305,7 @@ function mitspielen(state) {                            // Ansicht für die Klas
   const preis = q.kosten[tipps.length], bis = q.voll - q.kosten.slice(0,tipps.length).reduce((a,b) => a+b,0);
   let body;
   if (!ich.team) {
-    body = `<h1>Wähle dein Team</h1><div class="pillen antworten">${Object.entries(q.teams).map(([t,n]) => `<button class="team ${t}" data-was='{"team":"${t}"}'>${n}</button>`).join('')}</div>`;
+    body = `<h1>Wähle dein Team</h1><div class="pillen antworten teamwahl">${Object.entries(q.teams).map(([t,n]) => `<button class="team ${t}" data-was='{"team":"${t}"}'>${n}</button>`).join('')}</div>`;
   } else if (q.phase === 'bereit') {
     body = '';
   } else if (q.phase === 'offen') {
@@ -253,7 +316,7 @@ function mitspielen(state) {                            // Ansicht für die Klas
       <div class="spielkopf">${preis ? `<button class="knopf" data-was='{"hint":${tipps.length + 1}}'>Tipp −${preis}</button>` : ''}<b>${bis} Punkte möglich</b></div>
       ${dran && ich.choice ? '<small>Du kannst deine Antwort noch ändern.</small>' : ''}`;
   } else {
-    body = `<b>${dran && ich.choice ? (ich.points ? 'Richtig · +'+ich.points : 'Diesmal 0 Punkte') : 'Keine Antwort'}</b>${dran && ich.choice && !ich.points ? `<p>Deine Antwort: ${q.choices[ich.choice]}</p>` : ''}${aufloesung(q,state.messung)}`;
+    body = rueckmeldung(q, ich) + aufloesung(q, state.messung, ich);
   }
   const [art, satz, dazu] = ich.team ? lage(q, ich, dran) : [];
   box.innerHTML = `<div class="spielfeld">${ich.team ? `<div class="lage ${art}" role="status"><b>${satz}</b> <span>${dazu}</span>${art === 'defekt' ? '<button class="knopf" id="nochmal">Noch einmal senden</button>' : ''}</div>` : ''}<div class="spielkopf"><b>${q.runde ? 'Runde ' + q.runde : 'Challenge'} · ${info.geraet?.nachbau ? 'Simulation' : 'Gerät'}</b>${ich.team ? `<b class="team ${ich.team}">Team ${q.teams[ich.team]}</b>` : `<span>${q.dabei} dabei</span>`}</div>${body}</div>`;

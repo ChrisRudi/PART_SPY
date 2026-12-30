@@ -10,6 +10,18 @@ Zum Durchlesen für eine Zweitmeinung. Der Code dazu steht in [`spiel.py`](spiel
 
 Im Gerät steckt ein Bauteil, das die Klasse nicht sieht. Das Gerät misst es, behält das Ergebnis für sich und stellt eine Frage dazu. Die Klasse antwortet am Handy. Es gibt keine Fragensammlung: Jede Aufgabe entsteht aus der Messung.
 
+## Zwei getrennte QR-Codes
+
+Beim Betrieb über den Lehrer-PC das Klassennetz unter „Gerät → WLAN“ freigeben. Die Lehrkraft hält die Taste am angeschlossenen PART_SPY zehn Sekunden gedrückt und scannt den privaten Code auf dem Gerät. Am Stand-PC, auf dem PART_SPY läuft, kann sie die Adresse unter dem QR-Code direkt in die Browser-Adresszeile tippen, zum Beispiel `localhost:8088/#482719`. Die sechs Ziffern werden jedes Mal neu ausgelost. Ist „Unterricht → Challenge“ schon geöffnet, genügt die Eingabe der sechs Ziffern. Der Code gilt zwei Minuten und nur einmal. Die Klasse darf diesen Code nicht sehen. Der gewöhnliche Bediencode berechtigt nicht zur Quizleitung.
+
+Meldet der ESP32 über USB eine neue Startkennung, verwirft der PC die Bedien- und Lehrerfreigaben. Runde und Punkte bleiben im laufenden PC-Programm erhalten. Die Lehrkraft meldet sich erneut an. Bei einer USB-Unterbrechung mit gleicher Startkennung bleibt die Freigabe bestehen. Ein Neustart des PC-Programms beendet das Spiel.
+
+Nach dem Start zeigt die Spielleitung den zweiten QR-Code. Auch der Beamer zeigt ihn während der Teamwahl. Er öffnet nur die Mitspielseite. In der lokalen Simulation bleibt die Spielleitung am Server-PC zum Testen ohne Hardware verfügbar.
+
+## Beamer
+
+„Beamer öffnen ↗“ öffnet den Live-Spielstand in einem eigenen Tab. Diesen Tab auf den Beamer ziehen. Die Plätze bleiben auch bei einem Führungswechsel fest. Während der Runde sieht die Klasse die Zahl der abgegebenen Antworten pro Team, nach dem Auflösen den Punktezuwachs. Der Tab zeigt keine private Lehrerlösung und bleibt nach Spielende beim Endstand.
+
 ## Eine Runde
 
 | Schritt | Lehrkraft | Klasse | Zustand |
@@ -22,7 +34,7 @@ Im Gerät steckt ein Bauteil, das die Klasse nicht sieht. Das Gerät misst es, b
 
 Passt die Messung nicht zur Auswahl, gibt es keine Frage, sondern die Bitte um ein anderes Bauteil.
 
-Ohne Gerät legt „Zufallsbauteil einlegen und fragen“ ein nachgerechnetes Teil ein, das auch die Lehrkraft nicht kennt.
+In der Simulation startet „Zufallsbauteil“ mit einem zufällig gewählten Teil. „Nächste Runde“ wählt eine neue Aufgabe, auch wenn niemand geantwortet hat. „Gleiches Bauteil“ misst das eingelegte Teil erneut. Am echten Gerät wird immer das tatsächlich eingelegte Bauteil gemessen.
 
 **Woran die Klasse erkennt, wo sie steht:** Nach dem Tippen steht am Handy „Antwort gespeichert“, vorher „Du hast noch nicht geantwortet“. Nach dem Auflösen steht „Runde 3 ist fertig“, am Schluss „Challenge beendet“ mit dem Stand der Teams. Die Lehrkraft sieht, wenn alle geantwortet haben. Die Zahl der Runden bestimmt sie selbst.
 
@@ -79,7 +91,7 @@ Eine oder mehrere Regeln, die Formel zuletzt. Beispiel parallel: „Parallel hat
 
 ## „Was ist das?“
 
-Zwölf Antworten: Widerstand, Kondensator, Spule, Diode, LED, Z-Diode, Transistor NPN und PNP, MOSFET N- und P-Kanal, Thyristor, Spannungsregler. Die Zahl der Beine steht gratis dabei.
+Im gemischten Modus stehen zehn Antworten zur Wahl. Neben Widerstand, Kondensator, Spule, NPN, PNP, beiden MOSFET-Kanaltypen, Thyristor und Spannungsregler erscheint genau eine der Optionen Diode, LED oder Z-Diode. Die Anschlusszahl und die entscheidenden Messdaten sind kostenlos sichtbar. Die folgenden Tipps sind optional.
 
 | Reihenfolge | Hinweis | Herkunft |
 |---|---|---|
@@ -95,13 +107,13 @@ Bei anderen Bauteilen stehen statt der Punkte zwei Sätze:
 |---|---|
 | Kondensator, Spule | höchste Spannung und höchster Strom bei Wechselspannung; um wie viel Grad der Strom vor oder nach der Spannung kommt |
 | Transistor | von welchem Bein es leitet; wie viel Strom zwei verschiedene Basisströme fließen lassen |
-| MOSFET | welches Bein nicht leitet; ab welcher Spannung es einschaltet |
+| MOSFET | isoliertes Gate und Richtung der Bodydiode, dazu die Gate-Source-Spannung bei 250 µA Drainstrom |
 | Thyristor | wo zuerst Strom fließt; dass er nach dem Zünden weiter leitet. Beides ohne Zahlen |
 | Spannungsregler | Eigenverbrauch; ab welcher Eingangsspannung welche Ausgangsspannung anliegt |
 
 Gibt es zu einem Bauteil keine Kennlinie oder kein Foto, entfällt dieser Hinweis.
 
-**Sonderfall Diode:** Wurde die Sperrspannung nicht gemessen, kann es auch eine Z-Diode sein. Dann zählt „Z-Diode“ ebenfalls als richtig, und die Auflösung sagt das.
+Wenn die Messung nur die allgemeine Gruppe Diode belegt, steht nur diese Gruppe zur Wahl. Das Quiz verlangt keine Entscheidung zwischen Diode und Z-Diode. Auch in den Stufen mit vier Optionen schließen sich die drei Diodenbezeichnungen gegenseitig aus.
 
 ## Punkte
 
@@ -110,12 +122,12 @@ Gibt es zu einem Bauteil keine Kennlinie oder kein Foto, entfällt dieser Hinwei
 - Auch ein Hinweis nach dem Antworten kostet.
 - Schnelligkeit bringt nichts.
 - Ein Team bekommt je Runde den **Durchschnitt** aller seiner Mitglieder. Wer nicht antwortet, zählt mit 0. Ausnahme: Wer erst nach der Frage beitritt, zählt in dieser Runde nur, wenn er antwortet. Die Runden werden addiert.
-- Es gibt vier Teams und höchstens 80 Mitspieler.
+- Es gibt zehn Teams und höchstens 80 Mitspieler. Die Teamwahl und der Spielstand folgen der Sitzordnung in zwei Spalten mit je fünf Plätzen.
 - Eigene Punkte sieht nur, wer sie gemacht hat. Eine Einzelrangliste gibt es nicht.
 
 ## Was geheim bleibt
 
-Bis zum Auflösen kennt nur das Programm am PC die Lösung. Sie steht nicht am Display, nicht in den Daten für die Handys, nicht im Verlauf und nicht im Zugang für die KI. Die KI bekommt in dieser Zeit auch keine Fotos und kann nichts vorschlagen. Andere Messungen sind gesperrt, bis die Challenge beendet ist.
+Während der Frage zeigt die Spielleitung die Lösung automatisch an. Vor der Projektion lässt sie sich über „Lösung für die Lehrkraft“ einklappen. Die Einstellung bleibt für weitere Runden bis zum Neuladen erhalten. Sie steht nicht am Display, nicht in den Daten für die Handys, nicht im Verlauf und nicht im Zugang für die KI. Die KI bekommt in dieser Zeit auch keine Fotos und kann nichts vorschlagen. Andere Messungen sind gesperrt, bis die Challenge beendet ist.
 
 Hinweise schickt das Programm nur dem Handy, das sie geholt hat. Es gibt keine Namen, nur eine Zufallsnummer im Browserfenster. Nach dem Ende ist alles weg.
 
@@ -126,6 +138,7 @@ Hinweise schickt das Programm nur dem Handy, das sie geholt hat. Es gibt keine N
 | `POST /spiel` | wer bedienen darf | `tu`: `start` mit `modus`, `weiter` wahlweise mit `zufall`, `ende` |
 | `POST /spielen` | alle im WLAN | `id`, dazu `team`, `choice` oder `hint`. Zurück kommt nur der eigene Stand |
 | `GET /raetselbild/ID` | wer den Hinweis geholt hat, nach dem Auflösen alle | das Bild |
+| `GET /spiel/loesung` | Spielleitung | Antwort der offenen Runde |
 | `GET /live` | alle | der gemeinsame Stand ohne Lösung |
 
 ## Bekannte Schwächen
@@ -137,13 +150,13 @@ Hinweise schickt das Programm nur dem Handy, das sie geholt hat. Es gibt keine N
 5. **Gemessen gegen Normwert:** Ein Widerstand mit 4,7 kΩ misst zum Beispiel 4,68 kΩ. Aufgaben mit zwei Teilen rechnen mit den Messwerten, die Farbringe mit dem Normwert.
 6. **10 V sind nur gedacht.** Das Gerät misst mit höchstens etwa 4 V. Bei kleinen Widerständen wäre die berechnete Leistung für ein übliches Bauteil mit 0,25 W zu groß, das sagt das Spiel nicht dazu.
 7. **Das Foto** hilft bei Bauteilen ohne lesbaren Aufdruck wenig, bei anderen verrät es alles.
-8. **Unverschlüsselt:** Im WLAN kann jemand mitlesen. Die Lösung steht dort vor dem Auflösen aber nicht.
+8. **Unverschlüsselt:** Im WLAN kann jemand mitlesen. Eine über WLAN angemeldete Spielleitung ruft auch die Lösung über diese Verbindung ab.
 
 ## Fragen an die Zweitmeinung
 
 1. Sind Formeln, Hinweise und falsche Antworten fachlich richtig und für die erste Klasse einer HTL verständlich?
 2. Soll eine falsche Antwort Punkte kosten, oder reicht es, wenn Hinweise kosten?
 3. Soll wer nicht antwortet das Team belasten?
-4. Sind zwölf Antworten bei „Was ist das?“ zu viele für den Anfang?
+4. Sind zehn Antworten bei „Welche Bauteilgruppe passt?“ zu viele für den Anfang?
 5. Welche Aufgabe fehlt, die sich direkt aus einer Messung ergibt?
 6. Kommt jemand vor dem Auflösen an die Lösung?

@@ -208,7 +208,7 @@ void fuehreAus(char *p) {
     return s.length() ? antwort("\"farben\":\"" + s + "\"") : fehler("Die Kamera liefert kein Bild");
   }
   if (ist("taste")) {
-    antwort(String("\"taste\":\"") + ereignis + "\"");
+    antwort(String("\"taste\":\"") + ereignis + "\",\"start\":\"" + String(startMarke, HEX) + "\"");
     ereignis = "";
     return;
   }
@@ -266,6 +266,7 @@ void setup() {
   kameraStart();
   if (!mangel.length() && kameraMangel.length()) zeige(("teil|Kamera fehlt|" + kameraMangel).c_str()), delay(3000);
   if (!mangel.length()) { alleinStart(); if (pythonDa) netzStart(); }
+  if (!startMarke) startMarke = esp_random();  // Auch im reinen USB-Betrieb Neustarts melden.
   if (!mangel.length() && !pythonDa) zeige("teil|PART_SPY 0.1|Nur mit PC / PC only:||python start.py --geraet");
 }
 

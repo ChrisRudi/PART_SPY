@@ -46,7 +46,7 @@ import zugang
 HERE = Path(__file__).resolve().parent
 LOCAL = {'127.0.0.1', '::1'}
 TRANSISTORS = getattr(quelle, 'TRANSISTORS', {})      # eine eigene Messquelle darf ohne auskommen
-FILES = {'/': ('seite.html', 'text/html'), '/?handy': ('seite.html', 'text/html'), '/stil.css': ('stil.css', 'text/css'), '/kennlinie.js': ('kennlinie.js', 'text/javascript'),
+FILES = {'/beamer': ('beamer.html', 'text/html'), '/': ('seite.html', 'text/html'), '/?handy': ('seite.html', 'text/html'), '/stil.css': ('stil.css', 'text/css'), '/kennlinie.js': ('kennlinie.js', 'text/javascript'),
          '/englisch.js': ('englisch.js', 'text/javascript'), '/englisch.json': ('englisch.json', 'application/json'), '/geraeteansicht.js': ('geraeteansicht.js', 'text/javascript'), '/schrift.json': ('schrift.json', 'application/json'), '/typen.js': ('typen.js', 'text/javascript'), '/decoder.js': ('decoder.js', 'text/javascript'), '/pruefungen.js': ('pruefungen.js', 'text/javascript'), '/messen.js': ('messen.js', 'text/javascript'), '/oberflaeche.js': ('oberflaeche.js', 'text/javascript'), '/belegung.json': ('../koepfe/smd/belegung.json', 'application/json')}
 TOOLS = {'teil': bauteile.check, 'usb': usb.check, 'logik': logik.check, 'kopf': kopf.check, 'beine': beine.check, 'modul': module.check, 'licht': licht.check, 'aufdruck': aufdruck.check, 'zeichen': schaltzeichen.check, 'muster': muster.check, 'selbsttest': selbsttest.check}
 HEADS = {0: 'Nur der Hebelsockel', 16: 'SMD-Platte ohne Deckel', **kopf.HEADS}
@@ -61,10 +61,17 @@ class Live(stand.Stand):
         self.viewers = 0
         self.history = deque(maxlen=50)              # neueste zuerst, für die KI
         self.access = zugang.Access()
+        self.quiz_access = zugang.Access()
+        self.quiz_address = lambda: 'http://127.0.0.1/'
+
         self.asked, self.allowed = 0, dict.fromkeys(ki.GROUPS, False)      # Nummer des letzten Vorschlags; was die KI darf, nach jedem Start nichts
         self.mounted = 1, 'gut'                      # simulierter Kopf
         self.platz = None                            # das echte Gerät, siehe messplatz.py
         self.set('diode', '1k')
+
+    def logout(self):
+        self.access.out()
+        self.quiz_access.out()
 
     def clock(self):
         return time.strftime('%H:%M:%S')
@@ -134,7 +141,7 @@ class Live(stand.Stand):
     # ---- Challenge, siehe spiel.py ----
     def play(self):
         """Der Stand des Spiels für alle, ohne die Lösung"""
-        self.tell(spiel=self.game and self.game.shown())
+        self.tell(spiel=self.quiz_state())
 
     def challenge(self, w):
         """Auftrag der Lehrkraft: start (Frage), weiter (messen oder auflösen), ende. zufall legt in den Nachbau ein Teil, das niemand kennt"""
@@ -149,30 +156,35 @@ class Live(stand.Stand):
         elif do == 'weiter' and self.game.open:
             p.alone(p.reveal)
         elif do == 'weiter':
-            if w.get('zufall') and p.sample:
-                p.sample.pressed = True              # wie mit der Taste gestartet, sonst gäbe es nie eine Z-Diode
-                if self.game.mode == 'kombi':
-                    p.sample.part = nachbau.Chip(self.game.dice.choice(spiel.GATES), 2)
-                elif self.game.mode in spiel.LEVELS:
-                    names = nachbau.PLAIN
-                    if self.game.mode == 'labor':
-                        names = names + [name for name in nachbau.PARTS if name.startswith(
-                            ('Schottky-Diode ', 'Germaniumdiode ', 'Doppeldiode ', 'Zweifarbige LED ', 'Optokoppler '))]
-                    if self.game.mode == 'basis':
-                        names = [name for name in names if not name.startswith(('Thyristor', 'Spannungsregler'))]
-                    p.sample.part = nachbau.PARTS[self.game.dice.choice(names)]()
-                else:
-                    p.sample.part = nachbau.riddle(self.game.mode)
-            p.run(dict(art='raetsel'))
+            draw = self.random_part if w.get('zufall') and p.sample else None
+            p.run(dict(art='raetsel'), draw=draw)
         else:
             raise ValueError(do)
+
+    def random_part(self):
+        game = self.game
+        if game.mode == 'kombi':
+            return nachbau.Chip(game.dice.choice(spiel.GATES), 2)
+        if game.mode not in spiel.LEVELS:
+            return nachbau.riddle(game.mode, game.dice)
+        names = nachbau.PLAIN
+        if game.mode == 'labor':
+            names = names + [name for name in nachbau.PARTS if name.startswith(
+                ('Schottky-Diode ', 'Germaniumdiode ', 'Zweifarbige LED ', 'Optokoppler '))]
+        if game.mode == 'basis':
+            names = [name for name in names if not name.startswith(('Thyristor', 'Spannungsregler'))]
+        return nachbau.PARTS[game.dice.choice(names)]()
+
+    def quiz_state(self):
+        if self.game:
+            return dict(self.game.shown(), klassenQR=not self.quiz_address().startswith('http://127.0.0.1:'))
 
     def begin(self, game):
         if not self.game:
             self.before = {k: v for k, v in self.state.items() if k not in (*stand.OUTSIDE, 'nr', 'time', 'messung_nr')}
         self.game = game
         self.extra = {k: v for k, v in self.extra.items() if k == 'head'}
-        self.extra['spiel'] = game.shown()
+        self.extra['spiel'] = self.quiz_state()
         self.publish(dict(part='challenge', name='Challenge', range='', points=[], result=None))
         self.platz.show_ready()
 
@@ -193,7 +205,7 @@ class Live(stand.Stand):
         return image, 'image/png' if image[:4] == b'\x89PNG' else 'image/jpeg'
 
     def reveal(self, r):
-        self.extra['spiel'] = self.game.shown()
+        self.extra['spiel'] = self.quiz_state()
         self.measured(r)
 
     def after(self, number, patience=15):
@@ -239,6 +251,8 @@ class Place:
 
 def handler(live, place):
     access = live.access
+    live.quiz_address = lambda: place.address
+    live.quiz_pc = f'localhost:{place.port}/#'
 
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *_):
@@ -250,7 +264,12 @@ def handler(live, place):
             return self.client_address[0] in LOCAL and host in ('localhost', '127.0.0.1') and origin in (None, 'http://'+self.headers.get('Host', ''))
 
         def may(self):                               # bedienen: dieser Rechner oder wer den Code vom Gerät hat
-            return self.teacher() or access.allows(self.headers.get('X-Zugang', ''))
+            key = self.headers.get('X-Zugang', '')
+            return self.teacher() or access.allows(key) or live.quiz_access.allows(key)
+
+        def leads_quiz(self):
+            # Nur die lokale Simulation lässt sich ohne physisches Gerät starten.
+            return bool(live.platz and live.platz.sample and self.teacher()) or live.quiz_access.allows(self.headers.get('X-Zugang', ''))
 
         def reply(self, body, kind='application/json', code=200):
             body = body.encode() if isinstance(body, str) else body
@@ -265,10 +284,12 @@ def handler(live, place):
             if self.path in FILES:
                 name, kind = FILES[self.path]
                 return self.reply((HERE/name).read_bytes(), kind)
+            if self.path == '/klasse.svg':
+                return self.reply(qr.svg(place.address+'?handy'), 'image/svg+xml')
             if self.path.split('?')[0] == '/qr.svg':
                 return self.reply(qr.svg(place.address), 'image/svg+xml')
             if self.path == '/info':
-                return self.reply(json.dumps(dict(dict(stand.facts(list(nachbau.PARTS) if live.platz and live.platz.sample else None), **({} if live.platz else dict(geraet=None))), teacher=self.may(), here=self.teacher(), address=place.address, wlan='immer' if place.always else 'an' if place.second else 'aus', parts={k: v[0] for k, v in [*quelle.PARTS.items(), *TRANSISTORS.items()]}, ranges=list(quelle.RANGES),
+                return self.reply(json.dumps(dict(dict(stand.facts(list(nachbau.PARTS) if live.platz and live.platz.sample else None), **({} if live.platz else dict(geraet=None))), teacher=self.may(), quizleiter=self.leads_quiz(), here=self.teacher(), address=place.address, wlan='immer' if place.always else 'an' if place.second else 'aus', parts={k: v[0] for k, v in [*quelle.PARTS.items(), *TRANSISTORS.items()]}, ranges=list(quelle.RANGES),
                                                   kinds=getattr(quelle, 'KIND', {}), more=bauteile.info(), groups=bauteile.GROUPS, cables={k: v[0] for k, v in usb.CABLES.items()}, supplies={k: v[0] for k, v in usb.SUPPLIES.items()},
                                                   samples=logik.SAMPLES,
                                                   heads=kopf.HEADS, all_heads=HEADS, modules=module.INFO, surfaces=licht.SURFACES, tries=licht.TRIES, spread={k: v[0] for k, v in muster.SPREAD.items()}, selftests=selbsttest.SAMPLES, modes=spiel.MODES, legs={k: [v, beine.ORDERS[k]] for k, v in beine.KINDS.items()}, pictures=kopf.SAMPLES,
@@ -305,6 +326,14 @@ def handler(live, place):
                     return self.reply(json.dumps(dict(fehler=str(e))), code=409)
                 except ValueError:
                     return self.reply('{}', code=404)
+            if self.path == '/spiel/loesung':
+                if not self.leads_quiz():
+                    return self.reply('{}', code=403)
+                with live.news:
+                    game = live.game
+                    result = (dict(session=game.session, runde=game.round, antwort=game.choices[game.answer])
+                              if game and game.open else {})
+                return self.reply(json.dumps(result))
             if self.path == '/live':
                 return self.stream()
             self.reply('{}', code=404)
@@ -352,8 +381,9 @@ def handler(live, place):
                     return self.reply('{}')
                 code = access.new_code()
                 return self.reply(json.dumps(dict(code=code, seconds=zugang.VALID, svg=qr.svg(f'{place.address}#/code/{code}'))))
-            if self.path == '/anmelden' and self.headers.get('Origin') in (None, 'http://'+self.headers.get('Host', '')):
-                token = access.enter(body.decode('utf-8', 'replace'))
+            if self.path in ('/anmelden', '/lehrkraft') and self.headers.get('Origin') in (None, 'http://'+self.headers.get('Host', '')):
+                login = live.quiz_access if self.path == '/lehrkraft' else access
+                token = login.enter(body.decode('utf-8', 'replace'))
                 return self.reply(json.dumps(dict(token=token))) if token else self.reply('{}', code=403)
             if self.path == '/spielen' and self.headers.get('Origin') in (None, 'http://'+self.headers.get('Host', '')):
                 try:
@@ -369,12 +399,16 @@ def handler(live, place):
                     return self.reply('{}', code=400)
             jobs = {'/head': lambda w: HEADS[w['head']] and live.tell(head=w['head']) if w['head'] is not None else live.tell(head=None),
                     '/wunsch': lambda w: live.tell(wish=None, note=None), '/gelesen': lambda w: live.read(w['text'])}
+            if (self.path == '/spiel' or live.game and self.path in ('/nachbautaste', '/einlegen')) and not self.leads_quiz():
+                return self.reply('{}', code=403)
             if self.path in ('/messen', '/spiel') and self.may() and live.platz:
                 try:
                     wish = json.loads(body)
                     if self.path == '/spiel':
                         live.challenge(wish)
                         return self.reply('{"ok": true}')
+                    if wish.get('art') == 'raetsel':
+                        return self.reply('{}', code=403)
                     r = live.platz.run(wish)
                     return self.reply(json.dumps(dict(title=r['title'])))
                 except echt.Trouble as e:
@@ -386,7 +420,7 @@ def handler(live, place):
             if live.platz and live.platz.sample:     # Nachbau: Bauteil einlegen und Taste drücken
                 jobs.update({'/einlegen': lambda w: setattr(live.platz.sample, 'part', nachbau.PARTS[w['teil']]()), '/nachbautaste': lambda w: live.platz.sample.press('lang' if w.get('lang') else 'kurz')})
             if self.teacher():                       # nur an diesem Rechner
-                jobs.update({'/ki': lambda w: live.allowed.update({k: w[k] is True for k in ki.GROUPS}), '/abmelden': lambda w: access.out(), '/wlan': lambda w: place.switch(w['on'] is True, type(self))})
+                jobs.update({'/ki': lambda w: live.allowed.update({k: w[k] is True for k in ki.GROUPS}), '/abmelden': lambda w: live.logout(), '/wlan': lambda w: place.switch(w['on'] is True, type(self))})
             if self.path in jobs and self.may():
                 try:
                     jobs[self.path](json.loads(body))

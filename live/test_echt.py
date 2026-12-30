@@ -719,6 +719,137 @@ class Server(unittest.TestCase):
         code, body = self.post('/spielen', **dict(dict(id=who, session=g.session, runde=g.round), **more))
         return body if code == 200 else code
 
+    def test_next_question_without_votes(self):
+        self.ready()
+        self.post('/spiel', tu='start', modus='basis')
+        self.play('handy-0001', team='rot')
+        npn = 'Transistor NPN an 5, 6, 7'
+        self.post('/einlegen', teil=npn)
+        self.assertEqual(self.post('/spiel', tu='weiter')[0], 200)
+        first = self.live.state['spiel']
+        self.assertEqual(first['count'], 0)
+        self.assertEqual(self.post('/spiel', tu='weiter')[0], 200)
+        self.assertEqual(self.live.state['spiel']['phase'], 'geloest')
+        # Erst exakt dieselbe Aufgabe ziehen, dann eine andere.
+        sequence = iter([npn, 'LED rot an 11 und 7'])
+        self.live.random_part = lambda: nachbau.PARTS[next(sequence)]()
+        self.assertEqual(self.post('/spiel', tu='weiter', zufall=True)[0], 200)
+        second = self.live.state['spiel']
+        self.assertEqual((second['runde'], second['phase'], second['count']), (2, 'offen', 0))
+        self.assertNotEqual(first['frage'], second['frage'])
+        self.assertEqual(self.live.game.answer, 'LED')
+        self.assertEqual(self.post('/spiel', tu='weiter')[0], 200)
+        self.assertEqual(self.post('/spiel', tu='weiter')[0], 200)
+        self.assertEqual(self.live.game.answer, 'LED')
+
+    def test_beamer(self):
+        self.ready()
+        with urllib.request.urlopen(self.base+'/beamer', timeout=5) as reply:
+            html = reply.read().decode()
+        self.assertIn("new EventSource('/live')", html)
+        self.assertNotIn('/spiel/loesung', html)
+        self.post('/spiel', tu='start', modus='basis')
+        teams = self.live.state['spiel']['teams']
+        self.assertEqual(len(teams), 10)
+        self.assertEqual(len(set(teams.values())), 10)
+        for i, team in enumerate(teams):
+            self.play('handy-%04d' % i, team=team)
+        self.post('/einlegen', teil='Transistor NPN an 5, 6, 7')
+        self.post('/spiel', tu='weiter')
+        for i in range(10):
+            self.play('handy-%04d' % i, choice='1' if i == 0 else '2')
+        q = self.live.state['spiel']
+        self.assertEqual(q['count'], 10)
+        self.assertNotIn('answer', q)
+        self.assertTrue(all(g['fertig'] == 1 for g in q['gruppen'].values()))
+        self.post('/spiel', tu='weiter')
+        q = self.live.state['spiel']
+        self.assertEqual(list(q['teams']), list(teams))
+        self.assertEqual(list(q['stand'].values()), [0]+[1000]*9)
+
+    def test_quiz_board_restart(self):
+        self.ready()
+        self.board.do_taste = lambda: dict(taste='', start='boot-a')
+        self.until(lambda: self.platz.boot_id == 'boot-a')
+        self.post('/spiel', tu='start', modus='basis')
+        self.play('handy-0001', team='rot')
+        self.post('/einlegen', teil='Transistor NPN an 5, 6, 7')
+        self.post('/spiel', tu='weiter')
+        self.play('handy-0001', choice='2')
+        self.post('/spiel', tu='weiter')
+        game = self.live.game
+        access = self.live.quiz_access
+        key = access.enter(access.new_code())
+        self.platz.alone(self.platz.poll)
+        self.assertTrue(access.allows(key))
+        self.board.do_taste = lambda: dict(taste='', start='boot-b')
+        self.until(lambda: self.platz.boot_id == 'boot-b')
+        self.assertFalse(access.allows(key))
+        self.assertIs(game, self.live.game)
+        self.assertEqual((game.round, game.totals), (1, {'rot': 1000}))
+
+    def test_quiz_teacher_qr(self):
+        self.ready()
+        self.board.press('lehrer')
+        self.until(lambda: self.platz.kind == 'lehrercode' and self.board.screen.startswith('qr '))
+        code = self.live.quiz_access.code
+        link = self.board.screen.split()[-1]
+        self.assertEqual(link, f'localhost:{self.server.server_port}/#{code}')
+        self.assertLessEqual(len(link), 26)
+        self.assertNotIn(self.board.screen, self.platz.view['zeigt'])
+        self.assertNotIn(link, str(self.live.state))
+        self.assertIsNone(self.live.access.enter(code))
+        def send(path, data, key=''):
+            request = urllib.request.Request(self.base+path, data, {'Host':'klasse.local', 'X-Zugang':key})
+            with urllib.request.urlopen(request, timeout=5) as r:
+                return json.load(r)
+        token = send('/lehrkraft', code.encode())['token']
+        self.assertTrue(send('/info', None, token)['quizleiter'])
+        with self.assertRaises(urllib.error.HTTPError) as error:
+            send('/lehrkraft', code.encode())
+        self.assertEqual(error.exception.code, 403)
+        self.until(lambda: self.platz.kind == 'bereit')
+        send('/spiel', b'{"tu":"start","modus":"basis"}', token)
+        self.assertEqual(self.live.game.phase, 'bereit')
+        self.post('/abmelden')
+        self.assertFalse(send('/info', None, token)['quizleiter'])
+
+    def test_class_cannot_lead(self):
+        self.ready()
+        away = {'Host': 'klasse.local'}
+        def request(path, data=None, token=''):
+            headers = dict(away, **{'X-Zugang': token})
+            with urllib.request.urlopen(urllib.request.Request(self.base+path, data, headers), timeout=5) as r:
+                return r.read()
+        self.assertEqual(request('/klasse.svg'), start.qr.svg(self.base+'/?handy').encode())
+        operator = self.live.access.enter(self.live.access.new_code())
+        for token in ('', operator):
+            self.assertFalse(json.loads(request('/info', token=token))['quizleiter'])
+            for path, body in [('/spiel', b'{"tu":"start","modus":"basis"}'),
+                               ('/spiel', b'{"tu":"weiter"}'), ('/spiel', b'{"tu":"ende"}'),
+                               ('/spiel/loesung', None), ('/messen', b'{"art":"raetsel"}')]:
+                with self.assertRaises(urllib.error.HTTPError) as error:
+                    request(path, body, token)
+                self.assertEqual(error.exception.code, 403)
+        self.assertIsNone(self.live.game)
+
+    def test_teacher_solution(self):
+        self.ready()
+        url = self.base + '/spiel/loesung'
+        self.post('/spiel', tu='start', modus='basis')
+        self.post('/einlegen', teil='Transistor NPN an 5, 6, 7')
+        self.post('/spiel', tu='weiter')
+        q = self.live.state['spiel']
+        self.assertNotIn('answer', q)
+        with urllib.request.urlopen(url, timeout=5) as reply:
+            self.assertEqual(json.load(reply), dict(session=q['session'], runde=q['runde'], antwort='Bein 2'))
+        with self.assertRaises(urllib.error.HTTPError) as error:
+            urllib.request.urlopen(urllib.request.Request(url, headers={'Host': 'klasse.local'}), timeout=5)
+        self.assertEqual(error.exception.code, 403)
+        self.post('/spiel', tu='weiter')
+        with urllib.request.urlopen(url, timeout=5) as reply:
+            self.assertEqual(json.load(reply), {})
+
     def test_challenge(self):
         self.ready()
         self.assertEqual(self.post('/spiel', tu='weiter')[0], 400)
@@ -740,7 +871,7 @@ class Server(unittest.TestCase):
         self.assertEqual(len(one['hints']), 1)
         self.assertIsNone(one['points'])
         self.play('handy-0002', choice='Transistor NPN')
-        self.play('handy-0003', choice='Diode')
+        self.play('handy-0003', choice='Widerstand')
         for bad in (dict(choice='Unfug'), dict(choice=['LED'])):
             self.assertEqual(self.play('handy-0003', **bad), 400)
         self.assertEqual(self.play('handy-0009'), dict(team=None))
@@ -748,15 +879,44 @@ class Server(unittest.TestCase):
         self.board.press()                           # Auflösen geht auch mit der Taste
         self.until(lambda: self.live.state['spiel']['phase'] == 'geloest')
         s = self.live.state
-        self.assertEqual((s['spiel']['answer'], s['spiel']['stand'], s['spiel']['tally']), ('Transistor NPN', dict(blau=950, rot=0), {'Transistor NPN': 2, 'Diode': 1}))
+        self.assertEqual((s['spiel']['answer'], s['spiel']['stand'], s['spiel']['tally']), ('Transistor NPN', dict(blau=950, rot=0), {'Transistor NPN': 2, 'Widerstand': 1}))
         self.assertEqual((s['messung']['title'], self.live.history[0]['name']), ('Transistor NPN', 'Transistor NPN'))
         self.assertEqual(self.play('handy-0002')['points'], 900)
-        self.assertEqual(self.play('handy-0002', choice='Diode'), 409)      # zu spät
+        self.assertEqual(self.play('handy-0002', choice='Widerstand'), 409)      # zu spät
         self.post('/einlegen', teil='Nichts')
         self.assertEqual(self.post('/spiel', tu='weiter')[0], 409)      # nichts gefunden: keine Frage
         self.post('/spiel', tu='ende')
         self.assertNotIn('spiel', self.live.state)
         self.assertEqual(self.post('/messen', art='auto')[0], 200)
+
+    def test_identification_choices(self):
+        for name in nachbau.PLAIN:
+            meter, board = tester(nachbau.PARTS[name]())
+            board.pressed = True
+            r = meter.auto()
+            kind = next(k for k in spiel.KINDS if r['title'].startswith(k))
+            for mode in ('basis', 'plus', 'labor', 'gemischt'):
+                if mode == 'basis' and kind in ('Thyristor', 'Spannungsregler'):
+                    continue
+                for seed in range(32):
+                    q = spiel.identification(kind, r, mode, random.Random(seed))
+                    self.assertIsNotNone(q, (name, mode))
+                    _, _, facts, choices, answer, _, _ = q
+                    self.assertIn(answer, choices)
+                    self.assertEqual(len(set(choices.values())), 10 if mode == 'gemischt' else 4)
+                    self.assertLessEqual(len(set(choices) & {'LED', 'Diode', 'Z-Diode'}), 1)
+                    self.assertTrue(any('Anschlüsse' not in f for f in facts))
+                    self.assertNotIn('Dazu je ein Punkt dazwischen', facts)
+                    if answer == 'Transistor':
+                        self.assertFalse(any(k.startswith(('MOSFET', 'Transistor ')) for k in choices))
+                    else:
+                        self.assertEqual(answer, kind)
+                if kind in ('Widerstand', 'Spule', 'Kondensator'):
+                    self.assertIsNone(spiel.identification(kind, dict(r, points=[]), mode, random.Random()))
+                    other = 'Spule' if kind == 'Kondensator' else 'Kondensator'
+                    self.assertIsNone(spiel.identification(other, r, mode, random.Random()))
+                if kind.startswith('MOSFET') and mode != 'basis':
+                    self.assertIsNone(spiel.identification(kind, dict(r, rows=[]), mode, random.Random()))
 
     def test_challenge_hints(self):
         """Messwerte zuerst, das Bild zuletzt und nur für den, der es geholt hat. Kein Hinweis nennt die Lösung"""
@@ -769,14 +929,15 @@ class Server(unittest.TestCase):
             self.assertEqual(self.post('/spiel', tu='weiter')[0], 200, part)
             g = self.live.game
             self.assertNotIn(g.answer.split()[0], json.dumps(g.hints, ensure_ascii=False))
-            self.assertEqual((g.hints[-1], g.unsure), (spiel.PHOTO, part.startswith('Diode')))
+            self.assertEqual(g.hints[-1], spiel.PHOTO)
+            self.assertGreater(len(g.given), 1)
             for i in range(1, len(g.hints)):
                 self.play('handy-0001', hint=i)
             self.assertIsNone(g.picture('handy-0001'))
             self.assertIn({'foto': True}, self.play('handy-0001', hint=len(g.hints))['hints'])
             with urllib.request.urlopen(self.base+'/raetselbild/handy-0001', timeout=5) as x:
                 self.assertIn(b'<svg', x.read())
-            self.play('handy-0001', choice='Z-Diode')
+            self.play('handy-0001', choice=g.answer if part.startswith('Diode') else 'Widerstand')
             self.assertEqual(self.post('/spiel', tu='weiter')[0], 200)
             self.assertEqual(bool(self.play('handy-0001')['points']), part.startswith('Diode'))
 

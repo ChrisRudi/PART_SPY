@@ -30,6 +30,7 @@ class Platz:
         self.do, self.live, self.code, self.sample = do, live, code, sample
         self.tester = echt.Tester(self.ask, store)
         self.lock, self.pressed, self.stop = threading.Lock(), threading.Event(), threading.Event()
+        self.boot_id = None
         self.waiting, self.clear, self.checked, self.there = False, None, None, False      # there: Das Gerät antwortet
         self.sure = None                             # (Runde, bis wann): Die Taste wurde einmal gedrückt, obwohl Antworten fehlen
         self.offer = None                            # (Nummer, Zeit) des Vorschlags, der gerade wirklich am Display steht
@@ -42,12 +43,23 @@ class Platz:
             r = self.do(text)[0]
         except board.Trouble as e:
             raise echt.Trouble(str(e)) from None
+        if text == 'taste' and r.get('start') is not None:
+            current = r['start']
+            if self.boot_id is not None and current != self.boot_id:
+                self.live.logout()
+                self.sure = None
+                self.live.play()  # Browser aktualisieren, Spielstand und Runde bleiben auf dem PC.
+                self.show_ready()
+            self.boot_id = current
         self.mirror(text)
         return r
 
     def mirror(self, text):
         """Was das Board angenommen hat, zeigt auch die Oberfläche"""
         word, *rest = text.split(' ')
+        if self.kind == 'lehrercode' and word in ('qr', 'bild'):
+            # Das Einmalkennwort darf nie in der gespiegelten Geräteansicht stehen.
+            return
         old = self.view
         if word in ('anzeige', 'qr'):
             new = dict(old, zeigt=[text])
@@ -67,6 +79,8 @@ class Platz:
     # ---- Display ----
     def show(self, kind, make):
         """make() -> Seiten, siehe display.py. Bleibt aufgehoben, damit eine andere Sprache gleich wirkt. True, wenn es am Display steht"""
+        if self.kind == 'lehrercode' and kind != self.kind:
+            self.live.quiz_access.close()
         self.kind, self.make, self.offer = kind, make, None
         self.leaves, self.leaf, self.turn = make(), 0, time.monotonic()+display.SECONDS
         return self.quiet(*self.leaves[0])
@@ -117,6 +131,8 @@ class Platz:
                 return self.show('ki', lambda: [display.marking(read)])
             if self.kind == 'ki':
                 return self.show_ready()
+        if self.kind == 'lehrercode' and (now > self.until or self.live.quiz_access.code is None):
+            return self.show_ready()
         if self.kind == 'qr' and (now > self.until or self.live.access.code is None):
             self.told = None, None, None             # was inzwischen kam, steht gleich danach da
             return self.show_ready()
@@ -184,7 +200,7 @@ class Platz:
             return 'Selbsttest', t.selftest, False
         raise ValueError('art')
 
-    def run(self, wish, button=False):
+    def run(self, wish, button=False, draw=None):
         """button: mit der Taste am Gerät gestartet, dann springt die Seite am PC zum Ergebnis"""
         _, work, high = self.job(wish)
         if not self.lock.acquire(timeout=2):
@@ -209,6 +225,15 @@ class Platz:
                     time.sleep(.1)
             self.announce(wish)
             try:
+                if game and self.sample and draw:
+                    # Nur im Nachbau weitere Teile probieren. Eine abgelehnte Frage zählt nicht als Runde.
+                    for _ in range(12):
+                        self.sample.part = draw()
+                        self.sample.pressed = True
+                        r = work()
+                        if game.ask(r, different=True):
+                            return self.question_ready()
+                    raise echt.Trouble('Keine neue Aufgabe gefunden. Bitte noch einmal versuchen.')
                 r = work()
             except (echt.Trouble, geraet.Refused) as e:
                 why = str(e)
@@ -257,6 +282,9 @@ class Platz:
         if not game.ask(r):
             self.show('spiel', lambda: [display.text_page('normal', 'Keine Frage', ['Die Messung passt nicht', 'zu dieser Frage.', '', 'Anderes Bauteil einlegen.'])])
             raise echt.Trouble('Die Messung passt nicht zu dieser Frage. Anderes Bauteil einlegen')
+        return self.question_ready()
+
+    def question_ready(self):
         self.show_ready()
         self.quiet('piep 60', 'taste')               # wer während der Messung drückt, löst nicht gleich auf
         return dict(title='Challenge')
@@ -335,6 +363,15 @@ class Platz:
             return True
         try:
             what = self.poll()
+            if what == 'lehrer':
+                self.live.access.close()
+                code = self.live.quiz_access.new_code()
+                address = self.live.quiz_address() + '#/lehrer/' + code
+                self.square('lehrercode', address, 'Quiz', [code[:3], code[3:]], self.live.quiz_pc + code, zugang.VALID)
+                return True
+            if what and self.kind == 'lehrercode':
+                self.show_ready()
+                return True
             if what and self.kind in ('qr', 'netz'):      # zurück, der Code gilt dann nicht mehr. Noch einmal lang: Selbsttest
                 self.live.access.close()
                 started = what == 'lang'

@@ -1,5 +1,5 @@
 """Challenge: Das Gerät misst ein verdecktes Bauteil, behält das Ergebnis für sich und stellt der Klasse die Frage dazu.
-Die Lösung steht nur hier, bis aufgelöst wird: nicht im Stand für alle, nicht am Display, nicht im Verlauf, nicht für die KI.
+Vor dem Auflösen darf nur die Spielleitung die Lösung abrufen: nicht im Stand für alle, nicht am Display, nicht im Verlauf, nicht für die KI.
 Nichts wird gespeichert, es gibt keine Namen und keine Rangliste einzelner Schüler."""
 import cmath
 import logik
@@ -7,14 +7,22 @@ import math
 import random
 import re
 
-from auswertung import number
+from auswertung import number, two_pins
 
 LEVELS = {'basis': 'Einsteiger · Grundbauteile', 'plus': 'Fortgeschritten · Bauteilarten', 'labor': 'Experte · Messlabor', 'kombi': 'Kombilogik · Zwei Gatter verbinden'}
 MODES = {**LEVELS, 'erste': 'Erste Klasse: nur Widerstände', 'speicher': 'Kondensatoren und Spulen', 'gemischt': 'Alle Bauteile gemischt'}
 ONLY = {'erste': ('widerstand',), 'speicher': ('kondensator', 'spule')}      # was dabei im Sockel liegen darf, eins oder zwei gleiche
 UNITS = {'widerstand': ('R', 'Ω'), 'kondensator': ('C', 'F'), 'spule': ('L', 'H')}
-TEAMS = {'blau': 'Blau', 'rot': 'Rot', 'gruen': 'Grün', 'gelb': 'Gelb'}
-KINDS = 'Widerstand', 'Kondensator', 'Spule', 'Diode', 'LED', 'Z-Diode', 'Transistor NPN', 'Transistor PNP', 'MOSFET N-Kanal', 'MOSFET P-Kanal', 'Thyristor', 'Spannungsregler'
+# Je zwei benachbarte Plätze pro Zeile, auf allen Ansichten identisch.
+TEAMS = {'blau': 'Blau', 'rot': 'Rot',
+         'gruen': 'Grün', 'gelb': 'Gelb',
+         'violett': 'Violett', 'orange': 'Orange',
+         'tuerkis': 'Türkis', 'rosa': 'Rosa',
+         'braun': 'Braun', 'grau': 'Grau'}
+DIODES = ('Diode', 'LED', 'Z-Diode')
+PASSIVE = ('Widerstand', 'Kondensator', 'Spule')
+ACTIVE = ('Transistor NPN', 'Transistor PNP', 'MOSFET N-Kanal', 'MOSFET P-Kanal', 'Thyristor', 'Spannungsregler')
+KINDS = PASSIVE + DIODES + ACTIVE
 FULL, COST, MOST = 1000, (100, 150, 150, 200, 250), 80      # Punkte, Preis je Hinweis, Mitspieler
 E12 = 1, 1.2, 1.5, 1.8, 2.2, 2.7, 3.3, 3.9, 4.7, 5.6, 6.8, 8.2
 USED = {                                             # wofür man es nimmt, ohne den Namen zu nennen
@@ -82,13 +90,13 @@ def measured(kind, r):
         g, d, s = get('Gate', 'Drain', 'Source')
         a, b = (s, d) if kind.endswith('N-Kanal') else (d, s)
         d, s = sorted((d, s))
-        return [f'{g} leitet zu keinem anderen. Mit Plus an {a} fließt Strom zu {b}.', rows.get('UGS(th)') and f"Ab {volt(rows['UGS(th)'])} an {g} fließt Strom zwischen {d} und {s} in beide Richtungen."]
+        return [f'{g} leitet zu keinem anderen. Mit Plus an {a} fließt Strom zu {b}.', rows.get('UGS(th)') and f"Bei 250 µA Drainstrom beträgt die Spannung von Gate zu Source {volt(rows['UGS(th)'])}."]
     if kind == 'Thyristor':
         g, k, a = get('Gate', 'Kathode', 'Anode')
         return [f'Zuerst fließt nur zwischen {g} und {k} Strom.', f'Nach einem kurzen Strom an {g} leitet es von {a} zu {k}, bis man abschaltet.']
     i, m, o = get('Eingang', 'Masse', 'Ausgang')
     return [rows.get('IQ') and f"Von {i} zu {m} fließen {milli(rows['IQ']*1e3)}, auch wenn sonst nichts angeschlossen ist.",
-            rows.get('UE(min)') and rows.get('UA') and f"Ab {volt(rows['UE(min)'])} an {i} liegen an {o} immer {volt(rows['UA'])}."]
+            rows.get('UE(min)') and rows.get('UA') and f"Im Messbereich liegen ab {volt(rows['UE(min)'])} an {i} etwa {volt(rows['UA'])} an {o} an."]
 
 
 def neutral(chart):
@@ -311,28 +319,57 @@ def lab_question(kind, r, mode, dice):
         found = legs(kind, r, basic, dice)
         if found:
             return found
+    return identification(kind, r, mode, dice)
+
+
+def identification(kind, r, mode, dice):
+    """Messdaten sind gratis. Pro Runde steht höchstens eine Diodenart zur Wahl."""
+    mixed = mode == 'gemischt'
+    basic = mode == 'basis'
     answer = kind
-    if kind in ('Diode', 'Z-Diode', 'LED', 'Widerstand', 'Spule', 'Kondensator'):
-        if kind == 'Z-Diode':
-            answer = 'Diode'
-        pool = ['Widerstand', 'Spule', 'Kondensator', 'Diode', 'LED']
-    elif basic:
-        if kind.startswith(('Transistor', 'MOSFET')):
-            answer = 'Transistor'
-        else:
-            return None
-        pool = ['Transistor', 'Spannungsregler', 'Thyristor', 'Widerstand']
-    else:
-        pool = list(KINDS[6:])
-    options = dice.sample([x for x in pool if x != answer], 3) + [answer]
-    dice.shuffle(options)
-    evidence = [h for h in measured(kind, r) if h]
-    if not evidence:
+    if basic and kind in ('Thyristor', 'Spannungsregler'):
         return None
-    # Messdaten gehören zur Frage. Erst die Deutung kostet Punkte.
-    facts = [h['title'] if isinstance(h, dict) else h for h in evidence]
-    help_text = USED[answer] if answer in USED else 'Das Bauteil verstärkt oder schaltet.'
-    return ('art', 'Welche Bauteilgruppe passt?', facts, {x: x for x in options}, answer, [help_text], None)
+    if basic and kind.startswith(('Transistor', 'MOSFET')):
+        answer = 'Transistor'
+    if kind.startswith('MOSFET') and not basic:
+        # Ohne Vorzeichen der Gate-Source-Spannung bleibt der Kanaltyp offen.
+        threshold = next((base(v) for k, status, v in r['rows'] if k == 'UGS(th)' and status == 'ok'), None)
+        if not threshold or (threshold > 0) != kind.endswith('N-Kanal'):
+            return None
+    if kind in PASSIVE:
+        points = r.get('points')
+        if not points or len(points) < 3 or not r.get('freq') or two_pins(points, r['freq'])['title'] != kind:
+            return None
+        if kind in ('Kondensator', 'Spule'):
+            phase = round(turn(points))
+            if not phase or (phase > 0) != (kind == 'Kondensator'):
+                return None
+    evidence = measured(kind, r)
+    if kind == 'Spannungsregler' and not evidence[-1]:
+        return None
+    facts = [h for h in evidence if isinstance(h, str)]
+    plots = [h for h in evidence if isinstance(h, dict)]
+    if plots:
+        facts.insert(0, plots[0]['title'])
+    if kind == 'Widerstand':
+        facts.append('Über die gesamte Wechselspannungsmessung ist der Strom annähernd proportional zur Spannung.')
+    if not facts:
+        return None
+
+    if mixed or kind in PASSIVE + DIODES:
+        diode = kind if kind in DIODES else dice.choice(DIODES)
+        pool = (*PASSIVE, diode, *ACTIVE) if mixed else (*PASSIVE, diode)
+    elif basic:
+        pool = ('Transistor', 'Spannungsregler', 'Thyristor', 'Widerstand')
+    else:
+        pool = ACTIVE
+    options = list(pool) if mixed else dice.sample([x for x in pool if x != answer], 3) + [answer]
+    dice.shuffle(options)
+    hints = [USED.get(answer, 'Das Bauteil verstärkt oder schaltet.')]
+    if mixed:
+        facts.insert(0, f"{len(r['pins'])} Anschlüsse")
+        hints = [*plots, *hints, *(neutral(c) for c in (r.get('charts') or [])[:1])]
+    return ('art', 'Welche Bauteilgruppe passt?', facts, {x: x for x in options}, answer, hints, None)
 
 
 class Late(Exception):
@@ -348,10 +385,10 @@ class Challenge:
         self.session = self.dice.getrandbits(48)
         self.fresh()
 
-    def fresh(self, what='art', task='Was ist das?', given=(), choices=None, answer=None, hints=(), how=None, legs=0, unsure=False):
-        """Eine Aufgabe. what: Sorte, how: Rechnung für die Auflösung, unsure: Z-Diode zählt auch, siehe ask()"""
+    def fresh(self, what='art', task='Was ist das?', given=(), choices=None, answer=None, hints=(), how=None, legs=0):
+        """Eine Aufgabe. what: Sorte, how: Rechnung für die Auflösung"""
         self.what, self.task, self.given, self.choices, self.answer, self.hints = what, task, list(given), choices or {}, answer, [h for h in hints if h]
-        self.how, self.legs, self.unsure, self.photo = how, legs, unsure, None
+        self.how, self.legs, self.photo = how, legs, None
 
     @property
     def open(self):
@@ -388,10 +425,10 @@ class Challenge:
                 group['gaeste'].append(alias)
         if self.phase == 'geloest':
             given = [p['choice'] for p in self.players.values() if p['choice'] is not None]
-            d.update(answer=self.answer, tally={k: given.count(k) for k in self.choices if k in given}, zuletzt=self.last, merkmale=[h for h in self.hints if isinstance(h, str)], punkte=next((h for h in self.hints if 'punkte' in h), None), rechnung=self.how, foto=bool(self.photo), unsicher=self.unsure)
+            d.update(answer=self.answer, tally={k: given.count(k) for k in self.choices if k in given}, zuletzt=self.last, merkmale=[h for h in self.hints if isinstance(h, str)], punkte=next((h for h in self.hints if 'punkte' in h), None), rechnung=self.how, foto=bool(self.photo))
         return d
 
-    def ask(self, r):
+    def ask(self, r, different=False):
         """Aus der Messung wird die Frage. Nein, wenn sie nichts Eindeutiges hergibt"""
         kind = next((k for k in KINDS if r['title'] == k or k == 'Spannungsregler' and r['title'].startswith(k+' ')), None)
         if r['signal'] != 'ok' or not (kind or r.get('werte') or self.mode in ('labor', 'kombi')):
@@ -414,12 +451,14 @@ class Challenge:
         elif kind in ('Kondensator', 'Spule') and (self.only or self.dice.random() < .5):
             new = ('wert', *reactance(kind, r, self.dice))
         else:
-            charts = r.get('charts') or []
-            hints = [*measured(kind, r), USED[kind], *(neutral(c) for c in charts[:1])]
-            new = 'art', 'Was ist das?', (), {k: k for k in KINDS}, kind, hints
+            new = identification(kind, r, self.mode, self.dice)
+            if not new:
+                return False
+        # Auch eine andere Reihenfolge der Antworten wäre noch dieselbe Aufgabe.
+        if different and self.round and new[1] == self.task and list(new[2]) == self.given:
+            return False
         with self.live.news:
-            # Wurde die Sperrspannung nicht gemessen, kann es auch eine Z-Diode sein
-            self.fresh(*new, legs=len(r['pins']), unsure=self.mode not in LEVELS and kind == 'Diode' and any(x[0] == 'Hinweis' for x in r['rows']))
+            self.fresh(*new, legs=len(r['pins']))
             self.result, self.phase, self.round = r, 'offen', self.round+1
             for p in self.players.values():
                 p.update(choice=None, hints=0, points=None)
@@ -479,7 +518,7 @@ class Challenge:
             self.phase, r, self.result = 'geloest', self.result, None
             teams = {}
             for p in self.counted():
-                p['points'] = FULL-sum(COST[:p['hints']]) if p['choice'] == self.answer or self.unsure and p['choice'] == 'Z-Diode' else 0
+                p['points'] = FULL-sum(COST[:p['hints']]) if p['choice'] == self.answer else 0
                 teams.setdefault(p['team'], []).append(p['points'])
             self.last = {t: round(sum(x)/len(x)) for t, x in teams.items()}
             self.totals = {t: self.totals.get(t, 0)+self.last.get(t, 0) for t in TEAMS if t in self.last or t in self.totals}
