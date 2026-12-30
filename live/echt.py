@@ -44,6 +44,7 @@ class Tester:
     def __init__(self, ask, store=None):
         self.ask, self.store, self.zero = ask, store, 0.
         self.stray = None                            # F zwischen zwei Kontakten ohne Bauteil, misst der Selbsttest
+        self.known = []                              # gemessene Transistoren, siehe versuche.pair()
         self.turned, self.lead = {}, {}              # Phasenfehler je (Bereich, Hz); Ohm der Leitungen je Kontaktpaar
         self.gap = 0.                                # V, um so viel liest DAC_B höher als Leitung D ohne Strom
         self.ohm = {0: FORE, **OHM}                  # 0 = Vorwiderstand an Leitung A. Nach dem Selbsttest die gemessenen Werte
@@ -159,7 +160,7 @@ class Tester:
         loss = real/abs(z.imag)                      # Verlustfaktor; bei der Spule nennt man den Kehrwert Güte
         few = lambda x: f'{x:.2g}'.replace('.', ',') if x < 10 else f'{x:.0f}'
         if z.imag > 0:
-            r = dict(kind='spule', title='Spule', value=z.imag/w, fields=[['L', number(z.imag/w, 'H')+f' bei {freq} Hz'], ['RDC', number(real, 'Ω') if loss > 2*doubt else '< '+number(2*doubt*abs(z.imag), 'Ω')], ['Q', few(1/loss) if loss > 2*doubt else '> '+few(.5/doubt)]])
+            r = dict(kind='spule', title='Spule', value=z.imag/w, ohm=real, fields=[['L', number(z.imag/w, 'H')+f' bei {freq} Hz'], ['RDC', number(real, 'Ω') if loss > 2*doubt else '< '+number(2*doubt*abs(z.imag), 'Ω')], ['Q', few(1/loss) if loss > 2*doubt else '> '+few(.5/doubt)]])
         else:
             c = -1/(w*z.imag)
             r = dict(kind='kondensator', title='Kondensator', value=c, fields=[['C', number(c, 'F')+f' bei {freq} Hz'], *([['ESR', number(real, 'Ω')]] if loss > max(.05, 2*doubt) else []), ['D', few(loss) if loss > 2*doubt else '< '+few(2*doubt)]])

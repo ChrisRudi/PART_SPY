@@ -13,6 +13,7 @@ import englisch
 import geraet
 import logik
 import qr
+import versuche
 import zugang
 
 sys.path.append(str(Path(__file__).resolve().parent.parent/'versuch'))      # hinten, dort gibt es auch eine start.py
@@ -188,6 +189,19 @@ class Platz:
             if freq is not None and (type(freq) is not int or freq not in echt.FREQS):
                 raise ValueError('Frequenz')
             return 'Messe …', lambda: t.show_two(a, b, area, freq), False
+        if kind in ('laden', 'taster', 'warm'):
+            a, b, still, slope = contact('a'), contact('b'), w.get('ruhe', 5), w.get('steigung')
+            if a == b or still not in (1, 2, 5, 10, 20) or slope is not None and (type(slope) not in (int, float) or not .1 <= slope <= 10):
+                raise ValueError('Angaben')
+            if kind == 'taster':
+                return 'Jetzt den Taster drücken', lambda: versuche.bounce(t, a, b, still), False
+            return 'Messe …', (lambda: versuche.charge(t, a, b)) if kind == 'laden' else (lambda: versuche.warming(t, a, b, slope)), False
+        if kind == 'relais':
+            return 'Schalte das Relais', lambda: versuche.relay(t), False
+        if kind == 'koppler':
+            return 'Messe …', lambda: versuche.transfer(t), False
+        if kind == 'paar':
+            return 'Messe …', lambda: versuche.pair(t, w.get('neu') is True), False
         if kind == 'nullen':
             a, b = contact('a'), contact('b')
             if a == b:

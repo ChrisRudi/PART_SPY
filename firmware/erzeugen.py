@@ -173,7 +173,7 @@ def for_browser():
 
 def font(path, wide=12, high=24, size=20):
     from PIL import Image, ImageDraw, ImageFont
-    letters = ''.join(map(chr, range(32, 127)))+'äöüÄÖÜßΩµ°±−–„“×→✓✗…φ≈'
+    letters = ''.join(map(chr, range(32, 127)))+'äöüÄÖÜßΩµ°±−–„“×→✓✗…φ≈τΔ·'
     face, rows = ImageFont.truetype(path, size), []
     for ch in letters:
         image = Image.new('L', (wide, high)); ImageDraw.Draw(image).text((0, 0), ch, 255, face)

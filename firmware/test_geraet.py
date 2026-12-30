@@ -218,7 +218,7 @@ class Page(unittest.TestCase):
         """Eine Datei, nichts wird nachgeladen, und netz.h kennt jede Adresse, die die Seiten brauchen"""
         text = seite.page()
         self.assertEqual(re.findall(r'(?:src|href)="/(?!qr\.svg|beamer"|klasse\.svg)[^"]*"', text), [])      # beamer und klasse.svg gehören zur Challenge, die es nur mit PC gibt
-        self.assertLess(len(seite.files()['haupt']), 90000)
+        self.assertLess(len(seite.files()['haupt']), 100000)
         firmware = (HERE/'partspy/netz.h').read_text(encoding='utf-8')
         for path in ('/stand', '/info', '/geraet', '/bild', '/qr.svg', '/netz', '/anmelden', '/auftrag/', '/verbinden', '/suchen'):
             self.assertIn(f'"{path}"', firmware)

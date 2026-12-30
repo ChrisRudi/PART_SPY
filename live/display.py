@@ -104,6 +104,8 @@ def chart(c):
         if y >= TOP:
             parts.append(f'T {colour} {GROUND} {right+4} {y} {name}')
     (name_x, unit_x), (name_y, unit_y) = c['x'], c['y']
+    if c.get('signale'):
+        return parts+[f"T {GREY} {GROUND} 4 215 {clean(f'{englisch.t(name_x)} {number(lo_x)} '+englisch.t('bis')+f' {number(hi_x)} {unit_x}')[:COLUMNS]}"]
     span = lambda name, lo, hi, unit: clean(f"{englisch.t(name)} {number(lo)} {englisch.t('bis')} {number(hi)} {unit}")[:COLUMNS]
     parts += [f'T {GREY} {GROUND} 4 44 {span(name_y, lo_y, hi_y, unit_y)}', f'T {GREY} {GROUND} 4 215 {span(name_x, lo_x, hi_x, unit_x)}']
     return parts

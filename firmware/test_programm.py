@@ -83,6 +83,7 @@ def net(text):
     return '' if text == 'auftrag' else '{"art":"fehlt","grund":"","name":"","adresse":"","code":"","eigen":"","kennwort":""}'      # hier ohne WLAN, das prüft test_geraet.py
 def publish(name, text): pass
 '''
+PARTS = 6                                            # so viele Teile, jeder läuft für sich unter einer Minute
 AUTO = dict(art='auto')
 
 
@@ -117,6 +118,14 @@ def cases():
         'Offen hoch': (lambda: diode(1, 2), dict(art='hoch', a=1, b=9)),
         'Regler': (lambda: Regler(1, 2, 3), dict(art='regler', a=1, b=2, c=3)),
         'Regler kaputt': (lambda: Regler(1, 2, 3, broken=True), dict(art='regler', a=1, b=2, c=3)),
+        'Spule alle Frequenzen': (lambda: nachbau.Speicher(3, 5, henry=.01, ohm=12), dict(art='zwei', a=3, b=5, frequenz='alle')),
+        'Leitungen': (lambda: widerstand(3, 5, .3), dict(art='nullen', a=3, b=5)),
+        'Laden': (lambda: nachbau.Speicher(3, 5, farad=1e-6), dict(art='laden', a=3, b=5)),
+        'Taster': (lambda: nachbau.Taster(5, 9), dict(art='taster', a=5, b=9, ruhe=5)),
+        'Relais': (lambda: nachbau.Relais(7, 8, 11, 12, 13), dict(art='relais')),
+        'LED warm': (lambda: nachbau.led(11, 7), dict(art='warm', a=11, b=7, steigung=2)),
+        'Kopplerkurve': (lambda: nachbau.Koppler(5, 6, 28, 27), dict(art='koppler')),
+        'Transistorpaar': (lambda: nachbau.Transistor(6, 5, 7, 200), dict(art='paar', neu=False)),
         'Verbindungen': (lambda: Viele(widerstand(1, 9, .1), widerstand(9, 12, .1), widerstand(20, 21, .1)), dict(art='verbunden')),
         'Selbsttest': (lambda: None, dict(art='selbsttest')),
         'Selbsttest belegt': (lambda: widerstand(3, 4, 100), dict(art='selbsttest')),
@@ -174,7 +183,7 @@ class Same(unittest.TestCase):
             return json.loads((Path(tmp)/'antworten.json').read_text(encoding='utf-8'))
 
     def compare(self, en, third):
-        both = [record(name, make, wish, en) for name, (make, wish) in list(cases().items())[third::3]]
+        both = [record(name, make, wish, en) for name, (make, wish) in list(cases().items())[third::PARTS]]
         with ThreadPoolExecutor(2) as pool:
             got = list(pool.map(lambda k: self.play(both[k::2], programm.files()), range(2)))
         for k in range(2):
@@ -240,7 +249,7 @@ def own(name):
 hilfe = own('hilfe')
 
 
-for third in range(3):                               # in Teilen, damit man sie gleichzeitig laufen lassen kann
+for third in range(PARTS):                               # in Teilen, damit man sie gleichzeitig laufen lassen kann
     setattr(Same, f'test_german_{third}', lambda self, third=third: self.compare(False, third))
     setattr(Same, f'test_english_{third}', lambda self, third=third: self.compare(True, third))
 

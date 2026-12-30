@@ -14,6 +14,7 @@ from pathlib import Path
 import bauteile
 import display
 import echt
+import englisch
 import farbringe
 import geraet
 import kennwerte
@@ -22,9 +23,10 @@ import logik
 import messplatz
 import nachbau
 import schaltzeichen
+import versuche
 import spiel
 import start
-from nachbau import led, Chip, Jfet, Mosfet, Nachbau, Regler, Speicher, Thyristor, Transistor, Viele, diode, widerstand
+from nachbau import led, Chip, Jfet, Koppler, Mosfet, Nachbau, Regler, Relais, Speicher, Taster, Thyristor, Transistor, Viele, diode, widerstand
 
 
 def tester(part=None, **more):
@@ -144,6 +146,93 @@ class TwoLegs(Case):
     def test_nothing_and_short(self):
         self.assertEqual(self.auto(None)['title'], 'Kein Bauteil gefunden')
         self.assertEqual(self.auto(widerstand(5, 9, .1))['title'], 'Durchgang')
+
+
+class Trials(Case):
+    """Versuche mit Zeit, siehe versuche.py"""
+    def go(self, part, work):
+        t, board = tester(part)
+        r = work(t)
+        self.assertTrue(board.quiet, 'nach dem Versuch muss alles aus sein')
+        return r, {n: v for n, _, v in r['rows']}
+
+    def test_charge(self):
+        for farad in (33e-9, 1e-6, 100e-6, 1e-3):
+            r, rows = self.go(Speicher(3, 5, farad=farad), lambda t: versuche.charge(t, 3, 5))
+            self.assertEqual((r['signal'], len(r['charts'])), ('ok', 2), farad)
+            volt = r['charts'][0]['lines'][0]['points']
+            self.near(max(v for _, v in volt), 4.1, .02)
+            self.assertLess(volt[-1][1], .1)
+        self.assertEqual(self.go(widerstand(3, 5, 1000), lambda t: versuche.charge(t, 3, 5))[0]['title'], 'Kein Kondensator')
+        self.assertEqual(self.go(Speicher(3, 5, farad=1e-9), lambda t: versuche.charge(t, 3, 5))[0]['signal'], 'teil')
+
+    def test_button_bounces(self):
+        r, rows = self.go(Taster(5, 9), lambda t: versuche.bounce(t, 5, 9))
+        self.assertEqual((rows['Prellen'], rows['Flanken']), ('3,2 ms', '4 statt 1'))
+        self.assertEqual([x['name'] for x in r['charts'][0]['lines']], ['Finger', 'Kontakt', 'ruhig'])
+        r, rows = self.go(Taster(5, 9, ()), lambda t: versuche.bounce(t, 5, 9))
+        self.assertEqual(r['title'], 'Taster prellt nicht')
+        self.assertEqual(self.go(None, lambda t: versuche.bounce(t, 5, 9))[0]['title'], 'Kein Druck erkannt')
+
+    def test_settled(self):
+        self.assertEqual(versuche.settled([0, 1, 0, 1, 1, 1, 1], 1, 3), [0, 0, 0, 0, 0, 1, 1])
+        self.assertEqual(versuche.settled([1, 0, 1, 1], 1, 2), [1, 1, 1, 1])
+
+    def test_relay(self):
+        for pins in ((7, 8, 11, 12, 13), (8, 7, 13, 11, 12), (28, 5, 6, 30, 2)):
+            r, rows = self.go(Relais(*pins), versuche.relay)
+            self.assertEqual((r['title'], [k for k, n in r['pins'].items() if n in ('COM', 'Öffner', 'Schließer')]), ('Relais in Ordnung', list(pins[2:])), pins)
+            self.assertEqual((rows['Anziehen'], rows['Abfallen'], rows['Aussetzer']), ('5,2 ms, prellt 1,3 ms', '3,1 ms, prellt 2,2 ms', '0 von 20'))
+        self.assertEqual(self.go(Relais(7, 8, 11, 12, 13, misses=4), versuche.relay)[0]['signal'], 'defekt')
+
+    def test_relay_only_where_it_is_safe(self):
+        """Zu viel Strom oder ein Kontakt ohne Schutzdiode zu 5 V: Die Spule bekommt nie Spannung"""
+        for part in (Relais(7, 8, 11, 12, 13, ohm=30), Relais(3, 2, 11, 12, 13), Relais(11, 12, 7, 8, 9), None, widerstand(7, 8, 70)):
+            t, board = tester(part)
+            self.assertEqual(versuche.relay(t)['signal'], 'teil')
+            self.assertFalse([x for x in board.log if 'volt=50' in x])
+        t, board = tester(Relais(7, 8, 11, 12, 13))
+        t.put(volt=50, plus={3}, minus={2})
+        self.assertRaises(echt.Trouble, t.ask, 'zeit 64 1 0 0 0:m0')
+
+    def test_led_gets_warm(self):
+        r, rows = self.go(led(11, 7), lambda t: versuche.warming(t, 7, 11, 2.))
+        self.assertEqual((r['pins'], rows['Erwärmung'].split(' mit')[0]), ({11: 'Anode', 7: 'Kathode'}, 'rund 12 °C'))
+        self.assertNotIn('Erwärmung', self.go(led(11, 7), lambda t: versuche.warming(t, 7, 11))[1])      # ohne Datenblatt keine Grad
+        self.assertEqual(self.go(widerstand(7, 11, 500), lambda t: versuche.warming(t, 7, 11))[0]['title'], 'Keine Diode gefunden')
+
+    def test_coupler_curve(self):
+        for pins in ((5, 6, 28, 27), (6, 5, 27, 28)):
+            r, rows = self.go(Koppler(*pins), versuche.transfer)
+            if r['signal'] == 'ok':
+                self.near(float(rows['Größte CTR'].split()[0]), 80, .06)
+                self.assertGreater(len(r['charts'][0]['lines'][0]['points']), 10)
+            else:
+                self.assertEqual(r['title'], 'Hier nicht messbar')
+
+    def test_pairs(self):
+        t, board = tester()
+        for gain in (200, 280, 283, 150):
+            board.part = Transistor(6, 5, 7, gain)
+            r = versuche.pair(t)
+        rows = {n: v for n, _, v in r['rows']}
+        self.assertEqual(rows['Bestes Paar'], 'Nr. 2 und Nr. 3')
+        board.part = Transistor(6, 5, 7, 150, -1)    # andere Art zählt nicht als Paar
+        self.assertEqual({n: v for n, _, v in versuche.pair(t)['rows']}['Bestes Paar'], 'Nr. 2 und Nr. 3')
+        versuche.pair(t, True)
+        self.assertEqual(t.known, [])
+
+    def test_texts_and_pages(self):
+        """Jeder Versuch passt aufs Display und ist auf Englisch da"""
+        have = set(json.loads((Path(__file__).resolve().parent/'schrift.json').read_text(encoding='utf-8'))['zeichen'])
+        for part, work in ((Speicher(3, 5, farad=1e-6), lambda t: versuche.charge(t, 3, 5)), (Taster(5, 9), lambda t: versuche.bounce(t, 5, 9)), (Relais(7, 8, 11, 12, 13), versuche.relay),
+                           (Relais(7, 8, 11, 12, 13, misses=30), versuche.relay), (led(11, 7), lambda t: versuche.warming(t, 7, 11)), (led(11, 7), lambda t: versuche.warming(t, 7, 11, 2.)), (None, versuche.relay), (None, versuche.transfer),
+                           (Koppler(5, 6, 28, 27), versuche.transfer), (Transistor(6, 5, 7, 200), versuche.pair), (None, lambda t: versuche.bounce(t, 5, 9)), (Relais(7, 8, 11, 12, 13, ohm=30), versuche.relay)):
+            r = self.go(part, work)[0]
+            self.assertLessEqual(set(''.join(''.join(p) for p in display.pages(r))), have)
+            for text in [r['title'], *(x for n, _, v in r['rows'] for x in (n, v)), *r['pins'].values(), *(c['title'] for c in r['charts']), *(x['name'] for c in r['charts'] for x in c['lines'])]:
+                if re.search('[A-Za-zÄÖÜäöü]{4}', text):
+                    self.assertIsNotNone(englisch.find(text), text)
 
 
 class ThreeLegs(Case):

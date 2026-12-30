@@ -11,6 +11,7 @@
 //   lies <Anzahl> <wahl> …                 Messstellen lesen, in µV
 //   folge <µs> <Anzahl> <Tempo> <c:wahl,…> <A:B,…>    Reihe: jeden Punkt einstellen, warten, alle Stellen lesen
 //   welle <Mitte> <Hub> <Zehntelhertz> <Werte>        Sinus an Leitung A, C minus D und die gewählte Stelle mitlesen
+//   zeit <Werte> <Teiler> <Schwelle µV> <warten ms> <Nummer:Ereignis,…>    aufzeichnen und dabei schalten, alle 32 µs mal Teiler. a4095 = Leitung A, m0 | m1 = Minus
 //   paare <mV> <Zehntel-µA> <HEX>          zwischen welchen Kontakten fließt so viel Strom? Über 100 kΩ
 //   hv <von mV> <bis mV> <Schritt mV> <mA> <mW> <flach>    hohe Spannung langsam hochfahren, dann aus
 //   dig | strom | taste                    digitale Kontakte lesen | Strom und Fehler | Taste seit der letzten Frage
@@ -19,6 +20,7 @@
 //   anzeige ok|Titel|Zeile|…               qr <Felder> <HEX> <Text>
 //   bild F…|L…|T…                          Flächen, Linien und Text dazuzeichnen, siehe anzeige.h
 // Übersetzen und Aufspielen: siehe ../README.md. Oberfläche im WLAN: siehe netz.h
+#include <algorithm>
 #include "platine.h"
 #include "anzeige.h"
 #include "kamera.h"
@@ -144,6 +146,60 @@ void welle(int mitte, int hub, int zehntel, int n) {
   antwort("\"rate\":15625,\"c\":" + liste(c, n) + ",\"w\":" + liste(w, n));
 }
 
+// Aufzeichnen und dabei schalten. ereignisse: „Nummer:a4095“ setzt Leitung A, „Nummer:m0“ und „Nummer:m1“ trennen und verbinden Minus.
+// schwelle in µV: erst ab einer Änderung am zweiten Kanal aufzeichnen, dazu ein Achtel davor. Nach höchstens warten ms ohne Änderung „nichts“
+void zeitlauf(int n, int teil, int schwelle, int warten, char *ereignisse) {
+  static int32_t c[2048], w[2048];
+  struct { int wann; char was; int wert; } plan[8];
+  int plaene = 0, vor = schwelle ? n / 8 : 0;
+  if (n < 16 || n > 2048 || teil < 1 || teil > 20000 || schwelle < 0 || warten < 0 || warten > 3000 || int64_t(n) * teil * 32 > 20000000) return fehler("zeit: Angaben falsch");
+  for (char *t = strtok(ereignisse, ","); t; t = strtok(nullptr, ","), plaene++) {
+    auto &e = plan[plaene];
+    if (plaene == 8 || sscanf(t, "%d:%c%d", &e.wann, &e.was, &e.wert) != 3 || e.wann < 0 || e.wann >= n || (plaene && e.wann < plan[plaene - 1].wann)) return fehler("zeit: Ereignis falsch");
+    if (e.was == 'a' ? e.wert < 0 || e.wert > 4095 : e.was != 'm' || e.wert < 0 || e.wert > 1) return fehler("zeit: Ereignis falsch");
+    // Eine Spule darf nur dort abgeschaltet werden, wo die Schutzdioden ihren Strom übernehmen: Kontakt 5 bis 32
+    if (e.was == 'm' && (!jetzt.volt || !jetzt.plus || !jetzt.minus || jetzt.gross || ((jetzt.plus | jetzt.minus) & 0xF))) return fehler("zeit: Minus hier nicht schaltbar");
+  }
+  bool geschaltet = false;
+  adcTempo(0);
+  Wert v;
+  for (int i = 0; i < 4; i++) if (!naechster(v)) { alles_aus(); return fehler("Der Messwandler antwortet nicht"); }
+  int k = 0, naechstes = 0, gesehen = 0;
+  bool los = !schwelle;
+  int64_t ruhe = 0;
+  uint32_t beginn = millis(), anfang = micros();
+  while (k < n) {
+    while (los && naechstes < plaene && plan[naechstes].wann <= k) {
+      auto &e = plan[naechstes++];
+      if (e.was == 'a') gib('a', e.wert);
+      else { Stellung s = jetzt; if (!e.wert) s.minus = 0; schiebe(wort(s)), geschaltet = true; }
+    }
+    int64_t sc = 0, sw = 0;
+    for (int j = 0; j < teil; j++) {
+      if (!naechster(v)) { alles_aus(); return fehler("Der Messwandler antwortet nicht"); }
+      sc += v.c, sw += v.w;
+      if (!(j & 255)) lebenszeichen();
+    }
+    int32_t uc = mikrovoltC(sc / teil), uw = mikrovoltW(sw / teil);
+    if (!los) {                              // Ring mit den letzten Werten, bis sich etwas ändert
+      if (gesehen < 8) ruhe += uw;
+      c[gesehen % vor] = uc, w[gesehen % vor] = uw;
+      gesehen++;
+      if (gesehen > vor && abs(uw - ruhe / 8) > schwelle) {
+        int dreh = gesehen % vor;
+        std::rotate(c, c + dreh, c + vor), std::rotate(w, w + dreh, w + vor);
+        los = true, k = vor, anfang = micros();
+      } else if (millis() - beginn > uint32_t(warten)) return antwort("\"nichts\":1");
+      continue;
+    }
+    c[k] = uc, w[k++] = uw;
+  }
+  uint32_t dauer = micros() - anfang, soll = uint32_t(n - vor) * teil * 32;
+  if (geschaltet) alles_aus();
+  if (dauer > soll + soll / 50 + 200) return fehler("Der Takt der Messung stimmt nicht");
+  antwort("\"us\":" + String(teil * 32) + ",\"vor\":" + String(vor) + ",\"c\":" + liste(c, n) + ",\"w\":" + liste(w, n));
+}
+
 void paare(int mv, int schwelle, uint32_t maske) {
   uint32_t reihen[32] = {};
   alles_aus();
@@ -235,6 +291,7 @@ void fuehreAus(char *p) {
   }
   if (ist("folge")) return folge(rest);
   if (ist("welle") && sscanf(rest, "%d %d %d %d", &a, &b, &c, &d) == 4) return jetzt.hv ? fehler("Nicht mit hoher Spannung") : welle(a, b, c, d);
+  if (ist("zeit") && sscanf(rest, "%d %d %d %d %n", &a, &b, &c, &d, &n) == 4) return jetzt.hv ? fehler("Nicht mit hoher Spannung") : zeitlauf(a, b, c, d, rest + n);
   if (ist("paare") && sscanf(rest, "%d %d %x", &a, &b, &u) == 3 && a > 0 && a < 4096 && b > 0) return paare(a, b, u);
   if (ist("hv") && sscanf(rest, "%d %d %d %d %d %d", &a, &b, &c, &d, &e, &f) == 6) return hvBefehl(a, b, c, d, e, f);
   if (ist("dig")) return antwort("\"pegel\":\"" + String(kontakte33(io(2, GPIO_LESEN, 0, true)), HEX) + "\"");

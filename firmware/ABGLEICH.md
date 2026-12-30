@@ -54,6 +54,7 @@ Was die Oberfläche zeigt, soll das Gerät auch können. Und das Display soll so
 |---|---|---|
 | Logikchip gegen einen bestimmten Typ prüfen | das Gerät findet den Typ am Verhalten, es weiß aber nicht, was aufgedruckt ist | Handy oder PC, auch ohne Programm am PC, oder die KI schlägt ihn vor |
 | Diac, Varistor bis 36 V | bei 3 V leiten sie nicht, die Suche sieht den Sockel leer | PC oder Handy, Kontakte wählen |
+| [Versuche](../live/VERSUCHE.md) wie Relais, Taster, Kondensator laden | eine Taste reicht für keine Auswahl | PC oder Handy, das Ergebnis steht auch am Display |
 | Zwei Kontakte, Verbindungen | eine Taste reicht für keine Auswahl | PC oder Handy |
 
 ## Was die Oberfläche nur simuliert

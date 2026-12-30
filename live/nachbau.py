@@ -255,6 +255,57 @@ class Referenz:
         return {r: own, k: i-back, a: back-i-own}
 
 
+class Relais:
+    """Spule, gemeinsamer Kontakt, Öffner, Schließer. Zeiten in ms, dahinter das Prellen als Dauer von zu, auf, zu …"""
+    def __init__(self, one, two, com, nc, no, ohm=70., on=(5.2, (.3, .2, .5, .3)), off=(3.1, (.4, .3, .6, .2, .3, .4)), misses=0):
+        self.pins, self.ohm, self.times, self.misses, self.live = (one, two, com, nc, no), ohm, (off, on), misses, False
+
+    def flow(self, v):
+        one, two, com, nc, no = self.pins
+        out, i = dict.fromkeys(self.pins, 0.), (v[one]-v[two])/self.ohm
+        out[one], out[two] = i, -i
+        to = {None: None, False: nc, True: no}[self.live]
+        if to:
+            out[com], out[to] = (v[com]-v[to])/.1, (v[to]-v[com])/.1
+        return out
+
+    def step(self, v):
+        self.live = abs(v[self.pins[0]]-v[self.pins[1]]) > (1. if self.live else 3.5)
+    on = property(lambda self: self.live)
+
+    def at(self, target, ms):
+        """Stellung ms nach dem Umschalten der Spule: False Öffner zu, True Schließer zu, None beide offen"""
+        first, jumps = self.times[target]
+        if ms < first*.8:
+            return not target
+        ms -= first
+        if ms < 0:
+            return None
+        for i, long in enumerate(jumps):
+            if ms < long:
+                return None if i % 2 else target
+            ms -= long
+        return target
+
+
+class Taster:
+    """Wird nach dem Einlegen immer wieder gedrückt. jumps: Dauer von zu, auf, zu … in ms, bis er ruhig geschlossen ist"""
+    def __init__(self, a, b, jumps=(.4, .6, .3, 1.1, .5, .3)):
+        self.pins, self.jumps, self.live = (a, b), jumps, False
+
+    def flow(self, v):
+        a, b = self.pins
+        i = (v[a]-v[b])/.1 if self.live else 0.
+        return {a: i, b: -i}
+
+    def at(self, ms):
+        for i, long in enumerate(self.jumps):
+            if ms < long:
+                return not i % 2
+            ms -= long
+        return True
+
+
 class Koppler:
     """Optokoppler: Der Strom der LED öffnet den Transistor"""
     def __init__(self, anode, cathode, collector, emitter, rate=.8):
@@ -390,6 +441,8 @@ PARTS = {   # zum Ausprobieren in der Oberfläche: Name -> Teil
 }
 PLAIN = [k for k in PARTS if not k.startswith(('Nichts', 'Logikchip'))]      # damit spielt die Challenge
 PARTS.update({
+    'Relais 5 V an 7, 8, 11, 12, 13': lambda: Relais(7, 8, 11, 12, 13),
+    'Taster an 5 und 9': lambda: Taster(5, 9),
     'Schottky-Diode an 7 und 11': lambda: diode(7, 11, 1e-7, 1.05),
     'Germaniumdiode an 7 und 11': lambda: Viele(diode(7, INSIDE, 1e-6, 1.3), widerstand(INSIDE, 11, 60)),
     'Doppeldiode an 5, 6, 7': lambda: Viele(diode(5, 6), diode(7, 6)),
@@ -468,7 +521,7 @@ class Nachbau:
         self.reset()
 
     def reset(self):
-        self.s, self.dac, self.guess, self.hv = dict(self.NONE), [0, -1], {}, 0.
+        self.s, self.dac, self.guess, self.hv, self.warm = dict(self.NONE), [0, -1], {}, 0., 0.
 
     quiet = property(lambda self: self.s == self.NONE and self.dac == [0, -1] and not self.hv)      # alles aus?
 
@@ -700,6 +753,63 @@ class Nachbau:
         self.dac[0] = 0
         noise = lambda ys: [round((y+self.dice.gauss(0, 15e-6)+.0007)*1e6) for y in ys]
         return dict(rate=15625, c=noise(c), w=noise(w))
+
+    def do_zeit(self, n, part, limit, wait, *plan):
+        n, dt, limit, p = int(n), int(part)*32e-6, int(limit), self.part
+        plan = [(int(x.split(':')[0]), x.split(':')[1][0], int(x.split(':')[1][1:])) for x in (plan[0].split(',') if plan else ())]
+        if any(what == 'm' for _, what, _ in plan) and (not self.s['volt'] or not self.s['plus'] or not self.s['minus'] or (self.s['plus'] | self.s['minus']) & 15):
+            return dict(fehler='zeit: Minus hier nicht schaltbar')
+        lead = n//8 if limit else 0
+        if limit and not isinstance(p, Taster):
+            return dict(nichts=1)
+        full, c, w, known, held, changed, stuck = self.s, [], [], {}, None, None, False
+        switched = any(what == 'm' for _, what, _ in plan)
+        fits = p and {self.s['a'], self.s['b']} == set(p.pins)
+        for k in range(n):
+            while plan and plan[0][0] <= k:
+                _, what, x = plan.pop(0)
+                if what == 'a':
+                    self.dac[0] = x
+                else:
+                    self.s = dict(full, minus=full['minus'] if x else 0)
+            if isinstance(p, Relais):
+                want = bool(self.s['volt'] and self.s['plus'] and self.s['minus'])
+                stuck = stuck and want
+                if want != held and not stuck:
+                    if want and p.misses:            # klemmt und bleibt in Ruhe
+                        p.misses, stuck = p.misses-1, True
+                    else:
+                        held, changed = want, k
+                p.live = p.at(held, (k-changed)*dt*1e3)
+            if isinstance(p, Taster):
+                p.live = k >= lead and p.at((k-lead)*dt*1e3)
+            if isinstance(p, Speicher) and fits and p.farad:      # genau gerechnet, auch bei großen Schritten
+                back = BACK[self.s['bereich']]
+                whole = FORE+2*MUX+back+p.ohm
+                push = self.dac[0]*1.004/1e3
+                now = push+(p.state-push)*math.exp(-dt/whole/p.farad)
+                i = (push-(p.state+now)/2)/whole
+                p.state, x = now, (now+i*p.ohm, i*back)
+            else:
+                key = tuple(self.dac), self.s['minus'], getattr(p, 'live', None)
+                if key not in known:
+                    step = getattr(p, 'step', None)
+                    if step: p.step = lambda v: None   # die Stellung kommt hier von der Uhr
+                    v = self.volts(dt=1.)
+                    if step: del p.step
+                    known[key] = v.get(self.s['c'], 0)-v['D'], v['B']
+                x = known[key]
+                if isinstance(p, Zwei) and fits and x[1] > .1:      # beim Erwärmen sinkt die Spannung
+                    self.warm = min(1., self.warm+(1-self.warm)*(1-math.exp(-dt/2.)))
+                    x = x[0]-.024*self.warm, x[1]
+            c.append(x[0]), w.append(x[1])
+        self.s = full
+        if isinstance(p, (Relais, Taster)):
+            p.live = False
+        if switched:
+            self.reset()
+        noise = lambda ys: [round((y+self.dice.gauss(0, 60e-6/math.sqrt(int(part)))+.0007)*1e6) for y in ys]
+        return dict(us=int(part)*32, vor=lead, c=noise(c), w=noise(w))
 
     def do_paare(self, mv, tenth, mask):
         self.reset()
