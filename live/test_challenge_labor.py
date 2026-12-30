@@ -2,6 +2,7 @@
 import random
 import unittest
 
+import englisch
 import spiel
 import start
 
@@ -77,7 +78,14 @@ class Labor(unittest.TestCase):
     def test_calculated_and_measured(self):
         task = spiel.two('reihe', dict(werte=[1000,2200], art_teil='widerstand', reihe=3250), random.Random(1))
         self.assertEqual(task[2][task[3]], '3,20 kΩ')
-        self.assertIn('Gemessen 3,25 kΩ', task[-1])
+        self.assertIn('Gemessen: 3,25 kΩ', task[-1])
+
+    def test_two_parts_in_english(self):
+        for part, values, tasks in (('widerstand', [1000, 2200], ('reihe', 'parallel', 'teiler', 'leistung')), ('kondensator', [1e-7, 2.2e-7], ('reihe', 'parallel')), ('spule', [1e-3, 2.2e-3], ('reihe', 'parallel'))):
+            for what in tasks:
+                question, given, choices, _, hints, rule = spiel.two(what, dict(werte=values, art_teil=part, reihe=sum(values)), random.Random(1))
+                for text in (question, *choices.values(), *hints, rule):
+                    self.assertIsNotNone(englisch.find(text), text)
 
     def test_combinational(self):
         for name in spiel.GATES:

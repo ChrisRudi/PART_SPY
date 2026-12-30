@@ -187,7 +187,7 @@ def two(what, r, dice):
         return 'Gedacht in Reihe an 10 V: Welche Leistung nehmen sie zusammen auf?', given, choices, answer, ['Zuerst den Gesamtwiderstand, dann P = U² / R.', 'R = R1 + R2'], f"P = (10 V)² / {show(a+b)} = {number(watt, 'W')}"
     adds = (what == 'reihe') != cap
     total, other = (a+b, a*b/(a+b)) if adds else (a*b/(a+b), a+b)
-    check = f" · Gemessen {show(r['reihe'])}" if what == 'reihe' and r.get('reihe') else ''
+    check = f" · Gemessen: {show(r['reihe'])}" if what == 'reihe' and r.get('reihe') else ''
     choices, answer = choose(total, [other, (a+b)/2, abs(b-a) if abs(b-a) > .08*a else 0, a*b/(a+b)/2, b, a], show, dice)
     why = {'R': ('In Reihe fließt durch beide derselbe Strom.', 'Parallel hat der Strom zwei Wege.'), 'L': ('In Reihe fließt durch beide derselbe Strom.', 'Parallel teilt sich der Strom auf.'), 'C': ('In Reihe teilt sich die Spannung auf.', 'Parallel speichern beide zusammen mehr Ladung.')}[name][what == 'parallel']
     rule = f'{name} = {one} + {second}' if adds else f'{name} = {one} · {second} / ({one} + {second})'

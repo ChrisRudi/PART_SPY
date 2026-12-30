@@ -821,6 +821,12 @@ class Server(unittest.TestCase):
         self.assertIn(' C 5', view['zeigt'][1])         # am Schaltzeichen
         self.assertEqual(view['licht'], [255, 0, '003000'])
 
+    def test_result_light_does_not_disturb(self):
+        """Nach der ersten Messung leuchtet der Ring grün. Die zweite muss trotzdem im Dunkeln anfangen"""
+        self.post('/einlegen', teil='Fototransistor an 5 und 6')
+        for _ in range(2):
+            self.assertEqual(self.post('/messen', art='auto'), (200, dict(title='Fototransistor')))
+
     def test_ai_and_language(self):
         self.until(lambda: self.platz.kind == 'bereit')
         self.live.propose(tool='chip_pruefen', typ='74HC00')

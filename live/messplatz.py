@@ -248,6 +248,7 @@ class Platz:
                     self.poll()
                     time.sleep(.1)
             self.announce(wish)
+            self.quiet('licht 0 0')                  # das farbige Licht vom letzten Ergebnis stört lichtempfindliche Teile
             try:
                 if game and self.sample and draw:
                     # Nur im Nachbau weitere Teile probieren. Eine abgelehnte Frage zählt nicht als Runde.
