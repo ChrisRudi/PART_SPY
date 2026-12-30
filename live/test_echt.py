@@ -1,5 +1,6 @@
 """python -m unittest test_echt      Messen mit der nachgebauten Platine"""
 import json
+import math
 import random
 import re
 import threading
@@ -148,7 +149,74 @@ class TwoLegs(Case):
         self.assertEqual(self.auto(widerstand(5, 9, .1))['title'], 'Durchgang')
 
 
+class Edges(Case):
+    """Ränder, an denen die Suche einmal falsch lag, siehe Messbericht"""
+    def auto(self, part):
+        r = super().auto(part)
+        self.assertEqual([x for x in (r['title'], *(x for n, _, v in r['rows'] for x in (n, v)), *r['pins'].values()) if englisch.find(x) is None], [])
+        return r
+
+    def test_big_coils(self):
+        """Der Strom steigt langsam: kein MOSFET und kein Absturz"""
+        for henry in (.33, .47, 1, 1.5, 2.2, 4.7, 10, 100):
+            with self.subTest(henry):
+                r = self.auto(Speicher(3, 5, henry=henry, ohm=200*math.sqrt(henry)))
+                self.assertEqual(r['title'], 'Spule')
+                self.assertLess(abs(r['result']['value']/henry-1), .02)
+
+    def test_big_resistors(self):
+        """Rauschen ist keine Spule"""
+        for seed in range(1, 21):
+            t, _ = tester(widerstand(3, 5, 4.7e6), seed=seed)
+            r = t.show_two(3, 5)
+            self.assertEqual(r['title'], 'Widerstand', seed)
+            self.assertLess(abs(r['result']['value']/4.7e6-1), .05)
+
+    def test_gain(self):
+        for gain in (10, 20, 1000, 1500, 3000, 6000):
+            with self.subTest(gain):
+                r = self.auto(Transistor(5, 6, 7, gain=gain))
+                self.assertEqual((r['title'], r['pins'][5], r['pins'][6]), ('Transistor NPN', 'Basis', 'Kollektor'))
+                self.assertLess(abs(float(dict(row[::2] for row in r['rows'])['hFE'].split()[0])/gain-1), .1)
+        self.assertEqual(self.auto(Transistor(5, 6, 7, gain=5))['title'], 'Transistor NPN, verstärkt kaum')
+        self.assertIn('Doppeldiode', self.auto(Viele(diode(5, 6), diode(5, 7)))['title'])
+
+    def test_high_threshold(self):
+        """4,1 V am Gate reichen nicht, 5 V schon"""
+        for part, name in ((nachbau.Mosfet(5, 6, 7, 4.5), 'MOSFET N-Kanal'), (nachbau.Mosfet(4, 5, 6, 4), 'MOSFET N-Kanal'), (nachbau.Mosfet(8, 9, 10, 4.4, sign=-1), 'MOSFET P-Kanal')):
+            r = self.auto(part)
+            self.assertEqual((r['title'], [r['pins'][k] for k in part.pins]), (name, ['Gate', 'Drain', 'Source']))
+        self.assertEqual(self.auto(diode(7, 11))['title'], 'Diode')
+
+    def test_blue_led(self):
+        for volt in (3.2, 3.5, 3.8):
+            self.assertEqual(self.auto(nachbau.led(7, 11, volt))['title'], 'LED', volt)
+
+    def test_zener_volts(self):
+        """Der Spannungsabfall an den Schaltern im Rückweg zählt nicht mit"""
+        t, board = tester(diode(1, 2, breakdown=12))
+        board.pressed = True
+        r = t.auto()
+        volt = float(dict(row[::2] for row in r['rows'])['UZ'].split()[0].replace(',', '.'))
+        self.assertAlmostEqual(volt, 12+.05*math.log(5e-3/1e-6), delta=.1)
+
+
 class Trials(Case):
+    def test_relay_misses_count(self):
+        """Auch der Durchgang für das Bild zählt"""
+        for misses in (1, 2, 4):
+            _, rows = self.go(Relais(7, 8, 11, 12, 13, misses=misses), versuche.relay)
+            self.assertEqual(rows['Aussetzer'], f'{misses} von 20')
+        self.assertEqual(self.go(Relais(7, 8, 11, 12, 13, ohm=50), versuche.relay)[0]['title'], 'Relais in Ordnung')
+
+    def test_long_bounce(self):
+        """Am Ende des Bildes noch offen: keine negative Zeit"""
+        r, rows = self.go(Taster(5, 9, (30, 30)), lambda t: versuche.bounce(t, 5, 9))
+        self.assertEqual(r['title'], 'Taster prellt')
+        self.assertTrue(rows['Prellen'].startswith('länger als 30 ms'))
+        self.assertNotIn('-', rows['Entprellt'])
+        self.assertIsNotNone(englisch.find(rows['Prellen']))
+
     """Versuche mit Zeit, siehe versuche.py"""
     def go(self, part, work):
         t, board = tester(part)

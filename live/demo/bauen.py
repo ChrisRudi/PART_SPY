@@ -19,6 +19,9 @@ NOTE = '''<p id="demo"><b>Demo</b> <span id="demohinweis" role="status">Das Prog
 '''
 
 
+JOIN = 'In der Demo spielen Fenster im selben Browser mit: „Handyansicht“ öffnen, für jedes Team eines.'
+
+
 def swap(text, *pairs):
     for old, new in pairs:
         if text.count(old) != 1:
@@ -34,7 +37,11 @@ def files():
                 ('<script>\n', '<script src="demo.js"></script>\n<script>\n'), *((f'src="/{s}.js"', f'src="{s}.js"') for s in SCRIPTS))
     done = {'index.html': page, 'stil.css': read(LIVE/'stil.css'), 'qr.svg': qr.svg(ADDRESS), 'englisch.json': read(LIVE/'englisch.json'), 'belegung.json': read(ROOT/'koepfe/smd/belegung.json'), 'schrift.json': read(LIVE/'schrift.json'),
             'demo.js': read(HERE/'demo.js'), 'arbeiter.js': read(HERE/'arbeiter.js'), **{s+'.js': read(LIVE/(s+'.js')) for s in SCRIPTS}}
-    done['pruefungen.js'] = swap(done['pruefungen.js'], ('src="/qr.svg?', 'src="qr.svg?'))
+    done['pruefungen.js'] = swap(done['pruefungen.js'], ('src="/qr.svg?', 'src="qr.svg?'),
+                                  ('<a href="/beamer" target', '<a href="beamer.html" target'), ('class="beamerlink" href="/beamer"', 'class="beamerlink" href="beamer.html"'),
+                                  ('''`<div class="mitmachen"><b>QR-Code für die Klasse</b><img src="/klasse.svg" alt="QR-Code zum Mitspielen">${info.address}?handy</div>`''', '`<p>'+JOIN+'</p>`'))
+    done['beamer.html'] = swap(read(LIVE/'beamer.html'), ('href="/stil.css"', 'href="stil.css"'), ('<script>\n', '<script src="demo.js"></script>\n<script>\n'),
+                               ('<img alt="QR-Code für die Klasse" src="/klasse.svg"><span>Mitspielen<br>QR-Code scannen</span>', '<span>Mitspielen: Handyansicht im selben Browser öffnen</span>'))
     done['oberflaeche.js'] = swap(done['oberflaeche.js'], ('${location.port || 80}', '8088'))
     code = {f'live/{p.name}': read(p) for p in sorted(LIVE.glob('*.py')) if not p.name.startswith('test_')}
     code.update({f'versuch/{n}.py': read(ROOT/f'versuch/{n}.py') for n in ('board', 'kontakt')}, **{'live/antwort.py': read(HERE/'antwort.py')})

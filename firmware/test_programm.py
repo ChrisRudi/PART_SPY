@@ -119,6 +119,11 @@ def cases():
         'Regler': (lambda: Regler(1, 2, 3), dict(art='regler', a=1, b=2, c=3)),
         'Regler kaputt': (lambda: Regler(1, 2, 3, broken=True), dict(art='regler', a=1, b=2, c=3)),
         'Spule alle Frequenzen': (lambda: nachbau.Speicher(3, 5, henry=.01, ohm=12), dict(art='zwei', a=3, b=5, frequenz='alle')),
+        'Große Spule': (lambda: nachbau.Speicher(3, 5, henry=2.2, ohm=300), AUTO),
+        'MOSFET 4,5 V': (lambda: nachbau.Mosfet(5, 6, 7, 4.5), AUTO),
+        'Verstärkung 1500': (lambda: Transistor(5, 6, 7, 1500), AUTO),
+        'Verstärkung 5': (lambda: Transistor(5, 6, 7, 5), AUTO),
+        'LED blau': (lambda: nachbau.led(7, 11, 3.5), AUTO),
         'Leitungen': (lambda: widerstand(3, 5, .3), dict(art='nullen', a=3, b=5)),
         'Laden': (lambda: nachbau.Speicher(3, 5, farad=1e-6), dict(art='laden', a=3, b=5)),
         'Taster': (lambda: nachbau.Taster(5, 9), dict(art='taster', a=5, b=9, ruhe=5)),
@@ -268,6 +273,12 @@ class Helpers(unittest.TestCase):
                 self.assertEqual(re.sub(p, '<>', t), mine.sub(p, '<>', t), (p, t))
                 self.assertEqual(bool(re.fullmatch(p, t)), bool(mine.fullmatch(p, t)), (p, t))
                 self.assertEqual(bool(re.match(p, t)), bool(mine.match(p, t)), (p, t))
+
+    def test_letters(self):
+        """Jedes Zeichen aus den Texten und vom Display ist am Gerät genau dann ein Buchstabe, wenn es das am PC auch ist"""
+        mine = own('re')
+        for c in sorted({c for a, b in englisch.WORDS.items() for c in a+b} | set(json.loads((HERE.parent/'live/schrift.json').read_text(encoding='utf-8'))['zeichen'])):
+            self.assertEqual(bool(re.match(r'\w', c)), bool(mine.match(r'\w', c)), (c, hex(ord(c))))
 
     def test_wrap(self):
         mine = own('textwrap')

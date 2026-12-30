@@ -44,8 +44,11 @@ def find(part, contacts=(1, 2, 3)):
                 continue
             ab, ba = part.gain(base, a, b, polarity), part.gain(base, b, a, polarity)
             high, low = max(ab, ba), min(ab, ba)
-            if high < 10 or high < 3*low:
+            if high < 3:
                 return dict(signal='defekt', title='Verstärkt nicht', pins={}, rows=rows+[('hFE', 'defekt', f'{high}'), ('hFE rev.', 'defekt', f'{low}')])
+            if high < 1.5*low:                       # in beide Richtungen fast gleich wenig
+                return dict(signal='teil', title='Transistor '+('NPN' if polarity == 1 else 'PNP')+', verstärkt kaum', pins={base+1: 'Basis', a+1: 'C oder E', b+1: 'C oder E'},
+                            rows=rows+[('hFE', 'teil', f'{high}'), ('Hinweis', 'normal', 'Wahrscheinlich beschädigt. Kollektor und Emitter sind so nicht zu unterscheiden')])
             c, e = (a, b) if ab > ba else (b, a)
             return dict(signal='ok', title='Transistor '+('NPN' if polarity == 1 else 'PNP'), pins={base+1: 'Basis', c+1: 'Kollektor', e+1: 'Emitter'},
                         rows=rows+[('hFE', 'ok', f'{high}'), ('hFE rev.', 'normal', f'{low}')])

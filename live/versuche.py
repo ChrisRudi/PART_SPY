@@ -122,15 +122,17 @@ def bounce(t, a, b, still=5, tries=8):
     change = [k for k in range(1, len(raw)) if raw[k] != raw[k-1]]
     if not change:
         return result('teil', 'Zu kurz', [('Hinweis', 'normal', 'Bitte noch einmal drücken')], pins=pins)
-    goal = raw[-1]                                   # Drücken oder Loslassen, je nachdem, was zuerst kam
+    goal = 1-raw[change[0]-1]                        # Drücken oder Loslassen, je nachdem, was zuerst kam
     hand = [int(goal if k >= change[0] else raw[0]) for k in range(len(raw))]
     edges = sum(raw[k] == goal for k in change)
     long, late = (change[-1]-change[0])*ms, next((k for k in range(len(calm)) if calm[k] == goal), None)
-    rows = [('Prellen', 'ok' if long < still else 'teil', f'{de(long, 1)} ms'), ('Flanken', 'normal', f'{edges} statt 1'),
-            ('Entprellt', 'ok' if late is not None and sum(a != b for a, b in zip(calm, calm[1:])) == 1 else 'teil', f'nach {de((late-change[0])*ms, 1)} ms, Wartezeit {still} ms' if late is not None else f'nicht ruhig, Wartezeit {still} ms ist zu kurz oder das Signal zu unruhig'),
+    calm_once = late is not None and sum(a != b for a, b in zip(calm, calm[1:])) == 1
+    over = raw[-1] != goal                           # am Ende des Bildes noch nicht ruhig
+    rows = [('Prellen', 'ok' if long < still else 'teil', f'länger als {de(long, 0)} ms, oder nur kurz gedrückt' if over else f'{de(long, 1)} ms'), ('Flanken', 'normal', f'{edges} statt 1'),
+            ('Entprellt', 'ok' if calm_once else 'teil', f'nach {de((late-change[0])*ms, 1)} ms, Wartezeit {still} ms' if calm_once else f'nicht ruhig, Wartezeit {still} ms ist zu kurz oder das Signal zu unruhig'),
             ('Hinweis', 'normal', 'Die Betätigung ist aus der ersten Berührung geschätzt. Unterbrechungen unter 0,1 ms sieht das Gerät nicht')]
     stop = min(len(raw), max(change[-1]+round(still/ms)+lead, lead*3))
-    return result('ok', 'Taster prellt' if edges > 1 else 'Taster prellt nicht', rows, [stacked('Betätigung, Kontakt und entprelltes Signal', [('Finger', hand[:stop]), ('Kontakt', raw[:stop]), ('ruhig', calm[:stop])], ms)], pins)
+    return result('ok', 'Taster prellt' if edges > 1 or over else 'Taster prellt nicht', rows, [stacked('Betätigung, Kontakt und entprelltes Signal', [('Finger', hand[:stop]), ('Kontakt', raw[:stop]), ('ruhig', calm[:stop])], ms)], pins)
 
 
 # ---- Relais ----
@@ -151,7 +153,7 @@ def relay(t, still=5, cycles=20):
             continue
         if ohm < 5:
             shut = p
-        elif COIL[0] <= ohm <= COIL[1]:
+        elif COIL[0]*.98 <= ohm <= COIL[1]*1.02:     # Spielraum für die Messung
             coil = p, ohm
         elif ohm < COIL[0]:
             return none(f"Die Spule hat nur {number(ohm, 'Ω')}. Erlaubt sind ab {COIL[0]:.0f} Ω, sonst fließt zu viel Strom", {k: 'Spule' for k in p})
@@ -190,9 +192,14 @@ def relay(t, still=5, cycles=20):
             ms, _, gap, back = record(t, count, part, [(0, 'm0'), (on, 'm1'), (off, 'm0')])      # danach schaltet das Board alles ab
             return ms, [int(w > 1.5) for w in back], [int(w < 1.5 and g < 1.) for w, g in zip(back, gap)]
         on, off = 760, 1400
-        ms, closes, opens = cycle(LONG, 1, on, off)
-        missed = 0
-        for _ in range(cycles):                      # gröber, dafür schnell
+        missed = shown = 0
+        while shown < 3:                             # klemmt es gerade, noch einmal für das Bild
+            ms, closes, opens = cycle(LONG, 1, on, off)
+            shown += 1
+            if closes[off-1] and not opens[off-1] and opens[-1]:
+                break
+            missed += 1
+        for _ in range(cycles-shown):                      # gröber, dafür schnell
             _, made, broke = cycle(512, 4, 190, 350)
             missed += not (made[340] and not broke[340] and broke[185] and broke[-1] and not made[-1])
     finally:

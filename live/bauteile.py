@@ -77,7 +77,7 @@ def judge_mosfet(m):
     ohm = lambda p: number(p[0]/p[1]*1e3, 'Ω') if p[0]/p[1] > 5e-5 else '< 50 mΩ'      # der Übergang im Sockel zählt mit
     easy, minus, full = m['weak'][0] < .2, '' if m['sign'] > 0 else '−', m['full'][0] < .5
     most = f"UGS {minus}{de(m['most'], 1)} V"
-    rows = [('UGS(th)', 'ok', f"{minus}{de(m['start'])} V bei ID 250 µA") if m['start'] else ('UGS(th)', 'teil', f'> {de(GATE, 1)} V bei ID 250 µA'),
+    rows = [('UGS(th)', 'ok', f"{minus}{de(m['start'])} V bei ID 250 µA") if m['start'] else ('UGS(th)', 'teil', f"{'über' if m['sign'] > 0 else 'unter'} {minus}{de(max(m['most'], 0), 1)} V bei ID 250 µA"),
             ('RDS(on)', 'ok', f"{ohm(m['full'])} bei {most}, ID {de(m['full'][1], 0)} mA") if full else ('RDS(on)', 'teil', f'nicht offen bei {most}')]
     if m['high']:
         rows.append(('RDS(on)', 'ok', f"{ohm(m['high'])} bei UGS 10 V, ID {de(m['high'][1], 0)} mA"))
@@ -113,6 +113,8 @@ def judge_jfet(m):
     if m['top'] < .01:
         return result('defekt', 'JFET defekt', [('IDSS', 'defekt', '< 10 µA bei UGS 0 V')])
     good = [(g, math.sqrt(i)) for g, i in m['transfer'] if i > 1e-3]
+    if len(good) < 2 or good[0][1] == good[-1][1]:    # schließt schon knapp unter 0 V ganz
+        good = [(-.1, 0.), (0., math.sqrt(m['top']))]
     (g1, r1), (g2, r2) = good[0], good[-1]            # die Wurzel des Stroms ist fast eine Gerade
     pinch = g1-r1*(g2-g1)/(r2-r1)
     up = m.get('sign', 1) > 0

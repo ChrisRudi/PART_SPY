@@ -404,13 +404,39 @@ def pjfet(t, g, a, b):
 
 def depletion(t, g, a, b):
     """Selbstleitender MOSFET: leitet ohne Gatespannung, mit weniger als der Source am Gate schwächer. Das Gate ist isoliert"""
-    look = lambda d, s: t.three(d, s, g, [(TOP, 0), (TOP, TOP)], area=2)
+    look = lambda d, s: t.three(d, s, g, [(TOP, 0), (TOP, TOP), (TOP, 0)], area=2)
     seen = [(look(d, s), d, s) for d, s in ((a, b), (b, a))]
-    (low, full), a, b = min(seen, key=lambda x: x[0][0][3])      # andersherum hilft die eingebaute Diode mit, dann fließt mehr
-    if low[3] < .02 or full[3] < 1.15*low[3] or max(abs(low[4]), abs(full[4])) > 1e-3:
+    (low, full, again), a, b = min(seen, key=lambda x: x[0][0][3])      # andersherum hilft die eingebaute Diode mit, dann fließt mehr
+    if low[3] < .02 or full[3] < 1.15*max(low[3], again[3]) or max(abs(low[4]), abs(full[4])) > 1e-3:
         return None
+    # In einer großen Spule steigt der Strom auch, aber von selbst: Er fällt nicht wieder, wenn das Gate zurückgeht
     r = bauteile.judge_jfet(dict(t.jfet(g, a, b), name='MOSFET N-Kanal, selbstleitend'))
     return dict(r, pins={g: 'Gate', a: 'Drain', b: 'Source'})
+
+
+def stiff(t, g, p, m):
+    """MOSFET mit so hoher Schwelle, dass 4,1 V am Gate nicht reichen. p nach m leitet die eingebaute Diode. Das Gate kommt dafür fest an 5 V oder an Masse"""
+    t.put(a=m, b=p, d=g, bereich=1, wahl=0)          # N-Kanal: Drain an Plus, Source am Rückweg
+    if g in geraet.PLUS:
+        t.ask(f'dac {TOP} 0')
+        off = t.look('MESS_B')[0]
+        t.put(a=m, b=p, plus={g}, volt=50, bereich=1, wahl=0)
+        t.ask(f'dac {TOP} -1')
+        on = t.look('MESS_B')[0]
+        t.off()
+        if on > .02 and on > 20*max(off, 0):         # über 0,2 mA
+            return dict(result('ok', 'MOSFET N-Kanal', [('UGS(th)', 'ok', 'etwa 4 bis 5 V, schaltet erst mit 5 V am Gate')]), pins={g: 'Gate', m: 'Drain', p: 'Source'})
+    if m in geraet.PLUS and g in geraet.MINUS:      # P-Kanal: Source fest an 5 V, Gate auf Masse
+        t.put(plus={m}, volt=50, b=p, d=g, bereich=1, wahl=0)
+        t.ask(f'dac 0 {TOP}')
+        off = t.look('MESS_B')[0]
+        t.put(plus={m}, volt=50, b=p, minus={g}, bereich=1, wahl=0)
+        on = t.look('MESS_B')[0]
+        t.off()
+        if on > .02 and on > 20*max(off, 0):
+            return dict(result('ok', 'MOSFET P-Kanal', [('UGS(th)', 'ok', 'etwa −4 bis −5 V, schaltet erst mit 5 V')]), pins={g: 'Gate', m: 'Source', p: 'Drain'})
+    t.off()
+    return None
 
 
 def igbt(m):

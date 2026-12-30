@@ -10,6 +10,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.append(str(HERE/'demo'))
 import antwort  # noqa: E402
 import bauen  # noqa: E402
+import englisch  # noqa: E402
 
 
 class Demo(unittest.TestCase):
@@ -31,6 +32,14 @@ class Demo(unittest.TestCase):
                 (Path(tmp)/name).write_text(text, encoding='utf-8')
             r = subprocess.run([sys.executable, '-B', '-X', 'utf8', '-c', "import antwort; print(antwort.answer('POST', '/messen', '{\"art\": \"auto\"}')[0])"], cwd=Path(tmp)/'live', capture_output=True, text=True)
         self.assertEqual((r.stdout.strip(), r.stderr), ('200', ''))
+
+    def test_players_and_scoreboard(self):
+        """Handyansicht und Beamer gehören zur Demo und zeigen keinen QR-Code, dem ein fremdes Handy folgen könnte"""
+        have = bauen.files()
+        self.assertIn('demo.js', have['beamer.html'])
+        for name in ('beamer.html', 'pruefungen.js'):
+            self.assertNotRegex(have[name], r'klasse\.svg|(?:src|href)="/')
+        self.assertIsNotNone(englisch.find(bauen.JOIN))
 
     def test_answers(self):
         status, kind, body = antwort.answer('GET', '/info')

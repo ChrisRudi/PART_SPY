@@ -28,7 +28,7 @@ Widerstände über etwa 1 MΩ werden am echten Gerät ungenauer sein: Die [Lecks
 
 Neu berechnen: `python messgrenzen.py`. Die Spulen haben dabei je nach Größe 0,2 bis 2000 Ω Drahtwiderstand.
 
-**Automatische Suche:** Sie findet Kondensatoren erst ab etwa 10 nF. Kleinere über „Zwei Kontakte“ messen.
+**Automatische Suche:** Am Nachbau findet sie Kondensatoren ab 220 pF, Widerstände bis 1 MΩ und Spulen von 15 µH bis 330 H. Alles darüber oder darunter über „Zwei Kontakte“ messen.
 
 ## Was angezeigt wird
 

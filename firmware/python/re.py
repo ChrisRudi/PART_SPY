@@ -2,7 +2,7 @@
 
 
 def _word(c):
-    return c == '_' or c.isdigit() or c.isalpha() or ord(c) > 127 and c not in '\xa0·×÷−–—…„“”‚‘’«»°→←↔↑↓≈±≥≤≠•✓✗|§©®¿¡●'
+    return c == '_' or c.isdigit() or c.isalpha() or ord(c) > 127 and c not in '\xa0·×÷−–—…„“”‚‘’«»°→←↔↑↓≈±≥≤≠•✓✗|§©®¿¡●↗'
 
 
 CLASSES = {'d': lambda c: '0' <= c <= '9', 'w': _word, 's': lambda c: c in ' \t\n\r\xa0'}

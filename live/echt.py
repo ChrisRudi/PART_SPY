@@ -131,7 +131,7 @@ class Tester:
     def impedance(self, a, b, area, freq, count=1250):
         """Wechselstromwiderstand in Ohm nach Abzug von Phasenfehler, leerem Sockel und Leitungen, dazu eine Periode. None: zu wenig Signal"""
         u, i, points = self.wave(a, b, area, freq, count)
-        if abs(i) < 2e-5 or abs(u) < 4e-4:
+        if abs(i) < max(2e-5, .05/self.ohm[area]) or abs(u) < 4e-4:      # unter 50 µV am Messwiderstand ist der Winkel nur Rauschen
             return None, points
         z = u/i*1e3*cmath.exp(-1j*self.late(a, b, area, freq))
         rest = 1/z-2j*math.pi*freq*(self.stray or 0.)
@@ -263,16 +263,24 @@ class Tester:
             def gain(self, control, a, b, polarity):
                 g, a, b = contacts[control], contacts[a], contacts[b]
                 if polarity > 0:                     # a an Plus, Steuerstrom rund 10 µA
-                    (_, _, _, i, own, _), = me.three(a, b, g, [(TOP, 700)], passes=4, want=steer(.01))
-                    return max(0, round((i-own)/own)) if own > 1e-3 else 0
-                (_, _, _, i, own, _), = me.three(b, a, g, [(TOP, 3300)], passes=4, want=steer(-.01))
-                return max(0, round(i/-own)) if own < -1e-3 else 0
+                    a, b, start, sign = a, b, 700, 1
+                else:
+                    a, b, start, sign = b, a, 3300, -1
+                most = 0
+                for ib in (.01, .0015):              # bei sehr großer Verstärkung kommen 10 µA gar nicht an, dann gilt der kleine Strom
+                    (va, vb, _, i, own, _), = me.three(a, b, g, [(TOP, start)], passes=4, want=steer(sign*ib))
+                    own *= sign
+                    if own > .3*ib:
+                        most = max(most, round((i-(own if sign > 0 else 0))/own))
+                        if va-vb > 1:
+                            break
+                return most
 
             def switches(self, gate, drain, source, polarity):
                 g, dr, so = contacts[gate], contacts[drain], contacts[source]
                 high, low = (dr, so) if polarity > 0 else (so, dr)
-                (*_, off, _, _), (*_, on, _, _) = me.three(high, low, g, [(TOP, 0 if polarity > 0 else TOP), (TOP, TOP if polarity > 0 else 0)])
-                return on > 1 and on > 20*max(off, 0)
+                off, on, again = (p[3] for p in me.three(high, low, g, [(TOP, v if polarity > 0 else TOP-v) for v in (0, TOP, 0)]))
+                return on > 1 and on > 20*max(off, 0) and on > 2*again      # in einer Spule steigt der Strom von selbst und fällt nicht wieder
         return Real()
 
     def bipolar(self, base, collector, emitter, sign):
@@ -304,14 +312,15 @@ class Tester:
         """Messwerte in der Form von bauteile.mosfet(). Der Strom ist mit rund 8 mA kleiner als dort"""
         a, b = (drain, source) if sign > 0 else (source, drain)
         gates = [round(TOP*k/32) for k in range(33)]
+        got = []
         if sign < 0 and source in geraet.PLUS:       # Source fest an 3,3 V, sonst zieht der Strom sie nach unten
             self.put(volt=33, plus={source}, b=drain, d=gate, bereich=1, wahl=SITE['MESS_B'])
             got = [(va, vb, vd, w/self.ohm[1]*1e3, 0., 0) for va, vb, vd, w in self.series([(0, round(3300*k/32)) for k in range(32, -1, -1)], ((source, 'C'), (drain, 'C'), (gate, 'C'), (0, 'MESS_B')), wait=600)]
             self.off()
-        else:
+        if not got or got[-1][3] < 1:                # 3,3 V reichen nicht: mit 4,1 V, dafür weniger genau
             got = self.three(a, b, gate, [(TOP, g if sign > 0 else TOP-g) for g in gates], solid=True)
         ugs = lambda p: p[2]-p[1] if sign > 0 else p[0]-p[2]
-        transfer = [(round(max(0, ugs(p)), 4), round(max(0, p[3]), 5)) for p in got]
+        transfer = [(round(max(0, ugs(p))+1e-9, 4), round(max(0, p[3])+1e-9, 5)) for p in got]      # genau die Hälfte rundet MicroPython sonst anders als der PC
         start = None
         for (g1, i1), (g2, i2) in zip(transfer, transfer[1:]):
             if i1 < .25 <= i2:                       # zwischen den Punkten ist der Strom eher quadratisch
@@ -367,11 +376,11 @@ class Tester:
             self.off()
 
     def _auto(self, area):
-        ways = self.scan()
+        ways = self.scan() or self.scan(4.)          # blaue und weiße LEDs leiten manchmal erst über 3 V
         used = sorted({k for w in ways for k in w})
         plain = lambda signal, title, rows, pins=None: dict(signal=signal, title=title, rows=rows, charts=[], pins=pins or {k: 'leitet' for k in used})
         if not used:
-            return arten.hidden(self) or plain('teil', 'Kein Bauteil gefunden', [('Hinweis', 'normal', 'Kondensatoren unter 10 nF findet die Suche nicht. Kontakte dann von Hand wählen')])
+            return arten.hidden(self) or plain('teil', 'Kein Bauteil gefunden', [('Hinweis', 'normal', 'Sehr kleine Kondensatoren und Widerstände über 1 MΩ findet die Suche nicht. Kontakte dann von Hand wählen')])
         chip = len(used) >= 8 and len(ways) > .7*len(used)*(len(used)-1)      # über die Schutzdioden leitet bei einem Chip fast jedes Bein zu jedem
         parts = [] if chip else arten.groups(ways)
         if len(parts) > 1:
@@ -393,6 +402,11 @@ class Tester:
                         return self.show_mosfet(g, p, m, -1)
                     if len(ways) == 1 and self.latch(g, m, p):
                         return plain('ok', 'Thyristor', [('IGT', 'ok', '< 0,4 mA'), bauteile.NO_MAINS], {p: 'Gate', m: 'Kathode', g: 'Anode'})
+            if len(ways) == 1:
+                (p, m), = ways
+                hard = next(filter(None, (arten.stiff(self, g, p, m) for g in self.neighbours(used))), None)
+                if hard:
+                    return hard
             return self.closer(self.show_two(a, b, area))
         if len(used) == 3:
             return self.show_regulator(used, ways) or arten.reference(self, used, ways) or arten.chain(self, used, ways) or arten.biased(self, used, ways) or arten.leaky(self, used, ways) or self.show_three(used, ways)
@@ -482,7 +496,7 @@ class Tester:
         self.off()
         pins = {used[p-1]: n for p, n in r['pins'].items()}
         by = {n: k for k, n in pins.items()}
-        if 'Basis' in by:
+        if 'Kollektor' in by:
             sign = 1 if 'NPN' in r['title'] else -1
             found = arten.darlington(self, by, sign)
             if found:
@@ -494,7 +508,8 @@ class Tester:
                 curve = field[len(field)//2]['points']
                 if min(curve, key=lambda p: abs(p[0]-2))[2] < .45:      # Silizium braucht über 0,55 V
                     seen = dict(seen, title=seen['title']+', Germanium')
-                return dict(signal='ok', title=seen['title'], rows=[(n, 'ok', t) for n, t in seen['fields']], pins=pins, result=seen, field=field, shown=shown, wege=sorted(ways),
+                weak = [('Hinweis', 'normal', 'Verstärkt sehr wenig: ein Leistungstransistor oder beschädigt')] if max((p[1]*1e3/curve_['ib'] for curve_ in field for p in curve_['points']), default=0) < 10 else []
+                return dict(signal='ok', title=seen['title'], rows=[(n, 'ok', t) for n, t in seen['fields']]+weak, pins=pins, result=seen, field=field, shown=shown, wege=sorted(ways),
                             charts=[bauteile.chart('Ausgang: IC über UCE, je Basisstrom eine Kurve', ('UCE', 'V'), ('IC', 'mA'), {f'{ib} µA': [p[:2] for p in next(c for c in field if c['ib'] == ib)['points']] for ib in shown})])
         elif 'Drain' in by:
             return self.show_mosfet(by['Gate'], by['Drain'], by['Source'], 1 if 'N-Kanal' in r['title'] else -1)
@@ -589,7 +604,7 @@ class Tester:
         if by['Kathode'] not in geraet.HIGH:
             return dict(r, rows=r['rows']+[('Hinweis', 'normal', 'Mit der Kathode in Kontakt 1 bis 4 misst es auch die Sperrspannung')])
         try:
-            self.put(hv=by['Kathode'], b=by['Anode'], bereich=1, wahl=SITE['MESS_B'])
+            self.put(hv=by['Kathode'], b=by['Anode'], c=by['Anode'], bereich=1, wahl=SITE['C'])      # direkt am Bein messen, sonst zählen die Schalter im Rückweg mit
         except Trouble as e:
             return self.without(r, e)
         got = self.ask(f'hv 5000 {bauteile.HIGH*1000} 250 5 150 0')
@@ -646,7 +661,7 @@ class Tester:
             for name, plus, minus, points in (('forward', one, two, low[:half//2+1]), ('back', two, one, [(-u, -i) for u, i in low[half:half+half//2+1]])):
                 points = [(max(0., u), max(0., i)) for u, i in points]
                 if points[-1][1] < .05 and plus in geraet.HIGH:
-                    self.put(hv=plus, b=minus, bereich=1, wahl=SITE['MESS_B'])
+                    self.put(hv=plus, b=minus, c=minus, bereich=1, wahl=SITE['C'])
                     r = self.ask(f'hv 5000 {bauteile.HIGH*1000} 250 20 300 0')
                     points += [(round(u/1e3-w/1e6, 3), i/1e3 if i > 20 else 0.) for u, i, w in zip(r['u'], r['i'], r['w'])]
                 parts[name] = points

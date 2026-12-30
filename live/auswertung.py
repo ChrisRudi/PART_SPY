@@ -54,7 +54,8 @@ def two_pins(points, freq):
 
 def three_pins(field, volt=2):
     """field: je Basisstrom eine Kurve aus (UCE, IC in mA, UBE). Verstärkung bei etwa 2 V"""
-    curve = field[len(field)//2]
+    middle = field[:len(field)//2+1]                 # sehr große Verstärkung: kleinerer Basisstrom, sonst begrenzt der Vorwiderstand den Strom
+    curve = next((c for c in reversed(middle) if max(p[0] for p in c['points']) >= .75*volt), middle[0])
     uce, ic, ube = min(curve['points'], key=lambda p: abs(p[0]-volt))
     return dict(kind='transistor', title='Transistor '+('PNP' if field[0].get('sign', 1) < 0 else 'NPN'), fields=[
         ['hFE', f"{ic*1e3/curve['ib']:.0f} bei IC {number(ic/1e3, 'A')}"], ['UBE', number(ube, 'V')]])
