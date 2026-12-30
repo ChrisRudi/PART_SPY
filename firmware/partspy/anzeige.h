@@ -87,6 +87,55 @@ bool zeigeQr(int n, const char *hex, const char *unten) {      // n × n Felder,
   return true;
 }
 
+// Zeichnen auf dem, was schon da steht. Der PC rechnet alle Punkte aus (live/display.py), Farben sind Plätze in PALETTE:
+//   F farbe x y breit hoch     Fläche
+//   L farbe x y x y …          Linienzug, 2 Punkte dick
+//   T farbe grund x y Text     bis zum nächsten |
+const uint16_t PALETTE[] = {GRUND, WEISS, rgb(20, 140, 70), rgb(230, 170, 0), rgb(200, 40, 40), rgb(40, 90, 170), rgb(130, 140, 155), rgb(44, 52, 68), rgb(255, 140, 60), rgb(90, 200, 230)};
+const int FARBEN = sizeof PALETTE / sizeof *PALETTE;
+
+void strecke(int x, int y, int x2, int y2, uint16_t f) {      // in waagrechten oder senkrechten Stücken, einzelne Punkte wären zu langsam
+  int dx = abs(x2 - x), dy = abs(y2 - y), sx = x < x2 ? 1 : -1, sy = y < y2 ? 1 : -1;
+  bool flach = dx >= dy;
+  int lang = flach ? dx : dy, kurz = flach ? dy : dx, rest = lang / 2, ab = 0;
+  for (int i = 0; i <= lang; i++) {
+    rest -= kurz;
+    if (rest >= 0 && i < lang) continue;
+    int n = i - ab + 1;
+    if (flach) flaeche(sx > 0 ? x : x - n + 1, y, n, 2, f), x += sx * n, y += sy;
+    else flaeche(x, sy > 0 ? y : y - n + 1, 2, n, f), y += sy * n, x += sx;
+    rest += lang, ab = i + 1;
+  }
+}
+
+bool male_liste(char *p) {
+  auto zahl = [](char *&q, int &v) { char *e; v = strtol(q, &e, 10); bool da = e != q; q = e; return da; };
+  for (char *naechstes; p; p = naechstes) {
+    naechstes = strchr(p, '|');
+    if (naechstes) *naechstes++ = 0;
+    char art = *p++;
+    int f, g, x, y, b, h;
+    if (!zahl(p, f) || f < 0 || f >= FARBEN) return false;
+    if (art == 'F') {
+      if (!zahl(p, x) || !zahl(p, y) || !zahl(p, b) || !zahl(p, h) || x < 0 || y < 0 || b < 1 || h < 1 || b > BREIT - x || h > HOCH - y) return false;
+      flaeche(x, y, b, h, PALETTE[f]);
+    } else if (art == 'L') {
+      if (!zahl(p, x) || !zahl(p, y)) return false;
+      while (zahl(p, b)) {
+        if (!zahl(p, h) || min(x, b) < 0 || min(y, h) < 0 || max(x, b) > BREIT - 2 || max(y, h) > HOCH - 2) return false;
+        strecke(x, y, b, h, PALETTE[f]), x = b, y = h;
+      }
+    } else if (art == 'T') {
+      if (!zahl(p, g) || g < 0 || g >= FARBEN || !zahl(p, x) || !zahl(p, y) || *p++ != ' ' || x < 0 || y < 0 || y > HOCH - BUCHSTABE_H) return false;
+      int n = 0;
+      for (const char *q = p; *q; q++) n += (*q & 0xC0) != 0x80;
+      if (n > SPALTEN || x + n * BUCHSTABE_B > BREIT) return false;
+      if (n) text(x, y, p, PALETTE[f], PALETTE[g], n);
+    } else return false;
+  }
+  return true;
+}
+
 void displayStart() {
   anDisplay(0x01), delay(150);
   anDisplay(0x11), delay(120);

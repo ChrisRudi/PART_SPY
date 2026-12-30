@@ -72,6 +72,7 @@ const soon = text => `<p><span class="schild">geplant</span></p><p>${text}</p>`;
 
 function route() {
   if (!info?.teacher) return enter();
+  if (ansicht === 'geraet') { if (location.hash.length > 2) waehleAnsicht('pc', false); return; }
   const [a, b, c] = location.hash.replace(/^#\/?/, '').split('/');
   tool = WERKZEUGE.find(w => w[0] === a); tab = tool && (tool[4].find(t => t[0] === b) || tool[4][0]);
   $('start').hidden = !!tool; $('werkzeug').hidden = !tool; $('zurueck').hidden = !tool; $('titel').textContent = tool ? tool[1] : 'PART_SPY'; document.title = tool ? tool[1] + ' | PART_SPY' : 'PART_SPY';
@@ -151,7 +152,7 @@ function diagramm(c) {                                  // Linien mit Beschriftu
 }
 function vorschlag(state) {                             // die KI möchte etwas; auslösen kann nur die Taste
   const w = state.wish, box = $('vorschlag'), d = $('display'); box.hidden = !w;
-  if (w) { box.innerHTML = `<span><b>Die KI schlägt vor:</b> ${w.tool === 'messen' ? 'Bauteil messen, Vorwiderstand ' + w.vorwiderstand + 'Ω' : w.typ + ' prüfen'}. Zum Starten die Taste am Gerät drücken.</span> <button class="knopf" id="hin">Zur Taste</button> <button class="knopf" id="weg">Ablehnen</button>`; $('hin').onclick = () => go('geraet', 'taste'); $('weg').onclick = () => post('/wunsch', {}); }
+  if (w) { box.innerHTML = `<span><b>Die KI schlägt vor:</b> ${w.tool === 'messen' ? 'Bauteil messen, Vorwiderstand ' + w.vorwiderstand + 'Ω' : w.typ + ' prüfen'}. Zum Starten die Taste am Gerät drücken.</span> <button class="knopf" id="hin">Zur Taste</button> <button class="knopf" id="weg">Ablehnen</button>`; $('hin').onclick = () => info.geraet ? waehleAnsicht('geraet') : go('geraet', 'taste'); $('weg').onclick = () => post('/wunsch', {}); }
   if (d && !wanted && d.dataset.zeigt !== 'qr' && (w || state.note || ['wunsch', 'notiz'].includes(d.dataset.zeigt))) anzeige(w ? 'wunsch' : state.note ? 'notiz' : 'bereit');
 }
 function afterShow(state) {                             // aus kennlinie.js, nach jeder neuen Messung
@@ -247,6 +248,7 @@ async function anzeige(what, r) {
 }
 const closeCode = () => { clearTimeout(codeTimer); ask('/code', {method: 'POST', body: 'zu'}); };
 function geraetetaste() {
+  if (info.geraet) { $('inhalt').innerHTML = '<p>Oben rechts auf „Gerät“ umschalten. Dort steht genau das, was das Display am Gerät zeigt.</p><button class="knopf" id="zumgeraet">Gerät zeigen</button>'; $('zumgeraet').onclick = () => waehleAnsicht('geraet'); return; }
   if (!info.here) { $('inhalt').innerHTML = '<p>Du bedienst gerade aus der Ferne. Display und Taste sind am Gerät selbst.</p>'; return; }
   const alone = info.address.includes('127.0.0.1');
   $('inhalt').innerHTML = `<label>Im Sockel liegt (simuliert)<select id="sockel">${allesWaehlbar(now?.part)}</select></label><div class="geraet"><div id="display" role="status"></div><button id="taste" aria-label="Taste am Gerät: kurz drücken prüft, lang drücken zeigt den QR-Code"></button></div>
@@ -313,7 +315,7 @@ $('zurueck').onclick = () => go();
 $('anmelden').onsubmit = e => { e.preventDefault(); enter($('ziffern').value); };
 addEventListener('hashchange', () => { if ($('display')?.dataset.zeigt === 'qr') closeCode(); route(); scrollTo(0, 0); });
 addEventListener('keydown', e => {
-  if (!info?.teacher || e.ctrlKey || e.altKey || e.metaKey || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
+  if (!info?.teacher || ansicht === 'geraet' || e.ctrlKey || e.altKey || e.metaKey || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
   if (e.key === 'Escape' && !document.fullscreenElement) go();
   const w = !tool && WERKZEUGE[+e.key - 1]; if (w) go(w[0]);
 });
@@ -328,6 +330,6 @@ addEventListener('keydown', e => {
   let first = true;
   const live = new EventSource('/live');
   addEventListener('hashchange', () => { $('inhalt').dataset.nr = ''; });
-  live.onmessage = e => { $('stand').textContent = 'live'; show(JSON.parse(e.data)); if (first) { first = false; route(); } };
+  live.onmessage = e => { $('stand').textContent = 'live'; show(JSON.parse(e.data)); if (first) { first = false; ansichtStart() || route(); } };
   live.onerror = () => { $('stand').textContent = 'Verbindung weg, neuer Versuch …'; };
 })();

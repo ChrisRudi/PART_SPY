@@ -68,3 +68,14 @@ table{width:100%;border-collapse:collapse}td,th{padding:.5rem .4rem;border-top:1
 .liste{display:grid;gap:.3rem;max-height:17rem;overflow:auto;margin:.6rem 0}.liste button{min-height:44px;padding:.4rem .7rem;border:1px solid var(--linie);border-radius:8px;background:var(--feld);text-align:left}.liste button[aria-pressed=true]{border-color:var(--blau);box-shadow:inset 4px 0 var(--blau)}.liste b{display:inline-block;min-width:7.5rem}
 a.knopf{display:inline-flex;align-items:center;color:inherit;text-decoration:none}
 .marke.echt{border-color:var(--gruen);color:var(--gruen)}#pruefen:disabled{opacity:.5}
+/* Umschalter und Geräteansicht: Display, Lichtring und Taste */
+.schalter{display:flex;flex:none;padding:3px;border:1px solid var(--linie);border-radius:999px;background:var(--feld)}.schalter button{min-height:38px;padding:.2rem .85rem;border:0;border-radius:999px;background:none;font-size:.92rem;font-weight:600}.schalter button[aria-pressed=true]{background:var(--blau);color:var(--aufblau)}
+.nurgeraet main>:not(#geraetseite),.nurgeraet #zurueck{display:none!important}
+#geraetseite{max-width:760px;margin:0 auto;text-align:center}#geraetseite .einlegen{display:block;margin:1rem 0;text-align:left}
+.gehaeuse{display:grid;justify-items:center;gap:1rem;padding:1.2rem 1.2rem 1.4rem;border-radius:28px;background:#e8b10a}
+#ring{width:112px}#ring circle{fill:#23272f}#ring .linse{fill:#0b1220;stroke:#4b5a73;stroke-width:3}#ring path{fill:none;stroke:#59616e;stroke-width:13}
+#gdisplay{width:min(100%,640px);height:auto;aspect-ratio:4/3;border:10px solid #16181d;border-radius:12px;background:#10141c;image-rendering:auto}
+#gtaste{width:92px;height:92px;border:7px solid #c8261c;border-radius:50%;background:#1f4e9c;touch-action:none;user-select:none}#gtaste.unten{background:#17408f;transform:scale(.94)}#gtaste:disabled{cursor:default}
+@media(min-width:700px){.gehaeuse{grid-template:1fr 1fr/1fr 130px;align-items:center}#gdisplay{grid-area:1/1/3/2}#ring{grid-area:1/2;align-self:start}#gtaste{grid-area:2/2;align-self:end}}
+#gsatz{min-height:1.5em;font-weight:600}
+@media(max-width:560px){header{gap:.3rem;padding:0 .4rem}header .marke,#stand,#voll{display:none}#ansicht{margin-left:auto}.schalter button{padding:.2rem .6rem}}

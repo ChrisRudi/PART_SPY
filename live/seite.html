@@ -9,11 +9,13 @@
   <b id="titel">PART_SPY</b>
   <span class="marke">Simulation</span>
   <span id="stand" role="status">verbinde …</span>
+  <span id="ansicht" class="schalter" role="group" aria-label="Ansicht" hidden><button data-ansicht="geraet">Gerät</button><button data-ansicht="pc">PC</button></span>
   <button id="voll" class="zeichen" aria-label="Vollbild">⛶</button>
   <button id="sprache" class="zeichen wort" translate="no" aria-label="Deutsch / English">EN</button>
   <button id="design" class="zeichen" aria-label="Hell oder dunkel">◐</button>
 </header>
 <main>
+  <section id="geraetseite" hidden></section>
   <form id="anmelden" class="zeile" hidden><label>Bedienen: Taste am Gerät lang drücken, dann den Code eingeben<input id="ziffern" inputmode="numeric" autocomplete="off" maxlength="6" pattern="[0-9]{6}" required></label><button class="knopf">Bedienen</button><p id="falsch" role="alert"></p></form>
   <p id="vorschlag" class="tafel" role="status" hidden></p>
   <section id="raetsel" class="tafel" hidden></section>
@@ -59,5 +61,6 @@ const ask = async (url, o = {}) => {
 <script src="/decoder.js"></script>
 <script src="/pruefungen.js"></script>
 <script src="/messen.js"></script>
+<script src="/geraeteansicht.js"></script>
 <script src="/oberflaeche.js"></script>
 </html>

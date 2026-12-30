@@ -5,6 +5,7 @@ python erzeugen.py schrift SCHRIFT.ttf  (DejaVuSansMono.ttf, braucht Pillow)
 
 Die Prüfwerte kommen Bauteil für Bauteil aus dem Schaltplan, nicht aus grenzen.h. So fällt ein Fehler in einem von beiden auf.
 """
+import json
 import random
 import re
 import sys
@@ -158,6 +159,18 @@ static_assert(!(wort(Stellung{}) & 0xFFFF0000ull) && (wort(Stellung{}) & 0xFFFF)
     print(len(rows), 'Prüfwerte')
 
 
+def browser_font():
+    """schrift.h, wie sie die Oberfläche braucht: damit zeigt die Geräteansicht dieselben Punkte wie das Display"""
+    text = (OUT/'schrift.h').read_text(encoding='utf-8')
+    letters = ''.join(chr(int(x)) for x in re.search(r'ZEICHEN\[\] = \{([^}]*)', text)[1].split(','))
+    rows = [''.join(re.findall(r'0x([0-9A-F]{3})0', x)).lower() for x in re.findall(r'^  \{(.*)\},$', text, re.M)]
+    return json.dumps(dict(zeichen=letters, reihen=rows), ensure_ascii=False, indent=0)+'\n'
+
+
+def for_browser():
+    (OUT.parent.parent/'live/schrift.json').write_text(browser_font(), encoding='utf-8', newline='\n')
+
+
 def font(path, wide=12, high=24, size=20):
     from PIL import Image, ImageDraw, ImageFont
     letters = ''.join(map(chr, range(32, 127)))+'äöüÄÖÜßΩµ°±−–„“×→✓✗…'
@@ -172,6 +185,7 @@ const int BUCHSTABE_B = {wide}, BUCHSTABE_H = {high};
 const uint16_t ZEICHEN[] = {{{', '.join(str(ord(c)) for c in letters)}}};
 const uint16_t SCHRIFT[][{high}] = {{
 '''+'\n'.join(rows)+'\n};\n', encoding='utf-8', newline='\n')
+    for_browser()
     print(len(letters), 'Zeichen')
 
 

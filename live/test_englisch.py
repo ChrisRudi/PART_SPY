@@ -3,10 +3,10 @@ import re
 import unittest
 
 import bauteile
+import display
 import englisch
 import kopf
 import logik
-import messplatz
 import module
 import muster
 import quelle
@@ -50,11 +50,11 @@ class English(unittest.TestCase):
     def test_display(self):
         englisch.an = True
         try:
-            self.assertEqual(messplatz.screen('ok', 'Widerstand', [('Widerstand', 'ok', '4,7 kΩ')]), 'ok|Resistor|Resistor: 4.7 kΩ')
-            self.assertIn('Insert a part', messplatz.ready())
+            self.assertEqual(display.pages(dict(signal='ok', title='Widerstand', rows=[('Widerstand', 'ok', '4,7 kΩ')])), [['anzeige ok|Resistor|Resistor: 4.7 kΩ']])
+            self.assertIn('Insert a part', display.text_page('normal', 'x', 'Bauteil einlegen,')[0])
         finally:
             englisch.an = False
-        self.assertIn('Bauteil einlegen', messplatz.ready())
+        self.assertIn('Bauteil einlegen', display.text_page('normal', 'x', 'Bauteil einlegen,')[0])
 
 
 if __name__ == '__main__':

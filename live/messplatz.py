@@ -3,35 +3,23 @@
 Taste kurz: messen. Taste lang: QR-Code zum Bedienen am Handy. Für alles mit hoher Spannung wartet das Programm auf die Taste.
 """
 import sys
-import textwrap
 import threading
 import time
 from pathlib import Path
 
+import display
 import echt
 import englisch
 import geraet
 import logik
 import qr
+import zugang
 
 sys.path.append(str(Path(__file__).resolve().parent.parent/'versuch'))      # hinten, dort gibt es auch eine start.py
 import board  # noqa: E402
 
-READY = 'normal|PART_SPY|Bauteil einlegen,|Taste drücken.||Lang drücken: Handy|oder PC verbinden'
 COLOUR = {'ok': '003000', 'teil': '302000', 'defekt': '300000'}
 WAIT = 30                                            # Sekunden, so lange wartet eine Messung mit hoher Spannung auf die Taste
-
-
-def ready():
-    signal, *lines = READY.split('|')
-    return '|'.join([signal, *(englisch.t(x) for x in lines)])
-
-
-def screen(signal, title, rows=()):
-    """Befehl für das Display: 24 Zeichen im Balken, darunter acht Zeilen zu 26"""
-    clean = lambda t: ' '.join(str(t).replace('|', '/').replace('\xad', '').split())
-    lines = [part for name, _, text in rows for part in textwrap.wrap(englisch.t(clean(f'{name}: {text}')), 26)][:8]
-    return '|'.join([signal, englisch.t(clean(title))[:24], *lines])
 
 
 class Platz:
@@ -41,12 +29,79 @@ class Platz:
         self.tester = echt.Tester(self.ask, store)
         self.lock, self.pressed, self.stop = threading.Lock(), threading.Event(), threading.Event()
         self.waiting, self.clear, self.checked = False, None, None
+        self.kind, self.make, self.leaves, self.leaf, self.turn, self.until = '', None, [], 0, 0, 0      # was am Display steht, siehe show()
+        self.told, self.redraw, self.tell_view = (None, None), False, None
+        self.view = dict(nr=0, zeigt=[], licht=[0, 0, '000000'], wartet=False)      # dasselbe für die Geräteansicht der Oberfläche
 
     def ask(self, text):
         try:
-            return self.do(text)[0]
+            r = self.do(text)[0]
         except board.Trouble as e:
             raise echt.Trouble(str(e)) from None
+        self.mirror(text)
+        return r
+
+    def mirror(self, text):
+        """Was das Board angenommen hat, zeigt auch die Oberfläche"""
+        word, *rest = text.split(' ')
+        old = self.view
+        if word in ('anzeige', 'qr'):
+            new = dict(old, zeigt=[text])
+        elif word == 'bild':
+            new = dict(old, zeigt=[*old['zeigt'], text])
+        elif word == 'licht':
+            new = dict(old, licht=[int(rest[0]), int(rest[1]), rest[2] if len(rest) > 2 else '000000'])
+        else:
+            return
+        self.look(new)
+
+    def look(self, new):
+        self.view = dict(new, nr=self.view['nr']+1)
+        if self.tell_view:
+            self.tell_view(self.view)
+
+    # ---- Display ----
+    def show(self, kind, make):
+        """make() -> Seiten, siehe display.py. Bleibt aufgehoben, damit eine andere Sprache gleich wirkt"""
+        self.kind, self.make = kind, make
+        self.leaves, self.leaf, self.turn = make(), 0, time.monotonic()+display.SECONDS
+        self.quiet(*self.leaves[0])
+
+    def show_ready(self):
+        checked = {None: 'noch nicht gemacht', 'ok': 'in Ordnung'}.get(self.checked, 'Fehler gefunden')
+        self.show('bereit', lambda: [display.text_page('normal', 'PART_SPY', ['Bauteil einlegen,', 'Taste drücken.', '', 'Lang drücken: Handy oder PC verbinden', '', 'Selbsttest: '+checked])])
+
+    def announce(self, wish, button=False):
+        """Was gleich passiert, bei hoher Spannung mit den Kontakten in Rot"""
+        name, _, high = self.job(wish)
+        marks = {wish[x]: f'Bein {i+1}' for i, x in enumerate('abc') if wish.get(x)}
+        self.show('warten', lambda: [display.text_page('teil' if button else 'normal', name, ['Taste drücken startet.', '', 'Nichts berühren!'] if button else 'Bitte nichts berühren.', marks, marks if high else ())])
+
+    def news(self):
+        """Seite umblättern, Vorschlag oder Nachricht der KI zeigen, alten QR-Code wegnehmen"""
+        now, extra = time.monotonic(), self.live.extra
+        wish, note = told = extra.get('wish'), extra.get('note')
+        if told != self.told:
+            self.told = told
+            if wish:
+                name = 'Messen?' if wish['tool'] == 'messen' else f"{wish['typ']} prüfen?"
+                return self.show('ki', lambda: [display.text_page('normal', name, ['Die KI schlägt es vor.', '', 'Taste drücken startet.'])])
+            if note and self.kind != 'qr':
+                return self.show('ki', lambda: [display.text_page('normal', 'Text von der KI', note)])
+            if self.kind == 'ki':
+                return self.show_ready()
+        if self.kind == 'qr' and (now > self.until or self.live.access.code is None):
+            return self.show_ready()
+        if self.redraw and self.make:
+            self.redraw = False
+            return self.show(self.kind, self.make)
+        if len(self.leaves) > 1 and now > self.turn:
+            self.leaf, self.turn = (self.leaf+1) % len(self.leaves), now+display.SECONDS
+            self.quiet(*self.leaves[self.leaf])
+
+    def speak(self, english):
+        if english != englisch.an:
+            englisch.an, self.redraw = english, True
 
     def quiet(self, *texts):                         # Display und Licht sind nie ein Grund, eine Messung zu verlieren
         for text in texts:
@@ -90,35 +145,42 @@ class Platz:
         raise ValueError('art')
 
     def run(self, wish):
-        name, work, button = self.job(wish)
+        _, work, button = self.job(wish)
         if not self.lock.acquire(timeout=2):
             raise echt.Trouble('Das Gerät ist gerade beschäftigt')
         try:
             if button:
-                self.quiet(screen_text('teil', name, 'Taste drücken startet.'))
+                self.announce(wish, True)
                 self.pressed.clear()
                 self.waiting = True
+                self.look(dict(self.view, wartet=True))
                 end = time.monotonic()+WAIT
                 while not self.pressed.is_set():
                     if time.monotonic() > end:
-                        self.quiet('anzeige '+ready())
+                        self.show_ready()
                         raise echt.Trouble('Die Taste am Gerät wurde nicht gedrückt')
                     self.poll()
                     time.sleep(.1)
-            self.quiet(screen_text('normal', name, 'Bitte nichts berühren.'))
+            self.announce(wish)
             try:
                 r = work()
             except (echt.Trouble, geraet.Refused) as e:
-                self.quiet('anzeige '+screen('defekt', 'Nicht gemessen', [('Grund', '', e)]), 'licht 255 0 '+COLOUR['defekt'])
+                why = str(e)
+                self.show('ergebnis', lambda: display.pages(dict(signal='defekt', title='Nicht gemessen', rows=[('Grund', '', why)])))
+                self.quiet('licht 255 0 '+COLOUR['defekt'])
                 self.clear = time.monotonic()+8
                 raise echt.Trouble(str(e)) from None
             if wish['art'] == 'selbsttest':
                 self.checked = r['signal']
             r = dict(r, art=wish['art'], simulated=bool(self.sample))
-            self.quiet('anzeige '+screen(r['signal'], r['title'], r['rows']), 'licht 255 0 '+COLOUR.get(r['signal'], '000000'), 'piep 60')
+            kept = {k: r.get(k) for k in ('signal', 'title', 'rows', 'pins', 'bad', 'charts')}
+            self.show('ergebnis', lambda: display.pages(kept))
+            self.quiet('licht 255 0 '+COLOUR.get(r['signal'], '000000'), 'piep 60')
             self.clear = time.monotonic()+4
         finally:
-            self.waiting = False
+            if self.waiting:
+                self.waiting = False
+                self.look(dict(self.view, wartet=False))
             self.lock.release()
         self.live.measured(r)
         return r
@@ -153,9 +215,14 @@ class Platz:
         if not self.code:
             return
         address, code = self.code()
-        grid = [int(x) for row in qr.matrix(address) for x in row]
+        square = qr.matrix(address)
+        grid = [int(x) for row in square for x in row]
         grid += [0]*(-len(grid) % 4)
-        self.quiet(f"qr {len(qr.matrix(address))} {''.join(f'{int(chr(48+a)+chr(48+b)+chr(48+c)+chr(48+d), 2):x}' for a, b, c, d in zip(*[iter(grid)]*4))} Code: {code}")
+        dots = ''.join(f'{int("".join(map(str, grid[i:i+4])), 2):x}' for i in range(0, len(grid), 4))
+        place = address.split('#')[0].split('//')[-1].rstrip('/')
+        side = [f'T 1 0 0 60 {englisch.t("Code")}', f'T 1 0 266 60 {code[:3]}', f'T 1 0 266 84 {code[3:]}']
+        self.until = time.monotonic()+zugang.VALID
+        self.show('qr', lambda: [[f"qr {len(square)} {dots} {place if len(place) <= 26 else 'Code: '+code}", *display.bild(side)]])
 
     def once(self):
         """Ein Durchgang der Schleife. True, wenn das Gerät geantwortet hat"""
@@ -165,6 +232,11 @@ class Platz:
             what = self.poll()
             if what == 'lang':
                 self.show_code()
+            elif what == 'kurz' and self.kind == 'qr':      # zurück, der Code gilt dann nicht mehr
+                what = None
+                self.live.access.close()
+            if what != 'kurz':
+                self.news()
         except echt.Trouble:
             return False
         finally:
@@ -187,16 +259,13 @@ class Platz:
         while not self.stop.is_set():
             now = self.once()
             if now and not there:
-                self.quiet('anzeige '+ready())
+                self.told = (None, None)
+                self.show_ready()
             there = now
             self.stop.wait(.25 if now else 2)
 
     def start(self):
         threading.Thread(target=self.loop, daemon=True).start()
-
-
-def screen_text(signal, title, text):
-    return f'anzeige {signal}|{englisch.t(title)[:24]}|{englisch.t(text)}'
 
 
 def connect(live, port=None, code=None, sample=False):

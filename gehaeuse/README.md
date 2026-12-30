@@ -223,11 +223,22 @@ Im Modell gibt es dafür zwei Maße: `abstand` (Linse bis Bauteil) und `teilhoch
 
 **Nur die Säule (Teil `saeule`) ist verschieden**, alle anderen Druckteile sind gleich. Die lange Säule entsteht mit `openscad -D abstand=100 -D 'teil="saeule"' -o saeule-lang.stl part_spy.scad`.
 
-Weiter weg heißt kleiner im Bild: Bei 65° Bildwinkel hat die OV2640 mit der kurzen Säule rund 26 Bildpunkte je Millimeter, mit der langen nur 15. Kleine Aufdrucke liest sie deshalb mit der kurzen Säule besser.
+Weiter weg heißt kleiner im Bild: Bei 66,5° Bildwinkel über die Diagonale hat die OV2640 mit der kurzen Säule rund 25 Bildpunkte je Millimeter, mit der langen nur 15. Kleine Aufdrucke liest sie deshalb mit der kurzen Säule besser.
 
 Unter dem Kopf sind 57 mm frei. Das reicht zum Einlegen von vorn, senkrecht von oben kommt man nicht mehr an den Sockel.
 
-**Offen, SMD-Kopf:** Der Deckel ist 54 mm breit und liegt mit 57 mm Abstand näher an der Linse als ein IC im Sockel. Bei 65° Bildwinkel sieht die Kamera dort rund 58 × 43 mm. Weil sie 3 mm links der Mitte sitzt, endet das Bild rechts 26 mm neben der Mitte. Alle Bauteile sind im Bild, aber der rechte Code reicht mit seinem hellen Rand genau bis an die Kante, und das Programm braucht beide Codes. Vor dem Druck der Säule den Bildwinkel der gelieferten Kamera messen. Mit `abstand=60` sind rechts 2,5 mm mehr im Bild, dafür sind es rund 8 % weniger Bildpunkte je Millimeter.
+**Offen, SMD-Kopf:** Alle Bauteile sind im Bild, der rechte Code am Deckel aber nur mit knapp 1 mm Reserve. Das Programm braucht beide Codes.
+
+| | Säule wie jetzt (`abstand=55`) | 5 mm höher (`abstand=60`) |
+|---|---|---|
+| Bild auf dem Deckel | 60 × 45 mm | 65 × 49 mm |
+| Bild endet rechts neben der Mitte | 26,8 mm | 29,5 mm |
+| Code mit hellem Rand endet bei | 26 mm | 26 mm |
+| Bildpunkte je Millimeter | 27 | 25 |
+
+- **Gerechnet mit 66,5° Bildwinkel über die Diagonale.** So steht es bei [M5Stack](https://docs.m5stack.com/en/unit/Unit-CamS3) für eine Kamera mit OV2640. Espressif nennt für das [ESP32-S3-EYE](https://github.com/espressif/esp-who/blob/master/docs/en/get-started/ESP32-S3-EYE_Getting_Started_Guide.md) denselben Wert.
+- **Das Datenblatt des OV2640 nennt keinen Bildwinkel,** nur die [Bildfläche 3590 × 2684 µm](https://files.waveshare.com/wiki/common/OV2640DS_en.pdf). Der Winkel hängt vom Objektiv ab, und der Händler unseres Boards gibt keinen an.
+- **Vor dem Druck der Säule messen:** Lineal 57 mm unter die Linse legen, ein Foto machen und ablesen, wie viele Millimeter in die Breite passen. Es müssen mindestens 60 sein, sonst `abstand` erhöhen.
 
 ## Höhe von unten nach oben
 

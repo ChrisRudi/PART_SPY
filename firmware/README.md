@@ -8,8 +8,10 @@ Das Programm für das [Kameraboard](../VERSUCH.md#bestellung) an der [Hauptplati
 
 ```
 cd live
-python start.py --nachbau
+python start.py
 ```
+
+**Gerät | PC** oben rechts zeigt genau das, was am Display des Geräts steht. Was Gerät und Oberfläche können, steht im [Abgleich](ABGLEICH.md).
 
 Im Werkzeug **Messen** legt man ein Bauteil in den nachgerechneten Sockel und drückt „Messen“.
 
@@ -124,6 +126,7 @@ Geht ein Schritt schief: ausstecken und nicht weitermachen.
 | `partspy/platine.h` | Bausteine der Hauptplatine, Messen, Taste, Wächter |
 | `partspy/anzeige.h`, `kamera.h` | Display, Kamera und Licht |
 | `partspy/pruefwerte.h`, `schrift.h` | von `erzeugen.py` geschrieben |
+| `../live/display.py`, `geraeteansicht.js` | Seiten fürs Display, dieselbe Anzeige im Browser |
 | `../live/echt.py` | Messreihen und Urteile |
 | `../live/messplatz.py` | Taste, Display, Reihenfolge |
 | `../live/nachbau.py`, `test_echt.py` | nachgerechnete Platine und Tests |

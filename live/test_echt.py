@@ -6,8 +6,10 @@ import time
 import unittest
 import urllib.error
 import urllib.request
+import sys
 from pathlib import Path
 
+import display
 import echt
 import geraet
 import logik
@@ -177,6 +179,11 @@ class Device(Case):
         self.assertIn(('Messleitungen', 'defekt', 'fehlt an Kontakt 7'), r['rows'])
         self.assertEqual(tester(widerstand(3, 4, 100))[0].selftest()['title'], 'Sockel leer machen')
 
+    def test_chip_is_not_a_transistor(self):
+        for kind in ('74HC00', '4069'):
+            r = tester(Chip(kind, 2))[0].auto()
+            self.assertEqual((r['signal'], r['title'], len(r['pins'])), ('teil', 'Vermutlich ein Chip', 14), r)
+
     def test_joined(self):
         r = tester(Viele(widerstand(1, 28, .1), widerstand(28, 30, .1), widerstand(2, 27, .1), diode(5, 6)))[0].joined()
         self.assertEqual([x[2] for x in r['rows']], ['1 – 28 – 30', '2 – 27'])
@@ -260,9 +267,43 @@ class Server(unittest.TestCase):
     def test_long_press_shows_the_code(self):
         self.board.press('lang')
         self.until(lambda: self.board.screen.startswith('qr '))
-        _, size, code, *text = self.board.screen.split()
+        self.until(lambda: self.board.drawn)
+        _, size, code, place = self.board.screen.split()
         self.assertEqual(len(code), -(-int(size)**2//4))
-        self.assertTrue(self.live.access.enter(text[-1]))
+        self.assertIn(place, self.base)
+        self.assertTrue(self.live.access.enter(''.join(re.findall(r'\b\d{3}(?=\||$)', self.board.drawn[0]))))
+        self.until(lambda: 'Bauteil einlegen' in self.board.screen)      # der Code ist verbraucht, der QR-Code verschwindet
+
+    def test_short_press_leaves_the_code(self):
+        self.board.press('lang')
+        self.until(lambda: self.board.screen.startswith('qr '))
+        self.board.press()
+        self.until(lambda: 'Bauteil einlegen' in self.board.screen)
+        self.assertIsNone(self.live.access.code)
+        self.assertNotIn('messung', self.live.state)
+
+    def test_view_is_what_the_board_shows(self):
+        self.post('/einlegen', teil='Transistor NPN an 5, 6, 7')
+        self.post('/messen', art='auto')
+        with urllib.request.urlopen(self.base+'/geraet', timeout=20) as r:
+            view = json.loads(r.read())
+        self.assertEqual(view['zeigt'], [self.board.screen, *self.board.drawn])
+        self.assertIn('5 Kollektor', view['zeigt'][0])
+        self.assertEqual(view['licht'], [255, 0, '003000'])
+
+    def test_ai_and_language(self):
+        self.until(lambda: self.platz.kind == 'bereit')
+        self.live.tell(wish=dict(tool='chip_pruefen', typ='74HC00'))
+        self.until(lambda: '74HC00 prüfen?' in self.board.screen)
+        try:
+            self.assertEqual(self.post('/sprache', englisch=True)[0], 200)
+            self.until(lambda: 'Test 74HC00?' in self.board.screen)
+            self.post('/wunsch')
+            self.until(lambda: 'Insert a part' in self.board.screen)
+            self.live.tell(note='Hallo '*20)
+            self.until(lambda: 'Hallo' in self.board.screen)
+        finally:
+            messplatz.englisch.an = False
 
     def test_high_voltage_waits_for_the_button(self):
         self.post('/einlegen', teil='Z-Diode 12 V an 1 und 2')
@@ -282,9 +323,22 @@ class Server(unittest.TestCase):
         self.assertEqual(self.board.light, 0)
 
     def test_display_lines(self):
-        text = messplatz.screen('ok', 'Ein sehr langer Titel mit | darin', [('Zeile', 'ok', 'wort '*60)])
-        self.assertLess(len(text.encode()), 800)
-        self.assertEqual(text.count('|'), 9)
+        long = display.pages(dict(signal='ok', title='Ein sehr langer Titel mit | darin', rows=[('Zeile', 'ok', 'wort '*60)]))
+        self.assertEqual(sum(p[0].count('wort') for p in long), 60)      # nichts geht verloren
+        self.assertTrue(all(p[0].count('|') <= 9 and len(x.encode()) < 900 for p in long for x in p))
+
+    def test_every_page_fits(self):
+        """Der Nachbau lehnt ab, was auch das Board ablehnt"""
+        for name, part in nachbau.PARTS.items():
+            self.board.part = part()
+            wish = dict(art='logik', typ='74HC00', platz=2) if 'Logik' in name else dict(art='auto')
+            with self.platz.lock:
+                pass
+            self.platz.run(wish)
+            for page in list(self.platz.leaves):
+                for text in page:
+                    self.platz.ask(text)
+                    self.assertTrue(all(len(x) <= 26 for x in text.split('|')[1:]) or not text.startswith('anzeige'), text)
 
 
 class Firmware(unittest.TestCase):
@@ -300,7 +354,29 @@ class Firmware(unittest.TestCase):
     def test_every_command_exists(self):
         text = (self.CODE/'partspy.ino').read_text(encoding='utf-8')
         known = set(re.findall(r'ist\("(\w+)"\)', text))
-        self.assertEqual({n[3:] for n in dir(Nachbau) if n.startswith('do_')} | {'anzeige', 'qr'}, known)
+        self.assertEqual({n[3:] for n in dir(Nachbau) if n.startswith('do_')} | {'anzeige', 'qr', 'bild'}, known)
+
+    def test_view_draws_like_the_board(self):
+        board, page = (self.CODE/'anzeige.h').read_text(encoding='utf-8'), (Path(__file__).resolve().parent/'geraeteansicht.js').read_text(encoding='utf-8')
+        rgb = lambda s: [tuple(map(int, x)) for x in re.findall(r'(\d+), (\d+), (\d+)', s)]
+        ground, rest = rgb(re.search(r'GRUND = (rgb.*);', board)[1]), rgb(re.search(r'PALETTE\[\] = (.*);', board)[1])
+        self.assertEqual(rgb(re.search(r'PALETTE = (.*);', page)[1]), ground+[(255, 255, 255)]+rest)
+        for name in ('BREIT', 'HOCH', 'ZEILEN', 'SPALTEN'):
+            self.assertEqual(re.search(name+r' = (\d+)', board)[1], re.search(name+r' = (\d+)', page)[1])
+        sys.path.append(str(self.CODE.parent))
+        import erzeugen
+        font = erzeugen.browser_font()
+        self.assertEqual((Path(__file__).resolve().parent/'schrift.json').read_text(encoding='utf-8'), font)
+        self.assertEqual({len(x) for x in json.loads(font)['reihen']}, {72})
+
+    def test_letters(self):
+        """Alles, was im Wörterbuch steht, kann das Display auch schreiben"""
+        have = set(json.loads((Path(__file__).resolve().parent/'schrift.json').read_text(encoding='utf-8'))['zeichen'])
+        used = set()
+        for part in nachbau.PARTS.values():
+            for page in display.pages(tester(part())[0].auto()):
+                used |= set(''.join(page))
+        self.assertLessEqual(used, have)
 
 
 if __name__ == '__main__':

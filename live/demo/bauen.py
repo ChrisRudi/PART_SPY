@@ -13,7 +13,7 @@ sys.path.insert(0, str(LIVE))
 import qr  # noqa: E402
 
 ADDRESS = 'https://chrisrudi.github.io/PART_SPY/demo/'
-SCRIPTS = 'englisch kennlinie typen decoder pruefungen messen oberflaeche'.split()
+SCRIPTS = 'englisch kennlinie typen decoder pruefungen messen geraeteansicht oberflaeche'.split()
 NOTE = '''<p id="demo"><b>Demo</b> <span id="demohinweis" role="status">Das Programm startet, beim ersten Mal dauert das etwas …</span> <a href="../zusammenbau/">Zusammenbau in 3D</a> <a href="https://github.com/ChrisRudi/PART_SPY">Projekt auf GitHub</a></p>
 <style>#demo{display:flex;flex-wrap:wrap;gap:.2rem .9rem;margin:0;padding:.5rem 1rem;background:#ffe9a8;color:#191c20;font-size:.92rem}#demo a{color:#1f4e9c}</style>
 '''
@@ -32,7 +32,7 @@ def files():
     page = swap(read(LIVE/'seite.html'), ('<title>PART_SPY</title>', '<title>PART_SPY demo</title>\n<meta name="description" content="Try the PART_SPY component tester software in your browser, with simulated values">'),
                 ('href="/stil.css"', 'href="stil.css"'), ('src="/qr.svg"', 'src="qr.svg"'), ('</header>\n', '</header>\n'+NOTE),
                 ('<script>\n', '<script src="demo.js"></script>\n<script>\n'), *((f'src="/{s}.js"', f'src="{s}.js"') for s in SCRIPTS))
-    done = {'index.html': page, 'stil.css': read(LIVE/'stil.css'), 'qr.svg': qr.svg(ADDRESS), 'englisch.json': read(LIVE/'englisch.json'), 'belegung.json': read(ROOT/'koepfe/smd/belegung.json'),
+    done = {'index.html': page, 'stil.css': read(LIVE/'stil.css'), 'qr.svg': qr.svg(ADDRESS), 'englisch.json': read(LIVE/'englisch.json'), 'belegung.json': read(ROOT/'koepfe/smd/belegung.json'), 'schrift.json': read(LIVE/'schrift.json'),
             'demo.js': read(HERE/'demo.js'), 'arbeiter.js': read(HERE/'arbeiter.js'), **{s+'.js': read(LIVE/(s+'.js')) for s in SCRIPTS}}
     done['pruefungen.js'] = swap(done['pruefungen.js'], ('src="/qr.svg?', 'src="qr.svg?'))
     done['oberflaeche.js'] = swap(done['oberflaeche.js'], ('${location.port || 80}', '8088'))

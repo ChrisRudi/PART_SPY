@@ -48,6 +48,24 @@ def needs_button(body):
         return False
 
 
+def announce(body):
+    """Das Display sagt, dass es auf die Taste wartet"""
+    live.platz.announce(json.loads(body), True)
+    live.platz.look(dict(live.platz.view, wartet=True))
+
+
+def waited():
+    live.platz.look(dict(live.platz.view, wartet=False))
+    if live.platz.kind == 'warten':
+        live.platz.show_ready()
+
+
+def watch(tell):
+    """Jede Änderung am Display sofort an die Seite, auch mitten in einer Messung"""
+    live.platz.tell_view = lambda view: tell(json.dumps(view))
+    live.platz.show_ready()
+
+
 def tick():
     """Ein Durchgang der Schleife, die sonst im Hintergrund läuft"""
     live.platz.once()

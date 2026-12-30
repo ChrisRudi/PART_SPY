@@ -15,6 +15,7 @@
 //   dig | strom | taste                    digitale Kontakte lesen | Strom und Fehler | Taste seit der letzten Frage
 //   licht <0..4095> <0..255> [RRGGBB] | foto klein|gross | piep <ms>
 //   anzeige ok|Titel|Zeile|…               qr <Felder> <HEX> <Text>
+//   bild F…|L…|T…                          Flächen, Linien und Text dazuzeichnen, siehe anzeige.h
 // Übersetzen und Aufspielen: siehe ../README.md. Kein WLAN, kein Passwort.
 #include "platine.h"
 #include "anzeige.h"
@@ -226,6 +227,7 @@ void fuehreAus(char *p) {
   }
   if (ist("piep") && sscanf(rest, "%d", &a) == 1 && a > 0 && a <= 1000) return piep(a), antwort("\"ok\":1");
   if (ist("anzeige")) return pcDa = true, zeige(rest), antwort("\"ok\":1");
+  if (ist("bild")) return male_liste(rest) ? antwort("\"ok\":1") : fehler("bild: Angaben falsch");
   if (ist("qr") && sscanf(rest, "%d %n", &a, &n) == 1) {
     char *text = strchr(rest + n, ' ');
     if (text) *text++ = 0;
@@ -242,7 +244,7 @@ void setup() {
 #endif
   Wire.begin(P_SDA, P_SCL, 100000);
   platineStart();                            // zuerst die Platine, damit alles sicher aus ist
-  if (!mangel.length()) displayStart(), zeige("normal|PART_SPY 0.1|Bereit.||Bitte am PC das Programm|starten:||python start.py --geraet");
+  if (!mangel.length()) displayStart(), zeige("normal|PART_SPY 0.1|Bereit / ready||Am PC starten:|Start on the PC:||python start.py --geraet");
   if (rmtInit(P_LICHT, RMT_TX_MODE, RMT_MEM_NUM_BLOCKS_1, 10000000)) licht(0, 0);
   kameraStart();
   if (!mangel.length() && kameraMangel.length()) zeige(("teil|Kamera fehlt|" + kameraMangel).c_str());

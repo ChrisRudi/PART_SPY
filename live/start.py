@@ -3,7 +3,8 @@
     python start.py          nur dieser Rechner, zum Ausprobieren
     python start.py --wlan   Handys dürfen zusehen (QR-Code auf der Seite)
     python start.py --geraet misst mit der echten Platine am USB (braucht pyserial)
-    python start.py --nachbau dasselbe mit einer nachgerechneten Platine
+
+Ohne --geraet misst eine nachgerechnete Platine. „Gerät | PC“ oben rechts zeigt, was am Display des Geräts steht.
 
 Braucht nur Python ab 3.9. Zuschauer können nichts verstellen. Bedient wird am Rechner, auf dem das Programm läuft,
 oder an einem Handy oder PC mit dem Code vom Gerät (siehe zugang.py).
@@ -44,7 +45,7 @@ HERE = Path(__file__).resolve().parent
 LOCAL = {'127.0.0.1', '::1'}
 TRANSISTORS = getattr(quelle, 'TRANSISTORS', {})      # eine eigene Messquelle darf ohne auskommen
 FILES = {'/': ('seite.html', 'text/html'), '/stil.css': ('stil.css', 'text/css'), '/kennlinie.js': ('kennlinie.js', 'text/javascript'),
-         '/englisch.js': ('englisch.js', 'text/javascript'), '/englisch.json': ('englisch.json', 'application/json'), '/typen.js': ('typen.js', 'text/javascript'), '/decoder.js': ('decoder.js', 'text/javascript'), '/pruefungen.js': ('pruefungen.js', 'text/javascript'), '/messen.js': ('messen.js', 'text/javascript'), '/oberflaeche.js': ('oberflaeche.js', 'text/javascript'), '/belegung.json': ('../koepfe/smd/belegung.json', 'application/json')}
+         '/englisch.js': ('englisch.js', 'text/javascript'), '/englisch.json': ('englisch.json', 'application/json'), '/geraeteansicht.js': ('geraeteansicht.js', 'text/javascript'), '/schrift.json': ('schrift.json', 'application/json'), '/typen.js': ('typen.js', 'text/javascript'), '/decoder.js': ('decoder.js', 'text/javascript'), '/pruefungen.js': ('pruefungen.js', 'text/javascript'), '/messen.js': ('messen.js', 'text/javascript'), '/oberflaeche.js': ('oberflaeche.js', 'text/javascript'), '/belegung.json': ('../koepfe/smd/belegung.json', 'application/json')}
 TOOLS = {'teil': bauteile.check, 'usb': usb.check, 'logik': logik.check, 'kopf': kopf.check, 'beine': beine.check, 'modul': module.check, 'licht': licht.check, 'aufdruck': aufdruck.check, 'muster': muster.check, 'selbsttest': selbsttest.check}
 HEADS = {0: 'Nur der Hebelsockel', 16: 'SMD-Platte ohne Deckel', **kopf.HEADS}
 CHOICES = {'widerstand': 'Widerstand', 'kondensator': 'Kondensator', 'spule': 'Spule', 'diode': 'Diode', 'led': 'LED', 'zener': 'Z-Diode', 'kurz': 'Durchgang', 'offen': 'Nichts'}
@@ -261,6 +262,8 @@ def handler(live, place):
                     return self.reply(json.dumps(tool(*parts[1:])))
                 except (KeyError, TypeError, ValueError):
                     return self.reply('{}', code=404)
+            if self.path == '/geraet' and live.platz and self.may():      # Display, Licht und Taste, wie sie gerade am Gerät sind
+                return self.reply(json.dumps(live.platz.view))
             if self.path == '/mcp':                  # hier kommt nichts von selbst, nur Antworten auf POST
                 return self.reply('{}', code=405)
             if self.path == '/livebild' and self.may():
@@ -343,6 +346,8 @@ def handler(live, place):
                     return self.reply(json.dumps(dict(fehler=str(e))), code=409)
                 except (ValueError, KeyError, TypeError, AttributeError):
                     return self.reply('{"fehler": "Diese Angaben passen nicht zusammen"}', code=400)
+            if live.platz:                           # das Display spricht die Sprache der Oberfläche
+                jobs['/sprache'] = lambda w: live.platz.speak(w['englisch'] is True)
             if live.platz and live.platz.sample:     # Nachbau: Bauteil einlegen und Taste drücken
                 jobs.update({'/einlegen': lambda w: setattr(live.platz.sample, 'part', nachbau.PARTS[w['teil']]()), '/nachbautaste': lambda w: live.platz.sample.press('lang' if w.get('lang') else 'kurz')})
             if self.teacher():                       # Taste und WLAN gibt es nur am Gerät selbst
@@ -387,13 +392,13 @@ if __name__ == '__main__':
     ask.add_argument('--wlan', action='store_true', help='Handys im selben WLAN dürfen zusehen')
     ask.add_argument('--port', type=int, default=8088)
     ask.add_argument('--geraet', nargs='?', const='usb', metavar='ANSCHLUSS', help='mit der echten Platine am USB messen')
-    ask.add_argument('--nachbau', action='store_true', help='wie --geraet, aber mit einer nachgerechneten Platine')
-    ask.add_argument('--englisch', action='store_true', help='Display am Gerät auf Englisch. Die Oberfläche schaltet man oben rechts um')
+    ask.add_argument('--nachbau', action='store_true', help='mit einer nachgerechneten Platine, das ist ohne --geraet immer so')
+    ask.add_argument('--englisch', action='store_true', help='Display am Gerät auf Englisch, bis man in der Oberfläche umschaltet')
     ask.add_argument('--still', action='store_true', help='keinen Browser öffnen')
     wish = ask.parse_args()
     if wish.englisch:
         messplatz.englisch.an = True
-    server, address = serve(wish.wlan, wish.port, 'nachbau' if wish.nachbau else wish.geraet)
+    server, address = serve(wish.wlan, wish.port, wish.geraet or 'nachbau')
     print(f'PART_SPY läuft. Bedienen: http://localhost:{wish.port}/   Zusehen: {address}\nBeenden mit Strg+C')
     if not wish.still:
         webbrowser.open(f'http://localhost:{wish.port}/')

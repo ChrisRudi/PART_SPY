@@ -236,6 +236,13 @@ class Chip:
         self.outs = {logik.contact(out, place): out for _, out in self.chip.gates}
         self.feed, self.ins, self.seen = (self.plus, self.minus), [k for k in self.pins if k not in self.outs], {}
 
+    def guards(self, v):
+        """Schutzdioden, die gerade leiten: von Masse zu jedem Bein und von jedem Bein zu Plus. (Anode, Kathode, Strom)"""
+        for k in self.pins:
+            for a, b in ((self.minus, k), (k, self.plus)):
+                if a != b and (k not in self.feed or a == self.minus) and v[a]-v[b] > .6:
+                    yield a, b, (v[a]-v[b]-.6)/25
+
     def levels(self, v):
         """Pegel aller Ausgänge, gemerkt je Muster an den Eingängen"""
         half = v[self.minus]+(v[self.plus]-v[self.minus])/2
@@ -251,6 +258,8 @@ class Chip:
             yield k, k, wake/60
             if level: yield self.plus, k, -wake/60
             else: yield self.minus, k, -wake/60
+        for a, b, _ in self.guards(v):
+            yield from ((a, a, .04), (b, b, .04), (a, b, -.04), (b, a, -.04))
         for k in self.pins:
             if k not in self.feed:
                 yield k, k, 2e-9
@@ -268,6 +277,9 @@ class Chip:
                 i = (v[k]-v[self.minus]-(volt if level else 0))/60*wake
                 out[k] += i
                 if level: out[self.plus] -= i
+        for a, b, i in self.guards(v):
+            out[a] += i
+            out[b] -= i
         out[self.minus] = -sum(i for k, i in out.items() if k != self.minus)
         return out
 
@@ -292,6 +304,21 @@ PARTS = {   # zum Ausprobieren in der Oberfläche: Name -> Teil
 }
 
 
+def drawable(part):
+    """Dieselben Regeln wie male_liste() in anzeige.h"""
+    try:
+        kind, *rest = part.split(' ', 5 if part[0] == 'T' else -1)
+        n = [int(x) for x in (rest[:4] if kind == 'T' else rest)]
+    except (ValueError, IndexError):
+        return False
+    inside = lambda x, y: 0 <= x <= 318 and 0 <= y <= 238
+    if kind == 'F':
+        return len(n) == 5 and 0 <= n[0] < 10 and min(n[1:3]) >= 0 and min(n[3:]) > 0 and n[1]+n[3] <= 320 and n[2]+n[4] <= 240
+    if kind == 'L':
+        return len(n) >= 5 and len(n) % 2 == 1 and 0 <= n[0] < 10 and all(inside(*q) for q in zip(n[1::2], n[2::2]))
+    return kind == 'T' and len(rest) == 5 and 0 <= n[0] < 10 and 0 <= n[1] < 10 and n[2] >= 0 and 0 <= n[3] <= 216 and len(rest[4]) <= 26 and n[2]+12*len(rest[4]) <= 320
+
+
 class Nachbau:
     """Tut wie der USB-Anschluss mit Board und Platine daran"""
     NONE = dict(plus=0, minus=0, dig=0, pegel=0, volt=0, gross=0, a=0, b=0, c=0, d=0, bereich=0, hv=0, senke=0, teiler=0, ref=0, wahl=8)
@@ -299,7 +326,7 @@ class Nachbau:
     def __init__(self, part=None, broken=(), seed=1):
         """broken: Kontakte ohne Verbindung zu den Messleitungen"""
         self.part, self.broken, self.dice, self.out = part, set(broken), random.Random(seed), b''
-        self.pressed, self.event, self.screen, self.light, self.log = False, '', '', 0, []
+        self.pressed, self.event, self.screen, self.light, self.log, self.drawn = False, '', '', 0, [], []
         self.reset()
 
     def reset(self):
@@ -403,13 +430,18 @@ class Nachbau:
     def answer(self, text):
         word, *rest = text.split()
         try:
-            r = getattr(self, 'do_'+word)(*rest) if word not in ('anzeige', 'qr') else self.show(text)
+            r = getattr(self, 'do_'+word)(*rest) if word not in ('anzeige', 'qr', 'bild') else self.show(word, text)
         except AttributeError:
             return dict(fehler='Befehl unbekannt'), b''
         return r if isinstance(r, tuple) else (r or dict(ok=1), b'')
 
-    def show(self, text):
-        self.screen = text
+    def show(self, word, text):
+        if word == 'bild':
+            if not all(map(drawable, text[5:].split('|'))):
+                return dict(fehler='bild: Angaben falsch'), b''
+            self.drawn.append(text)
+        else:
+            self.screen, self.drawn = text, []
 
     def do_info(self):
         return dict(board='partspy', version='0.1', kamera='Nachbau', problem='', mangel='')

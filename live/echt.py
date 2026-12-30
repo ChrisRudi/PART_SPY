@@ -332,6 +332,8 @@ class Tester:
             into, out = {a for a, _ in ways}, {b for _, b in ways}
             r = bauteile.judge_bridge(dict(ways=volt))
             return dict(r, pins={**{k: '~' for k in used}, **{k: '+' for k in out-into}, **{k: '−' for k in into-out}})
+        if len(used) >= 8 and len(ways) > .7*len(used)*(len(used)-1):      # über die Schutzdioden leitet bei einem Chip fast jedes Bein zu jedem
+            return plain('teil', 'Vermutlich ein Chip', [('Beine', 'normal', str(len(used))), ('Zum Prüfen', 'normal', 'Typ am Handy oder PC wählen')])
         pairs = sorted({tuple(sorted(w)) for w in ways})
         return plain('teil', f'{len(used)} Beine leiten, Art nicht erkannt', [('Leitet', 'normal', ', '.join(f'{a} – {b}' for a, b in pairs[:12])+(' …' if len(pairs) > 12 else '')), ('Logikchip?', 'normal', 'dafür den Reiter „Logikchip“ nehmen')])
 
