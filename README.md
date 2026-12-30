@@ -96,7 +96,8 @@ Schaltplan, Platinen und Gehäuse sind gezeichnet. Jetzt geht es zweigleisig wei
 
 1. **Version 0.1** der Software ist fertig und wartet auf die [erste Platine](firmware/README.md)
 2. [Vorversuch](VERSUCH.md): Kamera und SMD-Kopf ausprobieren, dazu Messteil mit fertigen Modulen
-3. Gehäuse zur Probe drucken, Platinen bestellen, ein Gerät bauen und messen
+3. Den [Teil bis 36 V durchsehen lassen](probe/DURCHSICHT-36V.md)
+4. Gehäuse zur Probe drucken, Platinen bestellen, ein Gerät bauen und messen
 
 Der genaue Plan steht im [Projektumfang](UMFANG.md). Was noch kommen könnte, sammelt die [Ideenliste](IDEEN.md). Angeregt durch [component-tester-esp32](https://github.com/szmidtpiotr/component-tester-esp32) und [vi-tester](https://github.com/Vectaro/vi-tester).
 
@@ -114,4 +115,4 @@ Tests: im Ordner `live` mit `python -m unittest`, der Decoder mit `node --test t
 
 ## Mitmachen
 
-Ideen, Fehler und Erfahrungen aus dem Unterricht bitte als [Issue](https://github.com/ChrisRudi/PART_SPY/issues). Lizenz: [GPL-3.0](LICENSE), fremde Teile und ihre Lizenzen stehen in [FREMDTEILE.md](FREMDTEILE.md). Der Aufbau der Oberfläche lehnt sich an die Workbench Toolbox von [TheMakersWorkbench.com](https://themakersworkbench.com) an, der Code ist eigener.
+Ideen, Fehler und Erfahrungen aus dem Unterricht bitte als [Issue](https://github.com/ChrisRudi/PART_SPY/issues). Lizenz: [GPL-3.0](LICENSE) mit einem [Zusatz für die Funk-Bibliotheken](LICENSES/GPL-Zusatz.txt), fremde Teile und ihre Lizenzen stehen in [FREMDTEILE.md](FREMDTEILE.md). Der Aufbau der Oberfläche lehnt sich an die Workbench Toolbox von [TheMakersWorkbench.com](https://themakersworkbench.com) an, der Code ist eigener.

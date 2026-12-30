@@ -1,6 +1,6 @@
 PART_SPY firmware: third-party parts and licences
 
-PART_SPY itself: GNU General Public License 3.0, https://github.com/ChrisRudi/PART_SPY/blob/main/LICENSE
+PART_SPY itself: GNU General Public License 3.0 with an additional permission, see below, https://github.com/ChrisRudi/PART_SPY/blob/main/LICENSE
 Complete source, build guide and scripts: https://github.com/ChrisRudi/PART_SPY/tree/main/firmware
 You may change the LGPL parts, link the firmware again and install it on the device. Nothing in the device prevents that.
 The list comes from the linker map of the published files.
@@ -99,6 +99,17 @@ DejaVu Sans Mono
   Licence: Bitstream Vera and Arev licences, changes public domain
   Source: https://dejavu-fonts.github.io
   Note: turned into a 12 x 24 pixel bitmap (firmware/partspy/schrift.h, live/schrift.json), not usable as a font file
+
+
+==============================================================================
+PART_SPY: additional permission for the radio libraries
+==============================================================================
+
+PART_SPY is licensed under the GNU General Public License version 3 (see LICENSE), with this additional permission:
+
+Additional permission under GNU GPL version 3 section 7
+
+If you modify this Program, or any covered work, by linking or combining it with the binary radio libraries that Espressif Systems supplies for the ESP32 family (Wi-Fi, Bluetooth, PHY, coexistence, ESP-NOW, mesh and SmartConfig libraries, or modified versions of those libraries), containing parts covered by the terms of the Apache License 2.0 or the licence Espressif supplies them under, the licensors of this Program grant you additional permission to convey the resulting work.
 
 
 ==============================================================================

@@ -1,6 +1,6 @@
 # Fremde Teile und ihre Lizenzen
 
-PART_SPY selbst steht unter der [GPL-3.0](LICENSE). Diese Teile stammen von anderen:
+PART_SPY selbst steht unter der [GPL-3.0](LICENSE), auch Platine und Gehäuse, mit einem [Zusatz](LICENSES/GPL-Zusatz.txt). Diese Teile stammen von anderen:
 
 | Teil | Wo | Lizenz | Geändert? |
 |---|---|---|---|
@@ -22,7 +22,7 @@ Nur aus dem Internet geladen, nicht im Projekt gespeichert:
 
 - **Die Liste ist nicht von Hand geschrieben.** [`firmware/lizenzen.py`](firmware/lizenzen.py) liest bei jeder Veröffentlichung, welche Bibliotheken der Linker verwendet hat. Fehlt zu einer die Lizenz, wird nichts veröffentlicht.
 - **Eigene Fassung bauen (LGPL-2.1, Abschnitt 6):** Wer den Arduino-Kern oder eine andere Bibliothek ändert, kann die Firmware damit [neu übersetzen und aufspielen](firmware/README.md#aufspielen). Alles Nötige liegt offen, das Gerät sperrt nichts.
-- **Die Funk-Bibliotheken von Espressif gibt es nur übersetzt,** ohne Quelltext. Sie stehen unter Apache-2.0.
+- **Die Funk-Bibliotheken von Espressif gibt es nur übersetzt,** ohne Quelltext. Sie stehen unter Apache-2.0. Der [Zusatz](LICENSES/GPL-Zusatz.txt) erlaubt ausdrücklich, PART_SPY zusammen mit ihnen weiterzugeben.
 
 ## Vorbilder
 

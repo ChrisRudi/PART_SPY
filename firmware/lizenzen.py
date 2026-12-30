@@ -33,7 +33,7 @@ OWN = [                                              # ohne eigenes Archiv
     ('MicroPython', '1.29.0', 'MIT', 'https://micropython.org', 'unmodified, built by firmware/micropython.py'),
     ('DejaVu Sans Mono', '', 'Bitstream Vera and Arev licences, changes public domain', 'https://dejavu-fonts.github.io', 'turned into a 12 x 24 pixel bitmap (firmware/partspy/schrift.h, live/schrift.json), not usable as a font file'),
 ]
-ORDER = [('LGPL-2.1.txt', 'GNU Lesser General Public License 2.1'), ('Apache-2.0.txt', 'Apache License 2.0'), ('BSD-MIT.txt', 'BSD and MIT licences of the single parts'), ('MicroPython.txt', 'MicroPython'),
+ORDER = [('GPL-Zusatz.txt', 'PART_SPY: additional permission for the radio libraries'), ('LGPL-2.1.txt', 'GNU Lesser General Public License 2.1'), ('Apache-2.0.txt', 'Apache License 2.0'), ('BSD-MIT.txt', 'BSD and MIT licences of the single parts'), ('MicroPython.txt', 'MicroPython'),
          ('DejaVu.txt', 'DejaVu fonts'), ('GCC-Ausnahme.txt', 'GCC Runtime Library Exception'), ('C-Bibliothek.txt', 'Picolibc and Newlib')]
 
 
@@ -56,7 +56,7 @@ def text(folders):
     found = {}
     for name in sorted(set().union(*map(linked, folders))):
         found.setdefault(owner(name)[0], []).append(name)
-    lines = ['PART_SPY firmware: third-party parts and licences', '', 'PART_SPY itself: GNU General Public License 3.0, https://github.com/ChrisRudi/PART_SPY/blob/main/LICENSE',
+    lines = ['PART_SPY firmware: third-party parts and licences', '', 'PART_SPY itself: GNU General Public License 3.0 with an additional permission, see below, https://github.com/ChrisRudi/PART_SPY/blob/main/LICENSE',
              'Complete source, build guide and scripts: https://github.com/ChrisRudi/PART_SPY/tree/main/firmware',
              'You may change the LGPL parts, link the firmware again and install it on the device. Nothing in the device prevents that.',
              'The list comes from the linker map of the published files.', '']
