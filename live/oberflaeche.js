@@ -39,7 +39,7 @@ const WERKZEUGE = [
     ['taste', 'Display und Taste', {malen: geraetetaste}], ['ki', 'KI (MCP)', {malen: kiZugang}],
     ['belegung', 'Belegung', {malen: belegung, unter: [['sockel', 'Hebelsockel'], ['smd', 'SMD-Kopf']]}],
     ['selbsttest', 'Selbsttest', {malen: selbsttest}], ['wlan', 'WLAN', {malen: wlan}],
-    ['info', 'Info', {text: '<p>PART_SPY ist offen: <a href="https://github.com/ChrisRudi/PART_SPY">Schaltplan, Gehäuse und Software auf GitHub</a>. Das Gerät ist noch nicht gebaut.</p><p>Der Browser merkt sich auf diesem Rechner nur Hell oder Dunkel und deine Sterne.</p>'}]]]];
+    ['info', 'Info', {text: '<p>PART_SPY ist offen: <a href="https://github.com/ChrisRudi/PART_SPY">Schaltplan, Gehäuse und Software auf GitHub</a>. Das Gerät ist noch nicht gebaut.</p><p>Der Browser merkt sich auf diesem Rechner nur Sprache, Hell oder Dunkel und deine Sterne.</p>'}]]]];
 
 const ZEICHEN = {ok: '✓', teil: '!', defekt: '✗', normal: '–'}, WORT = {ok: 'in Ordnung', teil: 'eingeschränkt', defekt: 'defekt', normal: 'normal'};
 let info = null, tool = null, tab = null, sub = null, ready = false, wanted = false, pins = null;

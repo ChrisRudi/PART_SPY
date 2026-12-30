@@ -40,8 +40,9 @@ test('Varistor, Sicherung, Thermistor', () => {
 });
 test('14 Reiter', () => eq(d.DECODER[4].length, 14));
 test('Protokoll: Zellen führen in Excel nichts aus', () => {
-  const p = require('node:fs').readFileSync(__dirname + '/pruefungen.js', 'utf8'), csv = new Function(p.match(/const csv = [\s\S]*?;\n/)[0] + 'return csv')();
+  const p = require('node:fs').readFileSync(__dirname + '/pruefungen.js', 'utf8'), bau = new Function('T', 'sprache', p.match(/^const csv = .*$/m)[0] + ';return csv'), csv = bau(t => t, 'de');
   eq(csv([['=1+1', 'a"b', '-5 V', '1,00 kΩ']]), `"'=1+1";"a""b";"'-5 V";"1,00 kΩ"`);
+  eq(bau(() => '=1', 'en')([['a', 'b']]), `"'=1","'=1"`);
 });
 
 test('Typenliste', () => {

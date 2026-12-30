@@ -69,9 +69,11 @@ python start.py --wlan
 
 Ohne `--wlan` läuft alles nur auf dem eigenen Rechner. Freigeben geht auch später unter **Gerät → WLAN**. Windows fragt beim ersten Mal nach der Firewall: nur für **private Netzwerke** erlauben.
 
+**English:** Oben rechts schaltet **EN** die Oberfläche um, **DE** wieder zurück. Das Display am Gerät wird mit `python start.py --geraet --englisch` englisch.
+
 **Klappt es im Schul-WLAN nicht?** Viele Schulnetze trennen die Geräte voneinander. Dann hilft ein eigener Router oder der Hotspot des Rechners.
 
-Zuschauer können nichts verstellen. Es gibt keine Anmeldung, keine Namen, keine Cookies, und es wird nichts gespeichert. Nur am Lehrerrechner merkt sich der Browser Hell oder Dunkel und die Favoriten.
+Zuschauer können nichts verstellen. Es gibt keine Anmeldung, keine Namen, keine Cookies, und es wird nichts gespeichert. Nur am Lehrerrechner merkt sich der Browser Sprache, Hell oder Dunkel und die Favoriten.
 
 Unterrichtsblatt: [Kennlinien erraten](unterricht/kennlinien.md)
 
@@ -100,6 +102,8 @@ Der genaue Plan steht im [Projektumfang](UMFANG.md). Was noch kommen könnte, sa
 `live/quelle.py` ist die Vorlage. Eine Messquelle braucht nur `PARTS`, `RANGES` und `measure(part, range)`; zurück kommt eine Liste aus Spannung (V) und Strom (mA). Für das Transistor-Kennlinienfeld mit vier Quadranten kommen `TRANSISTORS` und `transistor(part)` dazu, beides darf fehlen. `KIND` ordnet jedes Bauteil einem Reiter zu, ohne Eintrag steht es nur unter „Automatisch“ und in der Live-Ansicht. Welche Art es ist, erkennt `auswertung.py` allein aus den Messpunkten. Bauteile mit eigenem Ablauf wie MOSFET, Triac oder Spannungsregler stehen in `live/bauteile.py`, jedes mit Simulation, Messung in den Grenzen der Schaltung und Urteil.
 
 Wie die echte Platine misst, steht in [firmware/README.md](firmware/README.md). Die Firmware lässt sich [im Browser aufspielen](https://chrisrudi.github.io/PART_SPY/). Ohne Hardware ausprobieren: `python start.py --nachbau`.
+
+Die englischen Texte stehen in `live/englisch.json`. Wer einen deutschen Text ändert, trägt ihn dort nach, sonst bleibt er deutsch.
 
 Tests: im Ordner `live` mit `python -m unittest`, der Decoder mit `node --test test_decoder.js`
 

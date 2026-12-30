@@ -124,7 +124,7 @@ function maske(key, felder, rechne, extra = '') {       // Eingabefelder, darunt
 const farbwahl = list => Object.fromEntries(list.map(f => [f, farbname(f)]));
 function widerstandBild(farben) {
   const x = farben.length < 5 ? [92, 122, 152, 205] : [84, 108, 132, 156, 192, 214];
-  return `<svg class="ringe" viewBox="0 0 300 90" role="img" aria-label="Widerstand mit den Ringen ${farben.map(farbname).join(', ')}"><path d="M0 45h300" stroke="#9aa3ad" stroke-width="6"/><rect x="60" y="15" width="180" height="60" rx="20" fill="#e6cfa3" stroke="#a88f60"/>${farben.map((f, i) => `<rect x="${x[i]}" y="15" width="13" height="60" fill="${FARBE[f]}" stroke="#0004"/>`).join('')}</svg>`;
+  return `<svg class="ringe" viewBox="0 0 300 90" role="img" aria-label="Widerstand mit den Ringen: ${farben.map(farbname).join(', ')}"><path d="M0 45h300" stroke="#9aa3ad" stroke-width="6"/><rect x="60" y="15" width="180" height="60" rx="20" fill="#e6cfa3" stroke="#a88f60"/>${farben.map((f, i) => `<rect x="${x[i]}" y="15" width="13" height="60" fill="${FARBE[f]}" stroke="#0004"/>`).join('')}</svg>`;
 }
 const DEC = {
   ringe() {

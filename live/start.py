@@ -44,7 +44,7 @@ HERE = Path(__file__).resolve().parent
 LOCAL = {'127.0.0.1', '::1'}
 TRANSISTORS = getattr(quelle, 'TRANSISTORS', {})      # eine eigene Messquelle darf ohne auskommen
 FILES = {'/': ('seite.html', 'text/html'), '/stil.css': ('stil.css', 'text/css'), '/kennlinie.js': ('kennlinie.js', 'text/javascript'),
-         '/typen.js': ('typen.js', 'text/javascript'), '/decoder.js': ('decoder.js', 'text/javascript'), '/pruefungen.js': ('pruefungen.js', 'text/javascript'), '/messen.js': ('messen.js', 'text/javascript'), '/oberflaeche.js': ('oberflaeche.js', 'text/javascript'), '/belegung.json': ('../koepfe/smd/belegung.json', 'application/json')}
+         '/englisch.js': ('englisch.js', 'text/javascript'), '/englisch.json': ('englisch.json', 'application/json'), '/typen.js': ('typen.js', 'text/javascript'), '/decoder.js': ('decoder.js', 'text/javascript'), '/pruefungen.js': ('pruefungen.js', 'text/javascript'), '/messen.js': ('messen.js', 'text/javascript'), '/oberflaeche.js': ('oberflaeche.js', 'text/javascript'), '/belegung.json': ('../koepfe/smd/belegung.json', 'application/json')}
 TOOLS = {'teil': bauteile.check, 'usb': usb.check, 'logik': logik.check, 'kopf': kopf.check, 'beine': beine.check, 'modul': module.check, 'licht': licht.check, 'aufdruck': aufdruck.check, 'muster': muster.check, 'selbsttest': selbsttest.check}
 HEADS = {0: 'Nur der Hebelsockel', 16: 'SMD-Platte ohne Deckel', **kopf.HEADS}
 CHOICES = {'widerstand': 'Widerstand', 'kondensator': 'Kondensator', 'spule': 'Spule', 'diode': 'Diode', 'led': 'LED', 'zener': 'Z-Diode', 'kurz': 'Durchgang', 'offen': 'Nichts'}
@@ -388,8 +388,11 @@ if __name__ == '__main__':
     ask.add_argument('--port', type=int, default=8088)
     ask.add_argument('--geraet', nargs='?', const='usb', metavar='ANSCHLUSS', help='mit der echten Platine am USB messen')
     ask.add_argument('--nachbau', action='store_true', help='wie --geraet, aber mit einer nachgerechneten Platine')
+    ask.add_argument('--englisch', action='store_true', help='Display am Gerät auf Englisch. Die Oberfläche schaltet man oben rechts um')
     ask.add_argument('--still', action='store_true', help='keinen Browser öffnen')
     wish = ask.parse_args()
+    if wish.englisch:
+        messplatz.englisch.an = True
     server, address = serve(wish.wlan, wish.port, 'nachbau' if wish.nachbau else wish.geraet)
     print(f'PART_SPY läuft. Bedienen: http://localhost:{wish.port}/   Zusehen: {address}\nBeenden mit Strg+C')
     if not wish.still:

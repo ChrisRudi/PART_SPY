@@ -9,6 +9,7 @@ import time
 from pathlib import Path
 
 import echt
+import englisch
 import geraet
 import logik
 import qr
@@ -21,11 +22,16 @@ COLOUR = {'ok': '003000', 'teil': '302000', 'defekt': '300000'}
 WAIT = 30                                            # Sekunden, so lange wartet eine Messung mit hoher Spannung auf die Taste
 
 
+def ready():
+    signal, *lines = READY.split('|')
+    return '|'.join([signal, *(englisch.t(x) for x in lines)])
+
+
 def screen(signal, title, rows=()):
     """Befehl für das Display: 24 Zeichen im Balken, darunter acht Zeilen zu 26"""
     clean = lambda t: ' '.join(str(t).replace('|', '/').replace('\xad', '').split())
-    lines = [part for name, _, text in rows for part in textwrap.wrap(clean(f'{name}: {text}'), 26)][:8]
-    return '|'.join([signal, clean(title)[:24], *lines])
+    lines = [part for name, _, text in rows for part in textwrap.wrap(englisch.t(clean(f'{name}: {text}')), 26)][:8]
+    return '|'.join([signal, englisch.t(clean(title))[:24], *lines])
 
 
 class Platz:
@@ -95,7 +101,7 @@ class Platz:
                 end = time.monotonic()+WAIT
                 while not self.pressed.is_set():
                     if time.monotonic() > end:
-                        self.quiet('anzeige '+READY)
+                        self.quiet('anzeige '+ready())
                         raise echt.Trouble('Die Taste am Gerät wurde nicht gedrückt')
                     self.poll()
                     time.sleep(.1)
@@ -181,7 +187,7 @@ class Platz:
         while not self.stop.is_set():
             now = self.once()
             if now and not there:
-                self.quiet('anzeige '+READY)
+                self.quiet('anzeige '+ready())
             there = now
             self.stop.wait(.25 if now else 2)
 
@@ -190,7 +196,7 @@ class Platz:
 
 
 def screen_text(signal, title, text):
-    return f'anzeige {signal}|{title[:24]}|{text}'
+    return f'anzeige {signal}|{englisch.t(title)[:24]}|{englisch.t(text)}'
 
 
 def connect(live, port=None, code=None, sample=False):

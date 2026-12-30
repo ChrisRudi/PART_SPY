@@ -1,4 +1,5 @@
 // Zeichnet die Kennlinie und das Transistorfeld. Gemeinsam für Lehrerrechner und Handys
+const ohm = r => /Ω$/.test(r) ? r : r + 'Ω';
 const $ = id => document.getElementById(id), css = n => getComputedStyle(document.documentElement).getPropertyValue(n);
 let now = null, kept = null, onlyOutput = false;       // onlyOutput: beim Transistor nur das Ausgangsfeld
 
@@ -109,7 +110,7 @@ function show(state) {
   if (field) c.tabIndex = 0; else c.removeAttribute('tabindex');
   c.setAttribute('aria-label', field ? 'Kennlinienfeld mit vier Quadranten. Pfeiltasten verschieben den Arbeitspunkt' : 'Kennlinie: Strom über Spannung');
   $('name').textContent = state.name;
-  $('mehr').textContent = field ? (!state.simulated ? 'Gemessen' : state.part === 'gemessen' ? 'Nachbau' : 'Simulation') + '. Tippen oder ziehen verschiebt den Arbeitspunkt' + (state.field[0].sign < 0 ? '. Beträge, beim PNP sind alle Werte negativ' : '') + (kept ? `. Gestrichelt: ${kept.name}` : '') : `Vorwiderstand ${state.range}Ω` + (state.simulated ? ', Simulation' : ', gemessen') + (kept ? `. Gestrichelt: ${kept.name}` : '');
+  $('mehr').textContent = field ? (!state.simulated ? 'Gemessen' : state.part === 'gemessen' ? 'Nachbau' : 'Simulation') + '. Tippen oder ziehen verschiebt den Arbeitspunkt' + (state.field[0].sign < 0 ? '. Beträge, beim PNP sind alle Werte negativ' : '') + (kept ? `. Gestrichelt: ${kept.name}` : '') : `Vorwiderstand ${ohm(state.range)}` + (state.simulated ? ', Simulation' : ', gemessen') + (kept ? `. Gestrichelt: ${kept.name}` : '');
   const r = state.result;
   $('felder').innerHTML = r ? [['Erkannt', r.title], ...r.fields].map(([a, v]) => `<dt>${a}</dt><dd>${v}</dd>`).join('') : '';
   $('part').value = state.part; $('range').value = state.range;
