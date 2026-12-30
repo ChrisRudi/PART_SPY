@@ -41,6 +41,13 @@ const WERKZEUGE = [
     ['selbsttest', 'Selbsttest', {malen: selbsttest}], ['wlan', 'WLAN', {malen: wlan}],
     ['info', 'Info', {text: '<p>PART_SPY ist offen: <a href="https://github.com/ChrisRudi/PART_SPY">Schaltplan, Gehäuse und Software auf GitHub</a>. Das Gerät ist noch nicht gebaut.</p><p>Der Browser merkt sich auf diesem Rechner nur Sprache, Hell oder Dunkel und deine Sterne.</p>'}]]]];
 
+// Kommt die Seite vom Gerät selbst, gibt es nur, was dort wirklich geht. Die Simulationen rechnet der PC
+const AM_GERAET = {decoder: null, unterricht: ['live', 'info'], verlauf: ['messungen', 'info'], geraet: ['taste', 'belegung', 'wlan', 'info']};
+function nurGeraet() {
+  const da = WERKZEUGE.filter(w => w[0] in AM_GERAET).map(([key, name, text, icon, tabs]) => [key, name, key === 'geraet' ? 'Taste, Belegung und WLAN' : text, icon, AM_GERAET[key] ? tabs.filter(t => AM_GERAET[key].includes(t[0])) : tabs]);
+  WERKZEUGE.splice(0, WERKZEUGE.length, ...da);
+}
+
 const ZEICHEN = {ok: '✓', teil: '!', defekt: '✗', normal: '–'}, WORT = {ok: 'in Ordnung', teil: 'eingeschränkt', defekt: 'defekt', normal: 'normal'};
 let info = null, tool = null, tab = null, sub = null, ready = false, wanted = false, pins = null;
 const log = [], usbPick = {}, el = (name, attrs = {}, html = '') => Object.assign(document.createElement(name), attrs, {innerHTML: html});
@@ -163,10 +170,11 @@ function afterShow(state) {                             // aus kennlinie.js, nac
   vorschlag(state);
   if (tab?.[0] === 'blackbox' && $('inhalt').dataset.nr !== String(state.nr)) { $('inhalt').dataset.nr = state.nr; blackbox(); }
   if (state.quiz?.open) return;
+  if (state.part === 'gemessen' && !state.result) return;      // noch nichts gemessen
   const last = log.find(m => m.part);
   if (!last || last.nr !== state.nr) {
     if (last && last.part === state.part && last.range === state.range && (state.part !== 'gemessen' || last.time === state.time || last.result?.title === state.result?.title)) last.nr = state.nr;
-    else log.unshift({nr: state.nr, part: state.part, range: state.range, time: new Date().toLocaleTimeString('de', {hour: '2-digit', minute: '2-digit', second: '2-digit'}), result: state.result});
+    else log.unshift({nr: state.nr, echt: state.simulated === false, part: state.part, range: state.range, time: new Date().toLocaleTimeString('de', {hour: '2-digit', minute: '2-digit', second: '2-digit'}), result: state.result});
     log.length = Math.min(log.length, 50);
   }
   if (tab?.[0] !== 'automatisch') return;
@@ -269,7 +277,7 @@ async function buchsen() {
   $('inhalt').innerHTML = `<p>So liegen die Adern der zwei Buchsen am Sockel:</p>${socket({...side(u.links, 'var(--kupfer)'), ...side(u.rechts, 'var(--blau)')})}<p><b class="ok" style="color:var(--blau)">■</b> rechte Buchse (USB 1) &nbsp; <b style="color:var(--kupfer)">■</b> linke Buchse (USB 2)</p>`;
 }
 function messungen() {
-  $('inhalt').innerHTML = log.length ? `<table><tbody>${log.map(m => `<tr><td>${m.time}</td><th scope="row">${m.result?.title ?? info.parts[m.part]}</th><td>${(m.result?.fields || []).map(f => f.join(': ')).join('<br>')}</td><td>${m.way ? `<a class="knopf" href="#/${m.way.join('/')}">Zeigen</a>` : `<button class="knopf" data-part="${m.part}" data-range="${m.range}">Zeigen</button>`}</td></tr>`).join('')}</tbody></table>` : '<p class="leise">Noch nichts gemessen.</p>';
+  $('inhalt').innerHTML = log.length ? `<table><tbody>${log.map(m => `<tr><td>${m.time}</td><th scope="row">${m.result?.title ?? info.parts[m.part]}</th><td>${(m.result?.fields || []).map(f => f.join(': ')).join('<br>')}</td><td>${m.way ? `<a class="knopf" href="#/${m.way.join('/')}">Zeigen</a>` : m.part === 'gemessen' ? '' : `<button class="knopf" data-part="${m.part}" data-range="${m.range}">Zeigen</button>`}</td></tr>`).join('')}</tbody></table>` : '<p class="leise">Noch nichts gemessen.</p>';
   for (const b of $('inhalt').querySelectorAll('button')) b.onclick = async () => { await send(undefined, b.dataset.part, b.dataset.range); go('unterricht', 'live'); };
 }
 
@@ -287,6 +295,7 @@ addEventListener('keydown', e => {
 });
 (async () => {
   info = await (await ask('/info')).json();
+  if (info.allein) { nurGeraet(); $('ansicht').lastElementChild.textContent = 'Werkzeuge'; }      // hier ist kein PC dabei
   if (info.geraet) WERKZEUGE.unshift(MESSEN);
   $('lehrer').hidden = !info.teacher; $('wo').textContent = info.address;
   for (const [k, v] of Object.entries(info.parts)) $('part').add(new Option(v, k));

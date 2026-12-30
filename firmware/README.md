@@ -22,8 +22,9 @@ Im Werkzeug **Messen** legt man ein Bauteil in den nachgerechneten Sockel und dr
 | Widerstand, Kondensator, Spule | Triac, unempfindliche Thyristoren, Optokoppler |
 | Diode, LED, Z-Diode | USB-Tester, Module |
 | Transistor NPN und PNP mit vier Quadranten | Aufdruck und Kopf mit der Kamera lesen |
-| MOSFET, JFET, empfindliche Thyristoren, Gleichrichter, Potentiometer | WLAN am Gerät selbst, der PC gehört dazu |
-| Logikchips aus der [Liste](../live/logik.py) | Berührung des Displays |
+| MOSFET, JFET, empfindliche Thyristoren, Gleichrichter, Potentiometer | Berührung des Displays |
+| Logikchips aus der [Liste](../live/logik.py) | |
+| [Oberfläche im WLAN](#oberfläche-im-wlan) für Handy und PC, vom Gerät selbst | |
 | Z-Diode, Diac und Spannungsregler bis 36 V, nur mit der Taste | |
 | Verbindungen, Selbsttest mit Abgleich, Foto, Licht, Display, Taste, QR-Code | |
 
@@ -35,7 +36,7 @@ Beine findet das Gerät selbst. Ein isoliertes Gate sucht es bis zu drei Kontakt
 
 **So geht es:** Auf dem Board laufen dieselben Python-Dateien wie am PC (`echt.py`, `bauteile.py`, `beine.py`, `logik.py`, `display.py` …), ausgeführt von [MicroPython](https://github.com/micropython/micropython/tree/master/ports/embed) innerhalb dieser Firmware. So steht jede Messregel nur einmal im Projekt. Schalten, Lesen und alle Sperren bleiben in C++.
 
-- **Kein PC** (3 Sekunden kein Befehl): Taste kurz misst, Taste lang startet den Selbsttest. Das Display spricht die Sprache, die der PC zuletzt eingestellt hat, am Anfang Englisch.
+- **Kein PC** (3 Sekunden kein Befehl): Taste kurz misst. Taste lang verbindet mit Handy oder PC, noch einmal lang startet den Selbsttest. Das Display spricht die Sprache, die der PC zuletzt eingestellt hat, am Anfang Englisch.
 - **PC meldet sich:** Er übernimmt sofort, eine laufende Messung am Gerät bricht ab.
 - **Stürzt das Board ab,** startet es danach ohne die Messprogramme und braucht den PC, bis es einmal ohne Strom war.
 - **Rechnet ein Programm zu lange** (8 Sekunden ohne Befehl), schaltet die Firmware alles aus.
@@ -48,7 +49,7 @@ Beine findet das Gerät selbst. Ein isoliertes Gate sucht es bis zu drei Kontakt
 | Speicher und Tempo prüfen: Start, Wechselstrommessung, Stapel | offen, braucht das Board |
 | Logikchips mit 14 Beinen: Lage und Typ finden, dann prüfen | fertig, mit dem Nachbau getestet |
 | Sperrspannung, Z-Diode und Spannungsregler im normalen Ablauf bis 36 V | fertig, mit dem Nachbau getestet |
-| Oberfläche kommt über WLAN vom Gerät selbst, für PC und Handy, so viele zugleich wie der Prozessor schafft | offen |
+| Oberfläche kommt über WLAN vom Gerät selbst | Messprogramme und Seite mit nachgemachter Platine und nachgemachtem WLAN getestet ([`test_geraet.py`](test_geraet.py)). Der Teil für Funk und Webserver ([`netz.h`](partspy/netz.h)) ist übersetzt, **aber noch nie gelaufen** |
 | Aufdruck lesen | offen, braucht zuerst echte Fotos |
 
 | Datei | Aufgabe |
@@ -57,8 +58,27 @@ Beine findet das Gerät selbst. Ein isoliertes Gate sucht es bis zu drei Kontakt
 | [`python/`](python) | kleine Ersatzbibliotheken und `allein.py`, der Ablauf ohne PC |
 | [`micropython.py`](micropython.py), [`micropython/`](micropython) | baut daraus die Bibliothek für den Übersetzer |
 | [`partspy/allein.h`](partspy/allein.h) | Verbindung zu Schaltern, Taste und Speicher |
+| [`partspy/netz.h`](partspy/netz.h) | WLAN, Zugang und Webserver |
+| [`seite.py`](seite.py), [`seite/`](seite) | packt die Oberfläche aus `live/` in eine Datei, dazu die Seite zum Einrichten |
 
-**Platz:** Die Oberfläche hat 203 kB, gepackt 70 kB, die Messprogramme 121 kB, die Firmware mit MicroPython und Messprogrammen rund 850 kB. Der Speicher am Board fasst 16 MB, eine SD-Karte ist dafür nicht nötig.
+## Oberfläche im WLAN
+
+Das eigene WLAN des Geräts dient nur zum Einrichten, wie bei Smart-Home-Geräten. Danach arbeitet es im vorhandenen.
+
+1. **Taste lang drücken.** Am Display steht ein QR-Code, daneben das Kennwort (jedes Mal neu).
+2. **Mit dem Handy scannen.** Es verbindet sich mit dem Gerät, die Seite geht von selbst auf. Sonst `http://192.168.4.1` öffnen.
+3. **WLAN wählen, Kennwort eingeben.** Das Gerät merkt sich das WLAN erst, wenn es wirklich verbunden ist.
+4. **Handy zurück ins gewohnte WLAN,** neuen QR-Code am Display scannen: Dieses Handy bedient jetzt.
+
+Zusehen dürfen alle im selben WLAN, der QR-Code dafür steht unter **Unterricht** und **Gerät → WLAN**. Dort lässt sich auch ein anderes WLAN wählen oder der Funk abschalten.
+
+- **Viele zugleich:** Der Prozessor hält 16 Verbindungen. Darum lädt jedes Handy die Seite einmal (rund 70 kB) und fragt dann nur kurz nach Neuem, bei 30 Handys alle 1,5 Sekunden. **Ob 30 wirklich gehen, zeigt erst das echte Board.**
+- **Was es am Gerät gibt:** Messen, Bauteil-Decoder, Unterricht (Live-Ansicht), Verlauf, Gerät. Simulationen, Blackbox und der Zugang für die KI brauchen das Programm am PC.
+- **Geht nicht:** WLANs, die einen Benutzernamen verlangen (WPA-Enterprise), Anmeldeseiten im Browser und Netze, die Geräte voneinander trennen.
+- **Sicherheit:** Bedienen darf nur, wer den Code vom Display hat. Er gilt einmal und zwei Minuten, der vorige Bediener verliert den Zugang. Die Seite läuft unverschlüsselt. Das Kennwort des WLANs steht lesbar im Speicher des Boards: „WLAN ausschalten“ vergisst es, Reste können aber bleiben. **Vor dem Weitergeben den Speicher beim Aufspielen ganz löschen.**
+- Das Gerät schickt nichts ins Internet.
+
+**Platz:** Die Oberfläche hat gepackt rund 70 kB, die Messprogramme 130 kB, die ganze Firmware 1,7 MB. Der Speicher am Board fasst 16 MB, eine SD-Karte ist dafür nicht nötig.
 
 **SD-Karte nicht einplanen:** Auf Kameraboards dieser Art hängt der Steckplatz [an GPIO 38 bis 40](https://basic-starter-kit-for-esp32-s3-wroom.readthedocs.io/en/latest/preparation/Notes_For_GPIO.html). Dieselben Leitungen wählen hier Messwandler, Spannungsgeber und Portbausteine aus. Ob das bestellte Board einen Steckplatz hat, ist offen. Wenn ja, muss er leer bleiben.
 
@@ -73,7 +93,7 @@ Beine findet das Gerät selbst. Ein isoliertes Gate sucht es bis zu drei Kontakt
 **Oder selbst übersetzen:**
 
 1. Arduino IDE und das Paket **esp32** installieren, wie beim [Vorversuch](../versuch/README.md#aufspielen).
-2. `firmware/partspy/partspy.ino` öffnen. Einstellungen: Board **ESP32S3 Dev Module**, PSRAM **OPI PSRAM**, Flash Size **16MB**, USB CDC On Boot **Enabled**.
+2. `firmware/partspy/partspy.ino` öffnen. Einstellungen: Board **ESP32S3 Dev Module**, PSRAM **OPI PSRAM**, Flash Size **16MB**, Partition Scheme **16M Flash (3MB APP/9.9MB FATFS)**, USB CDC On Boot **Enabled**.
 3. [MicroPython 1.29.0](https://micropython.org/download/) als Quelltext entpacken und die Bibliothek bauen: `python firmware/micropython.py QUELLE ZIEL COMPILER`. Der Compiler `xtensa-esp32s3-elf-gcc` kam mit dem Paket esp32. `ZIEL` ist in der Arduino IDE ein neuer Ordner in `Arduino/libraries`. Nach jeder Änderung in `live/` wiederholen.
 4. Hochladen.
 
@@ -151,6 +171,8 @@ Geht ein Schritt schief: ausstecken und nicht weitermachen.
 - Vertragen sich Kamera und Strommesser am selben I²C?
 - Wie viel Reststrom haben die Schutzdioden? Die Suche nach Kontakten rechnet ab 3 µA.
 - Stimmen Farben und Drehung am Display?
+- Stört der Funk die kleinen Messwerte? Dieselben Teile mit und ohne WLAN messen.
+- Wie viele Handys hält das Gerät aus, und reicht der Arbeitsspeicher neben Kamera und Messprogrammen?
 - Entlädt sich ein Kondensator nach der hohen Spannung wirklich? Mit 1 µF an Kontakt 1 und 6 nachmessen, bevor man es glaubt.
 
 ## Dateien
@@ -166,4 +188,5 @@ Geht ein Schritt schief: ausstecken und nicht weitermachen.
 | `../live/schaltzeichen.py`, `kennwerte.py` | [Schaltzeichen und Schreibweise der Werte](../live/SCHALTZEICHEN.md), für Display und Oberfläche |
 | `../live/echt.py` | Messreihen und Urteile |
 | `../live/messplatz.py` | Taste, Display, Reihenfolge |
+| `../live/stand.py` | was gerade gemessen ist und was alle sehen |
 | `../live/nachbau.py`, `test_echt.py` | nachgerechnete Platine und Tests |

@@ -47,6 +47,18 @@ static mp_obj_t p_save(mp_obj_t name, mp_obj_t text) {
   return mp_const_none;
 }
 static MP_DEFINE_CONST_FUN_OBJ_2(p_save_obj, p_save);
+static mp_obj_t p_net(mp_obj_t text) {
+  const char *r = partspy_netz(mp_obj_str_get_str(text));
+  return mp_obj_new_str(r, strlen(r));
+}
+static MP_DEFINE_CONST_FUN_OBJ_1(p_net_obj, p_net);
+static mp_obj_t p_publish(mp_obj_t name, mp_obj_t text) {
+  size_t n;
+  const char *t = mp_obj_str_get_data(text, &n);
+  partspy_zeige(mp_obj_str_get_str(name), t, n);
+  return mp_const_none;
+}
+static MP_DEFINE_CONST_FUN_OBJ_2(p_publish_obj, p_publish);
 static mp_obj_t p_ticks(void) { return mp_obj_new_int_from_ull(esp_timer_get_time() / 1000); }
 static MP_DEFINE_CONST_FUN_OBJ_0(p_ticks_obj, p_ticks);
 static mp_obj_t p_wait(mp_obj_t ms) {
@@ -59,6 +71,8 @@ static const mp_rom_map_elem_t p_namen[] = {
   {MP_ROM_QSTR(MP_QSTR_do), MP_ROM_PTR(&p_do_obj)},
   {MP_ROM_QSTR(MP_QSTR_load), MP_ROM_PTR(&p_load_obj)},
   {MP_ROM_QSTR(MP_QSTR_save), MP_ROM_PTR(&p_save_obj)},
+  {MP_ROM_QSTR(MP_QSTR_net), MP_ROM_PTR(&p_net_obj)},
+  {MP_ROM_QSTR(MP_QSTR_publish), MP_ROM_PTR(&p_publish_obj)},
   {MP_ROM_QSTR(MP_QSTR_ticks), MP_ROM_PTR(&p_ticks_obj)},
   {MP_ROM_QSTR(MP_QSTR_wait), MP_ROM_PTR(&p_wait_obj)},
 };

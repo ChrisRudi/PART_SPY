@@ -26,8 +26,6 @@ import auswertung
 import bauteile
 import beine
 import echt
-import geraet
-import kennwerte
 import ki
 import kopf
 import licht
@@ -40,6 +38,7 @@ import qr
 import quelle
 import schaltzeichen
 import selbsttest
+import stand
 import usb
 import zugang
 
@@ -54,33 +53,26 @@ CHOICES = {'widerstand': 'Widerstand', 'kondensator': 'Kondensator', 'spule': 'S
 MOST = 80                                            # gleichzeitige Zuschauer
 
 
-class Live:
-    """Aktuelle Kurve; wartende Zuschauer werden nur bei einer Änderung geweckt"""
+class Live(stand.Stand):
+    """Aktuelle Kurve; wartende Zuschauer werden nur bei einer Änderung geweckt. Dazu die Simulation"""
 
     def __init__(self):
-        self.news, self.number, self.viewers, self.runs = threading.Condition(), 0, 0, 0
+        super().__init__()
+        self.viewers = 0
         self.history = deque(maxlen=50)              # neueste zuerst, für die KI
-        self.extra = {}                              # head, gelesen (Aufdruck), note (Text der KI), wish (Vorschlag der KI), quiz (Blackbox)
         self.access = zugang.Access()
         self.mounted, self.secret, self.votes = (1, 'gut'), None, {}      # simulierter Kopf; Blackbox: Teil und Stimmen
-        self.point = [15, 2.]                        # Arbeitspunkt: Basisstrom in µA, UCE in V
         self.platz = None                            # das echte Gerät, siehe messplatz.py
         self.set('diode', '1k')
 
-    def publish(self, base=None, keep=False):
-        with self.news:
-            self.number += 1
-            old = {k: v for k, v in self.state.items() if k not in ('head', 'note', 'wish', 'quiz', 'messung', 'gelesen')} if base is None else dict(dict(simulated=True), **base, time=time.strftime('%H:%M:%S'))
-            self.state = dict(old, nr=self.number, **self.extra)
-            if keep:
-                self.history.appendleft(self.state)
-            self.news.notify_all()
+    def clock(self):
+        return time.strftime('%H:%M:%S')
 
-    def tell(self, **news):
-        """Etwas neben der Messung ändern; None löscht"""
-        with self.news:
-            self.extra = {k: v for k, v in {**self.extra, **news}.items() if v is not None}
-        self.publish()
+    def changed(self):
+        self.news.notify_all()
+
+    def remember(self, state):
+        self.history.appendleft(state)
 
     def read(self, text):
         """Aufdruck, den eine KI oder ein Mensch vom Bild abgelesen hat. Gilt für das Bauteil im Sockel, also bis zur nächsten Messung"""
@@ -89,24 +81,8 @@ class Live:
         self.tell(gelesen=dict(text=text, typ=kind, art=what, sicher=sure) if text else None)
 
     def measured(self, r):
-        """Ergebnis vom echten Gerät an alle: als Kurve, wenn es eine gibt, sonst nur mit Tabelle und Diagrammen"""
-        points, field = r.pop('points', None), r.pop('field', None)
-        seen = r.pop('result', None) or dict(kind='bauteil', title=r['title'], fields=[[a, c] for a, _, c in r['rows']])
         self.secret = None
-        with self.news:
-            self.extra = {k: v for k, v in self.extra.items() if k not in ('quiz', 'note', 'gelesen')}
-            self.runs += 1
-            self.extra['messung'] = dict(schaltzeichen.give(r), kurve=bool(points or field), lauf=self.runs)
-        base = dict(part='gemessen', name=r['title'], simulated=r['simulated'], result=seen)
-        if field:
-            shown = r['shown']
-            self.point = [self.point[0] if self.point[0] in shown else shown[len(shown)//2], self.point[1]]
-            return self.publish(dict(base, range='', points=[], field=field, shown=shown, point=self.point), keep=True)
-        if points:
-            return self.publish(dict(base, range=auswertung.number(echt.OHM[r['area']], 'Ω'), points=points), keep=True)
-        with self.news:
-            self.history.appendleft(dict(base, nr=self.number+1, time=time.strftime('%H:%M:%S')))
-        self.publish()
+        super().measured(r)
 
     def head_name(self):
         head = self.extra.get('head')
@@ -115,12 +91,7 @@ class Live:
     def set(self, part, area, point=None):
         extra = {}
         if self.state_measured() and part in ('', 'gemessen'):      # nur der Arbeitspunkt in einem gemessenen Feld
-            if not self.state.get('field') or point is None or point[0] not in self.state['shown'] or not 0 <= point[1] <= quelle.DRIVE:
-                raise ValueError('Arbeitspunkt')
-            self.point = [point[0], float(point[1])]
-            with self.news:
-                self.state = dict(self.state, point=self.point)
-            return self.publish()
+            return self.move(point)
         if part in TRANSISTORS:
             if point is not None:
                 base, uce = point
@@ -141,7 +112,7 @@ class Live:
         self.publish(dict(part=part, name=name, range=area, points=points, **extra), keep=True)
 
     def state_measured(self):
-        return getattr(self, 'state', {}).get('part') == 'gemessen'
+        return self.state.get('part') == 'gemessen'
 
     # ---- Vorschlag der KI, ausgelöst mit der Taste ----
     def press(self, part):
@@ -156,7 +127,7 @@ class Live:
         r = logik.check(kind, 'gut', next(p for p in logik.PLACES if logik.fits(kind, p)))
         self.extra.pop('wish')
         with self.news:
-            self.history.appendleft(dict(nr=self.number+1, time=time.strftime('%H:%M:%S'), name=kind, simulated=True, result=dict(kind='logikchip', title=r['title'], fields=[[a, c] for a, _, c in r['rows']])))
+            self.history.appendleft(dict(nr=self.number+1, time=self.clock(), name=kind, simulated=True, result=dict(kind='logikchip', title=r['title'], fields=[[a, c] for a, _, c in r['rows']])))
         self.tell(note=f"{kind}: {r['title']}")
 
     # ---- Blackbox: Die Klasse sieht nur die Kurve und rät ----
@@ -255,10 +226,9 @@ def handler(live, place):
             if self.path.split('?')[0] == '/qr.svg':
                 return self.reply(qr.svg(place.address), 'image/svg+xml')
             if self.path == '/info':
-                return self.reply(json.dumps(dict(kennwerte=kennwerte.NAMES, geraet=live.platz and dict(nachbau=list(nachbau.PARTS) if live.platz.sample else None, hoch=sorted(geraet.HIGH), minus=sorted(geraet.MINUS)), teacher=self.may(), here=self.teacher(), address=place.address, wlan='immer' if place.always else 'an' if place.second else 'aus', parts={k: v[0] for k, v in [*quelle.PARTS.items(), *TRANSISTORS.items()]}, ranges=list(quelle.RANGES),
+                return self.reply(json.dumps(dict(dict(stand.facts(list(nachbau.PARTS) if live.platz and live.platz.sample else None), **({} if live.platz else dict(geraet=None))), teacher=self.may(), here=self.teacher(), address=place.address, wlan='immer' if place.always else 'an' if place.second else 'aus', parts={k: v[0] for k, v in [*quelle.PARTS.items(), *TRANSISTORS.items()]}, ranges=list(quelle.RANGES),
                                                   kinds=getattr(quelle, 'KIND', {}), more=bauteile.info(), groups=bauteile.GROUPS, cables={k: v[0] for k, v in usb.CABLES.items()}, supplies={k: v[0] for k, v in usb.SUPPLIES.items()},
-                                                  chips={k: f'{k}, {len(g)} × {r}' for k, (r, g, _) in logik.TYPES.items()}, samples=logik.SAMPLES,
-                                                  places={k: [p for p in logik.PLACES if logik.fits(k, p)] for k in logik.TYPES},
+                                                  samples=logik.SAMPLES,
                                                   heads=kopf.HEADS, all_heads=HEADS, modules=module.INFO, surfaces=licht.SURFACES, tries=licht.TRIES, spread={k: v[0] for k, v in muster.SPREAD.items()}, selftests=selbsttest.SAMPLES, choices=CHOICES, legs={k: [v, beine.ORDERS[k]] for k, v in beine.KINDS.items()}, pictures=kopf.SAMPLES,
                                                   mcp={k: v[0] for k, v in ki.TOOLS.items()}, mcp_planned=ki.PLANNED)))
             parts = [unquote(p) for p in self.path.split('/')[1:]]

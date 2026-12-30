@@ -110,7 +110,7 @@ function show(state) {
   if (field) c.tabIndex = 0; else c.removeAttribute('tabindex');
   c.setAttribute('aria-label', field ? 'Kennlinienfeld mit vier Quadranten. Pfeiltasten verschieben den Arbeitspunkt' : 'Kennlinie: Strom über Spannung');
   $('name').textContent = state.name;
-  $('mehr').textContent = field ? (!state.simulated ? 'Gemessen' : state.part === 'gemessen' ? 'Nachbau' : 'Simulation') + '. Tippen oder ziehen verschiebt den Arbeitspunkt' + (state.field[0].sign < 0 ? '. Beträge, beim PNP sind alle Werte negativ' : '') + (kept ? `. Gestrichelt: ${kept.name}` : '') : `Vorwiderstand ${ohm(state.range)}` + (state.simulated ? ', Simulation' : ', gemessen') + (kept ? `. Gestrichelt: ${kept.name}` : '');
+  $('mehr').textContent = field ? (!state.simulated ? 'Gemessen' : state.part === 'gemessen' ? 'Nachbau' : 'Simulation') + '. Tippen oder ziehen verschiebt den Arbeitspunkt' + (state.field[0].sign < 0 ? '. Beträge, beim PNP sind alle Werte negativ' : '') + (kept ? `. Gestrichelt: ${kept.name}` : '') : !state.result && state.part === 'gemessen' ? '' : `Vorwiderstand ${ohm(state.range)}` + (state.simulated ? ', Simulation' : ', gemessen') + (kept ? `. Gestrichelt: ${kept.name}` : '');
   const r = state.result;
   $('felder').innerHTML = r ? `${schaltbild(r)}<div><h2>${r.title}</h2>${table(r.fields.map(([a, v]) => [a, 'normal', v]))}</div>` : '';
   $('part').value = state.part; if ([...$('range').options].some(o => o.value === state.range)) $('range').value = state.range;      // ein gemessenes Teil hat keinen Vorwiderstand aus der Liste

@@ -98,7 +98,7 @@ function raten(q) {                                     // Ansicht für die Klas
 
 // ---- Verlauf ----
 function protokoll() {
-  const m = merk.protokoll ||= {artikel: '', wer: ''}, rows = log.map(l => [l.time, m.artikel, l.result?.title ?? info.parts[l.part], (l.result?.fields || []).map(f => f.join(': ')).join('; '), l.range ? ohm(l.range) : '', 'Simulation']);
+  const m = merk.protokoll ||= {artikel: '', wer: ''}, rows = log.map(l => [l.time, m.artikel, l.result?.title ?? info.parts[l.part], (l.result?.fields || []).map(f => f.join(': ')).join('; '), l.range ? ohm(l.range) : '', l.echt ? 'Gerät' : 'Simulation']);
   $('inhalt').innerHTML = `<div class="zeile"><label>Artikel oder Auftrag<input id="artikel" value="${sicher(m.artikel)}" maxlength="60" autocomplete="off"></label><label>Bemerkung<input id="wer" value="${sicher(m.wer)}" maxlength="120" autocomplete="off"></label></div><p>${log.length} ${log.length === 1 ? 'Messung' : 'Messungen'} seit dem Öffnen</p><p><button class="knopf" id="csv">Als Tabelle speichern (CSV)</button> <button class="knopf" id="druck">Drucken oder als PDF</button></p><p class="leise">Die Datei bleibt auf diesem Rechner. Ein Foto kommt dazu, sobald es eine Kamera gibt.</p>`;
   $('artikel').onchange = e => { m.artikel = e.target.value; protokoll(); }; $('wer').onchange = e => { m.wer = e.target.value; };
   const tag = new Date().toLocaleDateString('de', {day: '2-digit', month: '2-digit', year: 'numeric'});
@@ -106,16 +106,23 @@ function protokoll() {
     const a = el('a', {href: URL.createObjectURL(new Blob(['\ufeff' + csv([['Datum', 'Zeit', 'Artikel', 'Erkannt', 'Werte', 'Vorwiderstand', 'Quelle', 'Bemerkung'], ...rows.map(r => [tag, ...r, m.wer])])], {type: 'text/csv'})), download: 'part_spy_protokoll.csv'});
     a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   };
-  $('druck').onclick = () => { $('papier').innerHTML = `<h1>Prüfprotokoll</h1><p>${tag}${m.artikel ? ', ' + sicher(m.artikel) : ''}</p><p>${sicher(m.wer)}</p><p><b>Simulierte Werte</b></p><table><thead><tr><th>Zeit</th><th>Erkannt</th><th>Werte</th><th>Vorwiderstand</th></tr></thead><tbody>${rows.map(r => `<tr><td>${r[0]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td></tr>`).join('')}</tbody></table>`; uebersetze($('papier')); print(); };
+  $('druck').onclick = () => { $('papier').innerHTML = `<h1>Prüfprotokoll</h1><p>${tag}${m.artikel ? ', ' + sicher(m.artikel) : ''}</p><p>${sicher(m.wer)}</p>${log.every(l => l.echt) ? '' : '<p><b>Simulierte Werte</b></p>'}<table><thead><tr><th>Zeit</th><th>Erkannt</th><th>Werte</th><th>Vorwiderstand</th></tr></thead><tbody>${rows.map(r => `<tr><td>${r[0]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td></tr>`).join('')}</tbody></table>`; uebersetze($('papier')); print(); };
 }
 // Zellen, die mit = + - @ beginnen, würde Excel als Formel ausführen
 const csv = rows => rows.map(r => r.map(c => { const t = T(String(c)); return '"' + (/^[=+\-@\t\r]/.test(t) ? "'" : '') + t.replace(/"/g, '""') + '"'; }).join(sprache === 'en' ? ',' : ';')).join('\r\n');
 
 // ---- Gerät ----
 const selbsttest = holen('selbst', [['s', 'Gerät (simuliert)', () => info.selftests]], m => `/selbsttest/${m.s}`);
+const zusehen = () => `<div class="qr"><img src="/qr.svg?${Date.now()}" alt="QR-Code zum Zusehen"><p>${info.address}</p></div>`;
 async function wlan() {
   const here = tab; info = await (await ask('/info')).json(); if (tab !== here) return;
+  if (info.allein) return wlanGeraet();
   const an = info.wlan !== 'aus';
-  $('inhalt').innerHTML = `${verdict(an ? 'ok' : 'normal', an ? 'Handys können zusehen' : 'Nur dieser Rechner')}${an ? `<div class="qr"><img src="/qr.svg?${Date.now()}" alt="QR-Code zum Zusehen"><p>${info.address}</p></div>` : ''}<p>${!info.here ? 'Umschalten geht nur an dem Rechner, auf dem PART_SPY läuft.' : info.wlan === 'immer' ? 'Mit <code>--wlan</code> gestartet, deshalb dauernd freigegeben.' : `<button class="knopf" id="frei">${an ? 'Wieder sperren' : 'Für Handys im WLAN freigeben'}</button>`}</p><p id="netz" class="teil" role="alert"></p><p class="leise">Freigegeben wird nur im selben Netz. Windows fragt beim ersten Mal nach der Firewall. Das eigene WLAN des Geräts kommt mit dem echten Gerät.</p>`;
+  $('inhalt').innerHTML = `${verdict(an ? 'ok' : 'normal', an ? 'Handys können zusehen' : 'Nur dieser Rechner')}${an ? zusehen() : ''}<p>${!info.here ? 'Umschalten geht nur an dem Rechner, auf dem PART_SPY läuft.' : info.wlan === 'immer' ? 'Mit <code>--wlan</code> gestartet, deshalb dauernd freigegeben.' : `<button class="knopf" id="frei">${an ? 'Wieder sperren' : 'Für Handys im WLAN freigeben'}</button>`}</p><p id="netz" class="teil" role="alert"></p><p class="leise">Freigegeben wird nur im selben Netz. Windows fragt beim ersten Mal nach der Firewall. Ohne PC geht das Gerät selbst ins WLAN: Taste lang drücken.</p>`;
   if ($('frei')) $('frei').onclick = async () => { $('frei').disabled = true; const r = await post('/wlan', {on: !an}); if (r.ok) { await wlan(); $('wo').textContent = info.address; } else { $('netz').textContent = 'Kein Netz gefunden. Ist der Rechner im WLAN?'; $('frei').disabled = false; } };
+}
+function wlanGeraet() {
+  $('inhalt').innerHTML = `${verdict('ok', 'Handys können zusehen')}${zusehen()}<p>Das Gerät ist im WLAN <b translate="no">${sicher(info.netz)}</b>.</p><p><button class="knopf" id="anderes">Anderes WLAN</button> <button class="knopf" id="ohne">WLAN ausschalten</button></p><p id="netz" role="alert"></p><p class="leise">Danach ist diese Seite nicht mehr erreichbar. Am Display steht, wie es weitergeht.</p>`;
+  const los = on => async () => { $('anderes').disabled = $('ohne').disabled = true; $('netz').textContent = 'Schau auf das Display am Gerät.'; try { await post('/wlan', {on}); } catch { /* die Verbindung ist dann schon weg */ } };
+  $('anderes').onclick = los(true); $('ohne').onclick = los(false);
 }

@@ -18,7 +18,7 @@
 //   sprache de|en                          Sprache des Displays, wenn das Gerät ohne PC läuft
 //   anzeige ok|Titel|Zeile|…               qr <Felder> <HEX> <Text>
 //   bild F…|L…|T…                          Flächen, Linien und Text dazuzeichnen, siehe anzeige.h
-// Übersetzen und Aufspielen: siehe ../README.md. Kein WLAN, kein Passwort.
+// Übersetzen und Aufspielen: siehe ../README.md. Oberfläche im WLAN: siehe netz.h
 #include "platine.h"
 #include "anzeige.h"
 #include "kamera.h"
@@ -189,13 +189,14 @@ void fuehreAus(char *p) {
     return antwort(String("\"board\":\"partspy\",\"version\":\"0.1\",\"kamera\":\"") + (i ? i->name : "") + "\",\"problem\":\"" + kameraMangel + "\",\"mangel\":\"" + mangel + "\",\"allein\":" + String(pythonDa ? ladezeit : 0));
   }
   if (ist("licht") && sscanf(rest, "%u %u %x", &u, &v, &farbe) >= 2 && u < 1u << LEDS && v < 256) return licht(u, v, farbe), antwort("\"licht\":" + String(u));
-  if (ist("foto") && !mitschrift && (!strcmp(rest, "klein") || !strcmp(rest, "gross"))) {
+  if (ist("foto") && (!strcmp(rest, "klein") || !strcmp(rest, "gross"))) {
     if (kameraMangel.length()) return fehler(kameraMangel.c_str());
     alles_aus();
     camera_fb_t *fb = foto(rest[0] == 'g');
     if (!fb) return fehler("Die Kamera liefert kein Bild");
     antwort("\"bytes\":" + String(fb->len) + ",\"crc\":" + String(crc32(fb->buf, fb->len)) + ",\"breite\":" + String(fb->width) + ",\"hoehe\":" + String(fb->height));
-    sende(fb->buf, fb->len);
+    if (mitschrift) bildFertig(fb->buf, fb->len);      // holt der Browser über das WLAN
+    else sende(fb->buf, fb->len);
     return esp_camera_fb_return(fb);
   }
   if (ist("taste")) {
@@ -256,7 +257,7 @@ void setup() {
   if (rmtInit(P_LICHT, RMT_TX_MODE, RMT_MEM_NUM_BLOCKS_1, 10000000)) licht(0, 0);
   kameraStart();
   if (!mangel.length() && kameraMangel.length()) zeige(("teil|Kamera fehlt|" + kameraMangel).c_str()), delay(3000);
-  if (!mangel.length()) alleinStart();
+  if (!mangel.length()) { alleinStart(); if (pythonDa) netzStart(); }
   if (!mangel.length() && !pythonDa) zeige("teil|PART_SPY 0.1|Nur mit PC / PC only:||python start.py --geraet");
 }
 
@@ -275,5 +276,6 @@ void loop() {
   platineLauf();
   if (lichtJetzt && millis() - lichtUm > LICHT_AUS_MS) licht(0, 0);
   alleinLauf();
+  netzLauf();
   delay(1);
 }

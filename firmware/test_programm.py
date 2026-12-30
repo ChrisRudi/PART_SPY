@@ -79,6 +79,9 @@ def ticks():
     clock += 1
     return clock
 def wait(ms): pass
+def net(text):
+    return '' if text == 'auftrag' else '{"art":"fehlt","grund":"","name":"","adresse":"","code":"","eigen":"","kennwort":""}'      # hier ohne WLAN, das prüft test_geraet.py
+def publish(name, text): pass
 '''
 AUTO = dict(art='auto')
 

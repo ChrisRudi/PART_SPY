@@ -4,6 +4,7 @@
 #include <Preferences.h>
 #include <esp_system.h>
 #include <partspy_python.h>
+#include "netz.h"
 
 const uint32_t PC_WEG_MS = 3000;             // so lange nichts vom PC, dann misst das Gerät allein
 const uint32_t RECHNEN_MS = 8000;            // so lange darf ein Messprogramm zwischen zwei Befehlen rechnen, sonst alles aus
@@ -15,6 +16,7 @@ bool pythonDa = false;
 uint32_t ladezeit = 0;                       // ms, steht in info
 volatile bool laedt = false, geladenFertig = false;
 uint32_t pcUm = 0;
+volatile bool pythonLaeuft = false;          // sonst nimmt netz.h keine Aufträge an
 bool pcDa() { return pcUm && millis() - pcUm < PC_WEG_MS; }
 
 extern "C" {
@@ -73,9 +75,15 @@ void alleinStart() {                         // das Laden dauert, solange hält 
 }
 void alleinLauf() {
   static bool neu = true;
-  if (!pythonDa || pcDa() || Serial.available()) { neu = true; return; }
+  pythonLaeuft = pythonDa && !pcDa() && !Serial.available();
+  if (!pythonLaeuft) {
+    auftraegeWeg(true);                      // immer, sonst liefe ein wartender Auftrag los, sobald der PC weg ist
+    neu = true;
+    return;
+  }
   stilleMs = RECHNEN_MS;
   neu = !python_schritt(neu);
   stilleMs = STILLE_MS;
   if (neu) alles_aus();
+  auftraegeWeg(false);                       // auch nach einem Fehler im Programm: Kein Auftrag darf hängen bleiben
 }

@@ -1,4 +1,4 @@
-"""Baut MicroPython und die Messprogramme zu einer Bibliothek für die Firmware.
+"""Baut MicroPython, die Messprogramme und die Oberfläche zu einer Bibliothek für die Firmware.
 
 python micropython.py QUELLE ZIEL COMPILER
 QUELLE    entpacktes MicroPython 1.29.0 (https://micropython.org, MIT-Lizenz)
@@ -13,6 +13,7 @@ import sys
 from pathlib import Path
 
 import programm
+import seite
 
 HERE = Path(__file__).resolve().parent
 OWN = HERE/'micropython'
@@ -55,6 +56,9 @@ def build(source, target, compiler):
     (src/'programm.c').write_text('#include <stddef.h>\ntypedef struct { const char *name; const char *text; size_t laenge; } datei_t;\n'
                                   + ''.join(f'static const char d{i}[] =\n{c_text(t)};\n' for i, t in enumerate(files.values()))
                                   + 'const datei_t programm_dateien[] = {\n'+''.join(f'  {{"{n}", d{i}, sizeof d{i} - 1}},\n' for i, n in enumerate(files))+'  {0},\n};\n', encoding='ascii', newline='\n')
+    (src/'seite.c').write_text('#include "partspy_python.h"\n'+''.join(
+        f'const unsigned char seite_{n}[] = {{{",".join(map(str, d))}}};\nconst size_t seite_{n}_laenge = sizeof seite_{n};\nconst char seite_{n}_marke[] = "{seite.mark(d)}";\n'
+        for n, d in seite.files().items()), encoding='ascii', newline='\n')
     headers(source/'py', src, compiler)
 
 
@@ -72,7 +76,7 @@ def headers(tools, src, compiler):
     flags = ['-I'+str(src), '-I'+str(work)]
     for name in ('esp_timer.h', 'esp_cpu.h'):                    # für die Listen reichen leere Dateien
         (work/name).write_text('', encoding='ascii')
-    sources = [p for p in sorted(src.rglob('*.c')) if p.name != 'programm.c']
+    sources = [p for p in sorted(src.rglob('*.c')) if p.name not in ('programm.c', 'seite.c')]
     tool('makeqstrdefs.py', 'pp', compiler, '-E', 'output', work/'qstr.i.last', 'cflags', *flags, '-DNO_QSTR', 'cxxflags', 'sources', *sources, 'dependencies', 'changed_sources', *sources)
     for mode, file in (('qstr', work/'qstrdefs.collected.h'), ('module', work/'moduledefs.collected'), ('root_pointer', work/'root_pointers.collected')):
         tool('makeqstrdefs.py', 'split', mode, work/'qstr.i.last', work/mode, '_')

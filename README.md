@@ -28,7 +28,7 @@ Zusammenbau, Prüfung eines Logikchips, versteckte Schublade und geplante Funkti
 - 🔋 **Hauptziel: funktioniert ohne PC.** Bauteil einlegen, Taste drücken, Ergebnis am Display ablesen, ein USB-Netzteil genügt. *Geprüft bisher nur mit einer nachgerechneten Platine, nicht mit echter Hardware. [Stand](firmware/README.md#ohne-pc).*
 - 🔍 **Erkennt das Bauteil:** Die Messung zeigt Art, [Schaltzeichen](live/SCHALTZEICHEN.md) und Belegung. **Geplant:** Die Kamera liest den Aufdruck und erkennt den aufgesteckten Kopf, das Licht stellt sich selbst ein.
 - 🚦 **Zeigt das Ergebnis sofort:** Grünes Licht heißt in Ordnung, Schaltzeichen, Werte und Belegung stehen am Display.
-- 📱 **Alle sehen mit:** Kennlinien live auf jedem Handy, Beitritt per QR-Code. *Läuft schon, mit simulierten Bauteilen.*
+- 📱 **Alle sehen mit:** Kennlinien live auf jedem Handy, Beitritt per QR-Code. *Läuft am PC. Im [WLAN vom Gerät selbst](firmware/README.md#oberfläche-im-wlan) programmiert, noch nicht auf Hardware gelaufen.*
 - 🛡️ **Sicher ohne Software:** Strom und Spannung begrenzt die Schaltung selbst.
 - 🧩 **Zum Nachbauen:** Platinen, Gehäuse und Software sind offen, das Gehäuse rastet ein.
 

@@ -92,7 +92,7 @@ function nachMessung(state) {                           // nach jeder Nachricht 
   folgeTaste(state.messung);
   const m = state.messung, echt = eigene() || (!info?.teacher || !$('messung').hidden) && state.part === 'gemessen';
   const marke = document.querySelector('.marke');
-  marke.textContent = !echt ? 'Simulation' : info?.geraet?.nachbau || state.simulated && state.part === 'gemessen' ? 'Nachbau' : 'Gerät'; marke.classList.toggle('echt', marke.textContent === 'Gerät');
+  marke.textContent = !echt && !info?.allein ? 'Simulation' : info?.geraet?.nachbau || state.simulated && state.part === 'gemessen' ? 'Nachbau' : 'Gerät'; marke.classList.toggle('echt', marke.textContent === 'Gerät');
   if (eigene()) return messenZeigen();
   if (info && !info.teacher) {                          // Zuschauer: Ergebnisse ohne Kurve als Tabelle
     const ohne = m && !m.kurve;

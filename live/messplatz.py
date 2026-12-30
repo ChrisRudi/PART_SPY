@@ -1,6 +1,6 @@
 """Das echte Gerät im laufenden Programm: ein Auftrag nach dem anderen, Taste, Display, Licht und Weitergabe an alle Zuschauer.
 
-Taste kurz: messen. Taste lang: QR-Code zum Bedienen am Handy, ohne PC der Selbsttest. Für alles mit hoher Spannung wartet das Programm auf die Taste.
+Taste kurz: messen. Taste lang: QR-Code zum Bedienen am Handy, noch einmal lang der Selbsttest. Für alles mit hoher Spannung wartet das Programm auf die Taste.
 """
 import sys
 import threading
@@ -68,8 +68,9 @@ class Platz:
         self.quiet(*self.leaves[0])
 
     def show_ready(self):
-        checked = {None: 'noch nicht gemacht', 'ok': 'in Ordnung'}.get(self.checked, 'Fehler gefunden')
-        self.show('bereit', lambda: [display.text_page('normal', 'PART_SPY', ['Bauteil einlegen,', 'Taste drücken.', '', 'Lang drücken: '+('Handy oder PC verbinden' if self.code else 'Selbsttest'), '', 'Selbsttest: '+checked])])
+        how = 'zweimal lang drücken' if self.code else 'lang drücken'
+        checked = {None: ['Selbsttest fehlt noch:', how], 'ok': ['Selbsttest: in Ordnung']}.get(self.checked, ['Selbsttest: Fehler gefunden'])
+        self.show('bereit', lambda: [display.text_page('normal', 'PART_SPY', ['Bauteil einlegen,', 'Taste drücken.', '', *(['Lang drücken: Handy oder PC verbinden', ''] if self.code else []), *checked])])
 
     def announce(self, wish, button=False):
         """Was gleich passiert, bei hoher Spannung mit den Kontakten in Rot"""
@@ -218,16 +219,20 @@ class Platz:
             self.quiet('licht 0 0')
         return what
 
-    def show_code(self):
-        address, code = self.code()
-        square = qr.matrix(address)
-        grid = [int(x) for row in square for x in row]
+    def square(self, kind, content, left, right, below, seconds):
+        """QR-Code, links daneben ein kurzes Wort, rechts Ziffern zum Abtippen, darunter eine Zeile"""
+        rows = qr.matrix(content)
+        grid = [int(x) for row in rows for x in row]
         grid += [0]*(-len(grid) % 4)
         dots = ''.join(f'{int("".join(map(str, grid[i:i+4])), 2):x}' for i in range(0, len(grid), 4))
+        side = [f'T 1 0 0 60 {englisch.t(left)}', *(f'T 1 0 266 {60+24*i} {x}' for i, x in enumerate(right))]
+        self.until = time.monotonic()+seconds
+        self.show(kind, lambda: [[f'qr {len(rows)} {dots} {below}', *display.bild(side)]])
+
+    def show_code(self):
+        address, code = self.code()
         place = address.split('#')[0].split('//')[-1].rstrip('/')
-        side = [f'T 1 0 0 60 {englisch.t("Code")}', f'T 1 0 266 60 {code[:3]}', f'T 1 0 266 84 {code[3:]}']
-        self.until = time.monotonic()+zugang.VALID
-        self.show('qr', lambda: [[f"qr {len(square)} {dots} {place if len(place) <= 26 else 'Code: '+code}", *display.bild(side)]])
+        self.square('qr', address, 'Code', [code[:3], code[3:]], place if len(place) <= 26 else 'Code: '+code, zugang.VALID)
 
     def once(self):
         """Ein Durchgang der Schleife. True, wenn das Gerät geantwortet hat"""
@@ -235,12 +240,14 @@ class Platz:
             return True
         try:
             what = self.poll()
-            if what == 'lang' and self.code:
-                self.show_code()
-            elif what == 'kurz' and self.kind == 'qr':      # zurück, der Code gilt dann nicht mehr
-                what = None
+            if what and self.kind in ('qr', 'netz'):      # zurück, der Code gilt dann nicht mehr. Noch einmal lang: Selbsttest
                 self.live.access.close()
-            started = what == 'kurz' or what == 'lang' and not self.code
+                started = what == 'lang'
+            elif what == 'lang' and self.code:
+                started = False
+                self.show_code()
+            else:
+                started = bool(what)
             if not started:
                 self.news()
         except echt.Trouble:

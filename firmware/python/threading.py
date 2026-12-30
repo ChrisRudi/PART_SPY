@@ -19,3 +19,11 @@ class Event:
 
     def is_set(self):
         return self.on
+
+
+class Condition(Lock):
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_):
+        pass

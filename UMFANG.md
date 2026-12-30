@@ -99,12 +99,12 @@ Kein Versuchsaufbau, die vier heiklen Punkte sind gerechnet. Die hohe Spannung i
 | Köpfe erkennen | **optisch**, mit der Kamera, siehe [So erkennt das Gerät den Kopf](gehaeuse/README.md#so-erkennt-das-gerät-den-kopf). Keine Leitung und kein Bauteil dafür nötig |
 | Licht | aus verschiedenen Winkeln: Ring mit acht Feldern und vier LEDs von der Seite. Das Gerät wählt das beste Licht selbst |
 | Signal | dieselben Lichter zeigen danach: in Ordnung, teilweise fehlerhaft, defekt |
-| Bedienung | **nur eine Taste.** Kurz drücken prüft, lang drücken (1 Sekunde) zeigt QR-Code, Adresse und Code zum Bedienen, er gilt einmal und zwei Minuten. Alles andere geht am Handy oder PC |
+| Bedienung | **nur eine Taste.** Kurz drücken prüft, lang drücken (1 Sekunde) zeigt QR-Code, Adresse und Code zum Bedienen, er gilt einmal und zwei Minuten. Noch einmal lang startet den Selbsttest. Alles andere geht am Handy oder PC |
 | Display | 2,8 Zoll, zeigt nur an: Messwert, Ergebnis, QR-Code fürs Handy und Adresse für den PC |
 | Oberfläche | Karten, darin Reiter und runde Untermenüs: Prüfen, Bauteil-Decoder, USB-Tester, Module, Kamera, Unterricht, Verlauf, Gerät. Am Rechner [begonnen](live/), das Display am Gerät zeigt kein Menü |
 | Gehäuse | [Entwurf 4](gehaeuse/README.md), gibt die Lage der Teile auf der Platine vor |
 | KI | liest das Kamerabild und entscheidet den nächsten Schritt |
-| WLAN | zuerst eigenes Netz mit QR-Code, danach Anmeldung im vorhandenen WLAN |
+| WLAN | eigenes Netz mit QR-Code **nur zum Einrichten**, gearbeitet wird im vorhandenen WLAN |
 | ESP-Modul | Lebenszeichen und alle Pins mit Testfirmware |
 | Offenheit | Software, Platine und Gehäuse offen und nachbaubar |
 
@@ -222,7 +222,7 @@ Die KI liefert nur Typ und Lage. Gezeichnet wird im Browser, damit es flüssig b
 | SMD-Kopf kontaktiert nicht sicher | [Vorversuch](VERSUCH.md) mit 100-mal Einlegen |
 | Die Gerätekamera liest IC-Aufdrucke oder den Code der Köpfe nicht | Versuch mit fertigem Kameramodul, bevor die Platinen bestellt werden |
 | 32 frei schaltbare Pins vertragen sich schlecht mit genauer Messung | eigener Messweg für kleine Widerstände, Versuchsaufbau |
-| Das eigene WLAN schafft keine ganze Klasse | mit echten Handys testen, sonst über Schul-WLAN oder Router |
+| Der Webserver im Gerät schafft keine ganze Klasse | mit echten Handys testen, sonst Programm am PC |
 
 ## Reihenfolge
 
