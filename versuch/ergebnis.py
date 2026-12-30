@@ -1,6 +1,7 @@
 """Merkt sich, was der Versuch ergeben hat, und vergleicht mit „Bestanden, wenn“ aus VERSUCH.md. Je Kamera getrennt."""
 import json
 import re
+import zlib
 from pathlib import Path
 
 import licht
@@ -38,9 +39,17 @@ class Results:
         self._put(camera, 'kopf', str(number), seen)
 
     def save(self, camera, name, light, image):
-        folder = self.folder/slug(camera)/slug(name)
+        """Kein Bild ersetzt ein anderes: NE555/P und NE555-P bekommen eigene Ordner, Wiederholungen eine Nummer"""
+        name, end = name.strip(), '.jpg' if image[:2] == b'\xff\xd8' else '.png'
+        folder = self.folder/slug(camera)/f'{slug(name)}-{zlib.crc32(name.encode()):08x}'
         folder.mkdir(parents=True, exist_ok=True)
-        (folder/(slug(light)+('.jpg' if image[:2] == b'\xff\xd8' else '.png'))).write_bytes(image)
+        n = 1
+        while True:
+            try:
+                with open(folder/f"{slug(light)}{f'-{n}' if n > 1 else ''}{end}", 'xb') as f:
+                    return f.write(image)
+            except FileExistsError:
+                n += 1
 
     def verdict(self):
         out = []

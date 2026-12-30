@@ -194,6 +194,15 @@ class Device(unittest.TestCase):
         seen = self.until(lambda s: 'Gerät in Ordnung' in str(s['anzeige']['zeigt']), 'Selbsttest')
         self.assertEqual(seen['netz']['art'], 'aus')
 
+    def test_wlan_with_user_name(self):
+        self.until(lambda s: 'Bauteil einlegen' in str(s['anzeige']), 'startet nicht')
+        self.tell('taste', 'lang')
+        self.until(lambda s: s['netz']['art'] == 'einrichten', 'Einrichten')
+        self.ask('/verbinden', 'Schule\nfalsch\ngeraet')
+        self.until(lambda s: 'Zugangsdaten falsch?' in str(s['anzeige']['zeigt']), 'Grund fehlt am Display')
+        self.ask('/verbinden', 'Schule\nkurz\ngeraet')
+        self.assertEqual(self.until(lambda s: s['netz']['code'], 'Code')['netz']['name'], 'Schule')
+
     def test_other_wlan(self):
         self.connect()
         self.assertEqual(self.ask('/auftrag/wlan', '{"on": true}')[0], 202)      # die Antwort kommt nicht mehr an, das Gerät ist dann schon aus dem Netz
@@ -214,7 +223,7 @@ class Page(unittest.TestCase):
         for path in ('/stand', '/info', '/geraet', '/bild', '/qr.svg', '/netz', '/anmelden', '/auftrag/', '/verbinden', '/suchen'):
             self.assertIn(f'"{path}"', firmware)
         words = (HERE/'seite/einrichten.html').read_text(encoding='utf-8')
-        for reason in set(re.findall(r'"((?:WLAN|Kennwort|Keine|Nicht)[^"\\]*)"', re.search(r'netzGrund = w ==.*', firmware)[0]))|{'Keine Adresse bekommen'}:
+        for reason in set(re.findall(r'"((?:WLAN|Kennwort|Zugangsdaten|Keine|Nicht)[^"\\]*)"', ''.join(re.findall(r'netzGrund = w ==.*|const char FALSCH.*', firmware))))|{'Keine Adresse bekommen'}:
             self.assertIn(f"'{reason}'", words)
 
 

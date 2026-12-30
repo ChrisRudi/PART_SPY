@@ -11,7 +11,7 @@ from quelle import DRIVE, PATH
 
 GATE = 4.1                                           # höchste Steuerspannung, über 10 kΩ
 SUPPLY, LIMIT = 5, 110                               # Versorgung mit Strombegrenzer
-HIGH, HIGH_MA, WATT = geraet.HIGH_MOST, 20, .3       # hohe Spannung; darüber hört die Messung auf, damit nichts heiß wird
+HIGH, HIGH_MA, WATT = geraet.HIGH_TEST, 20, .3       # hohe Spannung; darüber hört die Messung auf, damit nichts heiß wird
 PUSH, PULL = 12, 22                                  # so viel Strom gibt es für das Gate eines Triacs, je nach Richtung
 STATES = {'gut': 'In Ordnung', 'defekt': 'Defekt'}
 
@@ -179,6 +179,12 @@ def high(spec, state):
     return dict(forward=out[0], back=out[1])
 
 
+def reach(points):
+    """So weit hat es wirklich gesperrt. Ohne die hohe Spannung endet die Messung bei 4 V, das ist keine Sperrspannung"""
+    u = max((u for u, i in points if i < .2), default=0.)      # mA. Durch die eigenen Spannungsteiler fließen bis 0,13
+    return ('ok', f'> {int(u)} V') if u > 4.5 else ('normal', f'nur bis {de(u, 1)} V geprüft')
+
+
 def judge_high(m):
     ends = [p[-1] for p in (m['forward'], m['back'])]
     top = [max(u for u, _ in p) for p in (m['forward'], m['back'])]
@@ -195,8 +201,11 @@ def judge_high(m):
         u, i = next(p for p in (m['forward'] if ends[0] > ends[1] else m['back']) if p[1] >= min(4, max(ends)[1]))
         return result('ok', 'Z-Diode', [('UZ', 'ok', f'{de(u, 1)} V bei IZ {de(i, 0)} mA'), ('UF', 'ok', number(min(ends)[0], 'V'))], draw)
     if any(leads):
-        return result('ok', 'Diode', [('UF', 'ok', number(ends[leads.index(True)][0], 'V')), ('UR', 'ok', f'> {HIGH} V')], draw)
-    return result('teil', 'Leitet nicht', [('UBR', 'teil', f'> {HIGH} V'), ('Hinweis', 'normal', 'leitet in keiner Richtung')], draw)
+        back = reach(m['back'] if leads[0] else m['forward'])
+        return result('ok' if back[0] == 'ok' else 'teil', 'Diode', [('UF', 'ok', number(ends[leads.index(True)][0], 'V')), ('UR', *back)], draw)
+    far = [reach(m['forward']), reach(m['back'])]
+    far = far[:1] if far[0] == far[1] else far
+    return result('teil', 'Leitet nicht', [*(('UBR', 'teil', text) for _, text in far), ('Hinweis', 'normal', 'leitet in keiner Richtung')], draw)
 
 
 # ---- Spannungsregler ----
@@ -211,13 +220,46 @@ def regulator(spec, state):
         flat = flat+1 if len(points) > 1 and abs(out-points[-2][1]) < .02 else 0
         if flat >= 12:
             break
-    return dict(points=points, steady=flat >= 12, own=own)
+    return dict(points=points, own=own)
+
+
+COURSE = {                                           # wie der Ausgang verläuft, wenn er nicht fest steht
+    'kurz': ('teil', 'Messung unvollständig', 'zu früh zu Ende, Kontakt prüfen und noch einmal messen'),
+    'grenze': ('teil', 'Messung unvollständig', 'Strom oder Leistung war zu groß, darum früher aufgehört'),
+    'aus': ('defekt', 'Kein Ausgang', 'Ausgang bleibt bei 0 V. Defekt, falsch gesteckt oder schlechter Kontakt'),
+    'faellt': ('defekt', 'Regelt nicht', 'Ausgang bricht ein, während der Eingang steigt'),
+    'schwankt': ('teil', 'Regelt nicht stabil', 'Ausgang schwankt. Schlechter Kontakt, fehlende Kondensatoren oder defekt'),
+    'folgt': ('defekt', 'Regelt nicht', 'Ausgang steigt mit dem Eingang mit'),
+    'steigt': ('teil', 'Regelt nicht stabil', 'Ausgang wird bis zum Schluss nicht gleichmäßig')}
+
+
+def course(points, far=12, most=None):
+    """Verlauf des Ausgangs. 'fest': über die letzten far Punkte überall gleich, nicht nur am Anfang und am Ende"""
+    if len(points) < far:
+        return 'kurz'
+    volts = [v for _, v in points]
+    last = volts[-far:]
+    if min(last) > .5 and max(last)-min(last) < .1:
+        return 'fest'
+    if max(volts) < .5:
+        return 'aus'
+    peak = volts.index(max(volts))
+    up, down = volts[:peak+1], volts[peak:]
+    if any(a-b > .1 for a, b in zip(up, up[1:])) or any(b-a > .1 for a, b in zip(down, down[1:])):
+        return 'schwankt'
+    if max(volts)-volts[-1] > .1:
+        return 'faellt'
+    if most and points[-1][0] < .9*most:
+        return 'grenze'
+    return 'folgt' if last[-1]-last[0] > .5*(points[-1][0]-points[-far][0]) else 'steigt'
 
 
 def judge_regulator(m):
     draw = [chart('Ausgang über Eingang', ('Eingang', 'V'), ('Ausgang', 'V'), {'': m['points']})]
-    if not m['steady']:
-        return result('defekt', 'Regelt nicht', [('Hinweis', 'defekt', 'Ausgang steigt mit dem Eingang mit')], draw)
+    seen = course(m['points'], m.get('far', 12), m.get('most'))
+    if seen != 'fest':
+        signal, title, why = COURSE[seen]
+        return dict(result(signal, title, [('Hinweis', signal, why)], draw), verlauf=seen)
     out = m['points'][-1][1]
     norm = min((1.8, 2.5, 3.3, 5, 6, 8, 9, 10, 12, 15, 18, 24), key=lambda n: abs(n-out))
     start = next(u for u, v in m['points'] if v > .98*out)

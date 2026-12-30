@@ -242,6 +242,48 @@ class High(Case):
             self.assertTrue(board.quiet)
 
 
+class Judge(Case):
+    """Nur behaupten, was gemessen ist"""
+    def high(self, part, a, b):
+        t, board = tester(part)
+        board.press()
+        return t.high(a, b), any(x.startswith('hv ') for x in board.log)
+
+    def test_reverse_voltage(self):
+        value = lambda r, name: [x[1:] for x in r['rows'] if x[0] == name]
+        r, high = self.high(diode(1, 5), 1, 5)       # die Kathode steckt in Kontakt 5, dort gibt es nur 4 V
+        self.assertFalse(high)
+        self.assertEqual((r['title'], r['signal']), ('Diode', 'teil'))
+        self.assertRegex(value(r, 'UR')[0][1], r'^nur bis [34],\d V geprüft$')
+        r, high = self.high(diode(5, 1), 1, 5)
+        self.assertTrue(high)
+        self.assertEqual(r['signal'], 'ok')
+        self.assertRegex(value(r, 'UR')[0][1], '^> 3[45] V$')
+        r, _ = self.high(None, 1, 5)
+        self.assertEqual(r['title'], 'Leitet nicht')
+        self.assertRegex(' | '.join(x[1] for x in value(r, 'UBR')), r'^> 3[45] V \| nur bis [34],\d V geprüft$')
+
+    def test_regulator_course(self):
+        up = [5+k/4 for k in range(12)]
+        for volts, title, signal in (([5, 1, 7, 2, 6, 0, 5, 4, 0, 2, 3, 5], 'Regelt nicht stabil', 'teil'), ([0]*12, 'Kein Ausgang', 'defekt'), ([u-.3 for u in up], 'Regelt nicht', 'defekt'),
+                                     ([5]*6+[3, 2, 1, .4, .2, .1], 'Regelt nicht', 'defekt'), ([5]*5, 'Messung unvollständig', 'teil'), ([], 'Messung unvollständig', 'teil'), ([5, 5.01]*6, 'Spannungsregler 5 V', 'ok')):
+            r = bauteile.judge_regulator(dict(points=list(zip(up, volts)), own=4))
+            self.assertEqual((r['title'], r['signal']), (title, signal), volts)
+        r = bauteile.judge_regulator(dict(points=[(u, u-.3) for u in up], own=4, most=35))      # Strombegrenzung hat vorher abgeschaltet
+        self.assertEqual(r['title'], 'Messung unvollständig')
+
+    def test_unstable_regulator_gets_no_more_voltage(self):
+        class Unruhig(Regler):
+            def flow(self, v):
+                self.volt = 3.3 if int(v[self.pins[0]]*4) % 2 else 1.5
+                return super().flow(v)
+        t, board = tester(Unruhig(1, 2, 3, 3.3, 1.1))
+        board.press()
+        self.assertEqual(t.auto()['title'], 'Regelt nicht stabil')
+        self.assertLessEqual(max(int(x.split()[2]) for x in board.log if x.startswith('hv ')), 7500)
+        self.assertTrue(board.quiet)
+
+
 class Device(Case):
     def test_selftest_good_and_calibration(self):
         t, board = tester()

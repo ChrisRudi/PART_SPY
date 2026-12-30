@@ -109,7 +109,13 @@ class Verdict(unittest.TestCase):
 
     def test_file_names(self):
         self.r.save('../x', '..\\..\\böse', 'Ring ganz', b'\xff\xd8')
-        self.assertEqual([p.relative_to(self.r.folder).as_posix() for p in self.r.folder.rglob('*.jpg')], ['x/b-se/Ring-ganz.jpg'])
+        self.assertRegex(' '.join(p.relative_to(self.r.folder).as_posix() for p in self.r.folder.rglob('*.jpg')), r'^x/b-se-[0-9a-f]{8}/Ring-ganz\.jpg$')
+
+    def test_no_picture_is_lost(self):
+        names = ['NE555/P', 'NE555-P', 'ne555-p', 'x'*50, 'x'*51, 'NE555/P']      # der letzte ist eine Wiederholung
+        for i, name in enumerate(names):
+            self.r.save('OV2640', name, 'Ring ganz', b'\xff\xd8'+bytes([i]))
+        self.assertEqual(sorted(p.read_bytes()[2] for p in self.r.folder.rglob('*.jpg')), list(range(len(names))))
 
 
 class Contact(unittest.TestCase):

@@ -6,7 +6,7 @@ PLUS = frozenset({3, 4, 5, 7, 9, 10, 17, 18, 19, 21, 22, 24, 25, 26, 28, 30})
 MINUS = frozenset({2, 3, 6, 7, 8, 9, 10, 16, 20, 21, 22, 23, 26, 27, 28, 29, 30, 32})
 DIGITAL = frozenset({1, 2, 4, 5, 6, 8, 11, 12, 15, 27, 29, 31})
 HIGH = frozenset({1, 2, 3, 4})
-HIGH_MOST = 36
+HIGH_MOST, HIGH_TEST = 36, 35                     # V: Mehr lässt das Gerät nie zu | so weit fährt eine Messung
 
 
 class Refused(Exception):

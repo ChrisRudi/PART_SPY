@@ -4,15 +4,17 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PART_SPY</title>
 <style>
-:root{color-scheme:light dark}body{font:17px/1.45 system-ui;max-width:28rem;margin:0 auto;padding:1rem}
+[hidden]{display:none!important}:root{color-scheme:light dark}body{font:17px/1.45 system-ui;max-width:28rem;margin:0 auto;padding:1rem}
 label{display:block;margin:1rem 0}select,input,button{font:inherit;width:100%;box-sizing:border-box;padding:.7rem;margin-top:.3rem;border-radius:.5rem;border:1px solid #888}
 button{background:#1f4e9c;color:#fff;border:0}button.leer{background:none;color:inherit;border:1px solid #888}button:disabled{opacity:.5}
 </style>
 <h1>PART_SPY</h1>
 <form id="form"><p data-t="wahl"></p>
 <label><span data-t="netz"></span><select id="name" required></select></label>
+<label id="person"><span data-t="benutzer"></span><input id="benutzer" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="64"></label>
 <label id="feld"><span data-t="wort"></span><input id="wort" type="password" autocomplete="off" autocapitalize="none" maxlength="63"></label>
 <label id="offen" style="display:flex;gap:.6rem"><input id="zeigen" type="checkbox" style="width:auto;margin:0"><span data-t="zeigen"></span></label>
+<p id="warnung" data-t="konto"></p>
 <button id="los" data-t="los"></button><button type="button" id="neu" class="leer" data-t="neu"></button></form>
 <p id="satz" role="status"></p>
 <script>
@@ -20,22 +22,22 @@ const $ = id => document.getElementById(id), de = navigator.language.startsWith(
 const W = {
   wahl: ['Wähle das WLAN, in dem das Gerät arbeiten soll.', 'Choose the Wi-Fi network for the device.'], netz: ['WLAN', 'Wi-Fi'], wort: ['Kennwort', 'Password'], zeigen: ['Kennwort anzeigen', 'Show password'],
   los: ['Verbinden', 'Connect'], neu: ['Neu suchen', 'Search again'], sucht: ['Suche …', 'Searching …'], nichts: ['Kein WLAN gefunden.', 'No Wi-Fi found.'],
-  person: ['braucht einen Benutzernamen, geht nicht', 'needs a user name, not supported'], geht: ['Verbinde … Wie es weitergeht, steht am Display des Geräts.', 'Connecting … See the display of the device for what comes next.'],
+  benutzer: ['Benutzername', 'User name'], konto: ['Nur ein eigenes Konto für Geräte verwenden, nie dein persönliches: Es bleibt lesbar im Gerät gespeichert.', 'Only use an account made for devices, never your personal one: it stays readable in the device.'], geht: ['Verbinde … Wie es weitergeht, steht am Display des Geräts.', 'Connecting … See the display of the device for what comes next.'],
   da: ['Verbunden. Dein Handy wieder ins gewohnte WLAN nehmen und den QR-Code am Display scannen: ', 'Connected. Put your phone back on your usual Wi-Fi and scan the QR code on the display: '],
   weg: ['Das Gerät antwortet nicht. Schau auf das Display.', 'The device does not answer. Look at its display.'],
-  'Kennwort falsch?': ['Kennwort falsch?', 'Wrong password?'], 'WLAN nicht gefunden': ['WLAN nicht gefunden', 'Wi-Fi not found'], 'Keine Adresse bekommen': ['Das WLAN gibt dem Gerät keine Adresse.', 'The Wi-Fi gives the device no address.'], 'Nicht verbunden': ['Das hat nicht geklappt.', 'That did not work.']};
+  'Zugangsdaten falsch?': ['Benutzername oder Kennwort falsch?', 'Wrong user name or password?'], 'Kennwort falsch?': ['Kennwort falsch?', 'Wrong password?'], 'WLAN nicht gefunden': ['WLAN nicht gefunden', 'Wi-Fi not found'], 'Keine Adresse bekommen': ['Das WLAN gibt dem Gerät keine Adresse.', 'The Wi-Fi gives the device no address.'], 'Nicht verbunden': ['Das hat nicht geklappt.', 'That did not work.']};
 const t = k => (W[k] || [k, k])[de ? 0 : 1];
 document.documentElement.lang = de ? 'de' : 'en';
 for (const x of document.querySelectorAll('[data-t]')) x.textContent = t(x.dataset.t);
 let liste = '', fehlt = 0, wartet = false;
-const passt = () => { const o = $('name').selectedOptions[0], offen = !o || o.dataset.art === 'offen'; $('feld').hidden = offen; $('offen').style.display = offen ? 'none' : 'flex'; $('wort').required = !offen; $('wort').minLength = offen ? 0 : 8; $('los').disabled = !o; };
+const passt = () => { const o = $('name').selectedOptions[0], offen = !o || o.dataset.art === 'offen', person = o?.dataset.art === 'benutzer'; $('feld').hidden = offen; $('offen').style.display = offen ? 'none' : 'flex'; $('wort').required = !offen; $('wort').minLength = offen || person ? 0 : 8; $('wort').maxLength = person ? 64 : 63; $('person').hidden = $('warnung').hidden = !person; $('benutzer').required = person; $('los').disabled = !o; };
 async function frage() {
   try {
     const n = await (await fetch('/netz')).json(); fehlt = 0;
     const neu = JSON.stringify(n.netze);
     if (neu !== liste) {
       liste = neu; const alt = $('name').value;
-      $('name').replaceChildren(...n.netze.map(x => { const o = new Option(x.name + (x.art === 'benutzer' ? ' (' + t('person') + ')' : ''), x.name); o.disabled = x.art === 'benutzer'; o.dataset.art = x.art; return o; }));
+      $('name').replaceChildren(...n.netze.map(x => { const o = new Option(x.name, x.name); o.dataset.art = x.art; return o; }));
       if (n.netze.some(x => x.name === alt)) $('name').value = alt;
       passt();
     }
@@ -49,7 +51,7 @@ $('name').onchange = passt; $('zeigen').onchange = e => { $('wort').type = e.tar
 $('neu').onclick = () => { $('satz').textContent = t('sucht'); fetch('/suchen', {method: 'POST'}).catch(() => {}); };
 $('form').onsubmit = async e => {
   e.preventDefault(); wartet = true; $('los').disabled = true; $('satz').textContent = t('geht');
-  try { await fetch('/verbinden', {method: 'POST', body: $('name').value + '\n' + ($('feld').hidden ? '' : $('wort').value)}); } catch {}
+  try { await fetch('/verbinden', {method: 'POST', body: $('name').value + '\n' + ($('feld').hidden ? '' : $('wort').value) + ($('person').hidden ? '' : '\n' + $('benutzer').value)}); } catch {}
 };
 passt(); frage();
 </script>

@@ -108,7 +108,7 @@ def cases():
         'Darlington': (lambda: Transistor(6, 5, 7, 4000), AUTO),
         'Zwei Kontakte': (lambda: widerstand(5, 9, 4700), dict(art='zwei', a=5, b=9, bereich=2)),
         'Z-Diode 36 V': (lambda: diode(1, 2, breakdown=11.6), dict(art='hoch', a=1, b=2)),
-        'Diac hoch': (lambda: diode(1, 2), dict(art='hoch', a=1, b=9)),
+        'Offen hoch': (lambda: diode(1, 2), dict(art='hoch', a=1, b=9)),
         'Regler': (lambda: Regler(1, 2, 3), dict(art='regler', a=1, b=2, c=3)),
         'Regler kaputt': (lambda: Regler(1, 2, 3, broken=True), dict(art='regler', a=1, b=2, c=3)),
         'Verbindungen': (lambda: Viele(widerstand(1, 9, .1), widerstand(9, 12, .1), widerstand(20, 21, .1)), dict(art='verbunden')),

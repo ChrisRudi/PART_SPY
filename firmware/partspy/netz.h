@@ -9,6 +9,7 @@
 #include <ESPmDNS.h>
 #include <Preferences.h>
 #include <WiFi.h>
+#include <esp_eap_client.h>
 #include <esp_http_server.h>
 #include <esp_mac.h>
 #include <lwip/sockets.h>
@@ -16,7 +17,7 @@
 #include <mutex>
 #include <partspy_python.h>
 
-const uint32_t CODE_GILT_MS = 120000, VERSUCH_MS = 25000, EINRICHTEN_MS = 600000, NACHLAUF_MS = 12000;
+const uint32_t CODE_GILT_MS = 120000, VERSUCH_MS = 25000, EINRICHTEN_MS = 600000, NACHLAUF_MS = 12000, SPERRE_MS = 600000;
 const int CODE_VERSUCHE = 5, HOECHSTENS_BODY = 500, AUFTRAEGE = 4;
 extern volatile bool pythonLaeuft;           // siehe allein.h
 
@@ -35,7 +36,7 @@ struct Auftrag { uint32_t id = 0; enum { FREI, WARTET, LAEUFT, FERTIG } stand = 
 uint32_t textNr = 0, auftragNr = 0, codeBis = 0;
 String zugangCode, zugangSchluessel, netzListe = "[]";
 int codeFalsch = 0;
-String wunschName, wunschWort;               // aus dem Browser, probiert wird in netzLauf()
+String wunschName, wunschWort, wunschPerson;               // aus dem Browser, probiert wird in netzLauf()
 bool wunschDa = false, suchen = false;
 typedef std::lock_guard<std::mutex> Halte;
 
@@ -44,8 +45,10 @@ enum Netz { AUS, VERBINDE, DA, WEG, EINRICHTEN };
 const char *NETZ[] = {"aus", "verbinde", "da", "weg", "einrichten"};      // so heißen sie in python/allein.py und seite/einrichten.html
 volatile Netz netz = AUS;
 volatile bool eigenesNetz = false;
-String netzName, netzWort, eigenName, eigenWort, netzAdresse;      // ändert nur die Hauptschleife, unter der Sperre
+String netzName, netzWort, netzPerson, eigenName, eigenWort, netzAdresse;      // ändert nur die Hauptschleife, unter der Sperre
+volatile bool mitPerson = false;             // WLAN mit Benutzername
 const char *volatile netzGrund = "";
+const char FALSCH[] = "Kennwort falsch?", ABGELEHNT[] = "Zugangsdaten falsch?";
 uint32_t netzUm = 0, nachlaufUm = 0, gastUm = 0;
 bool probe = false, suchtGerade = false;
 DNSServer dns;
@@ -216,10 +219,12 @@ esp_err_t nimm(httpd_req_t *r) {
       char *wort = strchr(b, '\n');
       if (!wort) return nein(r, "400 Bad Request", "Angaben fehlen");
       *wort++ = 0;
-      size_t a = strlen(b), w = strlen(wort);
-      if (!a || a > 32 || (w && w < 8) || w > 63) return nein(r, "400 Bad Request", "Angaben falsch");
+      char *person = strchr(wort, '\n');       // nur bei WLANs mit Benutzername
+      if (person) *person++ = 0;
+      size_t a = strlen(b), w = strlen(wort), p = person ? strlen(person) : 0;
+      if (!a || a > 32 || p > 64 || (p ? !w || w > 64 : (w && w < 8) || w > 63)) return nein(r, "400 Bad Request", "Angaben falsch");
       Halte h(netzSperre);
-      wunschName = b, wunschWort = wort, wunschDa = true;
+      wunschName = b, wunschWort = wort, wunschPerson = p ? person : "", wunschDa = true;
     }
     return json(r, "200 OK", "{}");
   }
@@ -275,10 +280,10 @@ String gemerkt(const char *name) {
   p.end();
   return s;
 }
-void merke(const String &name, const String &wort) {
+void merke(const String &name, const String &wort, const String &person) {
   Preferences p;
   if (!p.begin("partspy", false)) return;
-  p.putString("wlan", name), p.putString("wlanwort", wort);
+  p.putString("wlan", name), p.putString("wlanwort", wort), p.putString("wlanperson", person);
   p.end();
 }
 void wechsle(Netz n, const char *grund = "") {
@@ -293,20 +298,23 @@ void eigenesAus() {
   dns.stop(), WiFi.softAPdisconnect(true);
   eigenesNetz = false;
 }
-void verbinde(const String &name, const String &wort) {
-  { Halte h(netzSperre); netzName = name; netzWort = wort; }
+void verbinde(const String &name, const String &wort, const String &person) {
+  { Halte h(netzSperre); netzName = name; netzWort = wort; netzPerson = person; }
   WiFi.disconnect();
-  WiFi.setAutoReconnect(!probe);             // beim Einrichten nach einem Fehlversuch nicht heimlich weiterprobieren
-  WiFi.begin(name.c_str(), wort.length() ? wort.c_str() : nullptr);
+  if (mitPerson) esp_wifi_sta_enterprise_disable();      // vergisst auch den alten Benutzer
+  mitPerson = person.length();
+  WiFi.setAutoReconnect(!probe && !mitPerson);      // beim Einrichten nicht heimlich weiterprobieren, und zu viele falsche Versuche könnten ein Konto sperren
+  if (mitPerson) WiFi.begin(name.c_str(), WPA2_AUTH_PEAP, person.c_str(), person.c_str(), wort.c_str());      // PEAP oder TTLS, das wählt der Server. Sein Zertifikat wird nicht geprüft
+  else WiFi.begin(name.c_str(), wort.length() ? wort.c_str() : nullptr);
   wechsle(VERBINDE);
 }
 void ausgangslage() {                        // zurück zum gemerkten WLAN, ohne gemerktes bleibt der Funk aus
   probe = false;
   eigenesAus();
   String name = gemerkt("wlan");
-  if (name.length()) return WiFi.mode(WIFI_STA), verbinde(name, gemerkt("wlanwort"));
+  if (name.length()) return WiFi.mode(WIFI_STA), verbinde(name, gemerkt("wlanwort"), gemerkt("wlanperson"));
   WiFi.disconnect(), WiFi.mode(WIFI_OFF);
-  { Halte h(netzSperre); netzName = netzWort = ""; }
+  { Halte h(netzSperre); netzName = netzWort = netzPerson = ""; }
   wechsle(AUS);
 }
 void einrichten() {
@@ -317,7 +325,7 @@ void einrichten() {
   WiFi.mode(WIFI_AP_STA);
   char wort[9];
   snprintf(wort, sizeof wort, "%08lu", (unsigned long)(esp_random() % 100000000));      // jedes Mal neu, steht nur am Display
-  { Halte h(netzSperre); eigenWort = wort; netzListe = "[]"; suchen = true; wunschDa = false; wunschWort = ""; zugangCode = ""; }
+  { Halte h(netzSperre); eigenWort = wort; netzListe = "[]"; suchen = true; wunschDa = false; wunschWort = wunschPerson = ""; zugangCode = ""; }
   WiFi.scanDelete();
   suchtGerade = probe = false;
   eigenesNetz = WiFi.softAP(eigenName.c_str(), wort, 1, 0, 4);
@@ -354,9 +362,9 @@ void netzStart() {
   WiFi.onEvent([](arduino_event_id_t, arduino_event_info_t i) {      // läuft in einer anderen Aufgabe
     uint8_t w = i.wifi_sta_disconnected.reason;
     if (netz != VERBINDE || w == WIFI_REASON_ASSOC_LEAVE) return;      // selbst getrennt
-    bool wort = w == WIFI_REASON_AUTH_FAIL || w == WIFI_REASON_4WAY_HANDSHAKE_TIMEOUT || w == WIFI_REASON_HANDSHAKE_TIMEOUT || w == WIFI_REASON_MIC_FAILURE;
+    bool wort = w == WIFI_REASON_AUTH_FAIL || w == WIFI_REASON_4WAY_HANDSHAKE_TIMEOUT || w == WIFI_REASON_HANDSHAKE_TIMEOUT || w == WIFI_REASON_MIC_FAILURE || w == WIFI_REASON_802_1X_AUTH_FAILED;
     if (!wort && w != WIFI_REASON_NO_AP_FOUND && netzGrund[0]) return;      // der genauere Grund bleibt
-    netzGrund = w == WIFI_REASON_NO_AP_FOUND ? "WLAN nicht gefunden" : wort ? "Kennwort falsch?" : "Nicht verbunden";
+    netzGrund = w == WIFI_REASON_NO_AP_FOUND ? "WLAN nicht gefunden" : wort ? (mitPerson ? ABGELEHNT : FALSCH) : "Nicht verbunden";
   }, ARDUINO_EVENT_WIFI_STA_DISCONNECTED);
   ausgangslage();
 }
@@ -368,14 +376,14 @@ void netzLauf() {
   bool da = WiFi.status() == WL_CONNECTED && uint32_t(WiFi.localIP());
   if (eigenesNetz && !probe && netz != EINRICHTEN && millis() - nachlaufUm > NACHLAUF_MS) eigenesAus(), WiFi.mode(WIFI_STA);      // so lange sieht das Handy noch, dass es geklappt hat
   if (netz == EINRICHTEN) {
-    String name, wort;
+    String name, wort, person;
     bool los = false, such = false;
     {
       Halte h(netzSperre);
-      if (wunschDa) los = true, name = wunschName, wort = wunschWort, wunschWort = "", wunschDa = false;
+      if (wunschDa) los = true, name = wunschName, wort = wunschWort, person = wunschPerson, wunschWort = wunschPerson = "", wunschDa = false;
       else if (suchen && !suchtGerade) such = suchtGerade = true, suchen = false;
     }
-    if (los) { WiFi.scanDelete(); suchtGerade = false; probe = true; return verbinde(name, wort); }
+    if (los) { WiFi.scanDelete(); suchtGerade = false; probe = true; return verbinde(name, wort, person); }
     if (such) WiFi.scanNetworks(true);
     if (suchtGerade) {
       int n = WiFi.scanComplete();
@@ -386,9 +394,9 @@ void netzLauf() {
     if (millis() - gastUm > EINRICHTEN_MS) ausgangslage();
   } else if (netz == VERBINDE || netz == WEG) {
     if (da) {
-      if (probe) merke(netzName, netzWort), nachlaufUm = millis();      // erst speichern, wenn es wirklich geht
+      if (probe) merke(netzName, netzWort, netzPerson), nachlaufUm = millis();      // erst speichern, wenn es wirklich geht
       probe = false;
-      WiFi.setAutoReconnect(true);
+      WiFi.setAutoReconnect(!mitPerson);
       WiFi.setSleep(false);                  // ohne Schlafpausen antwortet das Gerät schneller
       wechsle(DA);
       webStart();
@@ -401,9 +409,13 @@ void netzLauf() {
       gastUm = millis();
       wechsle(EINRICHTEN, grund);
     }
-    else if (netz == WEG && millis() - netzUm > VERSUCH_MS) verbinde(String(netzName), String(netzWort));      // immer wieder versuchen
+    else if (netz == WEG && millis() - netzUm > (netzGrund == ABGELEHNT ? SPERRE_MS : VERSUCH_MS)) verbinde(String(netzName), String(netzWort), String(netzPerson));      // immer wieder versuchen
   } else if (netz == DA) {
-    if (!da) MDNS.end(), wechsle(VERBINDE);
+    if (!da) {
+      MDNS.end();
+      if (mitPerson) verbinde(String(netzName), String(netzWort), String(netzPerson));
+      else wechsle(VERBINDE);
+    }
     else if (netzAdresse != "http://" + WiFi.localIP().toString() + "/") wechsle(DA);
   }
 }
@@ -445,7 +457,7 @@ const char *partspy_netz(const char *text) {
     if (netz == EINRICHTEN || probe) ausgangslage();
   }
   if (ist("einrichten")) einrichten();
-  if (ist("vergessen")) merke("", ""), ausgangslage();
+  if (ist("vergessen")) merke("", "", ""), ausgangslage();
   Halte h(netzSperre);
   if (zugangCode.length() && int32_t(codeBis - millis()) <= 0) zugangCode = "";
   s = String("{\"art\":\"") + NETZ[netz] + "\",\"grund\":\"" + (netz == EINRICHTEN || netz == WEG ? netzGrund : "") + "\",\"name\":" + alsJson(netzName) + ",\"adresse\":" + alsJson(netzAdresse) + ",\"code\":\"" + zugangCode + "\",\"eigen\":\"" + eigenName + "\",\"kennwort\":\"" + (eigenesNetz ? eigenWort : String()) + "\"}";

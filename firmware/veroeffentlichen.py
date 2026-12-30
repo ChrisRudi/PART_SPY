@@ -8,6 +8,8 @@ import re
 import sys
 from pathlib import Path
 
+import lizenzen
+
 HERE = Path(__file__).resolve().parent
 SITE = HERE.parent/'docs'
 PARTS = {'bootloader': ('partspy.ino.bootloader.bin', 0), 'partitionen': ('partspy.ino.partitions.bin', 0x8000),
@@ -26,6 +28,7 @@ def main(usb, uart):
             if name in ('bootloader', 'partspy') and data[:1] != b'\xe9':
                 sys.exit(f'{kind}/{file} ist keine Firmware. Nichts geändert.')
             found[kind, name] = data
+    lizenzen.main(usb, uart)                         # bricht ab, wenn die Lizenz einer Bibliothek noch nicht geklärt ist
     for kind in ('usb', 'uart'):
         (SITE/kind).mkdir(parents=True, exist_ok=True)
         for name in PARTS:

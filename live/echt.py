@@ -461,7 +461,7 @@ class Tester:
             self.put(hv=by['Kathode'], b=by['Anode'], bereich=1, wahl=SITE['MESS_B'])
         except Trouble as e:
             return self.without(r, e)
-        got = self.ask('hv 5000 35000 250 5 150 0')
+        got = self.ask(f'hv 5000 {bauteile.HIGH*1000} 250 5 150 0')
         half = len(r['points'])//2                   # je Hälfte eine Richtung, zuerst hinauf, dann hinunter
         through = max((r['points'][:half//2+1], r['points'][half:half+half//2+1]), key=lambda ps: max(abs(i) for _, i in ps))
         forward = [(abs(u), abs(i)) for u, i in through]
@@ -469,7 +469,7 @@ class Tester:
         seen = bauteile.judge_high(dict(forward=forward, back=back))
         if seen['title'] == 'Z-Diode':
             return dict(seen, pins=r['pins'])
-        return dict(r, rows=r['rows']+[('UR', 'ok', f'> {int(max(u for u, _ in back))} V')])
+        return dict(r, rows=r['rows']+[('UR', *bauteile.reach(back))])
 
     def without(self, r, e):
         """Am PC gestartet, ohne Taste am Gerät: Das Ergebnis gilt, nur ohne den Teil mit hoher Spannung"""
@@ -492,14 +492,14 @@ class Tester:
         if not way:
             return None
         guess = dict(signal='teil', title='Vermutlich ein Spannungsregler', rows=[], charts=[], pins=dict(zip(way, ('Eingang', 'Masse', 'Ausgang'))))
-        for most in (6, 7.5, 35):                    # kleine Regler vertragen am Eingang nicht viel: aufhören, sobald der Ausgang steht
+        for most in (6, 7.5, bauteile.HIGH):         # kleine Regler vertragen am Eingang nicht viel: nur weiter hinauf, solange der Ausgang noch steigt
             try:
                 r = self.regulator(*way, most)
             except Trouble as e:
                 return self.without(guess, e)
-            if r['charts'][0]['lines'][0]['points'][-1][1] < .5:
+            if r.get('verlauf') == 'aus':
                 return None
-            if r['signal'] != 'defekt':
+            if r.get('verlauf') not in ('folgt', 'steigt'):
                 break
         return r
 
@@ -516,7 +516,7 @@ class Tester:
                 points = [(max(0., u), max(0., i)) for u, i in points]
                 if points[-1][1] < .05 and plus in geraet.HIGH:
                     self.put(hv=plus, b=minus, bereich=1, wahl=SITE['MESS_B'])
-                    r = self.ask('hv 5000 35000 250 20 300 0')
+                    r = self.ask(f'hv 5000 {bauteile.HIGH*1000} 250 20 300 0')
                     points += [(round(u/1e3-w/1e6, 3), i/1e3 if i > 20 else 0.) for u, i, w in zip(r['u'], r['i'], r['w'])]
                 parts[name] = points
         finally:
@@ -526,7 +526,7 @@ class Tester:
             r = dict(r, rows=r['rows']+[('Hinweis', 'normal', 'Andere Richtung '+ f'nur bis 4 V geprüft, weil Kontakt {two} keine hohe Spannung kann')])
         return dict(r, pins={one: 'Bein 1', two: 'Bein 2'})
 
-    def regulator(self, into, mass, out, most=35):
+    def regulator(self, into, mass, out, most=bauteile.HIGH):
         if into not in geraet.HIGH or out not in geraet.HIGH or mass not in geraet.MINUS or len({into, mass, out}) < 3:
             raise Trouble('Eingang und Ausgang in Kontakt 1 bis 4, Masse in Kontakt 2 oder 3')
         self.begin()
@@ -537,8 +537,7 @@ class Tester:
             self.off()
         points = [(round(u/1e3, 3), round(max(0, w/1e6*TEILER), 3)) for u, w in zip(r['u'], r['w'])]
         far = 12 if most > 10 else 5                 # Schritte zu 0,25 V, so lange muss der Ausgang gleich bleiben
-        steady = len(points) >= far and points[-1][1] > .5 and abs(points[-1][1]-points[-far][1]) < .1
-        return dict(bauteile.judge_regulator(dict(points=points, steady=steady, own=max(0, r['i'][-1]/1e3))), pins={into: 'Eingang', mass: 'Masse', out: 'Ausgang'})
+        return dict(bauteile.judge_regulator(dict(points=points, far=far, most=most, own=max(0, r['i'][-1]/1e3) if r['i'] else 0)), pins={into: 'Eingang', mass: 'Masse', out: 'Ausgang'})
 
     # ---- Kontakte ----
     def joined(self):

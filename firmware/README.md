@@ -67,14 +67,15 @@ Das eigene WLAN des Geräts dient nur zum Einrichten, wie bei Smart-Home-Geräte
 
 1. **Taste lang drücken.** Am Display steht ein QR-Code, daneben das Kennwort (jedes Mal neu).
 2. **Mit dem Handy scannen.** Es verbindet sich mit dem Gerät, die Seite geht von selbst auf. Sonst `http://192.168.4.1` öffnen.
-3. **WLAN wählen, Kennwort eingeben.** Das Gerät merkt sich das WLAN erst, wenn es wirklich verbunden ist.
+3. **WLAN wählen, Kennwort eingeben,** bei manchen auch einen Benutzernamen. Das Gerät merkt sich das WLAN erst, wenn es wirklich verbunden ist.
 4. **Handy zurück ins gewohnte WLAN,** neuen QR-Code am Display scannen: Dieses Handy bedient jetzt.
 
 Zusehen dürfen alle im selben WLAN, der QR-Code dafür steht unter **Unterricht** und **Gerät → WLAN**. Dort lässt sich auch ein anderes WLAN wählen oder der Funk abschalten.
 
 - **Viele zugleich:** Der Prozessor hält 16 Verbindungen. Darum lädt jedes Handy die Seite einmal (rund 70 kB) und fragt dann nur kurz nach Neuem, bei 30 Handys alle 1,5 Sekunden. **Ob 30 wirklich gehen, zeigt erst das echte Board.**
 - **Was es am Gerät gibt:** Messen, Bauteil-Decoder, Unterricht (Live-Ansicht), Verlauf, Gerät. Simulationen, Blackbox und der Zugang für die KI brauchen das Programm am PC.
-- **Geht nicht:** WLANs, die einen Benutzernamen verlangen (WPA-Enterprise), Anmeldeseiten im Browser und Netze, die Geräte voneinander trennen.
+- **WLAN mit Benutzername (WPA-Enterprise):** geht mit PEAP oder TTLS. Nur ein eigenes Konto für Geräte verwenden, nie ein persönliches: Es steht lesbar im Speicher, und das Gerät prüft das Zertifikat des Servers nicht. Ein nachgemachtes WLAN mit demselben Namen könnte die Anmeldung also abfangen. Lehnt der Server die Zugangsdaten ab, wartet das Gerät zehn Minuten, damit das Konto nicht gesperrt wird.
+- **Geht nicht:** Zertifikate statt Kennwort (EAP-TLS), Anmeldeseiten im Browser und Netze, die Geräte voneinander trennen.
 - **Sicherheit:** Bedienen darf nur, wer den Code vom Display hat. Er gilt einmal und zwei Minuten, der vorige Bediener verliert den Zugang. Die Seite läuft unverschlüsselt. Das Kennwort des WLANs steht lesbar im Speicher des Boards: „WLAN ausschalten“ vergisst es, Reste können aber bleiben. **Vor dem Weitergeben den Speicher beim Aufspielen ganz löschen.**
 - Das Gerät schickt nichts ins Internet.
 
@@ -99,7 +100,7 @@ Zusehen dürfen alle im selben WLAN, der QR-Code dafür steht unter **Unterricht
 
 **Enabled** gilt für den USB-Anschluss der Hauptplatine und die Buchse „USB“ am Kameraboard. An der Buchse „UART“ oder „COM“ braucht es **Disabled**.
 
-**Neue Fassung auf die Seite legen:** beide Varianten mit arduino-cli und `--library ZIEL` übersetzen, dann `python veroeffentlichen.py ORDNER_USB ORDNER_UART`. Das Programm bricht ab, wenn der Compiler einen persönlichen Pfad hineingeschrieben hat.
+**Neue Fassung auf die Seite legen:** beide Varianten mit arduino-cli und `--library ZIEL` übersetzen, dann `python veroeffentlichen.py ORDNER_USB ORDNER_UART`. Das Programm bricht ab, wenn der Compiler einen persönlichen Pfad hineingeschrieben hat oder die Lizenz einer Bibliothek nicht geklärt ist ([`lizenzen.py`](lizenzen.py), [fremde Teile](../FREMDTEILE.md)).
 
 ## Verdrahten
 

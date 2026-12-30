@@ -1,4 +1,4 @@
-// Von erzeugen.py aus DejaVu Sans Mono gerechnet (freie Schrift, Lizenz: https://dejavu-fonts.github.io/License.html)
+// Von erzeugen.py aus DejaVu Sans Mono gerechnet (Lizenz: LICENSES/DejaVu.txt)
 #pragma once
 #include <stdint.h>
 const int BUCHSTABE_B = 12, BUCHSTABE_H = 24;

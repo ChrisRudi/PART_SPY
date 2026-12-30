@@ -114,4 +114,4 @@ Tests: im Ordner `live` mit `python -m unittest`, der Decoder mit `node --test t
 
 ## Mitmachen
 
-Ideen, Fehler und Erfahrungen aus dem Unterricht bitte als [Issue](https://github.com/ChrisRudi/PART_SPY/issues). Lizenz: [GPL-3.0](LICENSE), KiCad-Symbole in `eye` CC BY-SA 4.0, in der Firmware steckt [MicroPython](https://micropython.org) (MIT). Der Aufbau der Oberfläche lehnt sich an die Workbench Toolbox von [TheMakersWorkbench.com](https://themakersworkbench.com) an, der Code ist eigener.
+Ideen, Fehler und Erfahrungen aus dem Unterricht bitte als [Issue](https://github.com/ChrisRudi/PART_SPY/issues). Lizenz: [GPL-3.0](LICENSE), fremde Teile und ihre Lizenzen stehen in [FREMDTEILE.md](FREMDTEILE.md). Der Aufbau der Oberfläche lehnt sich an die Workbench Toolbox von [TheMakersWorkbench.com](https://themakersworkbench.com) an, der Code ist eigener.

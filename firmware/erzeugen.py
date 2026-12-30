@@ -178,7 +178,7 @@ def font(path, wide=12, high=24, size=20):
     for ch in letters:
         image = Image.new('L', (wide, high)); ImageDraw.Draw(image).text((0, 0), ch, 255, face)
         rows.append('  {'+', '.join(f'0x{sum((image.getpixel((x, y)) > 110) << 15-x for x in range(wide)):04X}' for y in range(high))+'},')
-    (OUT/'schrift.h').write_text(f'''// Von erzeugen.py aus DejaVu Sans Mono gerechnet (freie Schrift, Lizenz: https://dejavu-fonts.github.io/License.html)
+    (OUT/'schrift.h').write_text(f'''// Von erzeugen.py aus DejaVu Sans Mono gerechnet (Lizenz: LICENSES/DejaVu.txt)
 #pragma once
 #include <stdint.h>
 const int BUCHSTABE_B = {wide}, BUCHSTABE_H = {high};

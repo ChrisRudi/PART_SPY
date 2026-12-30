@@ -45,7 +45,7 @@ createServer(async (q, r) => {
   if (pfad === '/netz') return gib(200, JSON.stringify({art: n.art, grund: n.grund, adresse: n.adresse, sucht: false, netze: [{name: 'Werkstatt', art: 'kennwort'}, {name: 'Gäste "frei"', art: 'offen'}, {name: 'Schule', art: 'benutzer'}]}));
   if (q.method === 'POST') {
     if (einrichten) {
-      if (pfad === '/verbinden') { const name = body.split('\n')[0]; geh('verbinde', {name}); setTimeout(() => { gemerkt = name; da(name); }, 3000); }
+      if (pfad === '/verbinden') { const [name, wort, person] = body.split('\n'); geh('verbinde', {name}); if (name === 'Schule' && (person !== 'geraet' || wort !== 'kurz')) setTimeout(() => geh('einrichten', {kennwort: '12345678', grund: 'Zugangsdaten falsch?'}), 600); else setTimeout(() => { gemerkt = name; da(name); }, 3000); }
       return gib(200, '{}');
     }
     if (pfad === '/anmelden') {
