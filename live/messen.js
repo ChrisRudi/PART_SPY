@@ -14,7 +14,7 @@ const MESSEN = ['messen', 'Messen', 'Bauteil im Sockel mit dem Gerät messen', '
 const WARNUNG = '<p><b>Hohe Spannung.</b> Nach „Messen“ 30 Sekunden Zeit, um die Taste am Gerät zu drücken. Dabei nichts im Sockel berühren.</p>';
 const kontaktWahl = (id, name, pick, list = Array.from({length: 32}, (_, k) => k + 1)) => `<label>${name}<select id="k${id}">${options(Object.fromEntries(list.map(k => [k, 'Kontakt ' + k])), String(pick))}</select></label>`;
 const chipEcht = {typ: null, platz: null};
-let misst = false, messFehler = '';
+let misst = false, messFehler = '', letzterLauf = null;      // letzterLauf: Nummer der zuletzt gesehenen Messung
 const eigene = () => !!info?.geraet && tool === MESSEN;
 
 function messenSeite(art, felder, angaben) {
@@ -71,7 +71,15 @@ function messenKamera() {
     $('ergebnis').innerHTML = html; $('pruefen').disabled = false;
   };
 }
+function folgeTaste(m) {                                // Taste am Gerät gedrückt: Der PC zeigt dieses Ergebnis, egal welche Seite offen ist
+  const neu = letzterLauf !== null && m?.taste && m.lauf !== letzterLauf;
+  letzterLauf = m?.lauf || 0;
+  if (!neu || !info?.teacher || !info.geraet) return;
+  messFehler = '';
+  if (ansicht !== 'geraet' && !(tool === MESSEN && tab[0] === m.art)) go('messen', m.art);
+}
 function nachMessung(state) {                           // nach jeder Nachricht vom Programm
+  folgeTaste(state.messung);
   const m = state.messung, echt = eigene() || (!info?.teacher || !$('messung').hidden) && state.part === 'gemessen';
   const marke = document.querySelector('.marke');
   marke.textContent = !echt ? 'Simulation' : info?.geraet?.nachbau || state.simulated && state.part === 'gemessen' ? 'Nachbau' : 'Gerät'; marke.classList.toggle('echt', marke.textContent === 'Gerät');

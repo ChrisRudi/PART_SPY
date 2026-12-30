@@ -4,6 +4,8 @@ Stand: 29.12.2026. Funktionen eingefroren und im [Schaltplan](probe/README.md) g
 
 **In einem Satz:** Bauteil einlegen, die Kamera liest den Aufdruck, die KI wählt die passende Messung, das Gerät misst, und alle sehen das Ergebnis am Handy.
 
+**Hauptziel: Das funktioniert ohne PC.** Messen, Erkennen und Anzeigen laufen im Gerät, ein USB-Netzteil genügt. PC und Handy sind Zugabe: große Ansicht, Unterricht, Verlauf, Datenblätter, KI. Auch den Aufdruck soll das Gerät selbst lesen. Ob das mit dieser Kamera und diesem Prozessor gelingt, zeigen erst echte Fotos. Bis dahin liest ihn eine KI oder ein Mensch.
+
 ## Version 1, eingefroren am 29.12.2026
 
 **Regel:** Die Hardware ist breit angelegt, damit später nur noch Software dazukommt. Die Software fängt schmal an. Neue Wünsche kommen in die [Ideenliste](IDEEN.md). Die Hardware ändert sich nur noch, wenn ein Datenblatt, der Platz oder der Preis dazu zwingt.
@@ -145,7 +147,7 @@ Alle Stufen sind auf derselben Platine vorgesehen. Die Software kommt der Reihe 
 
 1. **Sehen:** Die Kamera erkennt den aufgesteckten Kopf, dann Bauteil, Stelle und Richtung. Steckt es ungünstig, zeigt das Display, was zu tun ist, siehe [VERSORGUNG.md](VERSORGUNG.md).
 2. **Vorprüfen:** Das Gerät sucht mit sehr kleinem Strom nach Kurzschlüssen, noch bevor die KI etwas entscheidet.
-3. **Entscheiden:** Die KI liest den Aufdruck und schlägt die Messung vor.
+3. **Entscheiden:** Ohne PC wählt das Gerät die Messung selbst nach dem, was die Vorprüfung findet. Mit PC kann die KI den Aufdruck lesen und eine Messung vorschlagen.
 4. **Messen:** Das Gerät führt nur Messungen aus, die es kennt und die in seinen Grenzen liegen.
 5. **Urteilen:** passt, defekt, falsch beschriftet oder unklar, immer mit Messwerten.
 

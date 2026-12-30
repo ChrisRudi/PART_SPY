@@ -25,6 +25,7 @@ Zusammenbau, Prüfung eines Logikchips, versteckte Schublade und geplante Funkti
 
 ## Was es sonst können soll
 
+- 🔋 **Hauptziel: funktioniert ohne PC.** Bauteil einlegen, Taste drücken, Ergebnis am Display ablesen, ein USB-Netzteil genügt. *Noch nicht so weit: In Version 0.1 misst das Gerät, rechnen muss noch der PC. [So geht es weiter](firmware/README.md#ohne-pc).*
 - 🔍 **Erkennt das Bauteil:** Die Messung zeigt Art, [Schaltzeichen](live/SCHALTZEICHEN.md) und Belegung. **Geplant:** Die Kamera liest den Aufdruck und erkennt den aufgesteckten Kopf, das Licht stellt sich selbst ein.
 - 🚦 **Zeigt das Ergebnis sofort:** Grünes Licht heißt in Ordnung, Schaltzeichen, Werte und Belegung stehen am Display.
 - 📱 **Alle sehen mit:** Kennlinien live auf jedem Handy, Beitritt per QR-Code. *Läuft schon, mit simulierten Bauteilen.*

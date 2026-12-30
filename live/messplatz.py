@@ -146,12 +146,13 @@ class Platz:
             return 'Selbsttest', t.selftest, False
         raise ValueError('art')
 
-    def run(self, wish):
-        _, work, button = self.job(wish)
+    def run(self, wish, button=False):
+        """button: mit der Taste am Gerät gestartet, dann springt die Seite am PC zum Ergebnis"""
+        _, work, high = self.job(wish)
         if not self.lock.acquire(timeout=2):
             raise echt.Trouble('Das Gerät ist gerade beschäftigt')
         try:
-            if button:
+            if high:
                 self.announce(wish, True)
                 self.pressed.clear()
                 self.waiting = True
@@ -174,7 +175,7 @@ class Platz:
                 raise echt.Trouble(str(e)) from None
             if wish['art'] == 'selbsttest':
                 self.checked = r['signal']
-            r = dict(r, art=wish['art'], simulated=bool(self.sample), aufdruck=self.live.extra.get('gelesen'))
+            r = dict(r, art=wish['art'], taste=button, simulated=bool(self.sample), aufdruck=self.live.extra.get('gelesen'))
             kept = {k: r.get(k) for k in ('signal', 'title', 'rows', 'kurz', 'pins', 'bad', 'charts', 'name', 'gatter', 'aufdruck')}
             self.show('ergebnis', lambda: display.pages(kept))
             self.quiet('licht 255 0 '+COLOUR.get(r['signal'], '000000'), 'piep 60')
@@ -251,9 +252,9 @@ class Platz:
             if wish:
                 self.live.tell(wish=None)
             try:
-                self.run(job)
+                self.run(job, True)
             except echt.Trouble as e:
-                self.live.measured(dict(signal='defekt', title='Nicht gemessen', rows=[('Grund', 'defekt', str(e))], charts=[], pins={}, art=job['art'], simulated=bool(self.sample)))
+                self.live.measured(dict(signal='defekt', title='Nicht gemessen', rows=[('Grund', 'defekt', str(e))], charts=[], pins={}, art=job['art'], taste=True, simulated=bool(self.sample)))
         return True
 
     def loop(self):

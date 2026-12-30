@@ -4,7 +4,7 @@ Was die Oberfläche zeigt, soll das Gerät auch können. Und das Display soll so
 
 ## Das Ziel
 
-**Bauteil einlegen, Taste drücken, Ergebnis ablesen.** Handy und PC sind für alles, was mehr Platz oder mehr Tasten braucht. In Version 0.1 rechnet der PC, das Gerät allein misst noch nicht.
+**Bauteil einlegen, Taste drücken, Ergebnis ablesen.** Handy und PC sind für alles, was mehr Platz oder mehr Tasten braucht. **Hauptziel ist das Gerät ohne PC.** In Version 0.1 rechnet noch der PC, [so geht es weiter](README.md#ohne-pc).
 
 ## Display
 
@@ -27,7 +27,7 @@ Was die Oberfläche zeigt, soll das Gerät auch können. Und das Display soll so
 
 | Bedienung | Vorher | Jetzt |
 |---|---|---|
-| Kurz | misst | misst. Beim QR-Code: zurück |
+| Kurz | misst, am PC nur unter „Messen“ zu sehen | misst, der PC springt von jeder Seite zum Ergebnis. Beim QR-Code: zurück |
 | Lang | QR-Code, blieb stehen | QR-Code, verschwindet, sobald der Code nicht mehr gilt |
 
 ## Messen mit der Taste

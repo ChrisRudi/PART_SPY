@@ -58,7 +58,7 @@ class Live:
     """Aktuelle Kurve; wartende Zuschauer werden nur bei einer Änderung geweckt"""
 
     def __init__(self):
-        self.news, self.number, self.viewers = threading.Condition(), 0, 0
+        self.news, self.number, self.viewers, self.runs = threading.Condition(), 0, 0, 0
         self.history = deque(maxlen=50)              # neueste zuerst, für die KI
         self.extra = {}                              # head, gelesen (Aufdruck), note (Text der KI), wish (Vorschlag der KI), quiz (Blackbox)
         self.access = zugang.Access()
@@ -95,7 +95,8 @@ class Live:
         self.secret = None
         with self.news:
             self.extra = {k: v for k, v in self.extra.items() if k not in ('quiz', 'note', 'gelesen')}
-            self.extra['messung'] = dict(schaltzeichen.give(r), kurve=bool(points or field))
+            self.runs += 1
+            self.extra['messung'] = dict(schaltzeichen.give(r), kurve=bool(points or field), lauf=self.runs)
         base = dict(part='gemessen', name=r['title'], simulated=r['simulated'], result=seen)
         if field:
             shown = r['shown']

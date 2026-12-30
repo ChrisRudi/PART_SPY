@@ -29,6 +29,28 @@ Im Werkzeug **Messen** legt man ein Bauteil in den nachgerechneten Sockel und dr
 
 Beine findet das Gerät selbst. Ein isoliertes Gate sucht es bis zu drei Kontakte neben den anderen Beinen.
 
+## Ohne PC
+
+**Ziel:** Das Gerät misst, rechnet und zeichnet selbst. In Version 0.1 geht das noch nicht: Der PC rechnet und schickt dem Display, was es zeichnen soll.
+
+**Weg:** Auf dem Board sollen dieselben Python-Dateien laufen wie am PC (`echt.py`, `bauteile.py`, `beine.py`, `logik.py`, `display.py` …), ausgeführt von [MicroPython](https://github.com/micropython/micropython/tree/master/ports/embed) innerhalb dieser Firmware. So steht jede Messregel nur einmal im Projekt. Schalten, Lesen und alle Sperren bleiben in C++.
+
+| Schritt | Stand |
+|---|---|
+| Taste am Gerät: Der PC springt zum Ergebnis | fertig, mit dem Nachbau getestet |
+| Messprogramme laufen unverändert in MicroPython, geprüft mit dem Nachbau am PC | offen |
+| MicroPython in die Firmware einbauen, Speicher und Tempo prüfen | offen |
+| Gerät misst allein und meldet jedes Ergebnis auch an den PC | offen |
+| Logikchips ohne PC: Typ finden statt wählen | offen |
+| Oberfläche kommt über WLAN vom Gerät selbst, für PC und Handy | offen |
+| Aufdruck lesen | offen, braucht zuerst echte Fotos |
+
+**Platz:** Die Oberfläche hat 203 kB, gepackt 70 kB, die Messprogramme 121 kB, die Firmware bisher 457 kB. Der Speicher am Board fasst 16 MB, eine SD-Karte ist dafür nicht nötig.
+
+**SD-Karte nicht einplanen:** Auf Kameraboards dieser Art hängt der Steckplatz [an GPIO 38 bis 40](https://basic-starter-kit-for-esp32-s3-wroom.readthedocs.io/en/latest/preparation/Notes_For_GPIO.html). Dieselben Leitungen wählen hier Messwandler, Spannungsgeber und Portbausteine aus. Ob das bestellte Board einen Steckplatz hat, ist offen. Wenn ja, muss er leer bleiben.
+
+**Stärkerer Prozessor:** Der ESP32-P4 kann [Texte lesen](https://github.com/espressif/esp-dl/tree/master/models/pp_ocr_v6), braucht aber eine Kamera mit MIPI-Anschluss statt der OV2640, für WLAN einen zweiten Chip und ein anderes Board im Kopf. Er kommt erst infrage, wenn der ESP32-S3 am Aufdruck scheitert.
+
 ## Aufspielen
 
 **Das Kameraboard dabei nicht mit der Hauptplatine verbinden.**

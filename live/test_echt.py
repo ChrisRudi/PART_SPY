@@ -266,6 +266,11 @@ class Server(unittest.TestCase):
         self.post('/einlegen', teil='LED rot an 11 und 7')
         self.board.press()
         self.until(lambda: self.live.state.get('messung', {}).get('title') == 'LED')
+        by_hand = self.live.state['messung']
+        self.assertTrue(by_hand['taste'])                # daran erkennt die Seite, dass sie zum Ergebnis springen soll
+        self.post('/messen', art='auto')
+        self.assertFalse(self.live.state['messung']['taste'])
+        self.assertGreater(self.live.state['messung']['lauf'], by_hand['lauf'])
 
     def test_long_press_shows_the_code(self):
         self.board.press('lang')
