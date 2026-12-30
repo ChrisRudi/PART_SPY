@@ -136,6 +136,33 @@ Die erste Version läuft in [live](live/spiel.py), bisher mit der nachgerechnete
 - **Ohne Namen:** nur Team und Zufallsnummer, nach der Stunde ist alles weg.
 - **Später:** Punkte bis 30 V in beide Richtungen, Beine zuordnen, defekt oder in Ordnung, „Welche Messung brauchst du?“, ein blickdichter Deckel für den Sockel.
 
+## Was der Lehrplan noch hergibt
+
+Vermerkt am 30.12.2026, nach einem Vergleich mit den Lehrplänen für HTL und Berufsschule. Das Gerät deckt den Teil rund um Bauteile, Kennlinien und Messen ab, **nicht den ganzen Lehrplan**.
+
+| Lehrstoff | HTL Elektronik | HTL Elektrotechnik | Berufsschule Elektronik |
+|---|---|---|---|
+| Bauteile erkennen | 1. Jahrgang | 1. Jahrgang | 1. Klasse |
+| Dioden, Transistoren, FET, LED | 2. und 3. Jahrgang | 3. Jahrgang | alle Klassen |
+| Logikchips messen, Fehler suchen | 2. und 3. Jahrgang | 2. und 4. Jahrgang | alle Klassen |
+| Kondensator laden, Schaltvorgänge | 2. Jahrgang | 3. Jahrgang | alle Klassen |
+| Spannungsregler, Leistungshalbleiter | 3. und 4. Jahrgang | 3. und 4. Jahrgang | Hauptmodul Angewandte Elektronik |
+
+Die Lehrpläne nennen oft nur Oberbegriffe wie „aktive Bauelemente“. Die Zuordnung zu einzelnen Bauteilen ist deshalb unsere. In der Berufsschule Elektrotechnik geht es mehr um Anlagen und Gebäude, dort passen vor allem Grundlagen, Relais und Leistungselektronik.
+
+1. **Lehrplan-Filter:** Schulart und Jahrgang wählen, dann erscheinen passende Übungen und Quizfragen.
+2. **Laborprotokoll:** Aufgabe, Schaltung, Messwerte, Diagramm und ein leeres Feld für die eigene Auswertung.
+3. **Messfehler verstehen:** zehnmal messen, dann Mittelwert, Streuung und Toleranz zeigen. Passt zu [Genau messen](#genau-messen).
+4. **Wechselstrom sichtbar machen:** Zeigerdiagramm, Blindwiderstand und Resonanz bis 2 kHz.
+5. **Lautsprecher und Übertrager:** Resonanz und Übersetzungsverhältnis messen.
+6. **Kühlung:** aus Verlustleistung und Wärmewiderstand laut Datenblatt den Kühlkörper berechnen. Fehlt das Datenblatt, gibt es kein Ergebnis.
+7. **Logikfamilien vergleichen:** Passt der Ausgang des einen Chips zum Eingang des anderen?
+8. **Abtasten:** zeigen, wie zu wenige Messpunkte ein falsches Signal vortäuschen.
+
+- **Zuerst:** Lehrplan-Filter, Laborprotokoll und Messfehler.
+- **Geht damit nicht:** Netzspannung und Installation, Motoren, SPS, Hochfrequenz, Quarze, Schaltzeiten in Nanosekunden, EMV und Netzwerke.
+- **Gelesen:** [HTL Elektronik](https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40234867/NOR40234867.pdf) und [HTL Elektrotechnik](https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40234868/NOR40234868.pdf), beide in der Fassung vom 1.9.2021, dazu die steirischen Landeslehrpläne für die Berufsschule, [Elektronik](https://www.berufsschulen.steiermark.at/cms/dokumente/11089850_74835980/9c9dc147/Elektronik.pdf) und [Elektrotechnik](https://www.berufsschulen.steiermark.at/cms/dokumente/11089850_74835980/4ba657c8/Elekrotechnik.pdf) (diesen nur nach Stichworten). Ob es neuere Fassungen gibt, ist vor dem Bauen zu prüfen.
+
 ## Für Werkstatt und Reparatur
 
 - **Unbekannter Logikchip:** ohne lesbaren Aufdruck alle bekannten Wahrheitstabellen durchprobieren und den Typ erraten. Erst, wenn Plus und Minus sicher gefunden sind.
