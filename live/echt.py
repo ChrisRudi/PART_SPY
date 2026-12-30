@@ -423,7 +423,7 @@ class Tester:
                 curve = field[len(field)//2]['points']
                 if min(curve, key=lambda p: abs(p[0]-2))[2] < .45:      # Silizium braucht über 0,55 V
                     seen = dict(seen, title=seen['title']+', Germanium')
-                return dict(signal='ok', title=seen['title'], rows=[(n, 'ok', t) for n, t in seen['fields']], pins=pins, result=seen, field=field, shown=shown,
+                return dict(signal='ok', title=seen['title'], rows=[(n, 'ok', t) for n, t in seen['fields']], pins=pins, result=seen, field=field, shown=shown, wege=sorted(ways),
                             charts=[bauteile.chart('Ausgang: IC über UCE, je Basisstrom eine Kurve', ('UCE', 'V'), ('IC', 'mA'), {f'{ib} µA': [p[:2] for p in next(c for c in field if c['ib'] == ib)['points']] for ib in shown})])
         elif 'Drain' in by:
             return self.show_mosfet(by['Gate'], by['Drain'], by['Source'], 1 if 'N-Kanal' in r['title'] else -1)

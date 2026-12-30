@@ -20,6 +20,7 @@ import board  # noqa: E402
 
 COLOUR = {'ok': '003000', 'teil': '302000', 'defekt': '300000'}
 WAIT = 30                                            # Sekunden, so lange wartet eine Messung mit hoher Spannung auf die Taste
+SURE = 10                                           # s, so lange gilt der erste Druck beim Auflösen
 OFFER, HURRY = 120, 1                                 # Sekunden: so lange steht ein Vorschlag der KI am Display; wer schneller drückt, hat noch das Bild davor gemeint
 
 
@@ -30,6 +31,7 @@ class Platz:
         self.tester = echt.Tester(self.ask, store)
         self.lock, self.pressed, self.stop = threading.Lock(), threading.Event(), threading.Event()
         self.waiting, self.clear, self.checked, self.there = False, None, None, False      # there: Das Gerät antwortet
+        self.sure = None                             # (Runde, bis wann): Die Taste wurde einmal gedrückt, obwohl Antworten fehlen
         self.offer = None                            # (Nummer, Zeit) des Vorschlags, der gerade wirklich am Display steht
         self.kind, self.make, self.leaves, self.leaf, self.turn, self.until = '', None, [], 0, 0, 0      # was am Display steht, siehe show()
         self.told, self.redraw, self.tell_view = (None, None, None), False, None
@@ -92,6 +94,10 @@ class Platz:
     def news(self):
         """Seite umblättern, Vorschlag oder Nachricht der KI und den gelesenen Aufdruck zeigen, alten QR-Code wegnehmen"""
         now = time.monotonic()
+        if self.sure and now > self.sure[1]:         # nicht bestätigt, die Runde läuft weiter
+            game, self.sure = self.live.game, None
+            if game and game.open:
+                self.show_ready()
         if self.offer and now > self.offer[1]+OFFER:
             self.live.take(self.offer[0])
         extra = self.live.extra
@@ -255,6 +261,15 @@ class Platz:
         self.quiet('piep 60', 'taste')               # wer während der Messung drückt, löst nicht gleich auf
         return dict(title='Challenge')
 
+    def reveal_or_ask(self):
+        """Mit der Taste auflösen. Fehlen noch Antworten, erst beim zweiten Druck"""
+        game, now = self.live.game, time.monotonic()
+        if not game.missing() or self.sure and self.sure[0] == game.round and now < self.sure[1]:
+            self.sure = None
+            return self.reveal()
+        self.sure = game.round, now+SURE
+        self.show('spiel', lambda: [display.text_page('teil', *game.not_yet())])
+
     def reveal(self):
         """Auflösen, nur bei gesperrtem Gerät"""
         self.live.reveal(self.present(self.live.game.solve(), 'raetsel', False))
@@ -332,7 +347,7 @@ class Platz:
             if started and what == 'kurz' and self.live.game:
                 job = dict(art='raetsel')
                 if self.live.game.open:
-                    self.reveal()
+                    self.reveal_or_ask()
                     started = False
             elif started and what == 'kurz' and self.offer:      # ausgeführt wird nur genau das, was am Display steht
                 wish = self.live.take(self.offer[0]) if time.monotonic() > self.offer[1]+HURRY else None

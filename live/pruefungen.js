@@ -102,7 +102,11 @@ function gatterbild(q) {
     <path d="${einzel ? 'M56 50H73 M155 50H253' : 'M56 36H73 M56 65H73 M155 50H196V36H253 M185 107H225V65H253'} M335 50H363" fill="none" stroke="var(--blau)" stroke-width="3"/>
     </svg><small>${info.geraet?.nachbau ? 'Gatter simuliert' : 'Gatter einzeln geprüft'} · Verbindung berechnet</small></div>`;
 }
-const basisdaten = q => q.sorte === 'logik' ? gatterbild(q) : q.sorte === 'art' ? q.angaben.map(s => `<p>${sicher(s)}</p>`).join('') || `${q.beine} Anschlüsse` : aufgabe(q);
+const wege = q => {                                      // Welches Bein leitet zu welchem, als Tabelle
+  const an = q.angaben.slice(1).map(s => s.slice(0, 5)), b = [1, 2, 3];
+  return `<p>${sicher(q.angaben[0])}</p><table class="wege"><thead><tr><th>von → zu</th>${b.map(n => `<th scope="col">Bein ${n}</th>`).join('')}</tr></thead><tbody>${b.map(x => `<tr><th scope="row">Bein ${x}</th>${b.map(y => x === y ? '<td>–</td>' : an.includes(x + ' → ' + y) ? '<td class="ok"><b>leitet</b></td>' : '<td>sperrt</td>').join('')}</tr>`).join('')}</tbody></table>`;
+};
+const basisdaten = q => q.sorte === 'matrix' ? wege(q) : q.sorte === 'logik' ? gatterbild(q) : q.sorte === 'art' ? q.angaben.map(s => `<p>${sicher(s)}</p>`).join('') || `${q.beine} Anschlüsse` : aufgabe(q);
 const spielkopf = q => `<div class="spielkopf"><b>Runde ${q.runde} · ${info.geraet?.nachbau ? 'Simulation' : 'Gerät'}</b><span>${q.count} / ${q.dabei} Antworten</span></div>`;
 function karten(q, teile, key) {
   const tabs = Object.keys(teile);
@@ -126,12 +130,20 @@ function zeichneSpiel(box) {
 }
 function aufloesung(q, m) {
   const grund = q.rechnung || q.angaben.join(' ') || q.merkmale[0] || q.punkte?.title || '';
-  const teile = {Lösung: `<h2 class="ok">✓ ${q.choices[q.answer]}</h2>${q.sorte === 'logik' ? gatterbild(q) : ''}<p>${sicher(grund)}</p>${q.unsicher ? '<p>Auch Z-Diode zählt. Die Sperrspannung wurde nicht gemessen.</p>' : ''}`};
+  const teile = {Lösung: `<h2 class="ok">✓ ${q.choices[q.answer]}</h2>${q.sorte === 'logik' ? gatterbild(q) : q.sorte === 'matrix' ? wege(q) : ''}<p>${sicher(grund)}</p>${q.unsicher ? '<p>Auch Z-Diode zählt. Die Sperrspannung wurde nicht gemessen.</p>' : ''}`};
   if (q.punkte) teile.Kurve = diagramm(q.punkte);
   if (q.foto) teile.Foto = sockelfoto(q);
   if (m?.rows?.length) teile.Werte = `<div class="werteSpiel">${m.rows.slice(0, 6).map(([k,,v]) => `<p><b>${sicher(k)}</b> ${sicher(v)}</p>`).join('')}</div>`;
   teile.Klasse = balken(q);
   return karten(q, teile, 'resultat') + `<div class="ergebnisTeams">${Object.entries(q.stand).sort((a,b) => b[1]-a[1]).map(([t,n]) => `<b class="team ${t}">${q.teams[t]} ${n}</b>`).join('')}</div>`;
+}
+function mannschaften(q) {
+  return Object.entries(q.teams).map(([t,name]) => {
+    const g = q.gruppen?.[t], namen = g?.gaeste.join(', ');
+    const status = !g ? '' : g.dabei ? (q.phase === 'bereit' ? g.dabei+' dabei' : g.fertig+'/'+g.dabei+' fertig') : 'frei';
+    return `<div class="gruppe ${t}"><b class="team ${t}">${name}</b><strong>${q.stand[t] ?? 0}</strong>
+      ${namen ? `<span>${sicher(namen)}</span>` : ''}<small>${status}</small></div>`;
+  }).join('') + (!q.gruppen ? '<small>Teamdetails nach Serverneustart</small>' : '');
 }
 function challenge() {
   const q = now?.spiel, n = info.geraet?.nachbau, m = merk.challenge ||= {modus: 'basis', fehler: ''}, box = $('inhalt');
@@ -143,18 +155,20 @@ function challenge() {
       <p>Bauteil verdeckt einlegen. Die Klasse sieht die Messdaten und entscheidet im Team. Kein Zeitbonus.</p>
       <button class="knopf haupt" data-tu="start">Challenge starten</button>`;
   } else {
-    const frage = q.phase === 'offen';
-    body = spielkopf(q) + (frage ? `<h2>${q.frage}</h2>${basisdaten(q)}<p>${q.dabei && q.dabei === q.count ? 'Alle haben geantwortet.' : 'Antworten können noch geändert werden.'}</p>` :
-      q.phase === 'bereit' ? `<h2>${q.modus === 'kombi' ? 'Logik-IC mit 14 Pins einlegen' : 'Verdeckt einlegen'}</h2><p>${info.modes[q.modus]} · ${q.dabei} dabei</p>` : aufloesung(q, now.messung)) +
-      `<div class="wahlspiel"><button class="knopf haupt" data-tu="weiter">${frage ? 'Auflösen' : 'Messen und fragen'}</button>
+    const frage = q.phase === 'offen', fehlt = q.dabei - q.count;
+    body = '<div class="spielbrett"><aside><h2>Teams · Punkte</h2><div class="gruppen">'+mannschaften(q)+'</div></aside><div class="spielmitte">' + spielkopf(q) + (frage ? `<h2>${q.frage}</h2>${basisdaten(q)}<p role="status"><b>${!q.dabei ? 'Warte auf den ersten Mitspieler.' : fehlt ? nochOffen(q) : 'Alle haben geantwortet, du kannst auflösen.'}</b></p>` :
+      q.phase === 'bereit' ? `<h2>${q.modus === 'kombi' ? 'Logik-IC mit 14 Pins einlegen' : 'Verdeckt einlegen'}</h2><p>${info.modes[q.modus]} · ${q.dabei} dabei</p>` : aufloesung(q, now.messung)) + '</div><aside><h2>Spielleitung</h2>' +
+      `<div class="wahlspiel"><button class="knopf haupt" data-tu="weiter">${frage ? (m.sicher === q.session + '/' + q.runde && fehlt ? 'Trotzdem auflösen' : 'Auflösen') : 'Messen und fragen'}</button>
       ${n && !frage ? '<button class="knopf" data-tu="weiter" data-zufall="1">Zufall</button>' : ''}
-      <button class="knopf" data-tu="ende">Beenden</button></div>`;
+      <button class="knopf" data-tu="ende">Beenden</button></div>${q.phase === 'bereit' ? qr + '<a href="?handy" target="_blank" rel="noopener">Handyansicht</a>' : ''}</aside></div>`;
   }
   box.innerHTML = `<div class="spielfeld leitung">${m.fehler ? `<p role="alert">${sicher(m.fehler)}</p>` : ''}${body}
-    ${!q || q.phase === 'bereit' ? qr + '<a href="?handy" target="_blank" rel="noopener">Handyansicht öffnen</a>' : ''}</div>`;
+    ${!q ? qr + '<a href="?handy" target="_blank" rel="noopener">Handyansicht öffnen</a>' : ''}</div>`;
   zeichneSpiel(box);
   if ($('modus')) $('modus').onchange = e => { m.modus = e.target.value; };
   for (const b of $('inhalt').querySelectorAll('[data-tu]')) b.onclick = async () => {
+    const jetzt = now?.spiel, marke = jetzt?.session + '/' + jetzt?.runde;
+    if (b.dataset.tu === 'weiter' && jetzt?.phase === 'offen' && jetzt.dabei > jetzt.count && m.sicher !== marke) { m.sicher = marke; return challenge(); }      // fehlen Antworten, erst beim zweiten Mal
     for (const x of $('inhalt').querySelectorAll('[data-tu]')) x.disabled = true;
     b.textContent = b.dataset.tu === 'weiter' && q?.phase !== 'offen' ? 'Messe …' : b.textContent;
     const r = await post('/spiel', {tu: b.dataset.tu, modus: m.modus, zufall: !!b.dataset.zufall});
@@ -170,16 +184,45 @@ async function ladeFoto(box) {                          // über fetch, damit es
     b.src = fotos.url;
   }
 }
-const spieler = {id: null, ich: {}, team: null};
+const nochOffen = q => q.dabei - q.count === 1 ? `Noch 1 von ${q.dabei} überlegt` : `Noch ${q.dabei - q.count} von ${q.dabei} überlegen`;
+const spieler = {id: null, ich: {}, team: null, sendet: false, fehler: null, weg: false};
+// Einen bereits angemeldeten Gast in einem eigenen Tab beobachten.
+const gast = location.search === '?handy' && location.hash.match(/^#gast=((chatgpt|claude)-[a-z0-9-]{4,30})$/i);
+if (gast) {
+  spieler.id = gast[1];
+  document.title = gast[2].toLowerCase() === 'chatgpt' ? 'ChatGPT · PART_SPY' : 'Claude · PART_SPY';
+}
 async function spielzug(was = {}) {                     // schickt eine Eingabe, zurück kommt nur der eigene Stand
-  try { spieler.id = sessionStorage.getItem('stimme') || crypto.getRandomValues(new Uint32Array(3)).join('-'); sessionStorage.setItem('stimme', spieler.id); } catch { spieler.id ||= 'x' + Math.random().toString(36).slice(2).padEnd(10, '0'); }
-  const {session, runde, phase} = now.spiel;
-  const r = await post('/spielen', {id: spieler.id, session, runde, ...was});
-  if (!r.ok) return;
-  const ich = await r.json();
-  if (now.spiel?.session !== session || now.spiel.runde !== runde || now.spiel.phase !== phase) return;
-  spieler.ich = ich;
+  if (!gast) {
+    try { spieler.id = sessionStorage.getItem('stimme') || crypto.getRandomValues(new Uint32Array(3)).join('-'); sessionStorage.setItem('stimme', spieler.id); } catch { spieler.id ||= 'x' + Math.random().toString(36).slice(2).padEnd(10, '0'); }
+  }
+  if (!now?.spiel || spieler.sendet) return;
+  const {session, runde, phase} = now.spiel, eingabe = Object.keys(was).length > 0;
+  const gleich = () => now.spiel?.session === session && now.spiel.runde === runde && now.spiel.phase === phase;
+  if (eingabe) { spieler.sendet = true; spieler.fehler = null; mitspielen(now); }
+  let r = null, ich = null;
+  try {
+    r = await Promise.race([post('/spielen', {id: spieler.id, session, runde, ...was}), new Promise((_, nein) => setTimeout(nein, 8000))]);
+    if (r.ok) ich = await r.json();
+  } catch { r = null; }
+  if (eingabe) spieler.sendet = false;
+  if (!now.spiel) return;
+  if (ich && gleich()) spieler.ich = ich;
+  else if (r?.status === 409 || !gleich()) { spieler.schritt = null; }      // Runde vorbei: Die Eingabe zählt nicht, den eigenen Stand neu holen
+  else if (eingabe) spieler.fehler = {was, session, runde, phase};
+  else if (!r) setTimeout(() => { if (gleich()) spielzug(); }, 3000);
   mitspielen(now);
+}
+// Der wichtigste Satz am Handy: Wer ist dran, und ist meine Antwort da? [Art, Satz, Zusatz]
+function lage(q, ich, dran) {
+  const f = spieler.fehler, da = dran && ich.choice;
+  if (spieler.weg) return ['teil', 'Verbindung unterbrochen', da ? 'Deine letzte Antwort ist gespeichert. Es geht gleich weiter.' : 'Neuer Versuch läuft.'];
+  if (spieler.sendet) return ['normal', 'Wird gesendet …', ''];
+  if (f && f.session === q.session && f.runde === q.runde && f.phase === q.phase) return ['defekt', 'Nicht gespeichert', da && f.was.choice ? 'Es gilt noch: ' + q.choices[ich.choice] : 'Bitte noch einmal senden.'];
+  if (q.phase === 'bereit') return ['normal', 'Die Lehrkraft ist dran', 'Sie legt ein Bauteil ein. Die Frage kommt von selbst.'];
+  if (q.phase === 'geloest') return ['normal', `Runde ${q.runde} ist gelöst`, 'Die Lehrkraft startet die nächste.'];
+  if (!da) return ['teil', 'Du bist dran', 'Noch keine Antwort gespeichert.'];
+  return ['ok', 'Gespeichert', q.dabei > q.count ? nochOffen(q) : 'Alle sind fertig. Die Lehrkraft löst auf.'];
 }
 function mitspielen(state) {                            // Ansicht für die Klasse
   const q = state?.spiel, box = $('raetsel'); box.hidden = !q || !!info?.teacher; for (const id of ['messung', 'werkzeug', 'anmelden']) $(id).classList.toggle('fort', !box.hidden); if (box.hidden) {
@@ -193,7 +236,7 @@ function mitspielen(state) {                            // Ansicht für die Klas
     return;
   }
   spieler.ende = spieler.ich.team ? q : null;
-  const ich = spieler.ich, schritt = [q.session, q.runde, q.phase].join();
+  const ich = spieler.ich, schritt = [q.session, q.runde, q.phase, gast && state.nr].join();
   if (spieler.schritt !== schritt) { spieler.schritt = schritt; spielzug(); }
   const dran = ich.runde === q.runde, tipps = dran ? ich.hints || [] : [];
   const preis = q.kosten[tipps.length], bis = q.voll - q.kosten.slice(0,tipps.length).reduce((a,b) => a+b,0);
@@ -201,20 +244,27 @@ function mitspielen(state) {                            // Ansicht für die Klas
   if (!ich.team) {
     body = `<h1>Wähle dein Team</h1><div class="pillen antworten">${Object.entries(q.teams).map(([t,n]) => `<button class="team ${t}" data-was='{"team":"${t}"}'>${n}</button>`).join('')}</div>`;
   } else if (q.phase === 'bereit') {
-    body = '<h1>Gleich geht es los</h1><p>Das Gerät misst ein verdecktes Bauteil.</p>';
+    body = '';
   } else if (q.phase === 'offen') {
     const teile = {Daten: basisdaten(q)};
     tipps.forEach((h,i) => teile['Tipp '+(i+1)] = typeof h === 'string' ? sicher(h) : h.foto ? sockelfoto(q) : diagramm(h));
     body = `<h1>${q.frage}</h1>${karten(q,teile,'hilfe')}
       <div class="pillen antworten">${Object.entries(q.choices).map(([k,n]) => `<button data-was='${JSON.stringify({choice:k})}' aria-pressed="${dran && k === ich.choice}">${n}</button>`).join('')}</div>
-      <div class="spielkopf">${preis ? `<button class="knopf" data-was='{"hint":true}'>Tipp −${preis}</button>` : ''}<b>${bis} Punkte möglich</b></div>
-      <p role="status">${dran && ich.choice ? '✓ Gespeichert · Änderung möglich' : 'Wähle eine Antwort.'}</p>`;
+      <div class="spielkopf">${preis ? `<button class="knopf" data-was='{"hint":${tipps.length + 1}}'>Tipp −${preis}</button>` : ''}<b>${bis} Punkte möglich</b></div>
+      ${dran && ich.choice ? '<small>Du kannst deine Antwort noch ändern.</small>' : ''}`;
   } else {
-    body = `<b>${dran && ich.choice ? (ich.points ? 'Richtig · +'+ich.points : 'Diesmal 0 Punkte') : 'Keine Antwort'}</b>${aufloesung(q,state.messung)}`;
+    body = `<b>${dran && ich.choice ? (ich.points ? 'Richtig · +'+ich.points : 'Diesmal 0 Punkte') : 'Keine Antwort'}</b>${dran && ich.choice && !ich.points ? `<p>Deine Antwort: ${q.choices[ich.choice]}</p>` : ''}${aufloesung(q,state.messung)}`;
   }
-  box.innerHTML = `<div class="spielfeld">${spielkopf(q)}${ich.team ? `<b class="team ${ich.team}">Team ${q.teams[ich.team]}</b>` : ''}${body}</div>`;
+  const [art, satz, dazu] = ich.team ? lage(q, ich, dran) : [];
+  box.innerHTML = `<div class="spielfeld">${ich.team ? `<div class="lage ${art}" role="status"><b>${satz}</b> <span>${dazu}</span>${art === 'defekt' ? '<button class="knopf" id="nochmal">Noch einmal senden</button>' : ''}</div>` : ''}<div class="spielkopf"><b>${q.runde ? 'Runde ' + q.runde : 'Challenge'} · ${info.geraet?.nachbau ? 'Simulation' : 'Gerät'}</b>${ich.team ? `<b class="team ${ich.team}">Team ${q.teams[ich.team]}</b>` : `<span>${q.dabei} dabei</span>`}</div>${body}</div>`;
+  if ($('nochmal')) $('nochmal').onclick = () => spielzug(spieler.fehler.was);
   zeichneSpiel(box);
-  for (const b of box.querySelectorAll('[data-was]')) b.onclick = () => spielzug(JSON.parse(b.dataset.was));
+  if (gast) {
+    box.querySelector('.spielfeld').insertAdjacentHTML('afterbegin', '<h2>' + (gast[2].toLowerCase() === 'chatgpt' ? 'ChatGPT' : 'Claude') + ' · Spieleransicht</h2>');
+    for (const b of box.querySelectorAll('[data-was]')) b.disabled = true;
+  } else {
+    for (const b of box.querySelectorAll('[data-was]')) { b.disabled = spieler.sendet; b.onclick = () => spielzug(JSON.parse(b.dataset.was)); }
+  }
 }
 
 // ---- Verlauf ----

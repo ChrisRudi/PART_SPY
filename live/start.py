@@ -359,9 +359,12 @@ def handler(live, place):
                 try:
                     wish = json.loads(body)
                     game = live.game
-                    if game and (wish.get('runde', game.round) != game.round or wish.get('session', game.session) != game.session):
-                        return self.reply('{}', code=409)
-                    return self.reply(json.dumps(game.join(wish['id'], wish.get('team'), wish.get('choice'), wish.get('hint') is True) if game else {}))
+                    hint = wish.get('hint') or 0
+                    if not isinstance(hint, int):
+                        raise ValueError('hint')
+                    return self.reply(json.dumps(game.join(wish['id'], wish.get('team'), wish.get('choice'), hint, (wish.get('session'), wish.get('runde'))) if game else {}))
+                except spiel.Late:
+                    return self.reply('{}', code=409)
                 except (ValueError, KeyError, TypeError):
                     return self.reply('{}', code=400)
             jobs = {'/head': lambda w: HEADS[w['head']] and live.tell(head=w['head']) if w['head'] is not None else live.tell(head=None),

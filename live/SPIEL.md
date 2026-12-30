@@ -4,7 +4,7 @@ Zum Durchlesen für eine Zweitmeinung. Der Code dazu steht in [`spiel.py`](spiel
 
 **Stand:** läuft mit nachgerechneten Bauteilen. Auf echter Hardware und mit einer Klasse wurde es noch nicht ausprobiert.
 
-**Neue Stufen** (Einsteiger, Fortgeschritten, Experte, Kombilogik): siehe [CHALLENGE-DISKUSSION.md](CHALLENGE-DISKUSSION.md).
+**Neue Stufen** (Einsteiger, Fortgeschritten, Experte, Kombilogik): siehe [CHALLENGE-DISKUSSION.md](CHALLENGE-DISKUSSION.md). Was davon und aus dem [Konzept](CHALLENGE-KONZEPT.md#7-was-ist-im-code-vorhanden-und-was-fehlt) schon läuft, steht dort.
 
 ## Idee
 
@@ -109,7 +109,7 @@ Gibt es zu einem Bauteil keine Kennlinie oder kein Foto, entfällt dieser Hinwei
 - Die Hinweise kosten der Reihe nach 100, 150, 150, 200 und 250 Punkte. Mit allen fünf bleiben 150.
 - Auch ein Hinweis nach dem Antworten kostet.
 - Schnelligkeit bringt nichts.
-- Ein Team bekommt je Runde den **Durchschnitt** aller seiner Mitglieder. Wer nicht antwortet, zählt mit 0. Die Runden werden addiert.
+- Ein Team bekommt je Runde den **Durchschnitt** aller seiner Mitglieder. Wer nicht antwortet, zählt mit 0. Ausnahme: Wer erst nach der Frage beitritt, zählt in dieser Runde nur, wenn er antwortet. Die Runden werden addiert.
 - Es gibt vier Teams und höchstens 80 Mitspieler.
 - Eigene Punkte sieht nur, wer sie gemacht hat. Eine Einzelrangliste gibt es nicht.
 

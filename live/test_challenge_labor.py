@@ -35,6 +35,26 @@ class Labor(unittest.TestCase):
             g.solve()
             self.assertEqual(g.last['rot'], 1000)
 
+    def test_legs(self):
+        for order in ((2, 1, 3), (5, 9, 7), (30, 4, 6)):
+            pins = dict(zip(order, ('Basis', 'Kollektor', 'Emitter')))
+            base = order[0]
+            right = str(sorted(order).index(base)+1)
+            for kind in ('NPN', 'PNP'):
+                ways = [(base, k) if kind == 'NPN' else (k, base) for k in order[1:]]
+                sample = dict(title='Transistor '+kind, pins=pins, wege=ways)
+                g, sample = spiel.Challenge(self.live, 'basis'), dict(sample, signal='ok', rows=[])
+                self.assertTrue(g.ask(sample))
+                self.assertEqual((g.answer, g.given[0], len(g.choices)), (right, kind, 3))
+                g = spiel.Challenge(self.live, 'plus')
+                self.assertTrue(g.ask(sample))
+                self.assertEqual((g.answer, len(g.choices)), (kind+right, 4))
+                self.assertFalse(any(kind in x for x in g.given))      # verrät die Lösung nicht
+            lines = [dict(name='5 µA', points=[(2, 1)])]
+            leaky = dict(sample, wege=ways+[(order[1], order[2])], charts=[dict(lines=lines)])
+            g = self.game('basis', **leaky)
+            self.assertEqual(g.what, 'art')          # die Wege zeigen es nicht eindeutig: andere Frage
+
     def test_led(self):
         g = self.game('basis', title='LED', points=[(-3,0),(1.2,.1),(1.9,1)])
         self.assertEqual(g.answer, 'LED')

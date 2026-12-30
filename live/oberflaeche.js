@@ -307,6 +307,6 @@ addEventListener('keydown', e => {
   let first = true;
   const live = new EventSource('/live');
   addEventListener('hashchange', () => { $('inhalt').dataset.nr = ''; });
-  live.onmessage = e => { $('stand').textContent = 'live'; show(JSON.parse(e.data)); if (first) { first = false; ansichtStart() || route(); } };
-  live.onerror = () => { $('stand').textContent = 'Verbindung weg, neuer Versuch …'; };
+  live.onmessage = e => { $('stand').textContent = 'live'; spieler.weg = false; show(JSON.parse(e.data)); if (first) { first = false; ansichtStart() || route(); } };
+  live.onerror = () => { $('stand').textContent = 'Verbindung weg, neuer Versuch …'; if (now?.spiel) { spieler.weg = true; mitspielen(now); } };
 })();

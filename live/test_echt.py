@@ -715,7 +715,8 @@ class Server(unittest.TestCase):
         self.assertIn('Nicht freigegeben', self.tool('foto'))
 
     def play(self, who, **more):
-        code, body = self.post('/spielen', id=who, **more)
+        g = self.live.game
+        code, body = self.post('/spielen', **dict(dict(id=who, session=g.session, runde=g.round), **more))
         return body if code == 200 else code
 
     def test_challenge(self):
@@ -734,7 +735,8 @@ class Server(unittest.TestCase):
         self.assertIn('Challenge', self.tool('foto'))
         self.assertIn('Challenge', self.tool('messen'))
         self.assertEqual(self.play('handy-0001', choice='Transistor NPN')['hints'], [])
-        one = self.play('handy-0002', hint=True)
+        one = self.play('handy-0002', hint=1)
+        self.assertEqual(self.play('handy-0002', hint=1), one)      # noch einmal geschickt, weil die Bestätigung fehlte: kostet nichts
         self.assertEqual(len(one['hints']), 1)
         self.assertIsNone(one['points'])
         self.play('handy-0002', choice='Transistor NPN')
@@ -749,7 +751,7 @@ class Server(unittest.TestCase):
         self.assertEqual((s['spiel']['answer'], s['spiel']['stand'], s['spiel']['tally']), ('Transistor NPN', dict(blau=950, rot=0), {'Transistor NPN': 2, 'Diode': 1}))
         self.assertEqual((s['messung']['title'], self.live.history[0]['name']), ('Transistor NPN', 'Transistor NPN'))
         self.assertEqual(self.play('handy-0002')['points'], 900)
-        self.assertEqual(self.play('handy-0002', choice='Diode'), 400)
+        self.assertEqual(self.play('handy-0002', choice='Diode'), 409)      # zu spät
         self.post('/einlegen', teil='Nichts')
         self.assertEqual(self.post('/spiel', tu='weiter')[0], 409)      # nichts gefunden: keine Frage
         self.post('/spiel', tu='ende')
@@ -768,15 +770,60 @@ class Server(unittest.TestCase):
             g = self.live.game
             self.assertNotIn(g.answer.split()[0], json.dumps(g.hints, ensure_ascii=False))
             self.assertEqual((g.hints[-1], g.unsure), (spiel.PHOTO, part.startswith('Diode')))
-            for _ in g.hints[1:]:
-                self.play('handy-0001', hint=True)
+            for i in range(1, len(g.hints)):
+                self.play('handy-0001', hint=i)
             self.assertIsNone(g.picture('handy-0001'))
-            self.assertIn({'foto': True}, self.play('handy-0001', hint=True)['hints'])
+            self.assertIn({'foto': True}, self.play('handy-0001', hint=len(g.hints))['hints'])
             with urllib.request.urlopen(self.base+'/raetselbild/handy-0001', timeout=5) as x:
                 self.assertIn(b'<svg', x.read())
             self.play('handy-0001', choice='Z-Diode')
             self.assertEqual(self.post('/spiel', tu='weiter')[0], 200)
             self.assertEqual(bool(self.play('handy-0001')['points']), part.startswith('Diode'))
+
+    def test_challenge_is_fair(self):
+        """Verspätetes zählt nicht, Fehlendes fällt auf, und wer mitten in der Runde kommt, zieht sein Team nicht hinunter"""
+        self.ready()
+        self.post('/spiel', tu='start', modus='basis')
+        for who, team in (('handy-0001', 'blau'), ('handy-0002', 'rot')):
+            self.play(who, team=team)
+        self.post('/einlegen', teil='Transistor NPN an 5, 6, 7')
+        self.assertEqual(self.post('/spiel', tu='weiter')[0], 200)
+        q = self.live.state['spiel']
+        self.assertEqual((q['frage'], q['angaben']), ('Welches Bein ist die Basis?', ['NPN', '2 → 1 leitet', '2 → 3 leitet']))
+        old = dict(session=q['session'], runde=q['runde'])
+        for wrong in (dict(session=1), dict(session=None), dict(runde=0), dict(runde=None)):
+            self.assertEqual(self.play('handy-0001', choice='2', **wrong), 409)
+        self.play('handy-0001', choice='2')
+        self.play('handy-0003', team='blau')         # kommt mitten in der Runde
+        seen = lambda: (self.live.state['spiel']['dabei'], self.live.state['spiel']['count'])
+        self.assertEqual(seen(), (2, 1))
+        self.board.press()                           # Rot fehlt noch: Die Taste fragt nach
+        self.until(lambda: '1 Antwort fehlt' in self.board.screen)
+        self.assertEqual(self.live.state['spiel']['phase'], 'offen')
+        self.board.press()
+        self.until(lambda: self.live.state['spiel']['phase'] == 'geloest')
+        self.assertEqual(self.live.state['spiel']['stand'], dict(blau=1000, rot=0))
+        self.assertEqual(self.play('handy-0002', choice='1'), 409)
+        self.assertEqual(self.post('/spiel', tu='weiter')[0], 200)
+        self.assertEqual(self.play('handy-0002', choice='2', **old), 409)      # verspätet aus der ersten Runde
+        self.assertIsNone(self.play('handy-0002')['choice'])
+        self.assertEqual(seen(), (3, 0))             # ab jetzt zählt auch das dritte Handy
+
+    def test_unanswered_question_goes_on(self):
+        """Ein einzelner Druck gilt nur kurz, danach steht wieder die Frage da"""
+        self.ready()
+        self.post('/spiel', tu='start', modus='basis')
+        self.play('handy-0001', team='blau')
+        self.post('/einlegen', teil='LED rot an 11 und 7')
+        self.assertEqual(self.post('/spiel', tu='weiter')[0], 200)
+        real, messplatz.SURE = messplatz.SURE, .3
+        try:
+            self.board.press()
+            self.until(lambda: 'fehlt' in self.board.screen)
+            self.until(lambda: 'fehlt' not in self.board.screen)
+        finally:
+            messplatz.SURE = real
+        self.assertEqual(self.live.state['spiel']['phase'], 'offen')
 
     def test_challenge_for_one_kind(self):
         """Nur Widerstände: anderes wird abgelehnt, zwei Teile werden gemessen und aufgelöst"""

@@ -225,6 +225,31 @@ def cascade(r, dice):
             f'{rule}({", ".join(map(str, bits[:width]))}) = {x} · {rule}({", ".join(map(str, [x]+bits[width:]))}) = {y}')
 
 
+def legs(kind, r, basic, dice):
+    """Welches Bein ist die Basis? Gefragt wird nur, wenn die gemessenen Wege genau das zeigen: Sie leitet zu beiden anderen, oder beide zu ihr"""
+    number_ = {k: n+1 for n, k in enumerate(sorted(r['pins']))}
+    ways = sorted((number_[a], number_[b]) for a, b in r.get('wege') or () if a in number_ and b in number_)
+    npn = kind.endswith('NPN')
+    starts = {w[0 if npn else 1] for w in ways}
+    if len(number_) != 3 or len(ways) != 2 or len(starts) != 1:
+        return None
+    b, = starts
+    if r['pins'].get(sorted(r['pins'])[b-1]) != 'Basis':
+        return None
+    type_ = kind.split()[1]
+    given = [type_ if basic else 'Bipolartransistor', *(f'{x} → {y} leitet' for x, y in ways)]
+    why = f'Bein {b} leitet zu beiden anderen Beinen' if npn else f'Beide anderen Beine leiten zu Bein {b}'
+    if basic:
+        return ('matrix', 'Welches Bein ist die Basis?', given, {str(n): f'Bein {n}' for n in (1, 2, 3)}, str(b),
+                ['Beim NPN leitet die Basis zu beiden anderen.' if npn else 'Beim PNP leiten beide anderen zur Basis.'], why+f'. Beim {type_} ist das die Basis.')
+    name = lambda t, n: f'{t}, Basis Bein {n}'
+    other = 'PNP' if npn else 'NPN'
+    options = [(type_, b), (other, b), *((dice.choice((type_, other)), n) for n in (1, 2, 3) if n != b)]
+    dice.shuffle(options)
+    return ('matrix', 'Was ist es, und welches Bein ist die Basis?', given, {f'{t}{n}': name(t, n) for t, n in options}, f'{type_}{b}',
+            ['Die Basis ist das Bein, das an beiden Wegen beteiligt ist.', 'NPN: Die Basis leitet zu den anderen. PNP: Die anderen leiten zur Basis.'], why+f', also {type_}.')
+
+
 def lab_question(kind, r, mode, dice):
     """Vier Alternativen. Nur die beobachtete Eigenschaft abfragen, keine Typnummer erraten."""
     if mode == 'kombi':
@@ -282,6 +307,10 @@ def lab_question(kind, r, mode, dice):
     if kind not in KINDS:
         return None
     basic = mode == 'basis'
+    if kind in ('Transistor NPN', 'Transistor PNP') and mode in ('basis', 'plus'):
+        found = legs(kind, r, basic, dice)
+        if found:
+            return found
     answer = kind
     if kind in ('Diode', 'Z-Diode', 'LED', 'Widerstand', 'Spule', 'Kondensator'):
         if kind == 'Z-Diode':
@@ -306,6 +335,10 @@ def lab_question(kind, r, mode, dice):
     return ('art', 'Welche Bauteilgruppe passt?', facts, {x: x for x in options}, answer, [help_text], None)
 
 
+class Late(Exception):
+    """Eingabe zu einer Runde oder Challenge, die schon vorbei ist"""
+
+
 class Challenge:
     def __init__(self, live, mode):
         MODES[mode]                                  # KeyError bei Unbekanntem
@@ -324,14 +357,35 @@ class Challenge:
     def open(self):
         return self.phase == 'offen'
 
+    def counted(self):
+        """Wer in dieser Runde zählt. Wer erst nach der Frage kommt, zählt nur, wenn er antwortet"""
+        return [p for p in self.players.values() if p['since'] < self.round or p['choice'] is not None or not self.round]
+
+    def missing(self):
+        return sum(p['choice'] is None for p in self.counted())
+
     def page(self):
         """Überschrift und Text fürs Display"""
         return ('Challenge', ['Bauteil verdeckt einlegen.', '', 'Taste drücken misst.']) if self.phase == 'bereit' else ('Was ist das?' if self.what == 'art' else 'Frage läuft', ['Die Klasse rät am Handy.', '', 'Taste drücken löst auf.'])
 
+    def not_yet(self):
+        """Seite fürs Display, wenn die Taste auflösen soll und noch Antworten fehlen"""
+        n = self.missing()
+        return 'Noch nicht alle', ['1 Antwort fehlt noch.' if n == 1 else f'{n} Antworten fehlen noch.', '', 'Noch einmal drücken', 'löst trotzdem auf.']
+
     def shown(self):
         """Was alle sehen dürfen"""
         d = dict(session=self.session, phase=self.phase, modus=self.mode, runde=self.round, sorte=self.what, frage=self.task, angaben=self.given, choices=self.choices, kosten=COST[:len(self.hints)], beine=self.legs, teams=TEAMS, voll=FULL,
-                 dabei=len(self.players), count=sum(p['choice'] is not None for p in self.players.values()), stand=self.totals)
+                 dabei=len(self.counted()), count=sum(p['choice'] is not None for p in self.players.values()), stand=self.totals)
+        # Nur Summen und bekannte Gastnamen, niemals Spieler-IDs oder Antworten.
+        d['gruppen'] = {t: dict(dabei=0, fertig=0, gaeste=[]) for t in TEAMS}
+        for who, player in self.players.items():
+            group = d['gruppen'][player['team']]
+            group['dabei'] += int(any(player is p for p in self.counted()))
+            group['fertig'] += int(player['choice'] is not None)
+            alias = {'chatgpt': 'ChatGPT', 'claude': 'Claude'}.get(who.lower().split('-')[0])
+            if alias and alias not in group['gaeste']:
+                group['gaeste'].append(alias)
         if self.phase == 'geloest':
             given = [p['choice'] for p in self.players.values() if p['choice'] is not None]
             d.update(answer=self.answer, tally={k: given.count(k) for k in self.choices if k in given}, zuletzt=self.last, merkmale=[h for h in self.hints if isinstance(h, str)], punkte=next((h for h in self.hints if 'punkte' in h), None), rechnung=self.how, foto=bool(self.photo), unsicher=self.unsure)
@@ -387,11 +441,15 @@ class Challenge:
         """Zufällig, aber nie zweimal hintereinander dasselbe: So reicht ein eingelegtes Set für viele Runden"""
         return self.dice.choice([x for x in whats if x != self.what])
 
-    def join(self, who, team=None, choice=None, hint=False):
-        """Alles, was ein Handy schicken kann; zurück kommt nur der eigene Stand"""
+    def join(self, who, team=None, choice=None, hint=0, turn=None):
+        """Alles, was ein Handy schicken kann; zurück kommt nur der eigene Stand.
+        hint: der wievielte Hinweis. So kostet er nur einmal, auch wenn die Bestätigung verloren geht und er noch einmal kommt.
+        turn: (Sitzung, Runde), zu der die Eingabe gehört"""
         with self.live.news:
             if not (isinstance(who, str) and 8 <= len(who) <= 40):
                 raise ValueError('id')
+            if turn and (team or hint or choice is not None) and (turn[0] != self.session or (hint or choice is not None) and (turn[1] != self.round or not self.open)):
+                raise Late
             p, news = self.players.get(who), False
             if p is None:
                 if team is None:
@@ -399,13 +457,13 @@ class Challenge:
                 if len(self.players) >= MOST:
                     raise ValueError('voll')
                 TEAMS[team]
-                p = self.players[who] = dict(team=team, choice=None, hints=0, points=None)
+                p = self.players[who] = dict(team=team, choice=None, hints=0, points=None, since=self.round)
                 news = True
             if hint or choice is not None:
                 if not self.open or choice is not None and choice not in self.choices:
                     raise ValueError('nicht möglich')
-                if hint and p['hints'] < len(self.hints):
-                    p['hints'] += 1
+                if hint == p['hints']+1 <= len(self.hints):
+                    p['hints'] = int(hint)
                 if choice is not None:
                     news, p['choice'] = True, choice
             back = dict(p, hints=self.hints[:p['hints']], runde=self.round)
@@ -420,7 +478,7 @@ class Challenge:
                 raise ValueError('keine offene Frage')
             self.phase, r, self.result = 'geloest', self.result, None
             teams = {}
-            for p in self.players.values():
+            for p in self.counted():
                 p['points'] = FULL-sum(COST[:p['hints']]) if p['choice'] == self.answer or self.unsure and p['choice'] == 'Z-Diode' else 0
                 teams.setdefault(p['team'], []).append(p['points'])
             self.last = {t: round(sum(x)/len(x)) for t, x in teams.items()}

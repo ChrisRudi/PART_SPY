@@ -29,6 +29,7 @@ Was die Oberfläche zeigt, soll das Gerät auch können. Und das Display soll so
 |---|---|---|
 | Kurz | misst, am PC nur unter „Messen“ zu sehen | misst, der PC springt von jeder Seite zum Ergebnis. Beim QR-Code: zurück |
 | Lang | QR-Code, blieb stehen | QR-Code, verschwindet, sobald der Code nicht mehr gilt. Ohne PC und ohne WLAN: zuerst das WLAN einrichten |
+| Kurz, während einer Challenge | löste sofort auf | löst auf. Fehlen noch Antworten, steht das am Display, und erst der zweite Druck löst auf |
 | Noch einmal lang | nichts | Selbsttest, mit und ohne PC |
 
 ## Messen mit der Taste
