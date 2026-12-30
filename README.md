@@ -39,7 +39,8 @@ Das Projekt fängt gerade an. **Bisher gibt es Software, aber noch keine gebaute
 
 | Baustein | Aufgabe | Stand |
 |---|---|---|
-| **[live](live/)** | Oberfläche mit acht Werkzeugen: Prüfen, Bauteil-Decoder, USB-Tester, Module, Kamera, Unterricht, Verlauf, Gerät. Bedient wird am Rechner oder mit dem Code vom Gerät | läuft. Decoder und Unterricht sind fertig nutzbar, **alle Messungen und Kamerabilder sind simuliert** |
+| **[firmware](firmware/)** | **Version 0.1:** Programm fürs Kameraboard, das die Hauptplatine schaltet und misst. Dazu das Werkzeug „Messen“ am PC | übersetzt fehlerfrei und mit einer nachgerechneten Platine getestet, **noch auf keiner Hardware gelaufen**. [Inbetriebnahme Schritt für Schritt](firmware/README.md#inbetriebnahme-der-reihe-nach) |
+| **[live](live/)** | Oberfläche mit acht Werkzeugen: Prüfen, Bauteil-Decoder, USB-Tester, Module, Kamera, Unterricht, Verlauf, Gerät. Bedient wird am Rechner oder mit dem Code vom Gerät | läuft. Decoder und Unterricht sind fertig nutzbar, **Messungen und Kamerabilder sind simuliert**, außer im Werkzeug „Messen“ am [echten Gerät](firmware/README.md) |
 | **[versuch](versuch/)** | Vorversuch: Kameraboard macht Fotos mit zehn Lichtern und prüft den Kontakt der Deckel, die Seite am PC wertet aus | Seite läuft mit nachgebildetem Board, Sketch übersetzt, noch nicht auf Hardware erprobt |
 | **[Probe](probe/)** | misst vom Widerstand bis zum ESP-Modul, mit Kamera über dem Sockel, auf einer Platine | [Umfang festgelegt](UMFANG.md), [Platine gezeichnet](probe/README.md), noch nicht gebaut |
 | **[Kamerakopf](kamerakopf/)** | runde Platine mit ESP32, Kamera und Leuchtring | gezeichnet, vorerst ersetzt durch ein gekauftes Kameraboard |
@@ -88,7 +89,7 @@ Unterrichtsblatt: [Kennlinien erraten](unterricht/kennlinien.md)
 
 Schaltplan, Platinen und Gehäuse sind gezeichnet. Jetzt geht es zweigleisig weiter:
 
-1. **Prüfsoftware** beginnen, zuerst mit simulierten Messwerten
+1. **Version 0.1** der Software ist fertig und wartet auf die [erste Platine](firmware/README.md)
 2. [Vorversuch](VERSUCH.md): Kamera und SMD-Kopf ausprobieren, dazu Messteil mit fertigen Modulen
 3. Gehäuse zur Probe drucken, Platinen bestellen, ein Gerät bauen und messen
 
@@ -97,6 +98,8 @@ Der genaue Plan steht im [Projektumfang](UMFANG.md). Was noch kommen könnte, sa
 ## Eigene Messquelle anschließen
 
 `live/quelle.py` ist die Vorlage. Eine Messquelle braucht nur `PARTS`, `RANGES` und `measure(part, range)`; zurück kommt eine Liste aus Spannung (V) und Strom (mA). Für das Transistor-Kennlinienfeld mit vier Quadranten kommen `TRANSISTORS` und `transistor(part)` dazu, beides darf fehlen. `KIND` ordnet jedes Bauteil einem Reiter zu, ohne Eintrag steht es nur unter „Automatisch“ und in der Live-Ansicht. Welche Art es ist, erkennt `auswertung.py` allein aus den Messpunkten. Bauteile mit eigenem Ablauf wie MOSFET, Triac oder Spannungsregler stehen in `live/bauteile.py`, jedes mit Simulation, Messung in den Grenzen der Schaltung und Urteil.
+
+Wie die echte Platine misst, steht in [firmware/README.md](firmware/README.md). Ohne Hardware ausprobieren: `python start.py --nachbau`.
 
 Tests: im Ordner `live` mit `python -m unittest`, der Decoder mit `node --test test_decoder.js`
 

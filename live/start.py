@@ -2,6 +2,8 @@
 
     python start.py          nur dieser Rechner, zum Ausprobieren
     python start.py --wlan   Handys dürfen zusehen (QR-Code auf der Seite)
+    python start.py --geraet misst mit der echten Platine am USB (braucht pyserial)
+    python start.py --nachbau dasselbe mit einer nachgerechneten Platine
 
 Braucht nur Python ab 3.9. Zuschauer können nichts verstellen. Bedient wird am Rechner, auf dem das Programm läuft,
 oder an einem Handy oder PC mit dem Code vom Gerät (siehe zugang.py).
@@ -22,12 +24,16 @@ import aufdruck
 import auswertung
 import bauteile
 import beine
+import echt
+import geraet
 import ki
 import kopf
 import licht
 import logik
+import messplatz
 import module
 import muster
+import nachbau
 import qr
 import quelle
 import selbsttest
@@ -38,7 +44,7 @@ HERE = Path(__file__).resolve().parent
 LOCAL = {'127.0.0.1', '::1'}
 TRANSISTORS = getattr(quelle, 'TRANSISTORS', {})      # eine eigene Messquelle darf ohne auskommen
 FILES = {'/': ('seite.html', 'text/html'), '/stil.css': ('stil.css', 'text/css'), '/kennlinie.js': ('kennlinie.js', 'text/javascript'),
-         '/typen.js': ('typen.js', 'text/javascript'), '/decoder.js': ('decoder.js', 'text/javascript'), '/pruefungen.js': ('pruefungen.js', 'text/javascript'), '/oberflaeche.js': ('oberflaeche.js', 'text/javascript'), '/belegung.json': ('../koepfe/smd/belegung.json', 'application/json')}
+         '/typen.js': ('typen.js', 'text/javascript'), '/decoder.js': ('decoder.js', 'text/javascript'), '/pruefungen.js': ('pruefungen.js', 'text/javascript'), '/messen.js': ('messen.js', 'text/javascript'), '/oberflaeche.js': ('oberflaeche.js', 'text/javascript'), '/belegung.json': ('../koepfe/smd/belegung.json', 'application/json')}
 TOOLS = {'teil': bauteile.check, 'usb': usb.check, 'logik': logik.check, 'kopf': kopf.check, 'beine': beine.check, 'modul': module.check, 'licht': licht.check, 'aufdruck': aufdruck.check, 'muster': muster.check, 'selbsttest': selbsttest.check}
 HEADS = {0: 'Nur der Hebelsockel', 16: 'SMD-Platte ohne Deckel', **kopf.HEADS}
 CHOICES = {'widerstand': 'Widerstand', 'kondensator': 'Kondensator', 'spule': 'Spule', 'diode': 'Diode', 'led': 'LED', 'zener': 'Z-Diode', 'kurz': 'Durchgang', 'offen': 'Nichts'}
@@ -52,14 +58,16 @@ class Live:
         self.news, self.number, self.viewers = threading.Condition(), 0, 0
         self.history = deque(maxlen=50)              # neueste zuerst, für die KI
         self.extra = {}                              # head, note (Text der KI), wish (Vorschlag der KI), quiz (Blackbox)
+        self.access = zugang.Access()
         self.mounted, self.secret, self.votes = (1, 'gut'), None, {}      # simulierter Kopf; Blackbox: Teil und Stimmen
         self.point = [15, 2.]                        # Arbeitspunkt: Basisstrom in µA, UCE in V
+        self.platz = None                            # das echte Gerät, siehe messplatz.py
         self.set('diode', '1k')
 
     def publish(self, base=None, keep=False):
         with self.news:
             self.number += 1
-            old = {k: v for k, v in self.state.items() if k not in ('head', 'note', 'wish', 'quiz')} if base is None else dict(base, time=time.strftime('%H:%M:%S'), simulated=True)
+            old = {k: v for k, v in self.state.items() if k not in ('head', 'note', 'wish', 'quiz', 'messung')} if base is None else dict(dict(simulated=True), **base, time=time.strftime('%H:%M:%S'))
             self.state = dict(old, nr=self.number, **self.extra)
             if keep:
                 self.history.appendleft(self.state)
@@ -71,12 +79,38 @@ class Live:
             self.extra = {k: v for k, v in {**self.extra, **news}.items() if v is not None}
         self.publish()
 
+    def measured(self, r):
+        """Ergebnis vom echten Gerät an alle: als Kurve, wenn es eine gibt, sonst nur mit Tabelle und Diagrammen"""
+        points, field = r.pop('points', None), r.pop('field', None)
+        seen = r.pop('result', None) or dict(kind='bauteil', title=r['title'], fields=[[a, c] for a, _, c in r['rows']])
+        self.secret = None
+        with self.news:
+            self.extra = {k: v for k, v in self.extra.items() if k not in ('quiz', 'note')}
+            self.extra['messung'] = dict(r, kurve=bool(points or field))
+        base = dict(part='gemessen', name=r['title'], simulated=r['simulated'], result=seen)
+        if field:
+            shown = r['shown']
+            self.point = [self.point[0] if self.point[0] in shown else shown[len(shown)//2], self.point[1]]
+            return self.publish(dict(base, range='', points=[], field=field, shown=shown, point=self.point), keep=True)
+        if points:
+            return self.publish(dict(base, range=auswertung.number(echt.OHM[r['area']], 'Ω'), points=points), keep=True)
+        with self.news:
+            self.history.appendleft(dict(base, nr=self.number+1, time=time.strftime('%H:%M:%S')))
+        self.publish()
+
     def head_name(self):
         head = self.extra.get('head')
         return None if head is None else HEADS[head]
 
     def set(self, part, area, point=None):
         extra = {}
+        if self.state_measured() and part in ('', 'gemessen'):      # nur der Arbeitspunkt in einem gemessenen Feld
+            if not self.state.get('field') or point is None or point[0] not in self.state['shown'] or not 0 <= point[1] <= quelle.DRIVE:
+                raise ValueError('Arbeitspunkt')
+            self.point = [point[0], float(point[1])]
+            with self.news:
+                self.state = dict(self.state, point=self.point)
+            return self.publish()
         if part in TRANSISTORS:
             if point is not None:
                 base, uce = point
@@ -91,15 +125,18 @@ class Live:
             points, name = quelle.measure(part, area), quelle.PARTS[part][0]     # wirft KeyError bei unbekannten Namen
             extra = dict(result=auswertung.two_pins(points, getattr(quelle, 'FREQ', 100)))
         self.secret = None
-        for gone in ('quiz', 'note'):                # eine neue Messung beendet das Raten
+        for gone in ('quiz', 'note', 'messung'):     # eine neue Messung beendet das Raten
             self.extra.pop(gone, None)
         self.publish(dict(part=part, name=name, range=area, points=points, **extra), keep=True)
+
+    def state_measured(self):
+        return getattr(self, 'state', {}).get('part') == 'gemessen'
 
     # ---- Vorschlag der KI, ausgelöst mit der Taste ----
     def press(self, part):
         """Taste gedrückt: Vorschlag ausführen. part liegt (simuliert) im Sockel"""
         wish = self.extra.get('wish')
-        if not wish:
+        if not wish or self.platz:                   # am echten Gerät zählt nur die echte Taste
             raise ValueError('kein Vorschlag')
         if wish['tool'] == 'messen':
             self.extra.pop('wish')
@@ -177,7 +214,7 @@ class Place:
 
 
 def handler(live, place):
-    access = zugang.Access()
+    access = live.access
 
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *_):
@@ -207,7 +244,7 @@ def handler(live, place):
             if self.path.split('?')[0] == '/qr.svg':
                 return self.reply(qr.svg(place.address), 'image/svg+xml')
             if self.path == '/info':
-                return self.reply(json.dumps(dict(teacher=self.may(), here=self.teacher(), address=place.address, wlan='immer' if place.always else 'an' if place.second else 'aus', parts={k: v[0] for k, v in [*quelle.PARTS.items(), *TRANSISTORS.items()]}, ranges=list(quelle.RANGES),
+                return self.reply(json.dumps(dict(geraet=live.platz and dict(nachbau=list(nachbau.PARTS) if live.platz.sample else None, hoch=sorted(geraet.HIGH), minus=sorted(geraet.MINUS)), teacher=self.may(), here=self.teacher(), address=place.address, wlan='immer' if place.always else 'an' if place.second else 'aus', parts={k: v[0] for k, v in [*quelle.PARTS.items(), *TRANSISTORS.items()]}, ranges=list(quelle.RANGES),
                                                   kinds=getattr(quelle, 'KIND', {}), more=bauteile.info(), groups=bauteile.GROUPS, cables={k: v[0] for k, v in usb.CABLES.items()}, supplies={k: v[0] for k, v in usb.SUPPLIES.items()},
                                                   chips={k: f'{k}, {len(g)} × {r}' for k, (r, g, _) in logik.TYPES.items()}, samples=logik.SAMPLES,
                                                   places={k: [p for p in logik.PLACES if logik.fits(k, p)] for k in logik.TYPES},
@@ -228,6 +265,17 @@ def handler(live, place):
                 return self.reply('{}', code=405)
             if self.path == '/livebild' and self.may():
                 return self.reply(kopf.png(kopf.picture(*live.mounted, seed=random.random()), *kopf.SIZE), 'image/png')
+            if parts[0] == 'echtbild' and len(parts) == 4 and self.may() and live.platz:
+                try:
+                    mask, white = int(parts[2]), int(parts[3])
+                    if not (0 <= mask < 4096 and 0 <= white < 256):
+                        raise ValueError
+                    image = live.platz.photo(parts[1] == 'gross', mask, white)
+                    return self.reply(image, 'image/png' if image[:4] == b'\x89PNG' else 'image/jpeg')
+                except echt.Trouble as e:
+                    return self.reply(json.dumps(dict(fehler=str(e))), code=409)
+                except ValueError:
+                    return self.reply('{}', code=404)
             if self.path == '/live':
                 return self.stream()
             self.reply('{}', code=404)
@@ -287,6 +335,16 @@ def handler(live, place):
                     return self.reply('{}', code=400)
             jobs = {'/quiz': lambda w: live.solve() if w.get('solve') else live.ask_class(w['part']), '/head': lambda w: HEADS[w['head']] and live.tell(head=w['head']) if w['head'] is not None else live.tell(head=None),
                     '/wunsch': lambda w: live.tell(wish=None, note=None)}
+            if self.path == '/messen' and self.may() and live.platz:
+                try:
+                    r = live.platz.run(json.loads(body))
+                    return self.reply(json.dumps(dict(title=r['title'])))
+                except echt.Trouble as e:
+                    return self.reply(json.dumps(dict(fehler=str(e))), code=409)
+                except (ValueError, KeyError, TypeError, AttributeError):
+                    return self.reply('{"fehler": "Diese Angaben passen nicht zusammen"}', code=400)
+            if live.platz and live.platz.sample:     # Nachbau: Bauteil einlegen und Taste drücken
+                jobs.update({'/einlegen': lambda w: setattr(live.platz.sample, 'part', nachbau.PARTS[w['teil']]()), '/nachbautaste': lambda w: live.platz.sample.press('lang' if w.get('lang') else 'kurz')})
             if self.teacher():                       # Taste und WLAN gibt es nur am Gerät selbst
                 jobs.update({'/taste': lambda w: live.press(w['part']), '/wlan': lambda w: place.switch(w['on'] is True, type(self))})
             if self.path in jobs and self.may():
@@ -308,10 +366,18 @@ def handler(live, place):
     return Handler
 
 
-def serve(wlan=False, port=8088):
+def serve(wlan=False, port=8088, device=None):
+    """device: None = nur Simulation, 'nachbau', 'usb' oder der Name eines Anschlusses"""
     server = ThreadingHTTPServer(('0.0.0.0' if wlan else '127.0.0.1', port), BaseHTTPRequestHandler)
     place = Place(server.server_address[1], wlan)
-    server.RequestHandlerClass = handler(Live(), place)
+    live = Live()
+    if device:
+        def code():
+            number = live.access.new_code()
+            return f'{place.address}#/code/{number}', number
+        live.platz = messplatz.connect(live, None if device in ('usb', 'nachbau') else device, code, device == 'nachbau')
+        live.platz.start()
+    server.RequestHandlerClass = handler(live, place)
     server.daemon_threads = True
     return server, place.address
 
@@ -320,9 +386,11 @@ if __name__ == '__main__':
     ask = argparse.ArgumentParser(description='PART_SPY live')
     ask.add_argument('--wlan', action='store_true', help='Handys im selben WLAN dürfen zusehen')
     ask.add_argument('--port', type=int, default=8088)
+    ask.add_argument('--geraet', nargs='?', const='usb', metavar='ANSCHLUSS', help='mit der echten Platine am USB messen')
+    ask.add_argument('--nachbau', action='store_true', help='wie --geraet, aber mit einer nachgerechneten Platine')
     ask.add_argument('--still', action='store_true', help='keinen Browser öffnen')
     wish = ask.parse_args()
-    server, address = serve(wish.wlan, wish.port)
+    server, address = serve(wish.wlan, wish.port, 'nachbau' if wish.nachbau else wish.geraet)
     print(f'PART_SPY läuft. Bedienen: http://localhost:{wish.port}/   Zusehen: {address}\nBeenden mit Strg+C')
     if not wish.still:
         webbrowser.open(f'http://localhost:{wish.port}/')

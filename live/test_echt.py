@@ -1,0 +1,307 @@
+"""python -m unittest test_echt      Messen mit der nachgebauten Platine"""
+import json
+import re
+import threading
+import time
+import unittest
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+import echt
+import geraet
+import logik
+import messplatz
+import nachbau
+import start
+from nachbau import Chip, Jfet, Mosfet, Nachbau, Regler, Speicher, Thyristor, Transistor, Viele, diode, widerstand
+
+
+def tester(part=None, **more):
+    board = Nachbau(part, **more)
+
+    def ask(text):
+        board.log.append(text)
+        r = board.answer(text)[0]
+        if 'fehler' in r:
+            raise echt.Trouble(r['fehler'])
+        return r
+    return echt.Tester(ask), board
+
+
+class Case(unittest.TestCase):
+    def auto(self, part):
+        t, board = tester(part)
+        r = t.auto()
+        self.assertTrue(board.quiet, 'nach der Messung muss alles aus sein')
+        return r
+
+    def near(self, got, want, part=.03):
+        self.assertLess(abs(got/want-1), part, (got, want))
+
+
+class TwoLegs(Case):
+    def test_resistors(self):
+        for ohm in (10, 470, 4700, 47e3, 470e3):
+            r = self.auto(widerstand(5, 9, ohm))
+            self.assertEqual(r['title'], 'Widerstand', ohm)
+            self.near(r['result']['value'], ohm)
+
+    def test_diodes(self):
+        r = self.auto(diode(11, 7))
+        self.assertEqual((r['title'], r['pins']), ('Diode', {11: 'Anode', 7: 'Kathode'}))
+        self.assertEqual(self.auto(diode(3, 20, 1e-18, 1.9))['title'], 'LED')
+        self.assertEqual(self.auto(diode(3, 4, 2e-7, 1.05))['title'], 'Schottky-Diode')
+        self.assertEqual(self.auto(diode(1, 2, breakdown=2.4))['title'], 'Z-Diode')
+
+    def test_capacitors(self):
+        for farad in (22e-9, 1e-6, 47e-6):
+            r = self.auto(Speicher(3, 5, farad=farad))
+            self.assertEqual(r['title'], 'Kondensator', farad)
+            self.near(r['result']['value'], farad, .05)
+
+    def test_small_capacitor_by_hand(self):
+        t, _ = tester(Speicher(3, 5, farad=1e-9))
+        r = t.show_two(3, 5)
+        self.near(r['result']['value'], 1e-9, .08)
+
+    def test_coils(self):
+        for henry, wire in ((1e-3, 2), (10e-3, 12), (.1, 60)):
+            r = self.auto(Speicher(3, 5, henry=henry, ohm=wire))
+            self.assertEqual(r['title'], 'Spule', henry)
+            self.near(r['result']['value'], henry, .06)
+
+    def test_nothing_and_short(self):
+        self.assertEqual(self.auto(None)['title'], 'Kein Bauteil gefunden')
+        self.assertEqual(self.auto(widerstand(5, 9, .1))['title'], 'Durchgang')
+
+
+class ThreeLegs(Case):
+    def test_transistors_in_every_order(self):
+        for pins in ((5, 6, 7), (6, 7, 5), (7, 5, 6)):
+            for sign, name, gain in ((1, 'NPN', 280), (-1, 'PNP', 160)):
+                r = self.auto(Transistor(*pins, gain, sign))
+                self.assertEqual((r['title'], r['pins']), ('Transistor '+name, dict(zip(pins, ('Basis', 'Kollektor', 'Emitter')))))
+                self.near(float(r['rows'][0][2].split()[0]), gain, .1)
+                self.assertEqual(r['shown'], [5, 10, 15, 20, 25])
+
+    def test_mosfets(self):
+        for sign, name, start in ((1, 'N', 2.1), (-1, 'P', 1.9)):
+            r = self.auto(Mosfet(8, 9, 10, start, .4, sign))
+            self.assertEqual((r['title'], r['pins']), (f'MOSFET {name}-Kanal', {8: 'Gate', 9: 'Drain', 10: 'Source'}))
+            seen = float(re.search(r'[\d,]+', dict((a, c) for a, _, c in r['rows'])['Schwellspannung UGS(th)'])[0].replace(',', '.'))
+            self.assertLess(abs(seen-start), .15)
+            self.assertTrue(r['charts'][0]['lines'])
+            self.assertTrue(float(re.search(r'bei −?([\d,]+) V am Gate', r['rows'][3][2])[1].replace(',', '.')) >= 3.2)      # Source liegt fest
+
+    def test_standard_mosfet_is_not_open_at_low_gate(self):
+        rows = dict((a, c) for a, _, c in self.auto(Mosfet(8, 9, 10, 3.6, .4))['rows'])
+        self.assertTrue(rows['Für 3,3 V am Gate geeignet'].startswith('nein'))
+
+    def test_jfet(self):
+        r = self.auto(Jfet(5, 6, 7))
+        self.assertEqual(r['title'], 'JFET N-Kanal')
+        text = dict((a, c) for a, _, c in r['rows'])
+        self.near(float(text['Strom IDSS bei UGS = 0'].split()[0].replace(',', '.')), 5.9, .15)
+        self.assertIn(text['Abschnürspannung'], ('rund −2,4 V', 'rund −2,5 V', 'rund −2,6 V'))
+
+    def test_thyristor(self):
+        r = self.auto(Thyristor(11, 10, 9))
+        self.assertEqual((r['title'], r['pins']), ('Thyristor', {11: 'Gate', 10: 'Anode', 9: 'Kathode'}))
+
+    def test_pot_and_bridge(self):
+        r = self.auto(Viele(widerstand(12, 13, 3000), widerstand(13, 14, 7000)))
+        self.assertEqual((r['title'], r['pins'][13]), ('Potentiometer', 'Schleifer'))
+        d = lambda a, k: diode(a, k, 1e-12, 1)
+        r = self.auto(Viele(d(4, 2), d(4, 3), d(2, 1), d(3, 1)))
+        self.assertEqual((r['title'], r['pins'][1], r['pins'][4]), ('Brückengleichrichter', '+', '−'))
+
+
+class Chips(Case):
+    def test_all_types(self):
+        for kind in logik.TYPES:
+            place = next(p for p in logik.PLACES if logik.fits(kind, p))
+            t, board = tester(Chip(kind, place))
+            r = t.logic(kind, place)
+            self.assertEqual((r['title'], r['simulated']), ('Chip in Ordnung', False), kind)
+            self.assertTrue(board.quiet)
+
+    def test_faults(self):
+        for sample, title in (('ausgang', 'Teilweise'), ('kurz', 'Chip defekt'), ('falsch', 'Falsch beschriftet')):
+            t, board = tester(Chip('74HC00', 2, sample))
+            self.assertTrue(t.logic('74HC00', 2)['title'].startswith(title), sample)
+            self.assertTrue(board.quiet)
+
+
+class High(Case):
+    def test_only_with_the_button(self):
+        t, board = tester(diode(1, 2, breakdown=11.6))
+        with self.assertRaisesRegex(echt.Trouble, 'Taste'):
+            t.high(1, 2)
+        self.assertTrue(board.quiet)
+        board.press()
+        r = t.high(1, 2)
+        self.assertEqual(r['title'], 'Z-Diode')
+        self.assertTrue(board.quiet)
+
+    def test_wrong_contacts(self):
+        t, board = tester()
+        board.press()
+        for way in ((5, 6), (1, 1), (0, 2)):
+            with self.assertRaises(echt.Trouble):
+                t.high(*way)
+        with self.assertRaises(echt.Trouble):
+            t.regulator(1, 4, 3)
+
+    def test_regulators(self):
+        for volt, broken, title in ((5., 0, 'Spannungsregler 5 V'), (12., 0, 'Spannungsregler 12 V'), (12., 1, 'Regelt nicht')):
+            t, board = tester(Regler(1, 2, 3, volt, broken=broken))
+            board.press()
+            self.assertEqual(t.regulator(1, 2, 3)['title'], title)
+            self.assertTrue(board.quiet)
+
+
+class Device(Case):
+    def test_selftest_good_and_calibration(self):
+        t, board = tester()
+        r = t.selftest()
+        self.assertEqual(r['title'], 'Gerät in Ordnung', r['rows'])
+        self.assertTrue(board.quiet)
+        for area in (1, 2):
+            self.near(t.ohm[area], nachbau.BACK[area], .004)
+
+    def test_selftest_faults(self):
+        t, _ = tester(broken=[7])
+        r = t.selftest()
+        self.assertEqual(r['signal'], 'defekt')
+        self.assertIn(('Messleitungen', 'defekt', 'fehlt an Kontakt 7'), r['rows'])
+        self.assertEqual(tester(widerstand(3, 4, 100))[0].selftest()['title'], 'Sockel leer machen')
+
+    def test_joined(self):
+        r = tester(Viele(widerstand(1, 28, .1), widerstand(28, 30, .1), widerstand(2, 27, .1), diode(5, 6)))[0].joined()
+        self.assertEqual([x[2] for x in r['rows']], ['1 – 28 – 30', '2 – 27'])
+
+    def test_lid_contact_test_with_the_main_board(self):
+        fake = Nachbau(Viele(widerstand(1, 28, .1), widerstand(2, 5, .1)))
+        rows = messplatz.board.Board(lambda: fake).do('kontakt')[0]['zeilen']
+        self.assertEqual({(a, b) for a, b in messplatz.board.kontakt.links(rows)}, {(1, 28), (28, 1), (2, 5), (5, 2)})
+
+    def test_off_after_an_error(self):
+        t, board = tester(Transistor(5, 6, 7))
+        ask, count = t.ask, [0]
+
+        def fails(text):
+            count[0] += 1
+            if count[0] == 12:
+                raise echt.Trouble('Kabel weg')
+            return ask(text)
+        t.ask = fails
+        with self.assertRaises(echt.Trouble):
+            t.auto()
+        self.assertTrue(board.quiet)
+
+
+class Server(unittest.TestCase):
+    """Ganzer Weg: Seite -> Programm -> Zeilen am Anschluss -> Nachbau"""
+
+    def setUp(self):
+        self.server, address = start.serve(port=0, device='nachbau')
+        self.base = address.rstrip('/')
+        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+        self.live = next(c.cell_contents for c in self.server.RequestHandlerClass.do_GET.__closure__ if isinstance(c.cell_contents, start.Live))
+        self.platz, self.board = self.live.platz, self.live.platz.sample
+
+    def tearDown(self):
+        self.platz.stop.set()
+        self.server.shutdown()
+        self.server.server_close()
+
+    def post(self, path, **data):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(self.base+path, json.dumps(data).encode()), timeout=40) as r:
+                return r.status, json.loads(r.read())
+        except urllib.error.HTTPError as e:
+            return e.code, json.loads(e.read())
+
+    def until(self, what):
+        end = time.monotonic()+10
+        while not what():
+            self.assertLess(time.monotonic(), end, 'dauert zu lange')
+            time.sleep(.05)
+
+    def test_measure_and_show(self):
+        self.post('/einlegen', teil='Diode an 7 und 11')
+        self.assertEqual(self.post('/messen', art='auto'), (200, dict(title='Diode')))
+        state = self.live.state
+        self.assertEqual((state['part'], state['simulated'], state['messung']['pins']), ('gemessen', True, {7: 'Anode', 11: 'Kathode'}))
+        self.assertTrue(state['points'])
+        self.assertTrue(self.board.screen.startswith('anzeige ok|Diode|'))
+        self.assertTrue(self.board.quiet)
+        json.dumps(state)
+
+    def test_transistor_field_and_point(self):
+        self.post('/einlegen', teil='Transistor PNP an 5, 6, 7')
+        self.assertEqual(self.post('/messen', art='auto')[0], 200)
+        self.assertEqual(self.post('/set', part='', range='', point=[20, 1.5])[0], 200)
+        self.assertEqual(self.live.state['point'], [20, 1.5])
+        self.assertEqual(self.post('/set', part='', range='', point=[21, 1.5])[0], 400)
+        self.assertEqual(self.post('/set', part='diode', range='1k')[0], 200)
+        self.assertNotIn('messung', self.live.state)
+
+    def test_wrong_wishes(self):
+        for wish in (dict(), dict(art='x'), dict(art='zwei', a=1, b=1), dict(art='zwei', a=0, b=1), dict(art='zwei', a='1', b=2), dict(art='logik', typ='x', platz=1), dict(art='hoch', a=33, b=1)):
+            self.assertEqual(self.post('/messen', **wish)[0], 400, wish)
+
+    def test_button_starts(self):
+        self.post('/einlegen', teil='LED rot an 11 und 7')
+        self.board.press()
+        self.until(lambda: self.live.state.get('messung', {}).get('title') == 'LED')
+
+    def test_long_press_shows_the_code(self):
+        self.board.press('lang')
+        self.until(lambda: self.board.screen.startswith('qr '))
+        _, size, code, *text = self.board.screen.split()
+        self.assertEqual(len(code), -(-int(size)**2//4))
+        self.assertTrue(self.live.access.enter(text[-1]))
+
+    def test_high_voltage_waits_for_the_button(self):
+        self.post('/einlegen', teil='Z-Diode 12 V an 1 und 2')
+        out = []
+        t = threading.Thread(target=lambda: out.append(self.post('/messen', art='hoch', a=1, b=2)))
+        t.start()
+        self.until(lambda: 'Taste drücken startet' in self.board.screen)
+        self.assertFalse(any('hv=' in x for x in self.board.log))
+        self.board.press()
+        t.join(20)
+        self.assertEqual(out, [(200, dict(title='Z-Diode'))])
+        self.assertTrue(self.board.quiet)
+
+    def test_photo(self):
+        with urllib.request.urlopen(self.base+'/echtbild/klein/255/80', timeout=20) as r:
+            self.assertEqual(r.read(4), b'\x89PNG')
+        self.assertEqual(self.board.light, 0)
+
+    def test_display_lines(self):
+        text = messplatz.screen('ok', 'Ein sehr langer Titel mit | darin', [('Zeile', 'ok', 'wort '*60)])
+        self.assertLess(len(text.encode()), 800)
+        self.assertEqual(text.count('|'), 9)
+
+
+class Firmware(unittest.TestCase):
+    """Zahlen, die im Sketch und hier gleich sein müssen"""
+    CODE = Path(__file__).resolve().parent.parent/'firmware/partspy'
+
+    def test_contacts(self):
+        text = (self.CODE/'grenzen.h').read_text(encoding='utf-8')
+        numbers = lambda name: {int(x) for x in re.search(name+r'\[\d+\] = \{([\d, ]+)\}', text)[1].split(',')}
+        self.assertEqual((numbers('PLUS_AN'), numbers('MINUS_AN') | {30, 32}, numbers('DIGITAL_AN')), (geraet.PLUS, geraet.MINUS, geraet.DIGITAL))
+        self.assertEqual(int(re.search(r'HOECHSTENS_V = (\d+)', text)[1]), geraet.HIGH_MOST)
+
+    def test_every_command_exists(self):
+        text = (self.CODE/'partspy.ino').read_text(encoding='utf-8')
+        known = set(re.findall(r'ist\("(\w+)"\)', text))
+        self.assertEqual({n[3:] for n in dir(Nachbau) if n.startswith('do_')} | {'anzeige', 'qr'}, known)
+
+
+if __name__ == '__main__':
+    unittest.main()

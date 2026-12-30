@@ -95,6 +95,10 @@ class Board:
             try:
                 self._connect()
                 for c in commands:
+                    if c == 'kontakt' and self.info.get('board') == 'partspy':      # mit der Hauptplatine: dieselbe Frage über deren Messleitungen
+                        rows = [int(x, 16) for x in self._ask('paare 2000 185 ffffffff', wait)[0]['zeilen']]
+                        r = dict(zeilen=[f'{sum(1 << i for i, k in enumerate(kontakt.CONTACTS) if k == a or rows[a-1] >> k-1 & 1):x}' for a in kontakt.CONTACTS]), None
+                        continue
                     r = self._ask(c, wait)
                 return r
             except (OSError, Trouble) as e:          # SerialException ist ein OSError

@@ -1,0 +1,83 @@
+// Werkzeug „Messen“: nur da, wenn das Programm mit --geraet (echte Platine) oder --nachbau läuft. Alles andere bleibt Simulation
+const MESSEN = ['messen', 'Messen', 'Bauteil im Sockel mit dem Gerät messen', '<path d="M4 18a8 8 0 1 1 16 0M12 18l4-7"/><circle cx="12" cy="18" r="1.4"/>', [
+  ['auto', 'Automatisch', {malen: () => messenSeite('auto', '<p>Bauteil einlegen und messen, oder die Taste am Gerät kurz drücken.</p>', () => ({}))}],
+  ['zwei', 'Zwei Kontakte', {malen: () => messenSeite('zwei', `<div class="zeile">${kontaktWahl('a', 'Bein 1', 1)}${kontaktWahl('b', 'Bein 2', 2)}<label>Messbereich<select id="mbereich"><option value="">automatisch</option><option value="1">100 Ω</option><option value="2">3,3 kΩ</option><option value="3">100 kΩ</option></select></label></div><p class="leise">Auch für kleine Kondensatoren unter 10 nF, die „Automatisch“ nicht findet.</p>`,
+    () => ({a: +$('ka').value, b: +$('kb').value, bereich: +$('mbereich').value || null}))}],
+  ['logik', 'Logikchip', {malen: messenLogik}],
+  ['hoch', 'Bis 36 V', {unter: [['diode', 'Z-Diode, Diac'], ['regler', 'Spannungsregler']], eigen: {
+    diode: () => messenSeite('hoch', `${WARNUNG}<div class="zeile">${kontaktWahl('a', 'Bein 1', 1, info.geraet.hoch)}${kontaktWahl('b', 'Bein 2', 2)}</div>`, () => ({a: +$('ka').value, b: +$('kb').value})),
+    regler: () => messenSeite('regler', `${WARNUNG}<div class="zeile">${kontaktWahl('a', 'Eingang', 1, info.geraet.hoch)}${kontaktWahl('b', 'Masse', 2, [2, 3])}${kontaktWahl('c', 'Ausgang', 3, info.geraet.hoch)}</div>`, () => ({a: +$('ka').value, b: +$('kb').value, c: +$('kc').value}))}}],
+  ['verbunden', 'Verbindungen', {malen: () => messenSeite('verbunden', '<p>Zeigt, welche Kontakte direkt verbunden sind. Gut für Kabel, Brücken und den Kontakttest der Deckel.</p>', () => ({}))}],
+  ['selbsttest', 'Selbsttest', {malen: () => messenSeite('selbsttest', '<p>Sockel ganz leer machen. Der Test prüft Nullpunkt, Referenz, alle 32 Kontakte und alle Schalter. Danach gleicht er die Messbereiche ab.</p>', () => ({}))}],
+  ['kamera', 'Kamera', {malen: messenKamera}],
+  ['info', 'Info', {text: '<p><b>Version 0.1</b> misst Widerstand, Kondensator, Spule, Dioden, LED, Z-Diode, Transistor, MOSFET, JFET, empfindliche Thyristoren, Gleichrichter, Potentiometer und Logikchips.</p><p><b>Noch nicht mit dem Gerät:</b> USB-Tester, Module, Triac, Optokoppler, Aufdruck lesen. Die Werkzeuge dafür zeigen weiter die Simulation.</p><p><b>Vor dem ersten Bauteil:</b> Selbsttest mit leerem Sockel.</p>'}]]];
+const WARNUNG = '<p><b>Hohe Spannung.</b> Nach „Messen“ 30 Sekunden Zeit, um die Taste am Gerät zu drücken. Dabei nichts im Sockel berühren.</p>';
+const kontaktWahl = (id, name, pick, list = Array.from({length: 32}, (_, k) => k + 1)) => `<label>${name}<select id="k${id}">${options(Object.fromEntries(list.map(k => [k, 'Kontakt ' + k])), String(pick))}</select></label>`;
+const chipEcht = {typ: null, platz: null};
+let misst = false, messFehler = '';
+const eigene = () => !!info?.geraet && tool === MESSEN;
+
+function messenSeite(art, felder, angaben) {
+  const n = info.geraet.nachbau;
+  $('inhalt').innerHTML = `${n ? `<div class="zeile"><label>Im Sockel liegt (nachgerechnet)<select id="nachbau">${options(Object.fromEntries(n.map(x => [x, x])), store('nachbau') || n[0])}</select></label><button class="knopf" id="ntaste">Taste am Gerät</button></div>` : ''}${felder}<button id="pruefen" class="klein">Messen</button><div id="ergebnis" role="status"></div>`;
+  if (n) {
+    const legen = () => { store('nachbau', $('nachbau').value); return ask('/einlegen', {method: 'POST', body: JSON.stringify({teil: $('nachbau').value})}); };
+    $('nachbau').onchange = legen; legen();
+    $('ntaste').onclick = () => ask('/nachbautaste', {method: 'POST', body: '{}'});
+  }
+  $('pruefen').onclick = async () => {
+    misst = true; messFehler = ''; messenZeigen();
+    try {
+      const r = await ask('/messen', {method: 'POST', body: JSON.stringify({art, ...angaben()})});
+      if (!r.ok) messFehler = (await r.json()).fehler || 'Das hat nicht geklappt';
+    } catch { messFehler = 'Das Programm antwortet nicht'; }
+    misst = false; messenZeigen();
+  };
+  messenZeigen();
+}
+function messenZeigen() {                               // letztes Ergebnis, auch wenn es von der Taste am Gerät kommt
+  const box = $('ergebnis'), m = now?.messung;
+  if (!box || !eigene() || tab[0] === 'kamera') return;
+  $('pruefen').disabled = misst;
+  const passt = m && (tab[0] === 'auto' || m.art === {zwei: 'zwei', logik: 'logik', hoch: sub?.[0] === 'regler' ? 'regler' : 'hoch', verbunden: 'verbunden', selbsttest: 'selbsttest'}[tab[0]]);
+  box.innerHTML = misst ? `<p>${tab[0] === 'hoch' ? 'Jetzt die Taste am Gerät drücken …' : 'Messe …'}</p>` : messFehler ? `${verdict('defekt', 'Nicht gemessen')}<p>${sicher(messFehler)}</p>` : passt ? echtHtml(m) : '<p class="leise">Noch nichts gemessen.</p>';
+  $('messung').hidden = !(passt && m.kurve && !misst && !messFehler);
+  if (!$('messung').hidden) { $('bauteil').hidden = $('bereich').hidden = $('code').hidden = $('allein').hidden = true; $('merken').hidden = false; draw(); }
+}
+const echtHtml = m => {
+  const farbe = Object.fromEntries(Object.entries(m.pins || {}).map(([k, n]) => [k, [(m.bad || []).includes(+k) ? 'var(--rot)' : 'var(--blau)', typeof n === 'number' ? 'Pin ' + n : n]]));
+  return `${verdict(m.signal, m.title)}${table(m.rows)}${m.kurve ? '' : (m.charts || []).map(diagramm).join('')}${Object.keys(farbe).length ? socket(farbe) : ''}`;
+};
+function messenLogik() {
+  chipEcht.typ ||= '74HC00';
+  if (!info.places[chipEcht.typ].includes(chipEcht.platz)) chipEcht.platz = info.places[chipEcht.typ][0];
+  const plaetze = Object.fromEntries(info.places[chipEcht.typ].map(p => [p, `Pin 1 in Kontakt ${p + 1}`]));
+  messenSeite('logik', `<div class="zeile"><label>Typ<select id="mtyp">${options(info.chips, chipEcht.typ)}</select></label><label>Steckplatz<select id="mplatz">${options(plaetze, String(chipEcht.platz))}</select></label></div>`, () => ({typ: chipEcht.typ, platz: chipEcht.platz}));
+  $('mtyp').onchange = e => { chipEcht.typ = e.target.value; messenLogik(); $('mtyp').focus(); };
+  $('mplatz').onchange = e => { chipEcht.platz = +e.target.value; };
+}
+function messenKamera() {
+  $('inhalt').innerHTML = `<div class="zeile"><label>Licht<select id="mlicht"><option value="255">Ring</option><option value="3840">Seite, alle vier</option><option value="4095">alles</option>${[0, 1, 2, 3].map(k => `<option value="${1 << 8 + k}">Seite, LED ${k + 1}</option>`).join('')}<option value="0">aus</option></select></label><label>Helligkeit<input id="mhell" type="range" min="0" max="160" value="80"></label><label>Bild<select id="mgross"><option value="klein">klein, schnell</option><option value="gross">groß</option></select></label></div><button id="pruefen" class="klein">Foto</button><div id="ergebnis" role="status"></div>`;
+  $('messung').hidden = true;
+  $('pruefen').onclick = async () => {
+    const here = tab; $('pruefen').disabled = true; $('ergebnis').innerHTML = '<p>Foto …</p>';
+    let html;
+    try {
+      const r = await ask(`/echtbild/${$('mgross').value}/${$('mlicht').value}/${$('mhell').value}`);
+      html = r.ok ? `<img class="foto" alt="Foto vom Sockel" src="${URL.createObjectURL(await r.blob())}">` : `${verdict('defekt', 'Kein Foto')}<p>${sicher((await r.json()).fehler || '')}</p>`;
+    } catch { html = verdict('defekt', 'Das Programm antwortet nicht'); }
+    if (tab !== here) return;
+    $('ergebnis').innerHTML = html; $('pruefen').disabled = false;
+  };
+}
+function nachMessung(state) {                           // nach jeder Nachricht vom Programm
+  const m = state.messung, echt = eigene() || (!info?.teacher || !$('messung').hidden) && state.part === 'gemessen';
+  const marke = document.querySelector('.marke');
+  marke.textContent = !echt ? 'Simulation' : info?.geraet?.nachbau || state.simulated && state.part === 'gemessen' ? 'Nachbau' : 'Gerät'; marke.classList.toggle('echt', marke.textContent === 'Gerät');
+  if (eigene()) return messenZeigen();
+  if (info && !info.teacher) {                          // Zuschauer: Ergebnisse ohne Kurve als Tabelle
+    const ohne = m && !m.kurve;
+    $('werkzeug').hidden = !ohne; $('messung').hidden = !!ohne;
+    if (ohne) $('inhalt').innerHTML = echtHtml(m);
+  }
+}

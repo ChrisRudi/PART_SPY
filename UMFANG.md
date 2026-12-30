@@ -226,7 +226,7 @@ Die KI liefert nur Typ und Lage. Gezeichnet wird im Browser, damit es flüssig b
 
 1. ~~Kosten und Fläche grob rechnen~~ erledigt: [KOSTEN.md](KOSTEN.md)
 2. ~~Gehäuse festlegen, Schaltplan mit Belegen und Platine zeichnen~~ erledigt, noch nicht gebaut
-3. Prüfsoftware: läuft [mit simulierten Messwerten](live/). Es fehlt das Programm, das die echte Hauptplatine schaltet und misst
+3. Prüfsoftware: läuft [mit simulierten Messwerten](live/). Das Programm für die echte Hauptplatine gibt es als [Version 0.1](firmware/README.md), auf Hardware gelaufen ist es noch nicht
 4. [Vorversuch](VERSUCH.md) mit Kamera und SMD-Kopf, danach Messteil mit fertigen Modulen. **Erst danach die Platinen bestellen**
 5. Ein Gerät bauen, messen, im Unterricht testen
 6. Erst dann als Bauanleitung empfehlen

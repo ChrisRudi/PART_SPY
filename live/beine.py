@@ -33,9 +33,10 @@ class Part:
         return not self.broken and self.kind == {1: 'nmos', -1: 'pmos'}[polarity] and self.order[gate]+self.order[drain]+self.order[source] == 'GDS'
 
 
-def find(part):
+def find(part, contacts=(1, 2, 3)):
+    """contacts: So heißen die drei Kontakte im Text. pins zählt immer 1 bis 3"""
     ways = {(a, b) for a, b in permutations(range(3), 2) if part.conducts(a, b)}
-    rows = [('Leitet', 'normal', ', '.join(f'{a+1} → {b+1}' for a, b in sorted(ways)) or 'nirgends')]
+    rows = [('Leitet', 'normal', ', '.join(f'{contacts[a]} → {contacts[b]}' for a, b in sorted(ways)) or 'nirgends')]
     for base in range(3):
         a, b = [p for p in range(3) if p != base]
         for polarity, want in ((1, {(base, a), (base, b)}), (-1, {(a, base), (b, base)})):

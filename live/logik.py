@@ -110,19 +110,19 @@ def alike(kind, tables):
     return [k for k, (rule, gates, _) in TYPES.items() if gates is TYPES[kind][1] and rule != TYPES[kind][0] and all(got == int(RULES[rule](b)) for t in tables for b, got in t.items())]
 
 
-def check(kind, sample, place):
-    """Wirft KeyError bei unbekannten Namen"""
+def check(kind, sample, place, device=None):
+    """Wirft KeyError bei unbekannten Namen. device: das echte Gerät, sonst ein simuliertes mit diesem Chip"""
     place = int(place)
     if kind not in TYPES or sample not in SAMPLES or place not in PLACES:
         raise KeyError(kind)
     pins = {contact(p, place): p for p in range(1, 15)}
-    base = dict(name=kind, simulated=True, pins=pins, power=[contact(14, place), contact(7, place)], bad=[], rows=[])
+    base = dict(name=kind, simulated=device is None, pins=pins, power=[contact(14, place), contact(7, place)], bad=[], rows=[])
     if not fits(kind, place):
         good = [p for p in PLACES if fits(kind, p)]
         step = min((p-place for p in good), key=abs)
         return dict(base, signal='teil', title=f"Bitte {abs(step)} {'Loch' if abs(step) == 1 else 'Löcher'} nach {'rechts' if step > 0 else 'links'} stecken", rows=[('Versorgung', 'teil', 'an dieser Stelle nicht möglich, es wurde nichts eingeschaltet')])
     try:
-        tables = measure(geraet.Device(Chip(kind, place, sample)), kind, place)
+        tables = measure(device or geraet.Device(Chip(kind, place, sample)), kind, place)
     except geraet.Refused as e:
         return dict(base, signal='defekt', title='Chip defekt', rows=[('Vorprüfung', 'defekt', str(e))], bad=base['power'])
     rows, bad = judge(kind, tables)

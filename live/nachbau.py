@@ -1,0 +1,495 @@
+"""Nachbau von Board, Hauptplatine und Bauteil im Sockel: rechnet Spannungen und Ströme der Schaltung aus.
+
+So laufen echt.py und die Oberfläche ohne Hardware, mit denselben Befehlen wie am Gerät. Die Teile sind einfache Modelle, keine Datenblattwerte.
+Widerstände, Nullpunkt, Verstärkung, Spannungsgeber und Rauschen sind absichtlich etwas daneben, damit Abgleich und Urteile etwas zu tun haben.
+"""
+import cmath
+import json
+import math
+import random
+import zlib
+
+import geraet
+import kopf
+import logik
+
+VT = .02585
+MUX, FORE, BACK = 70., 200.8, {1: 99.4, 2: 3316., 3: 100300.}      # Ohm: Analogschalter, Leitung A, Rückweg
+MARK = b'PSPY '
+
+
+def grow(x):
+    """exp, oben als Gerade weiter, damit die Rechnung nicht überläuft"""
+    return math.exp(x) if x < 45 else math.exp(45)*(x-44)
+
+
+def solve(edges, parts, known, guess):
+    """Knotenspannungen. edges: (Knoten, Knoten, Ohm); parts: Funktionen Spannungen -> {Knoten: Strom hinein}; known: feste Knoten"""
+    names = sorted({n for a, b, _ in edges for n in (a, b)} | {n for p in parts for n in p.pins} - set(known), key=str)
+    names = [n for n in names if n not in known]
+    at = {n: i for i, n in enumerate(names)}
+    v = {**{n: guess.get(n, 0.) for n in names}, **known}
+
+    def residual(v):
+        out = {n: 1e-10*v[n] for n in names}
+        for a, b, r in edges:
+            i = (v[a]-v[b])/r
+            if a in at: out[a] += i
+            if b in at: out[b] -= i
+        for p in parts:
+            for n, i in p.flow(v).items():
+                if n in at: out[n] += i
+        return [out[n] for n in names]
+    for step in range(300):
+        f = residual(v)
+        n = len(names)
+        m = [[0.]*n+[-f[i]] for i in range(n)]
+        for j, name in enumerate(names):
+            old = v[name]
+            v[name] = old+1e-6
+            for i, g in enumerate(residual(v)):
+                m[i][j] = (g-f[i])/1e-6
+            v[name] = old
+        for c in range(n):                           # Gauß mit Zeilentausch
+            p = max(range(c, n), key=lambda r: abs(m[r][c]))
+            m[c], m[p] = m[p], m[c]
+            if abs(m[c][c]) < 1e-18:
+                m[c][c] = 1e-18
+            for r in range(n):
+                if r != c and m[r][c]:
+                    k = m[r][c]/m[c][c]
+                    m[r] = [x-k*y for x, y in zip(m[r], m[c])]
+        move = [m[i][n]/m[i][i] for i in range(n)]
+        big = max(map(abs, move), default=0)
+        cut = min(1, (.15 if big > .5 else .5)/big) if big else 1
+        for name, d in zip(names, move):
+            v[name] += cut*d
+        if big < 1e-7:
+            break
+    return v
+
+
+# ---- Bauteile: pins und flow(v) -> Strom in jeden Kontakt hinein, in A ----
+class Zwei:
+    """Zweipol mit fester Kennlinie: law(U) = Strom in A von a nach b"""
+    def __init__(self, a, b, law):
+        self.pins, self.law = (a, b), law
+
+    def flow(self, v):
+        a, b = self.pins
+        i = self.law(v[a]-v[b])
+        return {a: i, b: -i}
+
+
+def widerstand(a, b, ohm):
+    return Zwei(a, b, lambda u: u/ohm)
+
+
+def diode(a, k, sat=2.5e-9, factor=1.75, breakdown=None):
+    def law(u):
+        i = sat*(grow(u/factor/VT)-1)
+        return i-1e-6*grow((-u-breakdown)/.05) if breakdown else i
+    return Zwei(a, k, law)
+
+
+class Speicher:
+    """Kondensator (farad) oder Spule (henry), mit Widerstand in Reihe"""
+    def __init__(self, a, b, farad=None, henry=None, ohm=.01):
+        self.pins, self.farad, self.henry, self.ohm, self.state, self.dt = (a, b), farad, henry, ohm, 0., 1e-3
+
+    def flow(self, v):
+        a, b = self.pins
+        u = v[a]-v[b]
+        i = (u-self.state)/(self.ohm+self.dt/self.farad) if self.farad else (u+self.state*self.henry/self.dt)/(self.ohm+self.henry/self.dt)
+        return {a: i, b: -i}
+
+    def step(self, v):
+        i = self.flow(v)[self.pins[0]]
+        self.state = self.state+i*self.dt/self.farad if self.farad else i
+
+
+class Transistor:
+    def __init__(self, base, collector, emitter, gain=250, sign=1, early=80):
+        self.pins, self.gain, self.sign, self.early = (base, collector, emitter), gain, sign, early
+
+    def flow(self, v):
+        b, c, e = self.pins
+        s = self.sign
+        be, bc = grow(s*(v[b]-v[e])/VT)-1, grow(s*(v[b]-v[c])/VT)-1
+        sat, back = 2e-14, 5
+        ic = sat*(be-bc)*(1+max(0, min(s*(v[c]-v[e]), 50))/self.early)-sat/back*bc
+        ib = sat/self.gain*be+sat/back*bc
+        return {c: s*ic, b: s*ib, e: -s*(ic+ib)}
+
+
+class Mosfet:
+    def __init__(self, gate, drain, source, start=2.1, steep=.3, sign=1, leak=0.):
+        self.pins, self.start, self.steep, self.sign, self.leak = (gate, drain, source), start, steep, sign, leak
+
+    def flow(self, v):
+        g, d, s = self.pins
+        k = self.sign
+        ds, gs = k*(v[d]-v[s]), k*(v[g]-v[s])
+        turn = ds < 0
+        if turn:
+            ds, gs = -ds, k*(v[g]-v[d])
+        over = .05*math.log1p(math.exp(max(-500, min((gs-self.start)/.05, 500))))
+        i = self.steep*(over-ds/2)*ds if ds < over else self.steep/2*over**2*(1+.01*(ds-over))
+        i = -i if turn else i
+        body = 1e-12*(grow(k*(v[s]-v[d])/VT)-1)
+        gate = self.leak*(v[g]-v[s])
+        return {d: k*(i-body), g: gate, s: -k*(i-body)-gate}
+
+
+class Jfet:
+    def __init__(self, gate, a, b, top=6e-3, pinch=2.5):
+        self.pins, self.top, self.pinch = (gate, a, b), top, pinch
+
+    def flow(self, v):
+        g, a, b = self.pins
+        d, s = (a, b) if v[a] >= v[b] else (b, a)
+        u, over = v[d]-v[s], max(0., min(v[g]-v[s], .7)+self.pinch)
+        i = self.top/self.pinch**2*(over**2 if u > over else (2*over-u)*u)
+        ga, gb = 1e-14*(grow((v[g]-v[a])/VT)-1), 1e-14*(grow((v[g]-v[b])/VT)-1)
+        out = {g: ga+gb, a: -ga, b: -gb}
+        out[d] += i
+        out[s] -= i
+        return out
+
+
+class Thyristor:
+    def __init__(self, gate, anode, cathode, fire=5e-5, hold=2e-3):
+        self.pins, self.fire, self.hold, self.on = (gate, anode, cathode), fire, hold, False
+
+    def flow(self, v):
+        g, a, k = self.pins
+        gate = 1e-12*(grow((v[g]-v[k])/VT)-1)
+        main = 1e-9*(grow((v[a]-v[k])/1.9/VT)-1) if self.on else 0.
+        return {g: gate, a: main, k: -gate-main}
+
+    def step(self, v):
+        i = self.flow(v)
+        self.on = v[self.pins[1]] > v[self.pins[2]] and (self.on and i[self.pins[1]] > self.hold or i[self.pins[0]] > self.fire)
+
+
+class Viele:
+    """Mehrere Teile auf einmal, etwa Gleichrichter oder Potentiometer"""
+    def __init__(self, *parts):
+        self.parts, self.pins = parts, tuple(sorted({k for p in parts for k in p.pins}))
+
+    def flow(self, v):
+        out = dict.fromkeys(self.pins, 0.)
+        for p in self.parts:
+            for k, i in p.flow(v).items():
+                out[k] += i
+        return out
+
+
+class Regler:
+    def __init__(self, into, mass, out, volt=12., gap=2., own=4.5e-3, broken=False):
+        self.pins, self.volt, self.gap, self.own, self.broken = (into, mass, out), volt, gap, own, broken
+
+    def flow(self, v):
+        e, m, a = self.pins
+        u = v[e]-v[m]
+        want = u-.3 if self.broken else min(self.volt, max(0, u-self.gap))
+        own = self.own*min(1, max(0, u)/3)
+        i = (v[a]-v[m]-want)/10
+        return {e: own-min(0, i), m: -own-max(0, i), a: i}
+
+
+class Chip:
+    """Logikchip aus logik.py mit Ausgängen, die über 60 Ohm treiben"""
+    def __init__(self, kind, place, sample='gut'):
+        self.chip, self.kind, self.place = logik.Chip(kind, place, sample), kind, place
+        self.pins = tuple(sorted(self.chip.pins))
+        self.plus, self.minus = logik.contact(14, place), logik.contact(7, place)
+        self.outs = {logik.contact(out, place): out for _, out in self.chip.gates}
+
+    def flow(self, v):
+        out = {k: 2e-9*(v[k]-v[self.minus]) for k in self.pins}
+        volt = v[self.plus]-v[self.minus]
+        if self.chip.shorted(self.plus, self.minus):
+            out[self.plus] += volt/2
+        else:
+            wake = min(1, max(0, volt-1))            # allmählich, sonst findet die Rechnung keine Lösung
+            out[self.plus] += 2e-3*wake
+            ins = {k: int(v[k]-v[self.minus] > volt/2) for k in self.pins if k not in self.outs}
+            for k in self.outs:
+                level = self.chip.level(k, {self.plus: 1, self.minus: 0}, ins, 5)
+                i = (v[k]-v[self.minus]-(volt if level else 0))/60*wake
+                out[k] += i
+                if level: out[self.plus] -= i
+        out[self.minus] = -sum(i for k, i in out.items() if k != self.minus)
+        return out
+
+
+PARTS = {   # zum Ausprobieren in der Oberfläche: Name -> Teil
+    'Nichts': lambda: None,
+    'Widerstand 4,7 kΩ an 5 und 9': lambda: widerstand(5, 9, 4700),
+    'Widerstand 220 kΩ an 5 und 9': lambda: widerstand(5, 9, 220e3),
+    'Diode an 7 und 11': lambda: diode(7, 11),
+    'LED rot an 11 und 7': lambda: diode(11, 7, 1e-18, 1.9),
+    'Kondensator 1 µF an 3 und 5': lambda: Speicher(3, 5, farad=1e-6),
+    'Spule 10 mH an 3 und 5': lambda: Speicher(3, 5, henry=10e-3, ohm=12),
+    'Transistor NPN an 5, 6, 7': lambda: Transistor(6, 5, 7, 280),
+    'Transistor PNP an 5, 6, 7': lambda: Transistor(6, 5, 7, 190, -1),
+    'MOSFET N-Kanal an 4, 5, 6': lambda: Mosfet(4, 5, 6),
+    'MOSFET P-Kanal an 8, 9, 10': lambda: Mosfet(8, 9, 10, 1.9, .4, -1),
+    'Thyristor an 9, 10, 11': lambda: Thyristor(11, 10, 9),
+    'Z-Diode 12 V an 1 und 2': lambda: diode(1, 2, breakdown=11.6),
+    'Spannungsregler 12 V an 1, 2, 3': lambda: Regler(1, 2, 3),
+    'Logikchip 74HC00 ab Kontakt 3': lambda: Chip('74HC00', 2),
+    'Logikchip 74HC00, ein Ausgang hängt': lambda: Chip('74HC00', 2, 'ausgang'),
+}
+
+
+class Nachbau:
+    """Tut wie der USB-Anschluss mit Board und Platine daran"""
+    NONE = dict(plus=0, minus=0, dig=0, pegel=0, volt=0, gross=0, a=0, b=0, c=0, d=0, bereich=0, hv=0, senke=0, teiler=0, ref=0, wahl=8)
+
+    def __init__(self, part=None, broken=(), seed=1):
+        """broken: Kontakte ohne Verbindung zu den Messleitungen"""
+        self.part, self.broken, self.dice, self.out = part, set(broken), random.Random(seed), b''
+        self.pressed, self.event, self.screen, self.light, self.log = False, '', '', 0, []
+        self.reset()
+
+    def reset(self):
+        self.s, self.dac, self.guess, self.hv = dict(self.NONE), [0, -1], {}, 0.
+
+    quiet = property(lambda self: self.s == self.NONE and self.dac == [0, -1] and not self.hv)      # alles aus?
+
+    def press(self, what='kurz'):
+        self.event, self.pressed = what, self.pressed or what == 'kurz'
+
+    # ---- Anschluss ----
+    def reset_input_buffer(self): self.out = b''
+    def close(self): pass
+    in_waiting = property(lambda self: min(len(self.out), 4096))
+
+    def read(self, n):
+        got, self.out = self.out[:n], self.out[n:]
+        return got
+
+    def write(self, data):
+        text = data.decode().strip()
+        assert len(text) < 900, 'Zeile zu lang für das Board'
+        self.log.append(text)
+        head, image = self.answer(text)
+        self.out += b'\n'+MARK+json.dumps(head).encode()+b'\n'+image
+
+    # ---- Schaltung ----
+    def volts(self, s=None, dt=None):
+        s = s or self.s
+        on = lambda name: [k for k in range(1, 33) if s[name] >> k-1 & 1]
+        edges, known = [], {'0': 0.}
+        a, d = self.dac[0]*1.004/1e3, max(0, self.dac[1]*1.009+6)/1e3      # Spannungsgeber: Verstärkung und Nullpunkt daneben
+        known['KRAFT'] = a
+        edges.append(('KRAFT', 'A', FORE))
+        edges.append(('A', '0', 1e8))
+        for name, line in (('a', 'A'), ('b', 'B'), ('d', 'D')):
+            if s[name] and s[name] not in self.broken:
+                edges.append((line, s[name], MUX))
+        if s['bereich']: edges.append(('B', '0', BACK[s['bereich']]))
+        else: edges.append(('B', '0', 1e8))
+        if self.dac[1] >= 0:
+            known['DAC'] = d
+            edges.append(('DAC', 'D', 1e4))
+        else:
+            edges.append(('D', '0', 1e8))
+        if s['ref']: edges.append(('A', '0', 1000.4))
+        volt = s['volt']/10
+        for k in on('plus'):
+            known['V'] = volt
+            edges.append(('V', k, .2))
+        edges += [(k, '0', .1) for k in on('minus')]
+        for k in on('dig'):
+            known['H'] = volt or 5.
+            edges.append(('H' if s['pegel'] >> k-1 & 1 else '0', k, 60.))
+        if s['hv']:
+            known['HV'] = max(4.7, self.hv)
+            edges.append(('HV', s['hv'], 12.))
+        if s['teiler'] or s['hv']:
+            edges += [(k, '0', 1.12e6) for k in range(1, 5)]
+        parts = [self.part] if self.part and any(k in self.part.pins for e in edges for k in e[:2]) else []
+        if dt:
+            for p in parts:
+                if hasattr(p, 'dt'): p.dt = dt
+        v = solve(edges, parts, known, self.guess)
+        self.guess = v
+        for p in parts:
+            if hasattr(p, 'step'):
+                was = getattr(p, 'on', None)
+                p.step(v)
+                if getattr(p, 'on', None) != was:    # gerade gezündet oder erloschen
+                    v = self.guess = solve(edges, parts, known, {})
+                    p.step(v)
+        self.known = known
+        return v
+
+    def site(self, v, s=None):
+        """Spannung an der gewählten Messstelle, dazu C minus D"""
+        s = s or self.s
+        open_ = lambda k: v.get(k, 0.) if k and k not in self.broken else 0.
+        contact = lambda k: v.get(k, 0.)
+        w = s['wahl']
+        value = (v['B'], v['A'], open_(s['c']), v['D'], known_hv(self, s)/11, self.flow_hv(v, s)*200, s['volt']/10*.995, 3.31, 0., v['KRAFT'], v.get('DAC', 0.)+.0015,
+                 *[contact(k)*120/1120 if s['teiler'] or s['hv'] else 0. for k in range(1, 5)], .5+.01*24)[w]
+        noise = lambda: self.dice.gauss(0, 4e-6)+.0007
+        return min(5.16, value)*.997+noise(), (min(5.16, open_(s['c']))-min(5.16, v['D']))*.997+noise()
+
+    def flow_hv(self, v, s):
+        return (v['HV']-v.get(s['hv'], 0))/12 if s['hv'] else 0.      # A, 0,2 V je mA
+
+    # ---- Regeln wie in grenzen.h ----
+    def refuse(self, s):
+        on = lambda name: {k for k in range(1, 33) if s[name] >> k-1 & 1}
+        plus, minus, dig = on('plus'), on('minus'), on('dig')
+        near = {k for k in plus | minus | dig | {s[x] for x in 'abcd'} if 1 <= k <= 4}
+        rules = [(plus-geraet.PLUS, 'Dieser Kontakt kann kein Plus'), (minus-geraet.MINUS, 'Dieser Kontakt kann kein Minus'), (dig-geraet.DIGITAL, 'Dieser Kontakt ist nicht digital'), (on('pegel')-dig, 'Pegel ohne Ausgang'),
+                 (plus & minus, 'Plus und Minus am selben Kontakt'), ((plus | minus) & dig, 'Kontakt ist schon versorgt'), (s['volt'] not in (0, 33, 50), 'Es gibt nur 3,3 V oder 5 V'), (plus and not s['volt'], 'Plus ohne Spannung'),
+                 (s['hv'] and not self.pressed, 'Für die hohe Spannung bitte die Taste am Gerät drücken'), (s['hv'] and s['volt'], 'Zuerst die normale Versorgung ausschalten'), (s['hv'] in near, 'Kontakt mit hoher Spannung muss vom Messteil getrennt sein')]
+        return next((text for bad, text in rules if bad), None)
+
+    # ---- Befehle ----
+    def answer(self, text):
+        word, *rest = text.split()
+        try:
+            r = getattr(self, 'do_'+word)(*rest) if word not in ('anzeige', 'qr') else self.show(text)
+        except AttributeError:
+            return dict(fehler='Befehl unbekannt'), b''
+        return r if isinstance(r, tuple) else (r or dict(ok=1), b'')
+
+    def show(self, text):
+        self.screen = text
+
+    def do_info(self):
+        return dict(board='partspy', version='0.1', kamera='Nachbau', problem='', mangel='')
+
+    def do_aus(self):
+        self.reset()
+
+    def do_taste(self):
+        what, self.event = self.event, ''
+        return dict(taste=what)
+
+    def do_licht(self, mask, white, colour='0'):
+        self.light = int(mask)
+        return dict(licht=self.light)
+
+    def do_piep(self, ms): pass
+
+    def do_foto(self, size):
+        self.reset()
+        image = kopf.png(kopf.picture(1, 'gut'), *kopf.SIZE)
+        return dict(bytes=len(image), crc=zlib.crc32(image), breite=kopf.SIZE[0], hoehe=kopf.SIZE[1]), image
+
+    def do_stelle(self, *words):
+        s = dict(self.NONE)
+        for w in words:
+            k, v = w.split('=')
+            s[k] = int(v, 16 if k in ('plus', 'minus', 'dig', 'pegel') else 10)
+        why = self.refuse(s)
+        if not why and s['volt'] and s['plus'] and s['minus'] and not (self.s['volt'] == s['volt'] and self.s['plus']):      # Vorprüfung
+            low = next(k for k in range(1, 33) if s['minus'] >> k-1 & 1)
+            for k in range(1, 33):
+                if s['plus'] >> k-1 & 1:
+                    self.dac = [500, -1]
+                    v = self.volts(dict(self.NONE, a=k, b=low, bereich=1), 1.)
+                    if v['B'] > .02 and v[k]-v[low] < v['B']/10:
+                        why = 'Kurzschluss zwischen Plus und Minus, Versorgung bleibt aus'
+            self.dac = [0, -1]
+        if why:
+            self.reset()
+            return dict(fehler=why)
+        self.s = s
+
+    def do_dac(self, a, b):
+        self.dac = [int(a), int(b)]
+
+    def do_lies(self, n, *sites):
+        v = self.volts(dt=1e-3)
+        return dict(w=[round(self.site(v, dict(self.s, wahl=int(w)))[0]*1e6) for w in sites])
+
+    def do_folge(self, wait, n, speed, sites, points):
+        assert len(points.split(',')) <= 64
+        out = []
+        for p in points.split(','):
+            self.dac = [int(x) for x in p.split(':')]
+            v = self.volts(dt=int(wait)/1e6+1e-3)
+            for x in sites.split(','):
+                k, w = map(int, x.split(':'))
+                out.append(round(self.site(v, dict(self.s, c=k or self.s['c'], wahl=w))[0]*1e6))
+        return dict(w=out)
+
+    def do_welle(self, middle, swing, tenth, n):
+        middle, swing, n, dt = int(middle)/1e3, int(swing)/1e3, int(n), 1/15625
+        turn, p = 2*math.pi*int(tenth)/10*dt, self.part
+        before = max(256, int(3/dt*10/int(tenth)))
+        fits = p and {self.s['a'], self.s['b']} == set(p.pins)
+        if isinstance(p, Speicher) and fits:         # eingeschwungener Zustand mit komplexen Zahlen
+            back, wide = BACK[self.s['bereich']], turn/dt
+            own = p.ohm+(1/(1j*wide*p.farad) if p.farad else 1j*wide*p.henry)
+            whole = FORE+2*MUX+BACK[self.s['bereich']]
+            still = (middle, 0.) if p.farad else (middle*p.ohm/(whole+p.ohm), middle/(whole+p.ohm))
+            i = swing/(whole+own)
+            c = [still[0]+(i*own*cmath.exp(1j*turn*k)).imag for k in range(n)]
+            w = [(still[1]+(i*cmath.exp(1j*turn*k)).imag)*back for k in range(n)]
+        else:
+            table = []
+            for k in range(41):
+                self.dac = [round((middle-swing+2*swing*k/40)*1e3), -1]
+                v = self.volts(dt=1.)
+                table.append((v.get(self.s['a'], 0)-v.get(self.s['b'], 0), v['B']))
+            c, w = [], []
+            for k in range(n):
+                x = 20+20*math.sin(turn*(k+before))
+                j = min(39, int(x))
+                q = [table[j][y]+(x-j)*(table[j+1][y]-table[j][y]) for y in (0, 1)]
+                c.append(q[0]), w.append(q[1])
+        self.dac[0] = 0
+        noise = lambda ys: [round((y+self.dice.gauss(0, 15e-6)+.0007)*1e6) for y in ys]
+        return dict(rate=15625, c=noise(c), w=noise(w))
+
+    def do_paare(self, mv, tenth, mask):
+        self.reset()
+        self.dac, rows, mask = [int(mv), -1], [], int(mask, 16)
+        joined = set(self.part.pins) if self.part else set()
+        for a in range(1, 33):
+            row = 0
+            for b in range(1, 33):
+                if a != b and mask >> a-1 & 1 and mask >> b-1 & 1 and {a, b} <= joined-self.broken:
+                    self.guess = {}
+                    if self.volts(dict(self.NONE, a=a, b=b, bereich=3), 4e-4)['B'] >= int(tenth)*.01:
+                        row |= 1 << b-1
+            rows.append(f'{row:x}')
+        self.reset()
+        return dict(zeilen=rows)
+
+    def do_hv(self, low, high, step, ma, mw, flat):
+        if not self.s['hv']:
+            return dict(fehler='Zuerst einen Kontakt für die hohe Spannung wählen')
+        out, same = [], 0
+        for mv in range(int(low), int(high)+1, int(step)):
+            self.hv = mv/1e3
+            v = self.volts(dt=8e-3)
+            u, i, w = v.get(self.s['hv'], 0), self.flow_hv(v, self.s), self.site(v)[0]
+            out.append((round(u*1e3), round(i*1e6), round(w*1e6)))
+            if i*1e3 >= int(ma) or u*i*1e3 >= int(mw):
+                break
+            same = same+int(step) if len(out) > 1 and abs(out[-1][2]-out[-2][2]) < 2500 else 0
+            if int(flat) and same >= 3000:
+                break
+        self.reset()
+        return dict(u=[x[0] for x in out], i=[x[1] for x in out], w=[x[2] for x in out])
+
+    def do_dig(self):
+        v = self.volts(dt=1e-3)
+        return dict(pegel=f"{sum(1 << k-1 for k in geraet.DIGITAL if v.get(k, 0) > 1.6):x}")
+
+    def do_strom(self):
+        return dict(ma=0., ueberlast=0, hv_ueberlast=0)
+
+
+def known_hv(self, s):
+    return max(4.7, self.hv) if s['hv'] else .05

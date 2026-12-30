@@ -92,6 +92,7 @@ function route() {
   $('inhalt').innerHTML = plan ? soon(plan) : o.text || '';
   onlyOutput = tab[0] === 'transistor' && sub?.[0] === 'kennlinien';
   measure(!!o.kurve && !plan && !draws);
+  if (now) nachMessung(now);
   if (draws) return draws();
   if (o.kurve && !plan) {
     const mine = partsOf(tab[0]), want = own ? (mine.length && !mine.includes(now?.part) ? mine[0] : null) : list.length ? sub[0] : null;
@@ -155,6 +156,7 @@ function vorschlag(state) {                             // die KI möchte etwas;
 }
 function afterShow(state) {                             // aus kennlinie.js, nach jeder neuen Messung
   if (!info) return;
+  nachMessung(state);
   raten(state.quiz);
   if (!info.teacher) return;
   vorschlag(state);
@@ -162,7 +164,7 @@ function afterShow(state) {                             // aus kennlinie.js, nac
   if (state.quiz?.open) return;
   const last = log.find(m => m.part);
   if (!last || last.nr !== state.nr) {
-    if (last && last.part === state.part && last.range === state.range) last.nr = state.nr;
+    if (last && last.part === state.part && last.range === state.range && (state.part !== 'gemessen' || last.time === state.time || last.result?.title === state.result?.title)) last.nr = state.nr;
     else log.unshift({nr: state.nr, part: state.part, range: state.range, time: new Date().toLocaleTimeString('de', {hour: '2-digit', minute: '2-digit', second: '2-digit'}), result: state.result});
     log.length = Math.min(log.length, 50);
   }
@@ -317,6 +319,7 @@ addEventListener('keydown', e => {
 });
 (async () => {
   info = await (await ask('/info')).json();
+  if (info.geraet) WERKZEUGE.unshift(MESSEN);
   $('lehrer').hidden = !info.teacher; $('wo').textContent = info.address;
   for (const [k, v] of Object.entries(info.parts)) $('part').add(new Option(v, k));
   for (const r of info.ranges) $('range').add(new Option(r + 'Ω', r));

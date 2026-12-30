@@ -1,0 +1,123 @@
+# Firmware, Version 0.1
+
+Das Programm für das [Kameraboard](../VERSUCH.md#bestellung) an der [Hauptplatine](../probe/README.md). Es schaltet, liest und schützt. Gemessen und geurteilt wird am PC, siehe [live/echt.py](../live/echt.py).
+
+**Stand 30.12.2026:** übersetzt fehlerfrei mit dem ESP32-Paket 4.0.0. **Noch auf keinem Board gelaufen.** Der Messteil am PC ist mit einem [Nachbau](../live/nachbau.py) getestet, der die Schaltung durchrechnet. Eine zweite Durchsicht gegen Schaltplan und Datenblätter fand elf Fehler, sie sind behoben.
+
+## Ohne Hardware ansehen
+
+```
+cd live
+python start.py --nachbau
+```
+
+Im Werkzeug **Messen** legt man ein Bauteil in den nachgerechneten Sockel und drückt „Messen“.
+
+## Was Version 0.1 kann
+
+| Geht | Geht noch nicht |
+|---|---|
+| Widerstand, Kondensator, Spule | Triac, unempfindliche Thyristoren, Optokoppler |
+| Diode, LED, Z-Diode | USB-Tester, Module |
+| Transistor NPN und PNP mit vier Quadranten | Aufdruck und Kopf mit der Kamera lesen |
+| MOSFET, JFET, empfindliche Thyristoren, Gleichrichter, Potentiometer | WLAN am Gerät selbst, der PC gehört dazu |
+| Logikchips aus der [Liste](../live/logik.py) | Berührung des Displays |
+| Z-Diode, Diac und Spannungsregler bis 36 V, nur mit der Taste | |
+| Verbindungen, Selbsttest mit Abgleich, Foto, Licht, Display, Taste, QR-Code | |
+
+Beine findet das Gerät selbst. Ein isoliertes Gate sucht es bis zu drei Kontakte neben den anderen Beinen.
+
+## Aufspielen
+
+**Das Kameraboard dabei nicht mit der Hauptplatine verbinden.**
+
+1. Arduino IDE und das Paket **esp32** installieren, wie beim [Vorversuch](../versuch/README.md#aufspielen).
+2. `firmware/partspy/partspy.ino` öffnen. Einstellungen: Board **ESP32S3 Dev Module**, PSRAM **OPI PSRAM**, Flash Size **16MB**, USB CDC On Boot **Enabled**.
+3. Hochladen.
+
+**Enabled** gilt für den USB-Anschluss der Hauptplatine und die Buchse „USB“ am Kameraboard. An der Buchse „UART“ oder „COM“ braucht es **Disabled**.
+
+## Verdrahten
+
+Das Flachkabel von `J2` endet am Adapter, von dort gehen Drähte zum Kameraboard. Beides hat im [Gehäuse](../gehaeuse/README.md) seinen Platz: der Adapter im Fuß der Säule, das Board im Kopf. Drähte direkt anlöten, mit Stiftleisten passt das Board nicht hinein. **Zuerst Schritt 1 der Inbetriebnahme, dann verdrahten:** Je nach Kabel ist die Zählung am Adapter gespiegelt.
+
+| Stift von `J2` | Leitung | Kameraboard |
+|---|---|---|
+| 1 und 2 | +5 V | 5V |
+| 4 und 24 | Masse | GND |
+| 5 | USB D+ | GPIO 20 |
+| 6 | USB D− | GPIO 19 |
+| 8 | SPI Takt | GPIO 14 |
+| 10 | SPI Daten hin | GPIO 21 |
+| 11 | SPI Daten zurück | GPIO 47 |
+| 12 | Auswahl Messwandler | GPIO 38 |
+| 13 | Auswahl Spannungsgeber | GPIO 39 |
+| 14 | Auswahl Portbausteine | GPIO 40 |
+| 15 | Auswahl Display | GPIO 41 |
+| 16 | Übernahme Schieberegister | GPIO 42 |
+| 17 | Messwandler fertig | GPIO 1 |
+| 20 | Licht | GPIO 48 |
+| 21 | I²C SDA | GPIO 4 |
+| 22 | I²C SCL | GPIO 5 |
+| 23 | Regelung hohe Spannung | GPIO 46 |
+| 25 | Licht mit 5-V-Pegel, kommt aus den Seitenlichtern | DIN am Ring aus LED-Streifen |
+| 26 | Messwandler Takt | GPIO 2 |
+| 27 | Masse | GND, neben den Takt legen |
+
+- **Stift 18 und 19 bleiben frei:** Die schnellen Leitungen braucht Version 0.1 nicht.
+- **Das Licht läuft in einer Kette:** `J4`, linke Säule, `J5`, rechte Säule, `J2` Stift 25, Ring. **Ohne Seitenlichter** an den leeren Plätzen `J4` und `J5` jeweils Fläche 2 mit 3 verbinden, sonst bleibt der Ring dunkel. Leuchtet die falsche LED, in `kamera.h` die Liste `REIHE` umstellen.
+- **Drähte kurz halten, höchstens 10 cm.** Über Stift 26 laufen 8 MHz.
+- **Immer nur ein USB-Kabel.** Im Betrieb steckt es an der Hauptplatine. Stecken beide, können sich zwei 5-V-Quellen gegenseitig speisen.
+- Liegen GPIO 19 und 20 nicht auf den Stiften, bleibt das USB-Kabel am Kameraboard. Ob dessen 5-V-Stift die Hauptplatine dann versorgen darf, vorher im Schaltplan des Boards nachsehen.
+
+## Inbetriebnahme, der Reihe nach
+
+Geht ein Schritt schief: ausstecken und nicht weitermachen.
+
+1. **Ohne Kameraboard, ohne Strom:** Adapter anstecken, mit dem Durchgangsprüfer von `J2` zum Adapter messen. Welcher Stift ist 1? Kein Durchgang zwischen +5 V und Masse?
+2. **Die Lötbrücke `JP1` bleibt offen.** So gibt es keine hohe Spannung.
+3. **Hauptplatine allein an USB, am besten an einem Netzteil mit Strombegrenzung bei 200 mA:** 5 V und 3,3 V messen. Nichts darf warm werden.
+4. **Ausstecken, Kameraboard verdrahten, wieder einstecken.** Am Display steht „PART_SPY 0.1“. Steht das Bild auf dem Kopf: in `anzeige.h` bei `0x36` den Wert `0x60` auf `0xA0` ändern.
+5. **Am PC:**
+
+   ```
+   python -m pip install pyserial
+   cd live
+   python start.py --geraet
+   ```
+
+6. **Messen → Selbsttest mit leerem Sockel.** Er prüft 3,3 V, den Nullpunkt, den eingebauten 1-kΩ-Widerstand, die Messbereiche, alle 32 Kontakte und alle Schalter. Steht dort „Gerät nicht verwenden“, sagt die rote Zeile, wo man sucht.
+7. **Bekannte Teile messen:** 1 kΩ, 100 kΩ, 100 nF, Diode, LED, Transistor. Mit einem Multimeter vergleichen.
+8. **Alten Logikchip prüfen**, zum Beispiel 74HC00.
+9. **Zuletzt die hohe Spannung:** Erst wenn alles andere stimmt und eine erfahrene Person dabei ist, `JP1` schließen. Dann mit leerem Sockel **Bis 36 V** starten und an Kontakt 1 messen. Danach eine Z-Diode mit 12 V.
+
+## Schutz
+
+- **Jede Schalterstellung wird geprüft,** bevor sie gilt. Die Regeln stehen in [grenzen.h](partspy/grenzen.h): kein Plus und Minus am selben Kontakt, hohe Spannung nur an Kontakt 1 bis 4, nur nach einem Tastendruck und nie zugleich mit der Versorgung.
+- **Vor dem Einschalten** sucht das Board mit wenigen Milliampere nach einem Kurzschluss zwischen Plus und Minus.
+- **Nach der hohen Spannung** entlädt das Board das Bauteil und misst nach. Bleibt es geladen, etwa ein Kondensator, verbindet es nichts und bittet, das Bauteil herauszunehmen.
+- **Kommt 1,5 Sekunden kein Befehl,** schaltet das Board alles aus.
+- **Hängt das Programm,** setzt der Wächter auf der Platine die Portbausteine zurück. Dann ist alles aus.
+- **Gegen den Schaltplan geprüft:** `erzeugen.py` liest die Netzliste und schreibt 152 Schalterstellungen in `pruefwerte.h`. Stimmt eine nicht mit `grenzen.h` überein, lässt sich das Programm nicht übersetzen.
+
+## Zum ersten Mal am echten Gerät zu prüfen
+
+- Sind am gekauften Board alle Stifte aus der Tabelle frei und herausgeführt?
+- Läuft der Messwandler mit 8 MHz über Flachkabel und Drähte sauber? Sonst zuerst Drähte kürzen.
+- Vertragen sich Kamera und Strommesser am selben I²C?
+- Wie viel Reststrom haben die Schutzdioden? Die Suche nach Kontakten rechnet ab 3 µA.
+- Stimmen Farben und Drehung am Display?
+- Entlädt sich ein Kondensator nach der hohen Spannung wirklich? Mit 1 µF an Kontakt 1 und 6 nachmessen, bevor man es glaubt.
+
+## Dateien
+
+| Datei | Inhalt |
+|---|---|
+| `partspy/partspy.ino` | Befehle vom PC, alle oben in der Datei erklärt |
+| `partspy/grenzen.h` | was erlaubt ist und welche Bits dazugehören |
+| `partspy/platine.h` | Bausteine der Hauptplatine, Messen, Taste, Wächter |
+| `partspy/anzeige.h`, `kamera.h` | Display, Kamera und Licht |
+| `partspy/pruefwerte.h`, `schrift.h` | von `erzeugen.py` geschrieben |
+| `../live/echt.py` | Messreihen und Urteile |
+| `../live/messplatz.py` | Taste, Display, Reihenfolge |
+| `../live/nachbau.py`, `test_echt.py` | nachgerechnete Platine und Tests |

@@ -67,3 +67,4 @@ table{width:100%;border-collapse:collapse}td,th{padding:.5rem .4rem;border-top:1
 .diagramm text{fill:var(--tinte);font:13px system-ui;paint-order:stroke;stroke:var(--papier);stroke-width:4px}.diagramm .mitte{text-anchor:middle}.diagramm .ende{text-anchor:end}
 .liste{display:grid;gap:.3rem;max-height:17rem;overflow:auto;margin:.6rem 0}.liste button{min-height:44px;padding:.4rem .7rem;border:1px solid var(--linie);border-radius:8px;background:var(--feld);text-align:left}.liste button[aria-pressed=true]{border-color:var(--blau);box-shadow:inset 4px 0 var(--blau)}.liste b{display:inline-block;min-width:7.5rem}
 a.knopf{display:inline-flex;align-items:center;color:inherit;text-decoration:none}
+.marke.echt{border-color:var(--gruen);color:var(--gruen)}#pruefen:disabled{opacity:.5}

@@ -8,3 +8,6 @@ __pycache__/
 
 # Fotos und Ergebnisse des Vorversuchs bleiben am eigenen Rechner
 versuch/ergebnisse/
+
+# Abgleich gilt nur für das eigene Gerät
+live/abgleich.json
