@@ -116,7 +116,7 @@ def check(kind, sample, place, device=None):
     if kind not in TYPES or sample not in SAMPLES or place not in PLACES:
         raise KeyError(kind)
     pins = {contact(p, place): p for p in range(1, 15)}
-    base = dict(name=kind, simulated=device is None, pins=pins, power=[contact(14, place), contact(7, place)], bad=[], rows=[])
+    base = dict(name=kind, simulated=device is None, pins=pins, gatter=(TYPES[kind][0], len(TYPES[kind][1][0][0])), power=[contact(14, place), contact(7, place)], bad=[], rows=[])
     if not fits(kind, place):
         good = [p for p in PLACES if fits(kind, p)]
         step = min((p-place for p in good), key=abs)
@@ -127,9 +127,9 @@ def check(kind, sample, place, device=None):
         return dict(base, signal='defekt', title='Chip defekt', rows=[('Vorprüfung', 'defekt', str(e))], bad=base['power'])
     rows, bad = judge(kind, tables)
     if not bad:
-        return dict(base, signal='ok', title='Chip in Ordnung', rows=rows)
+        return dict(base, signal='ok', title='Chip in Ordnung', rows=rows, kurz=[('Typ', 'ok', kind), ('Gatter', 'ok', f'{len(rows)} × {TYPES[kind][0]}')])
     other = alike(kind, tables)
     if other:
         return dict(base, signal='defekt', title='Falsch beschriftet', rows=[('Verhält sich wie', 'defekt', ' oder '.join(other))]+rows)
     whole = all(r[1] == 'defekt' for r in rows)
-    return dict(base, signal='defekt' if whole else 'teil', title='Chip defekt' if whole else 'Teilweise fehlerhaft: Pin '+', '.join(map(str, bad)), rows=rows, bad=[contact(p, place) for p in bad])
+    return dict(base, signal='defekt' if whole else 'teil', title='Chip defekt' if whole else 'Fehler an Pin '+', '.join(map(str, bad)), rows=rows, kurz=[r for r in rows if r[1] != 'ok'], bad=[contact(p, place) for p in bad])

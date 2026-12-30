@@ -54,8 +54,9 @@ function aufdruck() {
   const neu = async () => {
     const mine = ++asked; if (!m.t.trim()) { $('aus').innerHTML = ''; return; }
     const r = await (await ask('/aufdruck/' + encodeURIComponent(m.t))).json(); if (mine !== asked || !$('gelesen')) return;
-    $('aus').innerHTML = verdict(r.signal, r.title) + table(r.rows) + r.types.map(t => `<button class="knopf" data-typ="${t}">${t} prüfen</button>`).join(' ');
-    for (const b of $('aus').querySelectorAll('button')) b.onclick = () => { chip.typ = b.dataset.typ; chip.platz = null; go('pruefen', 'logikchip'); };
+    $('aus').innerHTML = verdict(r.signal, r.title) + table(r.rows) + `<p class="zeile">${r.rows.filter(z => r.types.includes(z[0]) || r.typ === z[0]).slice(0, 1).map(z => datenblatt(z[0])).join('')} ${info.geraet ? '<button class="knopf" id="zeigen">Am Gerät anzeigen</button>' : ''} ${r.types.map(t => `<button class="knopf" data-typ="${t}">${t} prüfen</button>`).join(' ')}</p>`;
+    if ($('zeigen')) $('zeigen').onclick = () => post('/gelesen', {text: m.t});
+    for (const b of $('aus').querySelectorAll('[data-typ]')) b.onclick = () => { chip.typ = b.dataset.typ; chip.platz = null; go('pruefen', 'logikchip'); };
   };
   $('gelesen').oninput = e => { m.t = e.target.value; neu(); }; neu();
 }

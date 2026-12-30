@@ -30,7 +30,7 @@ class Platz:
         self.lock, self.pressed, self.stop = threading.Lock(), threading.Event(), threading.Event()
         self.waiting, self.clear, self.checked = False, None, None
         self.kind, self.make, self.leaves, self.leaf, self.turn, self.until = '', None, [], 0, 0, 0      # was am Display steht, siehe show()
-        self.told, self.redraw, self.tell_view = (None, None), False, None
+        self.told, self.redraw, self.tell_view = (None, None, None), False, None
         self.view = dict(nr=0, zeigt=[], licht=[0, 0, '000000'], wartet=False)      # dasselbe für die Geräteansicht der Oberfläche
 
     def ask(self, text):
@@ -78,9 +78,9 @@ class Platz:
         self.show('warten', lambda: [display.text_page('teil' if button else 'normal', name, ['Taste drücken startet.', '', 'Nichts berühren!'] if button else 'Bitte nichts berühren.', marks, marks if high else ())])
 
     def news(self):
-        """Seite umblättern, Vorschlag oder Nachricht der KI zeigen, alten QR-Code wegnehmen"""
+        """Seite umblättern, Vorschlag oder Nachricht der KI und den gelesenen Aufdruck zeigen, alten QR-Code wegnehmen"""
         now, extra = time.monotonic(), self.live.extra
-        wish, note = told = extra.get('wish'), extra.get('note')
+        wish, note, read = told = extra.get('wish'), extra.get('note'), extra.get('gelesen')
         if told != self.told:
             self.told = told
             if wish:
@@ -88,6 +88,8 @@ class Platz:
                 return self.show('ki', lambda: [display.text_page('normal', name, ['Die KI schlägt es vor.', '', 'Taste drücken startet.'])])
             if note and self.kind != 'qr':
                 return self.show('ki', lambda: [display.text_page('normal', 'Text von der KI', note)])
+            if read and self.kind != 'qr':
+                return self.show('ki', lambda: [display.marking(read)])
             if self.kind == 'ki':
                 return self.show_ready()
         if self.kind == 'qr' and (now > self.until or self.live.access.code is None):
@@ -172,8 +174,8 @@ class Platz:
                 raise echt.Trouble(str(e)) from None
             if wish['art'] == 'selbsttest':
                 self.checked = r['signal']
-            r = dict(r, art=wish['art'], simulated=bool(self.sample))
-            kept = {k: r.get(k) for k in ('signal', 'title', 'rows', 'pins', 'bad', 'charts')}
+            r = dict(r, art=wish['art'], simulated=bool(self.sample), aufdruck=self.live.extra.get('gelesen'))
+            kept = {k: r.get(k) for k in ('signal', 'title', 'rows', 'kurz', 'pins', 'bad', 'charts', 'name', 'gatter', 'aufdruck')}
             self.show('ergebnis', lambda: display.pages(kept))
             self.quiet('licht 255 0 '+COLOUR.get(r['signal'], '000000'), 'piep 60')
             self.clear = time.monotonic()+4
@@ -259,7 +261,7 @@ class Platz:
         while not self.stop.is_set():
             now = self.once()
             if now and not there:
-                self.told = (None, None)
+                self.told = (None, None, None)
                 self.show_ready()
             there = now
             self.stop.wait(.25 if now else 2)

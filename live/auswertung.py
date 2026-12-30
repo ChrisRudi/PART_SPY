@@ -17,30 +17,30 @@ def two_pins(points, freq):
     """points: (Volt, Milliampere) über eine Sinusperiode"""
     volt, amp = max(abs(v) for v, _ in points), max(abs(i) for _, i in points)
     if amp < 5e-4:
-        return dict(kind='offen', title='Kein Durchgang', fields=[['Strom', 'unter 0,5 µA']])
+        return dict(kind='offen', title='Kein Durchgang', fields=[['I', '< 0,5 µA']])
     if volt < 5e-3:
-        return dict(kind='kurz', title='Durchgang', fields=[['Spannung am Bauteil', 'unter 5 mV'], ['Strom', number(amp/1e3, 'A')]])
+        return dict(kind='kurz', title='Durchgang', fields=[['U', '< 5 mV bei I '+number(amp/1e3, 'A')]])
     turn = [2*math.pi*k/(len(points)-1) for k in range(len(points)-1)]                # Wechselstromwiderstand aus der Grundwelle
     wave = lambda n: complex(sum(p[n]*math.sin(t) for p, t in zip(points, turn)), sum(p[n]*math.cos(t) for p, t in zip(points, turn)))
     z = wave(0)/wave(1)*1e3 if abs(wave(1)) > 0 else 0
     if z and z.imag > .05*abs(z) and z.real > 0:
         coil = z.imag/(2*math.pi*freq)
-        return dict(kind='spule', title='Spule', value=coil, fields=[['Induktivität', number(coil, 'H')], ['Widerstand des Drahts', number(z.real, 'Ω')]])
+        return dict(kind='spule', title='Spule', value=coil, fields=[['L', number(coil, 'H')], ['RDC', number(z.real, 'Ω')]])
     small = .1*min(max(v for v, _ in points), -min(v for v, _ in points))            # die kleinere Seite, sonst fällt eine Schottky-Diode hinein
     if max((abs(i) for v, i in points if abs(v) < small), default=0) > .5*amp:       # Strom, wenn die Spannung null ist
-        return dict(kind='kondensator', title='Kondensator', value=amp/1e3/(2*math.pi*freq*volt), fields=[['Kapazität', number(amp/1e3/(2*math.pi*freq*volt), 'F')]])
+        return dict(kind='kondensator', title='Kondensator', value=amp/1e3/(2*math.pi*freq*volt), fields=[['C', number(amp/1e3/(2*math.pi*freq*volt), 'F')]])
     slope = sum(v*i for v, i in points)/sum(v*v for v, _ in points)
     if max(abs(i-slope*v) for v, i in points) < .02*amp:
-        return dict(kind='widerstand', title='Widerstand', value=1e3/slope, fields=[['Widerstand', number(1e3/slope, 'Ω')]])
+        return dict(kind='widerstand', title='Widerstand', value=1e3/slope, fields=[['R', number(1e3/slope, 'Ω')]])
     (up, there), (down, back) = max(points), min(points)
     down, back = -down, -back
     if min(there, back) < .02*max(there, back):
         forward, flow = (up, there) if there > back else (down, back)
         led = forward > 1.4
         return dict(kind='led' if led else 'diode', title='LED' if led else 'Schottky-Diode' if forward < .32 else 'Diode', fields=[
-            ['Flussspannung', f"{number(forward, 'V')} bei {number(flow/1e3, 'A')}"], ['Richtung', 'Anode an Plus' if there > back else 'Anode an Minus']])
+            ['UF', f"{number(forward, 'V')} bei IF {number(flow/1e3, 'A')}"], ['Richtung', 'Anode an Plus' if there > back else 'Anode an Minus']])
     if min(up, down) < 1.2 and max(up, down) > 1.5*min(up, down):
-        return dict(kind='zener', title='Z-Diode', fields=[['Flussspannung', number(min(up, down), 'V')], ['Leitet rückwärts ab rund', number(max(up, down), 'V')]])
+        return dict(kind='zener', title='Z-Diode', fields=[['UZ', number(max(up, down), 'V')], ['UF', number(min(up, down), 'V')]])
     return dict(kind='unklar', title='Unklar', fields=[['Hinweis', 'Die Kurve passt zu keinem einfachen Bauteil']])
 
 
@@ -49,4 +49,4 @@ def three_pins(field, volt=2):
     curve = field[len(field)//2]
     uce, ic, ube = min(curve['points'], key=lambda p: abs(p[0]-volt))
     return dict(kind='transistor', title='Transistor '+('PNP' if field[0].get('sign', 1) < 0 else 'NPN'), fields=[
-        ['Stromverstärkung', f"{ic*1e3/curve['ib']:.0f} bei {number(ic/1e3, 'A')}"], ['UBE', number(ube, 'V')]])
+        ['hFE', f"{ic*1e3/curve['ib']:.0f} bei IC {number(ic/1e3, 'A')}"], ['UBE', number(ube, 'V')]])

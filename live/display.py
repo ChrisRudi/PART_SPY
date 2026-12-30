@@ -1,4 +1,4 @@
-"""Was am Display des Geräts steht: 320 × 240 Punkte, Balken mit Titel, darunter Text, Sockelbild oder Diagramm.
+"""Was am Display des Geräts steht: 320 × 240 Punkte, Balken mit Titel, darunter Schaltzeichen, Tabelle und Sockel oder ein Diagramm.
 
 Passt nicht alles auf eine Seite, werden es mehrere. Eine Seite ist eine Liste von Befehlen für das Board, siehe firmware/partspy/anzeige.h.
 Die Geräteansicht der Oberfläche (geraeteansicht.js) zeichnet dieselben Befehle.
@@ -7,11 +7,13 @@ import re
 import textwrap
 
 import englisch
+import kennwerte
+import schaltzeichen
 
 WIDE, HIGH, ROWS, COLUMNS, CHAR, LINE, TOP = 320, 240, 8, 26, 12, 24, 42
 GROUND, WHITE, GREEN, YELLOW, RED, BLUE, GREY, DARK, ORANGE, CYAN = range(10)
 CURVES = CYAN, YELLOW, ORANGE, GREEN, WHITE
-SHORT = {'Basis': 'B', 'Kollektor': 'C', 'Emitter': 'E', 'Gate': 'G', 'Drain': 'D', 'Source': 'S', 'Anode': 'A', 'Kathode': 'K', 'Bein 1': '1', 'Bein 2': '2', 'Schleifer': 'S', '+': '+', '−': '−', '~': '~'}
+SHORT = {'Basis': 'B', 'Kollektor': 'C', 'Emitter': 'E', 'Gate': 'G', 'Drain': 'D', 'Source': 'S', 'Anode': 'A', 'Kathode': 'K', 'Bein 1': '1', 'Bein 2': '2', 'Schleifer': 'S', 'MT1': '1', 'MT2': '2', 'Eingang': 'I', 'Masse': '−', 'Ausgang': 'O', '+': '+', '−': '−', '~': '~'}
 LONGEST = 850                                        # so viele Bytes nimmt das Board je Zeile, mit etwas Luft
 SECONDS = 5                                          # so lange steht eine Seite
 
@@ -25,9 +27,9 @@ def title(text):
     return text if len(text) <= 24 else text[:23]+'…'
 
 
-def wrap(text):
+def wrap(text, columns=COLUMNS):
     held = re.sub(r'(?<=\d) (?=[^\W\d]{1,9}\b)', '\xa0', clean(text))      # „15 mA“ und „6 Basis“ nicht trennen
-    return [x.replace('\xa0', ' ') for x in textwrap.wrap(held, COLUMNS)]
+    return [x.replace('\xa0', ' ') for x in textwrap.wrap(held, columns)]
 
 
 def header(signal, name, lines=()):
@@ -63,12 +65,6 @@ def socket(pins, bad=()):
         if k in pins and sign:
             parts.append(f'T {WHITE} {colour} {x+3} {y} {sign}')
     return parts
-
-
-def legs(pins):
-    """„5 Kollektor, 6 Basis, 7 Emitter“, nur wenn die Beine richtige Namen haben"""
-    named = {k: n for k, n in pins.items() if SHORT.get(n, '1') not in '12+−~'}
-    return wrap(englisch.t('Kontakt')+' '+', '.join(f'{k} {englisch.t(n)}' for k, n in sorted(named.items()))) if named else []
 
 
 def number(v):
@@ -119,18 +115,69 @@ def text_page(signal, name, text, pins=None, bad=()):
     return [header(signal, name, lines[:6 if pins else ROWS]), *(bild(socket(pins, bad)) if pins else [])]
 
 
-def pages(r):
-    """Alle Seiten zu einem Ergebnis: zuerst Beine und Werte, dann je Diagramm eine"""
-    pins, bad = r.get('pins') or {}, r.get('bad') or ()
-    named = {n for n in pins.values() if isinstance(n, str)}
-    room, sheets = 6 if pins else ROWS, [[]]
-    for lines in [legs(pins), *(wrap(englisch.t(clean(f'{a}: {b}'))) for a, _, b in r['rows'] if a not in named)]:
+def symbol(r):
+    """Schaltzeichen links unter dem Balken, siehe schaltzeichen.py"""
+    parts = []
+    for art, *rest in schaltzeichen.draw(r, englisch.an) or ():
+        if art == 'L':
+            parts.append(f"L {CYAN} {' '.join(str(v+(TOP if i % 2 else 0)) for i, v in enumerate(rest[0]))}")
+        else:
+            parts.append(f'T {WHITE} {GROUND} {rest[0]} {rest[1]+TOP} {rest[2]}')
+    return parts
+
+
+def entry(row, columns):
+    """Eine Angabe wie im Datenblatt: Kurzzeichen links, Wert rechts. -> (Zeilen, Zeile mit der Bedingung), je [(Farbe, Spalte, Text)]"""
+    name, mark, text = row
+    value, condition = map(englisch.t, kennwerte.split(name, clean(text)))
+    name, colour = englisch.t(clean(name)), {'teil': YELLOW, 'defekt': ORANGE}.get(mark, WHITE)
+    if len(condition) > columns:                     # die wichtigste steht vorne, alle stehen am PC
+        condition = condition.split(', ')[0]
+    if len(name)+1+len(value) <= columns:
+        lines = [[(GREY, 0, name), (colour, columns-len(value), value)]]
+    else:
+        lines = [[(GREY, 0, x)] for x in textwrap.wrap(name, columns)]+[[(colour, 0, x)] for x in wrap(value, columns)]
+    return lines, [[(GREY, columns-len(condition), condition)]] if condition else []
+
+
+def table(rows, columns, room):
+    """Zeilen auf Seiten verteilen. Bedingungen stehen dabei, solange alles auf eine Seite passt, zuerst dort, wo ein Kurzzeichen zweimal vorkommt"""
+    done, names = [entry(row, columns) for row in rows], [row[0] for row in rows]
+    left = room-sum(len(a) for a, _ in done)
+    for i in sorted(range(len(rows)), key=lambda i: names.count(names[i]) < 2):
+        lines, more = done[i]
+        if more and left > 0:
+            left -= 1
+            done[i] = lines+more, []
+    sheets = [[]]
+    for lines, _ in done:
         if sheets[-1] and len(sheets[-1])+len(lines) > room:      # eine Angabe möglichst nicht auf zwei Seiten verteilen
             sheets.append([])
         while len(lines) > room:
             sheets[-1], lines = lines[:room], lines[room:]
             sheets.append([])
         sheets[-1] += lines
-    done = [([header(r['signal'], r['title'], lines)], socket(pins, bad) if pins else []) for lines in sheets]
-    done += [([header(r['signal'], r['title'])], parts) for parts in map(chart, r.get('charts') or ()) if parts]
-    return [head+bild(parts+dots(i, len(done))) if parts or len(done) > 1 else head for i, (head, parts) in enumerate(done)]
+    return sheets
+
+
+def pages(r):
+    """Alle Seiten zu einem Ergebnis: Schaltzeichen, Tabelle und Sockel, dann je Diagramm eine Seite. Lange Hinweise stehen nur am PC"""
+    pins, bad, drawn = r.get('pins') or {}, r.get('bad') or (), symbol(r)
+    rows = [x for x in r.get('kurz') or r['rows'] if not (r['signal'] == 'ok' and x[0] in kennwerte.ONLY_PC)]
+    if r.get('aufdruck'):
+        rows = [('Aufdruck', 'normal', r['aufdruck']['text']), *rows]
+    x, columns = (WIDE-2-16*CHAR, 16) if drawn else (4, COLUMNS)
+    head = header(r['signal'], r['title'])
+    done = [(drawn+[f'T {colour} {GROUND} {x+at*CHAR} {TOP+i*LINE} {text}' for i, line in enumerate(sheet) for colour, at, text in line]+(socket(pins, bad) if pins else []))
+            for sheet in table(rows, columns, 6 if pins or drawn else ROWS)]
+    done += [parts for parts in map(chart, r.get('charts') or ()) if parts]
+    return [[head]+bild(parts+dots(i, len(done))) for i, parts in enumerate(done)]
+
+
+def marking(read):
+    """Was die Kamera am Bauteil gelesen hat"""
+    kind = read.get('typ')
+    rows = [('Gelesen', 'normal', read['text']), ('Typ', 'normal' if read['sicher'] else 'teil', (kind if read['sicher'] else 'vielleicht '+kind) if kind else 'nicht bekannt'), *([('Art', 'normal', read['art'])] if kind else [])]
+    lines = table(rows, COLUMNS, ROWS-2)[0]
+    parts = [f'T {colour} {GROUND} {4+at*CHAR} {TOP+i*LINE} {text}' for i, line in enumerate(lines) for colour, at, text in line]
+    return [header('normal', 'Aufdruck gelesen'), *bild(parts+[f"T {GREY} {GROUND} 4 {TOP+7*LINE} {englisch.t('Datenblatt: am Handy, PC')[:COLUMNS]}"])]

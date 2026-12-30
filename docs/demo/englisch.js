@@ -10,12 +10,12 @@ const neutral = t => (t.match(/[\p{L}\d]+/gu) || []).every(w => EINHEIT.test(w) 
 function suche(t) {
   const zahlen = t.match(ZAHL) || [], ohne = t.replace(ZAHL, '#'), kurz = ohne.match(KURZ) || [];
   for (const key of [ohne, ohne.replace(KURZ, '§')]) if (Object.hasOwn(ENGLISCH, key)) { let i = 0, k = 0; return ENGLISCH[key].replace(/#|§/g, z => z === '#' ? zahlEn(zahlen[i++]) : kurz[k++]); }
-  if (neutral(t)) return t.replace(ZAHL, zahlEn);
   for (const s of TRENNER) {
     if (!t.includes(s)) continue;
     const teile = t.split(s).map(suche);
     if (teile.every(x => x !== null)) return teile.join({' oder ': ' or ', ' und ': ' and ', ' bei ': ' at ', ' bis ': ' to '}[s] || s);
   }
+  if (neutral(t)) return t.replace(ZAHL, zahlEn);
   return null;
 }
 function T(text) {

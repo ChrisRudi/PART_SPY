@@ -213,13 +213,13 @@ class Parts(unittest.TestCase):
 
     def test_values_are_found_again(self):
         row = lambda kind, name: next(x[2] for x in bauteile.check(kind, 'gut')['rows'] if x[0].startswith(name))
-        self.assertIn('1,56 V', row('n_logik', 'Schwell'))
-        self.assertTrue(row('n_logik', 'Für 3,3 V').startswith('ja'))
-        self.assertTrue(row('n_normal', 'Für 3,3 V').startswith('nein'))
-        self.assertTrue(row('n_logik', 'Widerstand').startswith('unter 50 mΩ'))
-        self.assertEqual(row('jfet', 'Abschnür'), 'rund −2,5 V')
-        self.assertTrue(row('zener_12', 'Zener').startswith('12,'))
-        self.assertIn('Kontakt 1', row('bruecke', 'Plus'))
+        self.assertIn('1,56 V', row('n_logik', 'UGS(th)'))
+        self.assertTrue(row('n_logik', 'Logikpegel').startswith('ja'))
+        self.assertTrue(row('n_normal', 'Logikpegel').startswith('nein'))
+        self.assertTrue(row('n_logik', 'RDS(on)').startswith('< 50 mΩ'))
+        self.assertEqual(row('jfet', 'UGS(off)'), 'ca. −2,5 V')
+        self.assertTrue(row('zener_12', 'UZ').startswith('12,'))
+        self.assertEqual(row('bruecke', 'UF'), '0,65 V')
         self.assertEqual(bauteile.check('regler_33', 'gut')['title'], 'Spannungsregler 3,3 V')
 
     def test_limits_of_the_circuit(self):

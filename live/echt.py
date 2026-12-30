@@ -131,11 +131,10 @@ class Tester:
         u, i, points = self.wave(a, b, area, freq, 2000)
         z, w = u/i*1e3, 2*math.pi*freq
         if z.imag > 0:
-            r = dict(kind='spule', title='Spule', value=z.imag/w, fields=[['Induktivität', number(z.imag/w, 'H')], ['Widerstand des Drahts', number(max(z.real, 0), 'Ω')]])
+            r = dict(kind='spule', title='Spule', value=z.imag/w, fields=[['L', number(z.imag/w, 'H')+f' bei {freq} Hz'], ['RDC', number(max(z.real, 0), 'Ω')]])
         else:
             c = -1/(w*z.imag)
-            r = dict(kind='kondensator', title='Kondensator', value=c, fields=[['Kapazität', number(c, 'F')], *([['Widerstand in Reihe (ESR)', number(z.real, 'Ω')]] if z.real > .05*abs(z.imag) else [])])
-        r['fields'].append(['Gemessen mit', f'{freq} Hz'])
+            r = dict(kind='kondensator', title='Kondensator', value=c, fields=[['C', number(c, 'F')+f' bei {freq} Hz'], *([['ESR', number(z.real, 'Ω')]] if z.real > .05*abs(z.imag) else [])])
         return dict(result=r, points=points, area=area)
 
     def sweep(self, a, b, area, steps=16):
@@ -319,7 +318,7 @@ class Tester:
                     if real.switches(0, 1, 2, -1):
                         return self.show_mosfet(g, p, m, -1)
                     if len(ways) == 1 and self.latch(g, m, p):
-                        return plain('ok', 'Thyristor', [('Ohne Zündung', 'ok', 'sperrt'), ('Zündstrom', 'ok', 'unter 0,4 mA'), ('Bleibt nach dem Zünden an', 'ok', 'ja'), ('Netzspannung', 'normal', 'Dieser Test sagt nichts darüber, ob das Teil 230 V sicher sperrt')], {p: 'Gate', m: 'Kathode', g: 'Anode'})
+                        return plain('ok', 'Thyristor', [('IGT', 'ok', '< 0,4 mA'), bauteile.NO_MAINS], {p: 'Gate', m: 'Kathode', g: 'Anode'})
             return self.show_two(a, b)
         if len(used) == 3:
             return self.show_three(used, ways)
@@ -345,14 +344,14 @@ class Tester:
         if r['kind'] in ('diode', 'led'):
             plus = a if max(m['points'], key=lambda p: abs(p[1]))[1] > 0 else b
             names = {plus: 'Anode', a+b-plus: 'Kathode'}
-            r = dict(r, fields=[f for f in r['fields'] if f[0] != 'Richtung']+[['Anode', f'Kontakt {plus}']])
+            r = dict(r, fields=[f for f in r['fields'] if f[0] != 'Richtung'])
         return dict(signal=signal, title=r['title'], rows=[(n, signal, t) for n, t in r['fields']], charts=[bauteile.chart('Strom über Spannung', ('U', 'V'), ('I', 'mA'), {'': m['points']})], pins=names, result=r, points=m['points'], area=m['area'])
 
     def show_mosfet(self, g, d, s, sign):
         m = self.mosfet(g, d, s, sign)
         r = bauteile.judge_mosfet(m)
         if m['most'] < 3.2 and m['weak'][0] >= .2:   # so viel Spannung kam gar nicht ans Gate
-            r['rows'] = [(n, 'normal', 'nicht prüfbar an diesen Kontakten') if n.startswith('Für 3,3 V') else (n, a, t) for n, a, t in r['rows']]
+            r['rows'] = [(n, 'normal', 'nicht messbar bei UGS 3,3 V') if n == 'Logikpegel' else (n, a, t) for n, a, t in r['rows']]
         return dict(r, pins={g: 'Gate', d: 'Drain', s: 'Source'})
 
     def show_three(self, used, ways):
@@ -382,7 +381,7 @@ class Tester:
                 (a, b), both = max(ohm.items(), key=lambda x: x[1])
                 mid = 3-a-b
                 m = bauteile.judge_pot(dict(ohm=(ohm[tuple(sorted((a, mid)))], ohm[tuple(sorted((mid, b)))], both)))
-                return dict(m, rows=[(n, s, f'Kontakt {used[mid]}' if n == 'Schleifer' else t) for n, s, t in m['rows']], pins={used[a]: 'Ende', used[mid]: 'Schleifer', used[b]: 'Ende'})
+                return dict(m, pins={used[a]: 'Ende', used[mid]: 'Schleifer', used[b]: 'Ende'})
         return dict(r, charts=[], pins=pins or {k: 'leitet' for k in used})
 
     # ---- Logikchip ----
@@ -411,7 +410,7 @@ class Tester:
             self.off()
         r = bauteile.judge_high(parts)
         if two not in geraet.HIGH:
-            r = dict(r, rows=r['rows']+[('Andere Richtung', 'normal', f'nur bis 4 V geprüft, weil Kontakt {two} keine hohe Spannung kann')])
+            r = dict(r, rows=r['rows']+[('Hinweis', 'normal', 'Andere Richtung '+ f'nur bis 4 V geprüft, weil Kontakt {two} keine hohe Spannung kann')])
         return dict(r, pins={one: 'Bein 1', two: 'Bein 2'})
 
     def regulator(self, into, mass, out):

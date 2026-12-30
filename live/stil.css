@@ -45,13 +45,10 @@ select{display:block;width:100%;min-height:44px;margin-top:.2rem;padding:.3rem .
 table{width:100%;border-collapse:collapse}td,th{padding:.5rem .4rem;border-top:1px solid var(--linie);text-align:left;vertical-align:top}td:first-child{width:1.8rem;font-weight:700}
 .sockel{width:100%;max-width:760px;display:block;margin:.6rem auto}.sockel text{fill:var(--tinte);font:600 11px system-ui;text-anchor:middle}
 .schild{display:inline-block;padding:.1rem .6rem;border:1px dashed var(--linie);border-radius:999px;color:var(--leise);font-size:.85rem}
-/* Gerät: Display 320 × 240 und die eine blaue Taste */
-.geraet{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:1.5rem;margin:1rem 0;padding:1.2rem;border-radius:16px;background:var(--leiste)}
-#display{width:320px;max-width:100%;height:240px;display:flex;flex-direction:column;justify-content:center;gap:.4rem;padding:1rem;border:6px solid #0b1220;border-radius:10px;background:#101a2c;color:#e8edf6;font-size:1.15rem}
-#display b{font-size:1.35rem;line-height:1.2}#display small{color:#a9b6ca}#display .ok{color:#4fd0a2}#display .teil{color:#ffc928}
-#display[data-zeigt=qr]{flex-direction:row;align-items:center;gap:.7rem;padding:.5rem;font-size:.9rem}#display[data-zeigt=qr] img{width:180px;flex:none;background:#fff}#display[data-zeigt=qr] span{min-width:0;overflow-wrap:anywhere}#display[data-zeigt=qr] b{font-size:inherit}
-#taste{width:88px;height:88px;border:6px solid var(--papier);border-radius:50%;background:#1f4e9c;touch-action:none;user-select:none}#taste.unten{background:#17408f;transform:scale(.94)}
-.ziffern{font-size:1.35rem!important;letter-spacing:.06em}
+.blatt{display:flex;flex-wrap:wrap;align-items:flex-start;gap:.4rem 1.4rem;margin:.8rem 0}.blatt:empty{display:none}.blatt>table,.blatt>div:last-child:not(.schaltbild){flex:1 1 300px;width:auto}.blatt h2{margin:.2rem 0 .5rem}
+.schaltbild svg{display:block;width:150px;height:auto}.schaltbild polyline{fill:none;stroke:var(--blau);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.schaltbild text{fill:var(--tinte);font:600 20px ui-monospace,Consolas,monospace}
+html[lang=en] .nurde,html:not([lang=en]) .nuren{display:none!important}
+.werte{font-variant-numeric:tabular-nums}.werte th small{display:block;color:var(--leise);font-weight:400}.werte td:nth-child(3){font-weight:650}
 #anmelden{align-items:end}#anmelden p{flex-basis:100%;margin:0;color:var(--rot)}input{display:block;width:100%;min-height:44px;margin-top:.2rem;padding:.3rem .6rem;border:1px solid var(--linie);border-radius:8px;background:var(--feld);color:var(--tinte);font:inherit;letter-spacing:.1em}
 .foto{display:block;width:100%;max-width:480px;margin:.8rem auto;border:1px solid var(--linie);border-radius:8px}
 .ringe{display:block;width:100%;max-width:420px;margin:.6rem auto}

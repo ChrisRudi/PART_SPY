@@ -127,6 +127,7 @@ Geht ein Schritt schief: ausstecken und nicht weitermachen.
 | `partspy/anzeige.h`, `kamera.h` | Display, Kamera und Licht |
 | `partspy/pruefwerte.h`, `schrift.h` | von `erzeugen.py` geschrieben |
 | `../live/display.py`, `geraeteansicht.js` | Seiten fürs Display, dieselbe Anzeige im Browser |
+| `../live/schaltzeichen.py`, `kennwerte.py` | [Schaltzeichen und Schreibweise der Werte](../live/SCHALTZEICHEN.md), für Display und Oberfläche |
 | `../live/echt.py` | Messreihen und Urteile |
 | `../live/messplatz.py` | Taste, Display, Reihenfolge |
 | `../live/nachbau.py`, `test_echt.py` | nachgerechnete Platine und Tests |

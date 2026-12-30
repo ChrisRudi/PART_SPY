@@ -35,6 +35,7 @@ def chart(title, x, y, lines):
 
 
 de = lambda v, n=2: f'{v:.{n}f}'.replace('.', ',')
+NO_MAINS = ('Hinweis', 'normal', 'Dieser Test sagt nichts darüber, ob das Teil 230 V sicher sperrt')
 result = lambda signal, title, rows, charts=(): dict(signal=signal, title=title, rows=rows, charts=list(charts))
 
 
@@ -72,15 +73,15 @@ def mosfet(spec, state):
 def judge_mosfet(m):
     kind = 'N-Kanal' if m['sign'] > 0 else 'P-Kanal'
     if m['leak'] > 1e-3:
-        return result('defekt', 'MOSFET defekt', [('Gate', 'defekt', f"nicht isoliert, es fließen {number(m['leak']/1e3, 'A')}"), ('Drain und Source', 'defekt', 'leitet auch ohne Ansteuerung')])
-    ohm = lambda p: number(p[0]/p[1]*1e3, 'Ω') if p[0]/p[1] > 5e-5 else 'unter 50 mΩ, genauer geht es im Sockel nicht,'      # der Übergang im Sockel zählt mit
-    easy, minus = m['weak'][0] < .2, '' if m['sign'] > 0 else '−'
-    rows = [('Gate', 'ok', 'isoliert'), ('Eingebaute Diode', 'ok', number(m['body'], 'V')),
-            ('Schwellspannung UGS(th)', 'ok' if m['start'] else 'teil', f"{minus}{de(m['start'])} V bei 250 µA" if m['start'] else f"über {de(GATE, 1)} V"),
-            ('Widerstand RDS(on)', 'ok' if m['full'][0] < .5 else 'teil', f"{ohm(m['full'])} bei {minus}{de(m['most'], 1)} V am Gate und {de(m['full'][1], 0)} mA" if m['full'][0] < .5 else f"mit {minus}{de(m['most'], 1)} V am Gate noch nicht ganz offen")]
+        return result('defekt', 'MOSFET defekt', [('IGSS', 'defekt', number(m['leak']/1e3, 'A')), ('Hinweis', 'defekt', 'Gate nicht isoliert, leitet auch ohne Ansteuerung')])
+    ohm = lambda p: number(p[0]/p[1]*1e3, 'Ω') if p[0]/p[1] > 5e-5 else '< 50 mΩ'      # der Übergang im Sockel zählt mit
+    easy, minus, full = m['weak'][0] < .2, '' if m['sign'] > 0 else '−', m['full'][0] < .5
+    most = f"UGS {minus}{de(m['most'], 1)} V"
+    rows = [('UGS(th)', 'ok', f"{minus}{de(m['start'])} V bei ID 250 µA") if m['start'] else ('UGS(th)', 'teil', f'> {de(GATE, 1)} V bei ID 250 µA'),
+            ('RDS(on)', 'ok', f"{ohm(m['full'])} bei {most}, ID {de(m['full'][1], 0)} mA") if full else ('RDS(on)', 'teil', f'nicht offen bei {most}')]
     if m['high']:
-        rows.append(('RDS(on) mit 10 V am Gate', 'ok', f"{ohm(m['high'])} bei {de(m['high'][1], 0)} mA"))
-    rows.append(('Für 3,3 V am Gate geeignet', 'ok' if easy else 'normal', 'ja, bei kleinem Strom' if easy else 'nein, er öffnet damit nicht ganz'))
+        rows.append(('RDS(on)', 'ok', f"{ohm(m['high'])} bei UGS 10 V, ID {de(m['high'][1], 0)} mA"))
+    rows += [('UF', 'ok', number(m['body'], 'V')), ('IGSS', 'ok', '< 1 µA'), ('Logikpegel', 'ok' if easy else 'normal', f"{'ja' if easy else 'nein'} bei UGS {minus}3,3 V")]
     return result('ok', f'MOSFET {kind}', rows, [chart('Ausgang: ID über UDS, je UGS eine Kurve', ('UDS', 'V'), ('ID', 'mA'), m['lines']), chart('Steuerung: ID über UGS', ('UGS', 'V'), ('ID', 'mA'), {'': m['transfer']})])
 
 
@@ -110,12 +111,12 @@ def jfet(spec, state):
 
 def judge_jfet(m):
     if m['top'] < .01:
-        return result('defekt', 'JFET defekt', [('Kanal', 'defekt', 'leitet ohne Ansteuerung nicht, das müsste er')])
+        return result('defekt', 'JFET defekt', [('IDSS', 'defekt', '< 10 µA bei UGS 0 V')])
     good = [(g, math.sqrt(i)) for g, i in m['transfer'] if i > 1e-3]
     (g1, r1), (g2, r2) = good[0], good[-1]            # die Wurzel des Stroms ist fast eine Gerade
     pinch = g1-r1*(g2-g1)/(r2-r1)
-    return result('ok', 'JFET N-Kanal', [('Ohne Ansteuerung', 'ok', 'leitet'), ('Strom IDSS bei UGS = 0', 'ok', number(m['top']/1e3, 'A')), ('Abschnürspannung', 'ok', f'rund −{de(-pinch, 1)} V'),
-                  ('Drain und Source', 'normal', 'elektrisch gleich, die Messung kann sie nicht unterscheiden')],
+    return result('ok', 'JFET N-Kanal', [('IDSS', 'ok', number(m['top']/1e3, 'A')+' bei UGS 0 V'), ('UGS(off)', 'ok', f'ca. −{de(-pinch, 1)} V'),
+                  ('Hinweis', 'normal', 'Drain und Source sind elektrisch gleich')],
                   [chart('Ausgang: ID über UDS bei UGS = 0', ('UDS', 'V'), ('ID', 'mA'), {'': m['line']}), chart('Steuerung: ID über UGS', ('UGS', 'V'), ('ID', 'mA'), {'': m['transfer']})])
 
 
@@ -130,8 +131,8 @@ def darlington(spec, state):
 def judge_darlington(m):
     gain = m['ic']/m['ib']*1e3
     good = gain > 1000 and m['ube'] > 1
-    return result('ok' if good else 'defekt', 'Darlington-Transistor NPN' if good else 'Verstärkt zu wenig',
-                  [('Stromverstärkung', 'ok' if good else 'defekt', f"{gain:.0f} bei {number(m['ib']/1e6, 'A')} Basisstrom"), *([] if not good else [('UBE', 'ok', f"{de(m['ube'])} V, zwei Übergänge in Reihe"), ('UCE eingeschaltet', 'normal', f"{de(m['low'])} V, tiefer geht es nicht")])],
+    return result('ok' if good else 'defekt', 'Darlington NPN' if good else 'Verstärkt zu wenig',
+                  [('hFE', 'ok' if good else 'defekt', f"{gain:.0f} bei IB {number(m['ib']/1e6, 'A')}"), *([] if not good else [('UBE', 'ok', f"{de(m['ube'])} V"), ('UCE(sat)', 'normal', f"{de(m['low'])} V bei IB 100 µA")])],
                   [chart('Ausgang: IC über UCE, je Basisstrom eine Kurve', ('UCE', 'V'), ('IC', 'mA'), m['lines'])] if good else [])
 
 
@@ -147,13 +148,11 @@ def thyristor(spec, state):
 
 def judge_thyristor(m):
     if max(m['blocks']) > .1:
-        return result('defekt', 'Sperrt nicht', [('Ohne Zündung', 'defekt', f"es fließen {number(max(m['blocks'])/1e3, 'A')}, vermutlich durchlegiert")])
+        return result('defekt', 'Sperrt nicht', [('I', 'defekt', number(max(m['blocks'])/1e3, 'A')+' bei IG 0 A'), ('Hinweis', 'defekt', 'leitet ohne Zündung, vermutlich durchlegiert')])
     if m['gate'] is None and not m['back']:
-        return result('teil', 'Zündet nicht', [('Ohne Zündung', 'ok', 'sperrt'), ('Zündstrom', 'teil', f'über {PUSH} mA, mehr gibt das Gerät nicht her. Defekt oder unempfindlicher Typ')])
-    return result('ok', 'Triac' if m['back'] else 'Thyristor', [('Ohne Zündung', 'ok', 'sperrt in beide Richtungen, geprüft mit 5 V'), ('Zündstrom', 'ok', number(m['gate']/1e3, 'A') if m['gate'] else f'über {PUSH} mA'),
-                  ('Umgekehrt gepolt', 'ok', 'zündet auch' if m['back'] else 'zündet nicht'), ('Bleibt nach dem Zünden an', 'ok' if m['stays'] else 'teil', 'ja' if m['stays'] else 'nein'),
-                  ('Haltestrom', 'ok' if m['hold'] else 'normal', number(m['hold']/1e3, 'A') if m['hold'] else 'zu groß für diese Messung'), ('Spannung eingeschaltet', 'normal', number(m['on'], 'V')),
-                  ('Netzspannung', 'normal', 'Dieser Test sagt nichts darüber, ob das Teil 230 V sicher sperrt')])
+        return result('teil', 'Zündet nicht', [('IGT', 'teil', f'> {PUSH} mA'), ('Hinweis', 'normal', 'Defekt oder unempfindlicher Typ, mehr Zündstrom gibt das Gerät nicht her')])
+    return result('ok', 'Triac' if m['back'] else 'Thyristor', [('IGT', 'ok', number(m['gate']/1e3, 'A') if m['gate'] else f'> {PUSH} mA'), ('IH', 'ok' if m['hold'] else 'normal', number(m['hold']/1e3, 'A') if m['hold'] else 'nicht messbar'),
+                  ('UT', 'ok', number(m['on'], 'V')), *([] if m['stays'] else [('Hinweis', 'teil', 'bleibt nach dem Zünden nicht an')]), NO_MAINS])
 
 
 # ---- Z-Diode, Diac und Sperrspannung mit der hohen Spannung ----
@@ -184,20 +183,20 @@ def judge_high(m):
     ends = [p[-1] for p in (m['forward'], m['back'])]
     top = [max(u for u, _ in p) for p in (m['forward'], m['back'])]
     if any(i > 1 and u < .15 for u, i in ends):
-        return result('defekt', 'Kurzschluss', [('Hohe Spannung', 'defekt', 'nicht eingeschaltet, das Teil leitet schon bei kleiner Spannung')])
+        return result('defekt', 'Kurzschluss', [('Hinweis', 'defekt', 'leitet schon bei kleiner Spannung, 36 V blieben aus')])
     lines = {'': [(-u, -i) for u, i in reversed(m['back'])]+m['forward'][1:]}
     draw = [chart('Strom über Spannung', ('U', 'V'), ('I', 'mA'), lines)]
     leads = [i > 1 for _, i in ends]
     if all(leads) and min(top) > 5 and all(t-e[0] > 2 for t, e in zip(top, ends)):
-        return result('ok' if abs(top[0]-top[1]) < 3 else 'teil', 'Diac', [('Kippt bei', 'ok', f'{de(top[0], 1)} V und −{de(top[1], 1)} V'), ('Danach', 'ok', f'fällt die Spannung um rund {de(top[0]-ends[0][0], 0)} V')], draw)
+        return result('ok' if abs(top[0]-top[1]) < 3 else 'teil', 'Diac', [('UBO', 'ok', f'{de(top[0], 1)} V'), ('UBO', 'ok', f'−{de(top[1], 1)} V'), ('UBO−U', 'ok', f'{de(top[0]-ends[0][0], 0)} V')], draw)
     if all(leads) and min(top) > 5:
-        return result('ok', 'Varistor oder Schutzdiode', [('Leitet ab', 'ok', f'{de(top[0], 1)} V und −{de(top[1], 1)} V'), ('Richtung', 'normal', 'beide Richtungen gleich')], draw)
+        return result('ok', 'Varistor / Schutzdiode', [('UBR', 'ok', f'{de(top[0], 1)} V'), ('UBR', 'ok', f'−{de(top[1], 1)} V')], draw)
     if all(leads):
         u, i = next(p for p in (m['forward'] if ends[0] > ends[1] else m['back']) if p[1] >= min(4, max(ends)[1]))
-        return result('ok', 'Z-Diode', [('Zenerspannung', 'ok', f'{de(u, 1)} V bei {de(i, 0)} mA'), ('Flussspannung', 'ok', number(min(ends)[0], 'V'))], draw)
+        return result('ok', 'Z-Diode', [('UZ', 'ok', f'{de(u, 1)} V bei IZ {de(i, 0)} mA'), ('UF', 'ok', number(min(ends)[0], 'V'))], draw)
     if any(leads):
-        return result('ok', 'Diode', [('Flussspannung', 'ok', number(ends[leads.index(True)][0], 'V')), ('Sperrspannung', 'ok', f'über {HIGH} V, weiter kann das Gerät nicht prüfen')], draw)
-    return result('teil', 'Leitet nicht', [('Bis 36 V', 'teil', 'in keiner Richtung')], draw)
+        return result('ok', 'Diode', [('UF', 'ok', number(ends[leads.index(True)][0], 'V')), ('UR', 'ok', f'> {HIGH} V')], draw)
+    return result('teil', 'Leitet nicht', [('UBR', 'teil', f'> {HIGH} V'), ('Hinweis', 'normal', 'leitet in keiner Richtung')], draw)
 
 
 # ---- Spannungsregler ----
@@ -218,13 +217,13 @@ def regulator(spec, state):
 def judge_regulator(m):
     draw = [chart('Ausgang über Eingang', ('Eingang', 'V'), ('Ausgang', 'V'), {'': m['points']})]
     if not m['steady']:
-        return result('defekt', 'Regelt nicht', [('Ausgang', 'defekt', 'steigt mit dem Eingang mit')], draw)
+        return result('defekt', 'Regelt nicht', [('Hinweis', 'defekt', 'Ausgang steigt mit dem Eingang mit')], draw)
     out = m['points'][-1][1]
     norm = min((1.8, 2.5, 3.3, 5, 6, 8, 9, 10, 12, 15, 18, 24), key=lambda n: abs(n-out))
     start = next(u for u, v in m['points'] if v > .98*out)
     good = abs(out/norm-1) < .05
     return result('ok' if good else 'teil', f'Spannungsregler {de(norm, 1).replace(",0", "")} V' if good else 'Spannungsregler, ungewöhnlicher Wert',
-                  [('Ausgang ohne Last', 'ok' if good else 'teil', f'{de(out)} V'), ('Eingang mindestens', 'ok', f'{de(start, 1)} V' if start > SUPPLY else f'höchstens {SUPPLY} V'), ('Eigenverbrauch', 'normal', number(m['own']/1e3, 'A')),
+                  [('UA', 'ok' if good else 'teil', f'{de(out)} V'), ('UE(min)', 'ok', f'{de(start, 1)} V' if start > SUPPLY else f'< {SUPPLY} V'), ('IQ', 'normal', number(m['own']/1e3, 'A')),
                    ('Hinweis', 'normal', 'Ohne Kondensatoren kann ein echter Regler schwingen')], draw)
 
 
@@ -236,8 +235,8 @@ def coupler(spec, state):
 
 def judge_coupler(m):
     rate = m['bright']/m['led']*100
-    return result('ok' if rate > 20 else 'defekt', 'Optokoppler' if rate > 20 else 'Optokoppler überträgt nicht', [('LED im Eingang', 'ok', f"{de(m['volt'])} V bei {de(m['led'], 0)} mA"), ('Ausgang ohne Licht', 'ok', 'sperrt'),
-                  ('Übertragung (CTR)', 'ok' if rate > 20 else 'defekt', f"{rate:.0f} %, {de(m['bright'], 1)} mA am Ausgang"), ('Isolation', 'normal', 'Dieser Test sagt nichts darüber, wie viel Spannung er sicher trennt')])
+    return result('ok' if rate > 20 else 'defekt', 'Optokoppler' if rate > 20 else 'Optokoppler überträgt nicht', [('UF', 'ok', f"{de(m['volt'])} V bei IF {de(m['led'], 0)} mA"),
+                  ('CTR', 'ok' if rate > 20 else 'defekt', f"{rate:.0f} % bei IF {de(m['led'], 0)} mA"), ('Hinweis', 'normal', 'Dieser Test sagt nichts darüber, wie viel Spannung er sicher trennt')])
 
 
 # ---- Brückengleichrichter: Beine finden, nur aus den leitenden Richtungen ----
@@ -251,10 +250,11 @@ def bridge(spec, state):
 def judge_bridge(m):
     into, out = {a for a, _ in m['ways']}, {b for _, b in m['ways']}
     plus, minus = out-into, into-out
-    rows = [('Leitet', 'normal', ', '.join(f'{a} → {b}: {de(u)} V' for (a, b), u in sorted(m['ways'].items())))]
+    one = [u for u in m['ways'].values() if u < 1]
+    rows = [('UF', 'ok', f'{de(max(one))} V')] if one else []
     if len(m['ways']) != 5 or len(plus) != 1 or len(minus) != 1:
-        return result('defekt', 'Gleichrichter defekt', rows+[('Dioden', 'defekt', f"{sum(u < 1 for u in m['ways'].values())} von 4 in Ordnung")])
-    return result('ok', 'Brückengleichrichter', rows+[('Plus', 'ok', f'Kontakt {min(plus)}'), ('Minus', 'ok', f'Kontakt {min(minus)}'), ('Wechselspannung', 'ok', 'die zwei übrigen')])
+        return result('defekt', 'Gleichrichter defekt', rows+[('Dioden', 'defekt', f'{len(one)} von 4 in Ordnung')])
+    return result('ok', 'Brückengleichrichter', rows)
 
 
 # ---- Potentiometer ----
@@ -267,9 +267,9 @@ def pot(spec, state):
 def judge_pot(m):
     a, b, both = m['ohm']                            # Kontakt 1-2, 2-3, 1-3
     if math.isinf(a+b):
-        return result('defekt', 'Schleifer ohne Verbindung', [('Bahn', 'ok', number(both, 'Ω')), ('Schleifer', 'defekt', 'keine Verbindung')])
+        return result('defekt', 'Schleifer ohne Verbindung', [('R', 'ok', number(both, 'Ω'))])
     good = abs(a+b-both) < .03*both
-    return result('ok' if good else 'teil', 'Potentiometer' if good else 'Nicht erkannt', [('Gesamt', 'ok', number(both, 'Ω')), ('Schleifer', 'ok', 'Kontakt 2'), ('Stellung', 'normal', f'{a/both*100:.0f} %'), ('Beide Teile zusammen', 'ok' if good else 'teil', number(a+b, 'Ω'))])
+    return result('ok' if good else 'teil', 'Potentiometer' if good else 'Nicht erkannt', [('R', 'ok', number(both, 'Ω')), ('Stellung', 'normal', f'{a/both*100:.0f} %'), *([] if good else [('Hinweis', 'teil', 'Die beiden Teile ergeben nicht den ganzen Widerstand')])])
 
 
 # ---- Heißleiter und Kaltleiter: messen, mit den Fingern wärmen, noch einmal messen ----
@@ -280,7 +280,7 @@ def thermistor(spec, state):
 def judge_thermistor(m):
     change = m['warm']/m['cold']-1
     name = 'Heißleiter (NTC)' if change < -.1 else 'Kaltleiter (PTC)' if change > .1 else 'Ändert sich nicht'
-    return result('ok' if abs(change) > .1 else 'defekt', name, [('Vorher', 'ok', number(m['cold'], 'Ω')), ('Nach dem Wärmen mit den Fingern', 'ok' if abs(change) > .1 else 'defekt', f"{number(m['warm'], 'Ω')}, {change*100:+.0f} %".replace('-', '−'))])
+    return result('ok' if abs(change) > .1 else 'defekt', name, [('R kalt', 'ok', number(m['cold'], 'Ω')), ('R warm', 'ok' if abs(change) > .1 else 'defekt', number(m['warm'], 'Ω')), ('Änderung', 'normal', f'{change*100:+.0f} %'.replace('-', '−'))])
 
 
 # ---- Widerstandsnetzwerk mit gemeinsamem Bein 1 ----
@@ -291,9 +291,9 @@ def network(spec, state):
 def judge_network(m):
     whole = sorted(r for r in m['ohm'] if math.isfinite(r))
     middle = whole[len(whole)//2]
-    rows = [(f'Kontakt 1 und {k+2}', 'ok' if abs(r/middle-1) < .05 else 'defekt', number(r, 'Ω') if math.isfinite(r) else 'keine Verbindung') for k, r in enumerate(m['ohm'])]
+    rows = [(f'R{k+1}', 'ok' if abs(r/middle-1) < .05 else 'defekt', number(r, 'Ω') if math.isfinite(r) else 'keine Verbindung') for k, r in enumerate(m['ohm'])]
     bad = sum(r[1] == 'defekt' for r in rows)
-    return result('teil' if bad else 'ok', f'{bad} von {len(rows)} Widerständen fehlerhaft' if bad else f"Widerstandsnetzwerk {len(rows)} × {number(middle, 'Ω')}", rows)
+    return result('teil' if bad else 'ok', f'{bad} von {len(rows)} Widerständen fehlerhaft' if bad else f"Netzwerk {len(rows)} × {number(middle, 'Ω')}", rows)
 
 
 # ---- Fotowiderstand: das Licht des Geräts wird ein- und ausgeschaltet ----
@@ -303,7 +303,7 @@ def ldr(spec, state):
 
 def judge_ldr(m):
     good = m['dark'] > 3*m['light']
-    return result('ok' if good else 'defekt', 'Fotowiderstand' if good else 'Reagiert nicht auf Licht', [('Licht aus', 'ok', number(m['dark'], 'Ω')), ('Licht an', 'ok' if good else 'defekt', number(m['light'], 'Ω'))])
+    return result('ok' if good else 'defekt', 'Fotowiderstand' if good else 'Reagiert nicht auf Licht', [('R dunkel', 'ok', number(m['dark'], 'Ω')), ('R hell', 'ok' if good else 'defekt', number(m['light'], 'Ω'))])
 
 
 # ---- 7-Segment-Anzeige, übliche Belegung mit zehn Beinen ----
@@ -316,7 +316,7 @@ def digit(spec, state):
 
 def judge_digit(m):
     dark = [s for s, u in m['volt'].items() if u is None]
-    return result('teil' if dark else 'ok', 'Segment '+', '.join(dark)+' bleibt dunkel' if dark else f"7-Segment-Anzeige, gemeinsame {m['common']}", [(f'Segment {s}' if len(s) == 1 else s, 'defekt' if u is None else 'ok', 'leuchtet nicht' if u is None else number(u, 'V')) for s, u in m['volt'].items()])
+    return result('teil' if dark else 'ok', 'Segment '+', '.join(dark)+' bleibt dunkel' if dark else '7-Segment-Anzeige', [('Gemeinsam', 'normal', m['common'])]+[('UF '+s, 'defekt' if u is None else 'ok', 'leuchtet nicht' if u is None else number(u, 'V')) for s, u in m['volt'].items()])
 
 
 GROUPS = {'mosfet': 'MOSFET', 'verwandt': 'Weitere Transistoren', 'thyristor': 'Thyristor / Triac', 'hoch': 'Bis 36 V', 'regler': 'Spannungsregler', 'optokoppler': 'Optokoppler', 'weitere': 'Weitere'}

@@ -50,7 +50,7 @@ class Display {
     this.c.putImageData(this.bild, 0, 0);
   }
 }
-const worte = befehle => befehle.flatMap(b => b.startsWith('anzeige ') ? b.slice(8).split('|').slice(1).filter(Boolean) : b.startsWith('qr ') ? ['QR-Code', b.split(' ').slice(3).join(' ')] : []).join('. ');   // für Vorleseprogramme
+const worte = befehle => befehle.flatMap(b => b.startsWith('anzeige ') ? b.slice(8).split('|').slice(1).filter(Boolean) : b.startsWith('bild ') ? b.slice(5).split('|').filter(t => /^T \d 0 /.test(t)).map(t => t.split(' ').slice(5).join(' ')) : b.startsWith('qr ') ? ['QR-Code', b.split(' ').slice(3).join(' ')] : []).join('. ');   // für Vorleseprogramme
 
 // ---- Umschalter „Gerät | PC“ ----
 let ansicht = 'pc', geraetTakt = null, geraetNr = -1;

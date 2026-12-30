@@ -78,3 +78,8 @@ function typSuche(text, gruppe = 'Alle') {               // genaue Treffer zuers
   const rang = n => n === t ? 0 : t.length > 3 && t.startsWith(n) ? 1 : n.startsWith(t) ? 2 : t.length > 1 && n.includes(t) ? 3 : 9;
   return TYPEN.map(z => [rang(z[0]), z]).filter(([r, z]) => (r < 9 || !t) && (gruppe === 'Alle' || z[1] === gruppe)).sort((a, b) => a[0] - b[0] || a[1][0].localeCompare(b[1][0], 'de', {numeric: true})).map(x => x[1]);
 }
+
+// Datenblatt: direkt beim Hersteller, wo die Adresse geprüft ist, sonst eine Suche. Es geht nur der Typ hinaus, erst beim Anklicken
+const TI = {4069: 'cd4069ub', ULN2003: 'uln2003a', ...Object.fromEntries('NE555 LM358 LM324 LM393 TL072 NE5532'.split(' ').map(t => [t, t.toLowerCase()])), ...Object.fromEntries([4001, 4002, 4011, 4012, 4070, 4071, 4081].map(t => [t, `cd${t}b`])),
+  ...Object.fromEntries('74HC00 74HC02 74HC04 74HC14 74HC86 74HC74 74HC138 74HC595 74LS08 74LS10 74LS20 74LS27 74LS32'.split(' ').map(t => [t, 'sn' + t.toLowerCase()]))};
+const datenblatt = typ => `<a class="knopf" target="_blank" rel="noopener noreferrer" href="${TI[typ] ? 'https://www.ti.com/lit/gpn/' + TI[typ] : 'https://www.datasheetarchive.com/?q=' + encodeURIComponent(typ)}">${TI[typ] ? 'Datenblatt (PDF)' : 'Datenblatt suchen'}</a>`;

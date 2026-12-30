@@ -22,13 +22,13 @@ def find(text):
         if key in WORDS:
             numbers, codes = iter(NUMBER.findall(text)), iter(CODE.findall(bare))
             return re.sub('[#§]', lambda m: number(next(numbers)) if m[0] == '#' else next(codes), WORDS[key])
-    if all(w in UNITS or re.search(r'\d', w) or not re.search('[a-zäöüß]', w) for w in re.findall(r'[^\W_]+', text)):
-        return NUMBER.sub(lambda m: number(m[0]), text)
     for de, en in SPLIT.items():
         if de in text:
             parts = [find(p) for p in text.split(de)]
             if None not in parts:
                 return en.join(parts)
+    if all(w in UNITS or re.search(r'\d', w) or not re.search('[a-zäöüß]', w) for w in re.findall(r'[^\W_]+', text)):
+        return NUMBER.sub(lambda m: number(m[0]), text)
     return None
 
 

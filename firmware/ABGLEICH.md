@@ -10,14 +10,15 @@ Was die Oberfläche zeigt, soll das Gerät auch können. Und das Display soll so
 
 | Inhalt | Vorher | Jetzt |
 |---|---|---|
-| Ergebnis mit Farbe, Zeichen und Werten | ja | ja |
-| **Welches Bein ist was?** | **fehlte**, stand nur am PC | Namen als Text, dazu ein Bild vom Sockel mit den Kontakten |
+| Ergebnis | Sätze untereinander | [Schaltzeichen](../live/SCHALTZEICHEN.md) mit Kontaktnummern, daneben eine Tabelle wie im Datenblatt: Kurzzeichen, Wert, Bedingung |
+| **Welches Bein ist was?** | **fehlte**, stand nur am PC | am Schaltzeichen und im Bild vom Sockel |
 | Lange Ergebnisse | nach acht Zeilen ohne Hinweis abgeschnitten | mehrere Seiten, sie wechseln alle fünf Sekunden |
 | Kennlinien und andere Diagramme | nur am PC | eigene Seite je Diagramm |
 | Hohe Spannung | nur Text | die beteiligten Kontakte sind im Sockelbild rot |
 | Fehlerhafter Logikchip | nur Text | fehlerhafte Kontakte rot |
 | QR-Code | mit Zahlencode, ohne Adresse für den PC | Adresse und Zahlencode |
 | Vorschlag und Nachricht der KI | nur am PC | am Display |
+| Abgelesener Aufdruck | nur am PC, ohne Bezug zur Messung | eigene Seite und beim nächsten Ergebnis. Lange Hinweise und der Link zum Datenblatt bleiben am PC |
 | Selbsttest | nur am PC | der Startbildschirm sagt, ob er gemacht ist |
 | Englisch | nur mit `--englisch` | folgt dem Knopf **EN** in der Oberfläche |
 | Livebild der Kamera | nur am PC | weiter nur am PC, Fotos sind für die Leitung zum Display zu langsam |
@@ -39,7 +40,7 @@ Was die Oberfläche zeigt, soll das Gerät auch können. Und das Display soll so
 
 | Stelle | Vorher | Jetzt |
 |---|---|---|
-| Display am Bildschirm | eigene Zeichnung mit anderem Text als am Gerät | zeichnet genau die Befehle, die das Gerät bekommt, mit derselben Schrift |
+| Display am Bildschirm | eigene Zeichnung mit anderem Text als am Gerät | zeichnet genau die Befehle, die das Gerät bekommt, mit derselben Schrift. Die alte Zeichnung ist gelöscht |
 | Umschalter oben rechts | gab es nicht | **Gerät \| PC** |
 
 ## Was am Gerät allein nicht geht
@@ -56,6 +57,6 @@ Mit der Firmware 0.1 geht das noch nicht. Oben steht dann **Simulation**.
 
 - USB-Tester und Module
 - Triac und Optokoppler
-- Aufdruck lesen, Kopf erkennen, Licht automatisch einstellen
+- Aufdruck selbst lesen (bis dahin liest ihn eine KI oder ein Mensch vom Foto), Kopf erkennen, Licht automatisch einstellen
 
 Decoder, Unterricht und Verlauf brauchen kein Gerät.

@@ -45,10 +45,10 @@ def find(part, contacts=(1, 2, 3)):
             ab, ba = part.gain(base, a, b, polarity), part.gain(base, b, a, polarity)
             high, low = max(ab, ba), min(ab, ba)
             if high < 10 or high < 3*low:
-                return dict(signal='defekt', title='Verstärkt nicht', pins={}, rows=rows+[('Verstärkung', 'defekt', f'{ab} und {ba}')])
+                return dict(signal='defekt', title='Verstärkt nicht', pins={}, rows=rows+[('hFE', 'defekt', f'{high}'), ('hFE rev.', 'defekt', f'{low}')])
             c, e = (a, b) if ab > ba else (b, a)
             return dict(signal='ok', title='Transistor '+('NPN' if polarity == 1 else 'PNP'), pins={base+1: 'Basis', c+1: 'Kollektor', e+1: 'Emitter'},
-                        rows=rows+[('Verstärkung', 'ok', f'{high}, umgekehrt gepolt nur {low}')])
+                        rows=rows+[('hFE', 'ok', f'{high}'), ('hFE rev.', 'normal', f'{low}')])
     if len(ways) == 1:
         (a, b), = ways                               # die eingebaute Diode: beim N-Kanal von Source nach Drain, beim P-Kanal umgekehrt
         gate = 3-a-b
@@ -59,7 +59,7 @@ def find(part, contacts=(1, 2, 3)):
     for gate in range(3):
         a, b = [p for p in range(3) if p != gate]
         if ways == {(gate, a), (gate, b), (a, b), (b, a)}:
-            return dict(signal='ok', title='JFET N-Kanal', pins={gate+1: 'Gate', a+1: 'D oder S', b+1: 'D oder S'}, rows=rows+[('Drain und Source', 'normal', 'elektrisch gleich, nicht zu unterscheiden')])
+            return dict(signal='ok', title='JFET N-Kanal', pins={gate+1: 'Gate', a+1: 'D oder S', b+1: 'D oder S'}, rows=rows+[('Hinweis', 'normal', 'Drain und Source sind elektrisch gleich')])
     return dict(signal='teil' if ways else 'defekt', title='Nicht erkannt' if ways else 'Kein Transistor oder defekt', pins={}, rows=rows)
 
 

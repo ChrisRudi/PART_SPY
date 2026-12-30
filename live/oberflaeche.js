@@ -122,7 +122,7 @@ function automatisch() {
 const gruppeVon = k => Object.keys(info.more).find(g => k in info.more[g]);
 const allesWaehlbar = pick => options(info.parts, pick) + Object.entries(info.more).map(([g, l]) => `<optgroup label="${info.groups[g]}">${options(l, pick)}</optgroup>`).join('');
 const holeTeil = async (key, state = 'gut') => (await ask(`/teil/${key}/${state}`)).json();
-const teilHtml = r => `${verdict(r.signal, r.title)}${table(r.rows)}${r.charts.map(diagramm).join('')}${socket(Object.fromEntries(Object.entries(r.pins).map(([k, n]) => [k, ['var(--blau)', n]])))}`;
+const teilHtml = r => `${ergebnis(r)}${r.charts.map(diagramm).join('')}${socket(Object.fromEntries(Object.entries(r.pins).map(([k, n]) => [k, ['var(--blau)', n]])))}`;
 const zustand = {};
 function merkeTeil(key, r) {
   if (log[0]?.way?.at(-1) === key && log[0].result.title === r.title) return;
@@ -151,9 +151,9 @@ function diagramm(c) {                                  // Linien mit Beschriftu
   return `<figure class="diagramm"><figcaption>${c.title}</figcaption><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${c.title}">${stufen(ax).map(v => `<path class="${v ? 'netz' : 'null'}" d="M${X(v)} ${o}V${H - u}"/><text class="mitte" x="${X(v)}" y="${H - u + 18}">${z(v)}</text>`).join('')}${stufen(ay).map(v => `<path class="${v ? 'netz' : 'null'}" d="M${l} ${Y(v)}H${W - rr}"/><text class="ende" x="${l - 8}" y="${Y(v) + 4}">${z(v)}</text>`).join('')}${c.lines.map(x => `<polyline points="${x.points.map(p => X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1)).join(' ')}"/>`).join('')}${namen}<text class="mitte" x="${(l + W - rr) / 2}" y="${H - 6}">${c.x[0]} in ${c.x[1]}</text><text class="mitte" transform="translate(14 ${(H - u + o) / 2}) rotate(-90)">${c.y[0]} in ${c.y[1]}</text></svg></figure>`;
 }
 function vorschlag(state) {                             // die KI möchte etwas; auslösen kann nur die Taste
-  const w = state.wish, box = $('vorschlag'), d = $('display'); box.hidden = !w;
-  if (w) { box.innerHTML = `<span><b>Die KI schlägt vor:</b> ${w.tool === 'messen' ? 'Bauteil messen, Vorwiderstand ' + w.vorwiderstand + 'Ω' : w.typ + ' prüfen'}. Zum Starten die Taste am Gerät drücken.</span> <button class="knopf" id="hin">Zur Taste</button> <button class="knopf" id="weg">Ablehnen</button>`; $('hin').onclick = () => info.geraet ? waehleAnsicht('geraet') : go('geraet', 'taste'); $('weg').onclick = () => post('/wunsch', {}); }
-  if (d && !wanted && d.dataset.zeigt !== 'qr' && (w || state.note || ['wunsch', 'notiz'].includes(d.dataset.zeigt))) anzeige(w ? 'wunsch' : state.note ? 'notiz' : 'bereit');
+  const w = state.wish, g = state.gelesen, box = $('vorschlag'); box.hidden = !w && !g;
+  if (g && !w) box.innerHTML = gelesenHtml(g);
+  if (w) { box.innerHTML = `<span><b>Die KI schlägt vor:</b> ${w.tool === 'messen' ? 'Bauteil messen, Vorwiderstand ' + w.vorwiderstand + 'Ω' : w.typ + ' prüfen'}. Zum Starten die Taste am Gerät drücken.</span> <button class="knopf" id="hin">Zur Taste</button> <button class="knopf" id="weg">Ablehnen</button>`; $('hin').onclick = () => waehleAnsicht('geraet'); $('weg').onclick = () => post('/wunsch', {}); }
 }
 function afterShow(state) {                             // aus kennlinie.js, nach jeder neuen Messung
   if (!info) return;
@@ -169,7 +169,6 @@ function afterShow(state) {                             // aus kennlinie.js, nac
     else log.unshift({nr: state.nr, part: state.part, range: state.range, time: new Date().toLocaleTimeString('de', {hour: '2-digit', minute: '2-digit', second: '2-digit'}), result: state.result});
     log.length = Math.min(log.length, 50);
   }
-  if (tab?.[0] === 'taste' && wanted) { wanted = false; return anzeige('ergebnis', state.result); }
   if (tab?.[0] !== 'automatisch') return;
   $('name').textContent = state.result ? state.result.title : state.name;
   if (!wanted) return;
@@ -179,7 +178,16 @@ function afterShow(state) {                             // aus kennlinie.js, nac
   wanted = false; if (!ready) { ready = true; measure(true); }
 }
 
-const table = rows => `<table><tbody>${rows.map(([name, mark, text]) => `<tr><td class="${mark}" aria-label="${WORT[mark]}">${ZEICHEN[mark]}</td><th scope="row">${name}</th><td>${text}</td></tr>`).join('')}</tbody></table>`;
+// Eine Zeile ist [Kurzzeichen, Urteil, „Wert bei Bedingung“]. Namen dazu stehen in kennwerte.py
+const table = rows => {
+  const alle = rows.map(([kurz, mark, text]) => { const name = info?.kennwerte?.[kurz], [wert, ...rest] = name ? String(text).split(' bei ') : [text]; return {kurz, mark, name, wert, bei: rest.join(' bei ')}; }), breit = alle.some(z => z.name);
+  return `<table${breit ? ' class="werte"' : ''}><tbody>${alle.map(z => `<tr><td class="${z.mark}" aria-label="${WORT[z.mark]}">${ZEICHEN[z.mark]}</td><th scope="row">${z.kurz}${z.name ? `<small>${z.name}</small>` : ''}</th>${breit && !z.name ? `<td colspan="2">${z.wert}</td>` : `<td>${z.wert}</td>${breit ? `<td class="leise">${z.bei}</td>` : ''}`}</tr>`).join('')}</tbody></table>`;
+};
+// Schaltzeichen aus schaltzeichen.py: deutsch nach DIN EN 60617, englisch nach ANSI/IEEE 315. Welches zu sehen ist, entscheidet die Sprache der Seite
+const schaltbild = r => !r?.zeichen ? '' : `<div class="schaltbild" translate="no">${['de', 'en'].map(s => `<svg class="nur${s}" viewBox="-2 -2 124 146" role="img" aria-label="Schaltzeichen">${r.zeichen[s].map(([art, ...z]) => art === 'L' ? `<polyline points="${z[0].join(' ')}"/>` : `<text x="${z[0]}" y="${z[1] + 18}" textLength="${12 * z[2].length - 2}">${z[2]}</text>`).join('')}</svg>`).join('')}</div>`;
+const ergebnis = r => `${verdict(r.signal, r.title)}<div class="blatt">${schaltbild(r)}${table(r.rows)}</div>${r.aufdruck ? `<p>${gelesenHtml(r.aufdruck)}</p>` : r.gatter ? `<p>${datenblatt(r.name)}</p>` : ''}`;
+// Aufdruck, den eine KI oder ein Mensch vom Kamerabild abgelesen hat
+const gelesenHtml = g => `<span><b>Aufdruck:</b> <span translate="no">${sicher(g.text)}</span></span> ${g.typ ? `<span>${g.sicher ? 'Typ' : 'Vielleicht'} <b translate="no">${g.typ}</b></span> ${datenblatt(g.typ)}` : '<span>Typ nicht bekannt</span>'}`;
 const chip = {typ: null, probe: 'gut', platz: null};
 let asked = 0;                                            // nur die Antwort auf die letzte Anfrage zählt
 async function logikchip() {
@@ -188,7 +196,7 @@ async function logikchip() {
   if (tab !== here || mine !== asked) return;
   const places = Object.fromEntries([...Array(10).keys()].map(p => [p, `Pin 1 in Kontakt ${p + 1}`]));
   const marks = Object.fromEntries(Object.entries(r.pins).map(([k, p]) => [k, [r.bad.includes(+k) ? 'var(--rot)' : r.power.includes(+k) ? 'var(--gruen)' : 'var(--blau)', +k === r.power[0] ? 'Plus' : +k === r.power[1] ? 'Minus' : 'Pin ' + p]]));
-  $('inhalt').innerHTML = `<div class="zeile"><label>Typ<select id="typ">${options(info.chips, chip.typ)}</select></label><label>Zustand (simuliert)<select id="probe">${options(info.samples, chip.probe)}</select></label><label>Steckplatz<select id="platz">${options(places, String(chip.platz))}</select></label></div>${verdict(r.signal, r.title)}${socket(marks)}${table(r.rows)}`;
+  $('inhalt').innerHTML = `<div class="zeile"><label>Typ<select id="typ">${options(info.chips, chip.typ)}</select></label><label>Zustand (simuliert)<select id="probe">${options(info.samples, chip.probe)}</select></label><label>Steckplatz<select id="platz">${options(places, String(chip.platz))}</select></label></div>${ergebnis(r)}${socket(marks)}`;
   for (const id of ['typ', 'probe', 'platz']) $(id).onchange = e => { chip[id] = id === 'platz' ? +e.target.value : e.target.value; if (id === 'typ') chip.platz = null; logikchip().then(() => $(id)?.focus()); };
 }
 
@@ -208,7 +216,7 @@ async function transistorPins() {
   const r = await (await ask(`/beine/${bein.art}/${bein.lage}/${bein.zustand}`)).json();
   if (tab !== here || mine !== asked) return;
   const all = letters.flatMap(a => letters.filter(b => b !== a).map(b => a + b + letters.find(c => c !== a && c !== b)));
-  $('inhalt').innerHTML = `<div class="zeile"><label>Im Sockel (simuliert)<select id="art">${options(Object.fromEntries(Object.entries(info.legs).map(([k, v]) => [k, v[0]])), bein.art)}</select></label><label>Reihenfolge an Kontakt 1, 2, 3<select id="lage">${options(Object.fromEntries(all.map(x => [x, [...x].join(' ')])), bein.lage)}</select></label><label>Zustand<select id="zustand">${options({gut: 'In Ordnung', defekt: 'Defekt'}, bein.zustand)}</select></label></div>${verdict(r.signal, r.title)}${socket(Object.fromEntries(Object.entries(r.pins).map(([k, n]) => [k, ['var(--blau)', n]])))}${table(r.rows)}<p class="leise">Das Gerät probiert alle Reihenfolgen durch. Du kannst das Teil also beliebig einstecken.</p>`;
+  $('inhalt').innerHTML = `<div class="zeile"><label>Im Sockel (simuliert)<select id="art">${options(Object.fromEntries(Object.entries(info.legs).map(([k, v]) => [k, v[0]])), bein.art)}</select></label><label>Reihenfolge an Kontakt 1, 2, 3<select id="lage">${options(Object.fromEntries(all.map(x => [x, [...x].join(' ')])), bein.lage)}</select></label><label>Zustand<select id="zustand">${options({gut: 'In Ordnung', defekt: 'Defekt'}, bein.zustand)}</select></label></div>${ergebnis(r)}${socket(Object.fromEntries(Object.entries(r.pins).map(([k, n]) => [k, ['var(--blau)', n]])))}<p class="leise">Das Gerät probiert alle Reihenfolgen durch. Du kannst das Teil also beliebig einstecken.</p>`;
   for (const id of ['art', 'lage', 'zustand']) $(id).onchange = e => { bein[id] = e.target.value; transistorPins().then(() => $(id)?.focus()); };
 }
 
@@ -225,51 +233,9 @@ function socket(marks, note = '') {                     // 32-poliger Sockel von
   return `<svg class="sockel" viewBox="0 0 720 160" role="img" aria-label="Sockel mit 32 Kontakten. ${Object.entries(marks).map(([k, m]) => `Kontakt ${k}: ${m[1]}`).join(', ')}"><rect x="4" y="28" width="712" height="104" rx="10" fill="none" stroke="var(--linie)"/>${Array.from({length: 32}, (_, i) => pin(i + 1)).join('')}</svg>${note}`;
 }
 const loadPins = async () => pins ||= await (await fetch('/belegung.json')).json();
-// Das Gerät hat nur eine Taste: kurz = prüfen, lang = QR-Code und Adresse. Alles andere geht am Handy oder PC
-const LANG = 1000;                                      // ms
-let codeTimer = null;
-async function anzeige(what, r) {
-  if (!$('display')) return;
-  let code = null; clearTimeout(codeTimer);
-  if (what === 'qr') {
-    code = await (await ask('/code', {method: 'POST'})).json();
-    if (tab?.[0] !== 'taste') return closeCode();
-    codeTimer = setTimeout(() => anzeige('bereit'), code.seconds * 1000);
-  } else if ($('display').dataset.zeigt === 'qr') closeCode();
-  const d = $('display');
-  d.dataset.zeigt = what;
-  const open = ['offen', 'unklar'].includes(r?.kind), mark = r?.signal || (open ? 'teil' : 'ok');
-  d.innerHTML = what === 'bereit' ? '<b>Bauteil einlegen</b><span>Taste drücken</span><small>lang drücken: Handy oder PC verbinden</small>'
-    : what === 'wunsch' ? `<b>KI: ${now.wish.tool === 'messen' ? 'messen?' : now.wish.typ + ' prüfen?'}</b><span>Taste drücken startet</span>`
-    : what === 'notiz' ? `<small>Text von der KI</small><span>${sicher(now.note)}</span>`
-    : what === 'misst' ? '<b>Messe …</b>'
-    : what === 'qr' ? `<img src="data:image/svg+xml,${encodeURIComponent(code.svg)}" alt="QR-Code zum Bedienen"><span><b>Handy:</b> scannen<br><b>PC:</b> eintippen<br>${info.address.replace(/^http:\/\/|\/$/g, '').replace(':', ':<wbr>')}<br><b>Code:</b><br><b class="ziffern">${code.code}</b></span>`
-    : `<b class="${mark}">${ZEICHEN[mark]} ${r.kind === 'offen' ? 'Kein Bauteil gefunden' : r.kind === 'unklar' ? 'Nicht erkannt' : r.title}</b>${(r.fields || []).slice(0, 3).map(f => `<span>${f.join(': ')}</span>`).join('')}`;
-}
-const closeCode = () => { clearTimeout(codeTimer); ask('/code', {method: 'POST', body: 'zu'}); };
 function geraetetaste() {
-  if (info.geraet) { $('inhalt').innerHTML = '<p>Oben rechts auf „Gerät“ umschalten. Dort steht genau das, was das Display am Gerät zeigt.</p><button class="knopf" id="zumgeraet">Gerät zeigen</button>'; $('zumgeraet').onclick = () => waehleAnsicht('geraet'); return; }
-  if (!info.here) { $('inhalt').innerHTML = '<p>Du bedienst gerade aus der Ferne. Display und Taste sind am Gerät selbst.</p>'; return; }
-  const alone = info.address.includes('127.0.0.1');
-  $('inhalt').innerHTML = `<label>Im Sockel liegt (simuliert)<select id="sockel">${allesWaehlbar(now?.part)}</select></label><div class="geraet"><div id="display" role="status"></div><button id="taste" aria-label="Taste am Gerät: kurz drücken prüft, lang drücken zeigt den QR-Code"></button></div>
-<table><tbody><tr><th scope="row">Kurz drücken</th><td>prüft das Bauteil. Beim QR-Code: zurück</td></tr><tr><th scope="row">Lang drücken (1 Sekunde)</th><td>zeigt QR-Code, Adresse und Code. Wer ihn hat, bedient. Er gilt einmal und zwei Minuten</td></tr></tbody></table>${alone ? '<p class="leise">Diese Adresse gilt nur auf diesem Rechner. Für Handys unter „WLAN“ freigeben.</p>' : ''}`;
-  anzeige(now?.wish ? 'wunsch' : 'bereit');
-  $('sockel').onchange = () => { wanted = false; anzeige('bereit'); };
-  const b = $('taste'); let timer = null;
-  const down = () => { if (timer) return; b.classList.add('unten'); timer = setTimeout(() => { timer = 'lang'; wanted = false; anzeige('qr'); }, LANG); };
-  const up = act => {
-    const was = timer; timer = null; b.classList.remove('unten');
-    if (!was || was === 'lang') return;
-    clearTimeout(was);
-    if (!act) return;
-    if ($('display').dataset.zeigt === 'qr') return anzeige('bereit');
-    if (now?.wish) { wanted = now.wish.tool === 'messen'; if (wanted) anzeige('misst'); return void post('/taste', {part: $('sockel').value}); }
-    if (gruppeVon($('sockel').value)) { const key = $('sockel').value; anzeige('misst'); return void holeTeil(key).then(r => { merkeTeil(key, r); anzeige('ergebnis', {...r, fields: r.rows.map(([a, , c]) => [a, c])}); }); }
-    wanted = true; anzeige('misst'); send(undefined, $('sockel').value, info.ranges.includes('1k') ? '1k' : info.ranges[0]);
-  };
-  b.onpointerdown = e => { if (e.button === 0) { b.setPointerCapture(e.pointerId); down(); } }; b.onpointerup = () => up(true); b.onpointercancel = b.onblur = () => up(false);
-  b.oncontextmenu = e => e.preventDefault();            // langes Tippen am Handy
-  b.onkeydown = e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (!e.repeat) down(); } }; b.onkeyup = e => { if (e.key === ' ' || e.key === 'Enter') up(true); };
+  $('inhalt').innerHTML = info.geraet && info.teacher ? '<p>Oben rechts auf „Gerät“ umschalten. Dort steht genau das, was das Display am Gerät zeigt.</p><button class="knopf" id="zumgeraet">Gerät zeigen</button>' : '<p>Du bedienst gerade aus der Ferne. Display und Taste sind am Gerät selbst.</p>';
+  if ($('zumgeraet')) $('zumgeraet').onclick = () => waehleAnsicht('geraet');
 }
 function kiZugang() {
   if (!info.here) { $('inhalt').innerHTML = '<p>Der Zugang für die KI geht nur an dem Rechner, auf dem PART_SPY läuft.</p>'; return; }
@@ -313,7 +279,7 @@ $('design').onclick = () => { root.dataset.design = root.dataset.design === 'dun
 $('voll').onclick = () => document.fullscreenElement ? document.exitFullscreen() : root.requestFullscreen?.();
 $('zurueck').onclick = () => go();
 $('anmelden').onsubmit = e => { e.preventDefault(); enter($('ziffern').value); };
-addEventListener('hashchange', () => { if ($('display')?.dataset.zeigt === 'qr') closeCode(); route(); scrollTo(0, 0); });
+addEventListener('hashchange', () => { route(); scrollTo(0, 0); });
 addEventListener('keydown', e => {
   if (!info?.teacher || ansicht === 'geraet' || e.ctrlKey || e.altKey || e.metaKey || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
   if (e.key === 'Escape' && !document.fullscreenElement) go();

@@ -112,8 +112,8 @@ function show(state) {
   $('name').textContent = state.name;
   $('mehr').textContent = field ? (!state.simulated ? 'Gemessen' : state.part === 'gemessen' ? 'Nachbau' : 'Simulation') + '. Tippen oder ziehen verschiebt den Arbeitspunkt' + (state.field[0].sign < 0 ? '. Beträge, beim PNP sind alle Werte negativ' : '') + (kept ? `. Gestrichelt: ${kept.name}` : '') : `Vorwiderstand ${ohm(state.range)}` + (state.simulated ? ', Simulation' : ', gemessen') + (kept ? `. Gestrichelt: ${kept.name}` : '');
   const r = state.result;
-  $('felder').innerHTML = r ? [['Erkannt', r.title], ...r.fields].map(([a, v]) => `<dt>${a}</dt><dd>${v}</dd>`).join('') : '';
-  $('part').value = state.part; $('range').value = state.range;
+  $('felder').innerHTML = r ? `${schaltbild(r)}<div><h2>${r.title}</h2>${table(r.fields.map(([a, v]) => [a, 'normal', v]))}</div>` : '';
+  $('part').value = state.part; if ([...$('range').options].some(o => o.value === state.range)) $('range').value = state.range;      // ein gemessenes Teil hat keinen Vorwiderstand aus der Liste
   draw();
   if (window.afterShow) afterShow(state);
 }

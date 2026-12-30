@@ -179,7 +179,9 @@ const DEC = {
       $('liste').innerHTML = alle.map(t => `<button data-t="${t[0]}" aria-pressed="${t === z}"><b>${t[0]}</b> ${t[2]}</button>`).join('');
       for (const b of $('liste').children) b.onclick = () => { m.typ = b.dataset.t; neu(); };
       const [a, u] = z?.[6] ? z[6].split('/') : [];
-      $('aus').innerHTML = (z ? `<h2>${z[0]}: ${z[2]}</h2>` + felderHtml([['Gruppe', z[1]], ['Gehäuse', z[3]], ...(z[4] ? [[z[4].includes('=') ? 'Markierung' : 'Beine von links, Schrift nach vorne', z[4]]] : []), ['Grenzen und Merkmale', z[5]]]) + (a ? `<p><a class="knopf" href="#/pruefen/${a}${u ? '/' + u : ''}">So prüft PART_SPY dieses Teil</a></p>` : '') : '')
+      const zeigt = ++asked;
+      if (z) ask('/zeichen/' + encodeURIComponent(z[1] === 'Regler' ? 'Regler ' + z[2] : z[2])).then(a => a.json()).then(r => { if (zeigt === asked && $('zeichen')) $('zeichen').innerHTML = schaltbild(r); });
+      $('aus').innerHTML = (z ? `<h2>${z[0]}: ${z[2]}</h2><div id="zeichen"></div>` + felderHtml([['Gruppe', z[1]], ['Gehäuse', z[3]], ...(z[4] ? [[z[4].includes('=') ? 'Markierung' : 'Beine von links, Schrift nach vorne', z[4]]] : []), ['Grenzen und Merkmale', z[5]]]) + `<p>${datenblatt(z[0])}${a ? ` <a class="knopf" href="#/pruefen/${a}${u ? '/' + u : ''}">So prüft PART_SPY dieses Teil</a>` : ''}</p>` : '')
         + (r ? '<h2>Was der Name verrät</h2>' + felderHtml(r) : !z && m.v.trim() ? `<p class="leise">${nein}</p>` : '') + '<p class="leise">Übliche Werte, es gilt das Datenblatt.</p>';
     };
     $('f_v').oninput = e => { m.v = e.target.value; m.typ = null; neu(); };

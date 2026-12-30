@@ -9,12 +9,15 @@ import urllib.request
 import sys
 from pathlib import Path
 
+import bauteile
 import display
 import echt
 import geraet
+import kennwerte
 import logik
 import messplatz
 import nachbau
+import schaltzeichen
 import start
 from nachbau import Chip, Jfet, Mosfet, Nachbau, Regler, Speicher, Thyristor, Transistor, Viele, diode, widerstand
 
@@ -91,21 +94,21 @@ class ThreeLegs(Case):
         for sign, name, start in ((1, 'N', 2.1), (-1, 'P', 1.9)):
             r = self.auto(Mosfet(8, 9, 10, start, .4, sign))
             self.assertEqual((r['title'], r['pins']), (f'MOSFET {name}-Kanal', {8: 'Gate', 9: 'Drain', 10: 'Source'}))
-            seen = float(re.search(r'[\d,]+', dict((a, c) for a, _, c in r['rows'])['Schwellspannung UGS(th)'])[0].replace(',', '.'))
+            seen = float(re.search(r'[\d,]+', dict((a, c) for a, _, c in r['rows'])['UGS(th)'])[0].replace(',', '.'))
             self.assertLess(abs(seen-start), .15)
             self.assertTrue(r['charts'][0]['lines'])
-            self.assertTrue(float(re.search(r'bei −?([\d,]+) V am Gate', r['rows'][3][2])[1].replace(',', '.')) >= 3.2)      # Source liegt fest
+            self.assertTrue(float(re.search(r'UGS −?([\d,]+) V', r['rows'][1][2])[1].replace(',', '.')) >= 3.2)      # Source liegt fest
 
     def test_standard_mosfet_is_not_open_at_low_gate(self):
         rows = dict((a, c) for a, _, c in self.auto(Mosfet(8, 9, 10, 3.6, .4))['rows'])
-        self.assertTrue(rows['Für 3,3 V am Gate geeignet'].startswith('nein'))
+        self.assertTrue(rows['Logikpegel'].startswith('nein'))
 
     def test_jfet(self):
         r = self.auto(Jfet(5, 6, 7))
         self.assertEqual(r['title'], 'JFET N-Kanal')
         text = dict((a, c) for a, _, c in r['rows'])
-        self.near(float(text['Strom IDSS bei UGS = 0'].split()[0].replace(',', '.')), 5.9, .15)
-        self.assertIn(text['Abschnürspannung'], ('rund −2,4 V', 'rund −2,5 V', 'rund −2,6 V'))
+        self.near(float(text['IDSS'].split()[0].replace(',', '.')), 5.9, .15)
+        self.assertIn(text['UGS(off)'], ('ca. −2,4 V', 'ca. −2,5 V', 'ca. −2,6 V'))
 
     def test_thyristor(self):
         r = self.auto(Thyristor(11, 10, 9))
@@ -129,7 +132,7 @@ class Chips(Case):
             self.assertTrue(board.quiet)
 
     def test_faults(self):
-        for sample, title in (('ausgang', 'Teilweise'), ('kurz', 'Chip defekt'), ('falsch', 'Falsch beschriftet')):
+        for sample, title in (('ausgang', 'Fehler an Pin'), ('kurz', 'Chip defekt'), ('falsch', 'Falsch beschriftet')):
             t, board = tester(Chip('74HC00', 2, sample))
             self.assertTrue(t.logic('74HC00', 2)['title'].startswith(title), sample)
             self.assertTrue(board.quiet)
@@ -242,7 +245,7 @@ class Server(unittest.TestCase):
         state = self.live.state
         self.assertEqual((state['part'], state['simulated'], state['messung']['pins']), ('gemessen', True, {7: 'Anode', 11: 'Kathode'}))
         self.assertTrue(state['points'])
-        self.assertTrue(self.board.screen.startswith('anzeige ok|Diode|'))
+        self.assertTrue(self.board.screen.startswith('anzeige ok|Diode'))
         self.assertTrue(self.board.quiet)
         json.dumps(state)
 
@@ -288,7 +291,7 @@ class Server(unittest.TestCase):
         with urllib.request.urlopen(self.base+'/geraet', timeout=20) as r:
             view = json.loads(r.read())
         self.assertEqual(view['zeigt'], [self.board.screen, *self.board.drawn])
-        self.assertIn('5 Kollektor', view['zeigt'][0])
+        self.assertIn(' C 5', view['zeigt'][1])         # am Schaltzeichen
         self.assertEqual(view['licht'], [255, 0, '003000'])
 
     def test_ai_and_language(self):
@@ -324,8 +327,20 @@ class Server(unittest.TestCase):
 
     def test_display_lines(self):
         long = display.pages(dict(signal='ok', title='Ein sehr langer Titel mit | darin', rows=[('Zeile', 'ok', 'wort '*60)]))
-        self.assertEqual(sum(p[0].count('wort') for p in long), 60)      # nichts geht verloren
+        self.assertEqual(sum(x.count('wort') for p in long for x in p), 60)      # nichts geht verloren
         self.assertTrue(all(p[0].count('|') <= 9 and len(x.encode()) < 900 for p in long for x in p))
+
+    def test_marking_from_the_camera(self):
+        """Abgelesener Aufdruck: am Display, beim nächsten Ergebnis dabei, danach weg"""
+        self.until(lambda: self.platz.kind == 'bereit')
+        self.assertEqual(self.post('/gelesen', text='SN74HC00N <b>')[0], 200)
+        self.until(lambda: 'Aufdruck gelesen' in self.board.screen)
+        self.assertIn('SN74HC00N', self.board.drawn[0])
+        self.assertEqual((self.live.state['gelesen']['typ'], self.live.state['gelesen']['sicher']), ('74HC00', True))
+        self.post('/einlegen', teil='Diode an 7 und 11')
+        self.post('/messen', art='auto')
+        self.assertEqual(self.live.state['messung']['aufdruck']['typ'], '74HC00')
+        self.assertNotIn('gelesen', self.live.state)
 
     def test_every_page_fits(self):
         """Der Nachbau lehnt ab, was auch das Board ablehnt"""
@@ -339,6 +354,43 @@ class Server(unittest.TestCase):
                 for text in page:
                     self.platz.ask(text)
                     self.assertTrue(all(len(x) <= 26 for x in text.split('|')[1:]) or not text.startswith('anzeige'), text)
+
+
+class Symbols(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.results = [bauteile.check(k, 'gut') for k in bauteile.KINDS]+[logik.check(k, 'gut', next(p for p in logik.PLACES if logik.fits(k, p))) for k in logik.TYPES]+[tester(f())[0].auto() for f in nachbau.PARTS.values()]
+
+    def test_every_part_has_one(self):
+        for r in self.results:
+            if r['signal'] != 'ok':
+                continue
+            for us in (False, True):
+                parts = schaltzeichen.draw(r, us)
+                self.assertTrue(parts, r['title'])
+                for art, *rest in parts:             # nichts ragt aus dem Feld
+                    x, y = (rest[0][::2], rest[0][1::2]) if art == 'L' else ((rest[0], rest[0]+12*len(rest[2])), (rest[1], rest[1]+24))
+                    self.assertTrue(min(x) >= 0 and max(x) <= schaltzeichen.WIDE and min(y) >= 0 and max(y) <= schaltzeichen.HIGH+6, (r['title'], art, rest))
+
+    def test_contacts_at_the_legs(self):
+        said = lambda r: {p[3] for p in schaltzeichen.draw(r, False) if p[0] == 'T'}
+        self.assertEqual(said(dict(title='Transistor PNP', pins={5: 'Kollektor', 6: 'Basis', 7: 'Emitter'})), {'C 5', 'B 6', 'E 7'})
+        self.assertEqual(said(dict(title='Widerstand', pins={9: 'Bein 2', 5: 'Bein 1'})), {'5', '9'})
+        self.assertEqual(said(dict(title='Diode')), {'A', 'K'})
+
+    def test_two_styles(self):
+        differ = lambda title: schaltzeichen.draw(dict(title=title), False) != schaltzeichen.draw(dict(title=title), True)
+        self.assertTrue(all(map(differ, ('Widerstand', 'Potentiometer', 'Heißleiter (NTC)', 'Z-Diode'))))
+        self.assertFalse(any(map(differ, ('Kondensator', 'Transistor NPN', 'MOSFET P-Kanal'))))
+
+    def test_one_way_to_write_values(self):
+        """Jede Angabe hat ein Kurzzeichen aus kennwerte.py oder ist eine der wenigen Ausnahmen"""
+        free = {'Hinweis', 'Leitet', 'Dioden', 'Gemeinsam', 'Änderung', 'Beine', 'Zum Prüfen', 'Typ', 'Gatter', 'Verhält sich wie', 'Vorprüfung'}
+        for r in [*self.results, *(bauteile.check(k, 'defekt') for k in bauteile.KINDS)]:
+            for name, _, text in r['rows']:
+                self.assertTrue(name in kennwerte.NAMES or name in free or re.fullmatch(r'R\d|UF ([a-g]|Punkt)|Gatter \d', name), (r['title'], name))
+                if name in kennwerte.NAMES:
+                    self.assertLessEqual(len(kennwerte.split(name, text)[0]), 14, (r['title'], text))
 
 
 class Firmware(unittest.TestCase):

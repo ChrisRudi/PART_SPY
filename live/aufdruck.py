@@ -50,4 +50,4 @@ def check(text):
     if not hits:
         return dict(signal='normal', title='Kein Vorschlag', rows=[('Weiter', 'normal', 'genauer lesen, anderes Licht probieren oder den Typ von Hand wählen')], types=[])
     sure = hits[0][2]
-    return dict(signal='ok' if sure else 'teil', title=('Vorschlag: ' if sure else 'Vielleicht: ')+hits[0][0], rows=[(n, 'ok' if s else 'normal', w) for n, w, s in hits], types=[n for n, _, _ in hits if n in logik.TYPES])
+    return dict(signal='ok' if sure else 'teil', title=('Vorschlag: ' if sure else 'Vielleicht: ')+hits[0][0], rows=[(n, 'ok' if s else 'normal', w) for n, w, s in hits], typ=hits[0][0], types=[n for n, _, _ in hits if n in logik.TYPES])
