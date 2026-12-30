@@ -13,7 +13,7 @@ UNITS = set('V mV µV kV A mA µA nA W mW k M Ω kΩ MΩ mΩ F pF nF µF mF H nH
 
 def number(z):
     swap = re.fullmatch(r'\d{1,3}(\.\d{3}){1,2}(,\d+)?|\d+,\d+', z)
-    return z.translate({44: 46, 46: 44}) if swap else z
+    return '.'.join(x.replace('.', ',') for x in z.split(',')) if swap else z
 
 
 def find(text):

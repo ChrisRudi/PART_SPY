@@ -311,7 +311,7 @@ class Tester:
             a, b = used
             # Eine Diode, oder steckt ein MOSFET oder Thyristor dahinter? Ein offenes Gate lädt sich irgendwie auf, dann leitet der MOSFET auch in beide Richtungen
             for g in self.neighbours(used):
-                for p, m in ways:                    # die eingebaute Diode zeigt beim N-Kanal von Source nach Drain, beim P-Kanal umgekehrt
+                for p, m in sorted(ways):                    # die eingebaute Diode zeigt beim N-Kanal von Source nach Drain, beim P-Kanal umgekehrt
                     real = self.part((g, p, m), ways)
                     if real.switches(0, 2, 1, 1):
                         return self.show_mosfet(g, m, p, 1)
@@ -324,7 +324,7 @@ class Tester:
             return self.show_three(used, ways)
         if len(used) == 4 and len(ways) == 5:
             volt = {}
-            for p, m in ways:
+            for p, m in sorted(ways):
                 self.put(a=p, b=m, bereich=1)
                 (va, vb, w), = self.series([(2500, -1)], ((p, 'C'), (m, 'C'), (0, 'MESS_B')))
                 volt[p, m] = va-vb
@@ -435,7 +435,7 @@ class Tester:
         for a, b in sorted(ways):
             if a < b and (b, a) in ways:
                 near = [g for g in groups if a in g or b in g]
-                groups = [g for g in groups if g not in near]+[set().union({a, b}, *near)]
+                groups = [g for g in groups if g not in near]+[{a, b} | {k for g in near for k in g}]
         groups = sorted(map(sorted, groups))
         rows = [('Verbunden', 'ok', ' – '.join(map(str, g))) for g in groups]
         return dict(signal='ok' if groups else 'teil', title=f"{len(groups)} Verbindung{'' if len(groups) == 1 else 'en'}" if groups else 'Keine Verbindung', rows=rows, charts=[], pins={k: f'Gruppe {n}' for n, g in enumerate(groups, 1) for k in g})
