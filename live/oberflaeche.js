@@ -213,7 +213,7 @@ const table = rows => {
 };
 // Schaltzeichen aus schaltzeichen.py: deutsch nach DIN EN 60617, englisch nach ANSI/IEEE 315. Welches zu sehen ist, entscheidet die Sprache der Seite
 const schaltbild = r => !r?.zeichen ? '' : `<div class="schaltbild" translate="no">${['de', 'en'].map(s => `<svg class="nur${s}" viewBox="-2 -2 124 146" role="img" aria-label="Schaltzeichen">${r.zeichen[s].map(([art, ...z]) => art === 'L' ? `<polyline points="${z[0].join(' ')}"/>` : `<text x="${z[0]}" y="${z[1] + 18}" textLength="${12 * z[2].length - 2}">${z[2]}</text>`).join('')}</svg>`).join('')}</div>`;
-const ergebnis = r => `${verdict(r.signal, r.title)}<div class="blatt">${schaltbild(r)}${table(r.rows)}</div>${r.aufdruck ? `<p>${gelesenHtml(r.aufdruck)}</p>` : r.gatter ? `<p>${datenblatt(r.name)}</p>` : ''}`;
+const ergebnis = r => `${verdict(r.signal, r.title)}<div class="blatt">${schaltbild(r)}${table(r.rows)}</div>${r.aufdruck ? `<p>${gelesenHtml(r.aufdruck)}</p>` : r.gatter ? `<p>${datenblatt(r.name)}</p>` : ''}${r.punkte ? `<p class="leise">${r.punkte.map(([name, n]) => `${name}: ${n.toLocaleString('de-DE')}`).join(' · ')}</p>` : ''}`;
 // Aufdruck, den eine KI oder ein Mensch vom Kamerabild abgelesen hat
 const gelesenHtml = g => `<span><b>Aufdruck:</b> <span translate="no">${sicher(g.text)}</span></span> ${g.typ ? `<span>${g.sicher ? 'Typ' : 'Vielleicht'} <b translate="no">${g.typ}</b></span> ${datenblatt(g.typ)}` : '<span>Typ nicht bekannt</span>'}`;
 const chip = {typ: null, probe: 'gut', platz: null};

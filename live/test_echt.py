@@ -842,6 +842,21 @@ class Server(unittest.TestCase):
         self.assertIn(' C 5', view['zeigt'][1])         # am Schaltzeichen
         self.assertEqual(view['licht'], [255, 0, '003000'])
 
+    def test_points_are_counted(self):
+        """PC und MCP nennen dieselbe Zahl, und sie passt zu dem, was wirklich ans Board ging"""
+        self.live.allowed['werte'] = True
+        for part in ('Transistor NPN an 5, 6, 7', 'Kondensator 1 µF an 3 und 5'):
+            self.post('/einlegen', teil=part)
+            self.board.log.clear()
+            self.post('/messen', art='auto')
+            seen = dict(self.live.state['messung']['punkte'])
+            self.assertEqual(ki.call('status', {}, self.live)['gemessen'], seen)
+            self.assertEqual(ki.call('verlauf', {}, self.live)['messungen'][0]['gemessen'], seen)
+            sent = lambda word: [x.split() for x in self.board.log if x.startswith(word+' ')]
+            self.assertEqual(seen['Messpunkte'], sum(len(x[5].split(',')) for x in sent('folge'))+len(sent('lies')))
+            self.assertEqual(seen.get('Abtastwerte', 0), sum(int(x[4]) for x in sent('welle')))
+            self.assertGreaterEqual(seen['Kontaktpaare'], 32*31)
+
     def test_result_light_does_not_disturb(self):
         """Nach der ersten Messung leuchtet der Ring grün. Die zweite muss trotzdem im Dunkeln anfangen"""
         self.post('/einlegen', teil='Fototransistor an 5 und 6')

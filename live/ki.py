@@ -24,7 +24,7 @@ choice = lambda *names, **k: {'type': 'string', 'enum': list(names), **k}
 GROUPS = {'werte': 'Messwerte lesen', 'kamera': 'Bilder der Kamera ansehen', 'vorschlagen': 'Messungen vorschlagen und Texte am Display zeigen'}
 AREAS = {'automatisch': None, '100 Ω': 1, '3,3 kΩ': 2, '100 kΩ': 3}      # Widerstand im Messweg, siehe echt.OHM
 TOOLS = {   # Name: (Beschreibung, Eingaben, liest nur?, Gruppe)
-    'status': ('Was zuletzt gemessen wurde: Name, erkannte Art, Kennwerte. Dazu ein offener Vorschlag und der aufgesteckte Kopf.', takes(), True, 'werte'),
+    'status': ('Was zuletzt gemessen wurde: Name, erkannte Art, Kennwerte und wie viel dafür gemessen wurde. Dazu ein offener Vorschlag und der aufgesteckte Kopf.', takes(), True, 'werte'),
     'kennlinie': ('Messpunkte der letzten Messung als Liste [Spannung in V, Strom in mA], beim Transistor das Kennlinienfeld.', takes(), True, 'werte'),
     'verlauf': ('Die letzten Messungen seit dem Start, neueste zuerst.', takes(anzahl=number(1, 50, default=10)), True, 'werte'),
     'vergleichen': ('Vergleicht zwei Messungen aus dem Verlauf (Feld nr): gut, unklar, schlecht oder nicht direkt vergleichbar.', takes(muster=number(1, 10**9), pruefling=number(1, 10**9)), True, 'werte'),
@@ -46,6 +46,8 @@ def short(state):
     seen = {k: state[k] for k in ('time', 'name', 'range', 'simulated', 'result') if k in state}
     if 'messung_nr' in state:
         seen['nr'] = state['messung_nr']
+    if state.get('part') == 'gemessen' and state.get('messung', {}).get('punkte'):
+        seen['gemessen'] = dict(state['messung']['punkte'])
     if seen.get('result'):
         seen['result'] = {k: v for k, v in seen['result'].items() if k != 'zeichen'}      # die Zeichnung ist nur fürs Auge
     return seen

@@ -40,6 +40,19 @@ def bits(contacts):
     return f'{sum(1 << k-1 for k in contacts):x}'
 
 
+def taken(text, r):
+    """Was dieser Befehl gemessen hat: (Art, Anzahl). Ein Messpunkt ist eine Einstellung, auch wenn dort mehrere Spannungen gelesen und gemittelt werden"""
+    word, *rest = text.split()
+    if word == 'folge':
+        return 'Messpunkte', rest[4].count(',')+1
+    if word == 'paare':                              # Suche: jeder Kontakt gegen jeden
+        n = sum(int(rest[2], 16) >> k & 1 for k in range(32))
+        return 'Kontaktpaare', n*(n-1)
+    if word in ('welle', 'zeit'):                    # Verlauf über der Zeit
+        return 'Abtastwerte', len(r.get('w') or ())
+    return 'Messpunkte', 1 if word == 'lies' else len(r.get('w') or ()) if word == 'hv' else 0
+
+
 class Tester:
     def __init__(self, ask, store=None):
         self.ask, self.store, self.zero = ask, store, 0.

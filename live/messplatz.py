@@ -29,6 +29,7 @@ class Platz:
     def __init__(self, do, live, store=None, code=None, sample=None):
         """do(Befehl) -> (Antwort, Bild). code() -> (Adresse mit Code, Code) für den QR-Code. sample: Nachbau, falls keine Hardware da ist"""
         self.do, self.live, self.code, self.sample = do, live, code, sample
+        self.points = {}                             # Messpunkte der laufenden Messung
         self.tester = echt.Tester(self.ask, store)
         self.lock, self.pressed, self.stop = threading.Lock(), threading.Event(), threading.Event()
         self.boot_id = None
@@ -53,6 +54,9 @@ class Platz:
                 self.show_ready()
             self.boot_id = current
         self.mirror(text)
+        kind, n = echt.taken(text, r)
+        if n:
+            self.points[kind] = self.points.get(kind, 0)+n
         return r
 
     def mirror(self, text):
@@ -248,6 +252,7 @@ class Platz:
                     self.poll()
                     time.sleep(.1)
             self.announce(wish)
+            self.points = {}
             self.quiet('licht 0 0')                  # das farbige Licht vom letzten Ergebnis stört lichtempfindliche Teile
             try:
                 if game and self.sample and draw:
@@ -285,7 +290,7 @@ class Platz:
 
     def present(self, r, art, button):
         """Ergebnis ans Display, dazu Licht und Ton. Zurück kommt, was alle sehen sollen"""
-        r = dict(r, art=art, taste=button, simulated=bool(self.sample), aufdruck=self.live.extra.get('gelesen'))
+        r = dict(r, art=art, taste=button, punkte=self.points and [(k, self.points[k]) for k in ('Messpunkte', 'Kontaktpaare', 'Abtastwerte') if k in self.points], simulated=bool(self.sample), aufdruck=self.live.extra.get('gelesen'))
         kept = {k: r.get(k) for k in ('signal', 'title', 'rows', 'kurz', 'pins', 'bad', 'charts', 'name', 'gatter', 'aufdruck')}
         self.show('ergebnis', lambda: display.pages(kept))
         self.quiet('licht 255 0 '+COLOUR.get(r['signal'], '000000'), 'piep 60')

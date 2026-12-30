@@ -43,6 +43,26 @@ Wie die Bauteil-Fächer in Electronics Workbench, nur mit echten Teilen auf dem 
 - Zehn Stück messen: Die echte Streuung geht in die Simulation.
 - Der Assistent misst über das eine MCP und setzt das Modell über das KiCad-MCP in den Schaltplan ein.
 
+## Schaltungen auf der echten Kennlinie
+
+Vermerkt am 30.12.2026. Alles liegt über dem **gemessenen** Kennlinienfeld des eingelegten Teils, das Diagramm lässt sich auf den ganzen Schirm vergrößern.
+
+- **Transistor als Schalter:** Last und Versorgung wählen, die Arbeitsgerade erscheint. Der Basisstrom zeigt, wie weit übersteuert ist: Übersteuerungsfaktor = Basisstrom × Verstärkung / Laststrom. Dazu Sättigungsspannung, Verlustleistung und der passende Basiswiderstand.
+- **Transistor als Verstärker:** Arbeitspunkt mit dem Finger auf der Arbeitsgeraden schieben und zusehen, wann das Signal oben oder unten abgeschnitten wird. Klassen A, B, AB und C zum Umschalten, mit Verzerrung und Wirkungsgrad. Klasse D gehört zum schnellen Schalten.
+- **MOSFET beim schnellen Schalten:** Verlustleistung über der Frequenz, getrennt nach Leiten, Umschalten und Gate-Ansteuerung. Einschaltwiderstand und Schwelle sind gemessen. Schaltzeiten und Gate-Ladung kommen **aus dem Datenblatt**, für Nanosekunden ist das Gerät zu langsam. Das muss im Bild dabeistehen.
+- **Bereich ohne Messung:** Das Gerät misst nur mit einigen Milliampere und wenigen Volt. Was darüber hinausgeht, ist gerechnet und wird anders gezeichnet.
+
+## Genau messen
+
+Die Taste am Gerät misst schnell. Am PC und über MCP könnte es zusätzlich eine genaue Messung geben: länger, mit mehr Punkten und mit Streuung, etwa „283 ± 2“. Am meisten bringt das bei Transistorkennlinien, Transistorpaaren und beim Vergleich mit einem Gutmuster. Vorher ist ein Selbsttest nötig, denn mehr Zeit hilft nur gegen Rauschen, nicht gegen feste Fehler.
+
+## Gepolte Kondensatoren
+
+- **Zuerst die Kamera:** Beim Elko markiert der Streifen meist Minus, beim Tantal meist Plus. Deshalb muss auch die Bauform erkannt sein, nicht nur der Streifen.
+- **Dann richtig herum messen:** Plus und Minus kommen an die passenden Kontakte. Erst damit sind Leckstrom und Laden mit höherer Spannung sinnvoll.
+- **Unsicher oder kein Bild:** nachfragen und nur mit kleiner Spannung messen. Die Polung durch Ausprobieren zu suchen, belastet das Bauteil.
+- **Zur Kontrolle:** Falsch herum fließt meist deutlich mehr Leckstrom. Als Hinweis brauchbar, als Beweis nicht.
+
 ## Programmieren und nachmessen
 
 Der Assistent schreibt das Programm, das Gerät lädt es nach Tastendruck und **misst nach, ob der Pin wirklich tut, was er soll**. Vorher wird der alte Inhalt gesichert, wenn der Chip das zulässt. Fuses bleiben tabu.
