@@ -1,0 +1,29 @@
+{
+ "name": "PART_SPY",
+ "version": "0.1",
+ "new_install_prompt_erase": false,
+ "new_install_improv_wait_time": 0,
+ "builds": [
+  {
+   "chipFamily": "ESP32-S3",
+   "parts": [
+    {
+     "path": "bootloader.bin",
+     "offset": 0
+    },
+    {
+     "path": "partitionen.bin",
+     "offset": 32768
+    },
+    {
+     "path": "start.bin",
+     "offset": 57344
+    },
+    {
+     "path": "partspy.bin",
+     "offset": 65536
+    }
+   ]
+  }
+ ]
+}

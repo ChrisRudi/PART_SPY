@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Firmware aufspielen | PART_SPY</title>
+<meta name="description" content="Die Firmware für den Bauteiltester PART_SPY direkt im Browser aufspielen">
+<script type="module" src="https://unpkg.com/esp-web-tools@10.5.2/dist/web/install-button.js?module"></script>
+<style>
+:root{--tinte:#14213d;--leise:#4b5a73;--grund:#f0f3f9;--papier:#fff;--feld:#f4f7fb;--leiste:#e2e8f3;--linie:#c3cedf;--blau:#2a64d6;--gelb:#8a5a00;--rot:#b3261e;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--tinte:#e8edf6;--leise:#a9b6ca;--grund:#0f1624;--papier:#18212f;--feld:#202b3c;--leiste:#141c29;--linie:#3a485e;--blau:#5b8def;--gelb:#ffc928;--rot:#ff8078;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--grund);color:var(--tinte);font:16px/1.5 system-ui,"Segoe UI",sans-serif}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;min-height:56px;padding:.4rem 1rem;background:var(--papier);border-bottom:1px solid var(--linie)}
+header a{margin-left:auto}
+.marke{padding:.1rem .6rem;border:1px solid var(--gelb);border-radius:999px;color:var(--gelb);font-size:.8rem;font-weight:600}
+main{max-width:760px;margin:0 auto;padding:1rem}
+h1{margin:.6rem 0;font-size:clamp(1.3rem,5vw,1.8rem);line-height:1.2}h2{margin:0 0 .6rem;font-size:1.1rem}
+section{margin:1rem 0;padding:1rem;background:var(--papier);border:1px solid var(--linie);border-radius:12px}
+.achtung{border:2px solid var(--gelb)}
+p{margin:.4rem 0}ol,ul{margin:.4rem 0;padding-left:1.4rem}li{margin:.3rem 0}.leise{color:var(--leise);font-size:.92rem}
+a{color:var(--blau)}:focus-visible{outline:3px solid #b4531f;outline-offset:2px}
+fieldset{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:.6rem;margin:0;padding:0;border:0}
+legend{margin-bottom:.6rem;padding:0;font-size:1.1rem;font-weight:700}
+label{display:flex;gap:.6rem;padding:.8rem;border:1px solid var(--linie);border-radius:8px;background:var(--feld);cursor:pointer}
+label:has(:checked){border-color:var(--blau);box-shadow:0 0 0 1px var(--blau)}label span{display:block}
+input{flex:none;width:1.2rem;height:1.2rem;margin:.15rem 0 0;accent-color:var(--blau)}
+.start{text-align:center}
+#los{width:150px;height:150px;border:6px solid var(--leiste);border-radius:50%;background:#1f4e9c;color:#fff;font:700 1.15rem system-ui,sans-serif;cursor:pointer}
+.nein{color:var(--rot);font-weight:600}
+html[lang=de] body [lang=en],html[lang=en] body [lang=de]{display:none}
+#sprache{min-height:44px;padding:0 .9rem;border:1px solid var(--linie);border-radius:8px;background:var(--feld);color:inherit;font:inherit;cursor:pointer}
+</style>
+<header><b>PART_SPY</b><span class="marke">Version <span id="version">0.1</span></span><a href="https://github.com/ChrisRudi/PART_SPY"><span lang="de">Projekt auf GitHub</span><span lang="en">Project on GitHub</span></a><button id="sprache"></button></header>
+<main>
+<h1><span lang="de">Firmware im Browser aufspielen</span><span lang="en">Install the firmware from your browser</span></h1>
+<p><span lang="de">Für das Kameraboard <b>ESP32-S3 N16R8</b>. Es braucht nur ein USB-Datenkabel und Chrome oder Edge am PC.</span><span lang="en">For the <b>ESP32-S3 N16R8</b> camera board. All you need is a USB data cable and Chrome or Edge on a PC.</span></p>
+
+<section class="achtung">
+<h2><span lang="de">Vorher lesen</span><span lang="en">Read this first</span></h2>
+<ul>
+<li><span lang="de"><b>Das Kameraboard dabei nicht mit der Hauptplatine verbinden.</b></span><span lang="en"><b>Keep the camera board disconnected from the main board while installing.</b></span></li>
+<li><span lang="de">Was vorher am Board gespeichert war, wird überschrieben.</span><span lang="en">Everything stored on the board before will be erased.</span></li>
+<li><span lang="de">Version 0.1 ist noch auf keinem Board gelaufen. Sie ist zum Ausprobieren.</span><span lang="en">Version 0.1 has not run on any board yet. It is for trying out.</span></li>
+</ul>
+</section>
+
+<section>
+<fieldset>
+<legend><span lang="de">1. Welche Buchse benützt du später?</span><span lang="en">1. Which USB socket will you use later?</span></legend>
+<label><input type="radio" name="art" value="usb" checked><span><b>USB</b><span class="leise"><span lang="de">Buchse „USB“ am Kameraboard oder die Buchse der Hauptplatine. Für das fertige Gerät.</span><span lang="en">The “USB” socket on the camera board or the socket on the main board. For the finished device.</span></span></span></label>
+<label><input type="radio" name="art" value="uart"><span><span lang="de"><b>UART oder COM</b></span><span lang="en"><b>UART or COM</b></span><span class="leise"><span lang="de">Die andere Buchse am Kameraboard.</span><span lang="en">The other socket on the camera board.</span></span></span></label>
+</fieldset>
+</section>
+
+<section class="start">
+<h2><span lang="de">2. Board anstecken und aufspielen</span><span lang="en">2. Plug in the board and install</span></h2>
+<esp-web-install-button id="knopf" manifest="usb/manifest.json">
+<button slot="activate" id="los"><span lang="de">Aufspielen</span><span lang="en">Install</span></button>
+<p slot="unsupported" class="nein"><span lang="de">Dieser Browser kann das nicht. Bitte Chrome oder Edge am PC nehmen.</span><span lang="en">This browser cannot do that. Please use Chrome or Edge on a PC.</span></p>
+<p slot="not-allowed" class="nein"><span lang="de">Das geht nur über eine sichere Adresse mit https.</span><span lang="en">This only works over a secure https address.</span></p>
+</esp-web-install-button>
+<p id="fehlt" class="nein" hidden><span lang="de">Das Werkzeug zum Aufspielen wurde nicht geladen. Ist unpkg.com im Netz gesperrt?</span><span lang="en">The installer did not load. Is unpkg.com blocked on your network?</span></p>
+<p class="leise"><span lang="de">Danach den Anschluss auswählen und im Fenster auf „Install PART_SPY“ klicken. Das Fenster ist auf Englisch. Bis „Installation complete“ nicht ausstecken.</span><span lang="en">Then pick the port and click “Install PART_SPY” in the window. Do not unplug until it says “Installation complete”.</span></p>
+</section>
+
+<section>
+<h2><span lang="de">Klappt es nicht?</span><span lang="en">Not working?</span></h2>
+<ul>
+<li><span lang="de"><b>Kein Anschluss in der Liste:</b> anderes Kabel probieren, viele können nur laden. Sonst die andere Buchse am Board.</span><span lang="en"><b>No port in the list:</b> try another cable, many can only charge. Otherwise use the other socket on the board.</span></li>
+<li><span lang="de"><b>Es verbindet nicht:</b> Taste BOOT halten, kurz RESET (oder RST) drücken, BOOT loslassen und noch einmal versuchen.</span><span lang="en"><b>It does not connect:</b> hold BOOT, briefly press RESET (or RST), release BOOT and try again.</span></li>
+<li><span lang="de"><b>Anschluss belegt:</b> andere Programme schließen, zum Beispiel die Arduino IDE oder PART_SPY am PC.</span><span lang="en"><b>Port is busy:</b> close other programs, such as the Arduino IDE or PART_SPY on the PC.</span></li>
+<li><span lang="de"><b>Schul-PC:</b> Die IT kann den Zugriff auf USB-Geräte im Browser gesperrt haben.</span><span lang="en"><b>School PC:</b> the IT department may have blocked browser access to USB devices.</span></li>
+</ul>
+</section>
+
+<section>
+<h2><span lang="de">Und dann?</span><span lang="en">What next?</span></h2>
+<p><span lang="de">Kurz RESET drücken. Ohne Hauptplatine kann das Board noch nichts messen. Wie es weitergeht, steht in der <a href="https://github.com/ChrisRudi/PART_SPY/blob/main/firmware/README.md#verdrahten">Anleitung zum Verdrahten und zur Inbetriebnahme</a>.</span><span lang="en">Briefly press RESET. Without the main board it cannot measure anything yet. The next steps are in the <a href="https://github.com/ChrisRudi/PART_SPY/blob/main/firmware/README.md#verdrahten">wiring and start-up guide</a> (in German).</span></p>
+<p class="leise"><span lang="de">Quelltext: <a href="https://github.com/ChrisRudi/PART_SPY/tree/main/firmware">firmware</a>, Lizenz GPL-3.0. Zum Aufspielen dient <a href="https://esphome.github.io/esp-web-tools/">ESP Web Tools</a> (Apache-2.0), geladen von unpkg.com.</span><span lang="en">Source: <a href="https://github.com/ChrisRudi/PART_SPY/tree/main/firmware">firmware</a>, GPL-3.0 licence. Installing uses <a href="https://esphome.github.io/esp-web-tools/">ESP Web Tools</a> (Apache-2.0), loaded from unpkg.com.</span></p>
+</section>
+</main>
+<script>
+const TITEL = {de: 'Firmware aufspielen | PART_SPY', en: 'Install firmware | PART_SPY'};
+const sprache = l => { document.documentElement.lang = l; document.title = TITEL[l]; const b = document.getElementById('sprache'); b.textContent = l === 'de' ? 'English' : 'Deutsch'; };
+let gewaehlt = null; try { gewaehlt = localStorage.getItem('sprache'); } catch {}
+sprache(gewaehlt === 'de' || gewaehlt === 'en' ? gewaehlt : navigator.language.startsWith('de') ? 'de' : 'en');
+document.getElementById('sprache').onclick = () => { const l = document.documentElement.lang === 'de' ? 'en' : 'de'; sprache(l); try { localStorage.setItem('sprache', l); } catch {} };
+const knopf = document.getElementById('knopf');
+const wahl = () => {
+  const art = document.querySelector('[name=art]:checked').value;
+  knopf.setAttribute('manifest', knopf.manifest = art + '/manifest.json');
+  fetch(art + '/manifest.json').then(r => r.json()).then(m => { document.getElementById('version').textContent = m.version; }).catch(() => {});
+};
+document.querySelectorAll('[name=art]').forEach(r => r.onchange = wahl);
+wahl();
+addEventListener('load', () => setTimeout(() => { document.getElementById('fehlt').hidden = !!customElements.get('esp-web-install-button'); }, 3000));
+</script>
+</html>

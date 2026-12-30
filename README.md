@@ -99,7 +99,7 @@ Der genaue Plan steht im [Projektumfang](UMFANG.md). Was noch kommen könnte, sa
 
 `live/quelle.py` ist die Vorlage. Eine Messquelle braucht nur `PARTS`, `RANGES` und `measure(part, range)`; zurück kommt eine Liste aus Spannung (V) und Strom (mA). Für das Transistor-Kennlinienfeld mit vier Quadranten kommen `TRANSISTORS` und `transistor(part)` dazu, beides darf fehlen. `KIND` ordnet jedes Bauteil einem Reiter zu, ohne Eintrag steht es nur unter „Automatisch“ und in der Live-Ansicht. Welche Art es ist, erkennt `auswertung.py` allein aus den Messpunkten. Bauteile mit eigenem Ablauf wie MOSFET, Triac oder Spannungsregler stehen in `live/bauteile.py`, jedes mit Simulation, Messung in den Grenzen der Schaltung und Urteil.
 
-Wie die echte Platine misst, steht in [firmware/README.md](firmware/README.md). Ohne Hardware ausprobieren: `python start.py --nachbau`.
+Wie die echte Platine misst, steht in [firmware/README.md](firmware/README.md). Die Firmware lässt sich [im Browser aufspielen](https://chrisrudi.github.io/PART_SPY/). Ohne Hardware ausprobieren: `python start.py --nachbau`.
 
 Tests: im Ordner `live` mit `python -m unittest`, der Decoder mit `node --test test_decoder.js`
 

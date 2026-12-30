@@ -31,11 +31,17 @@ Beine findet das Gerät selbst. Ein isoliertes Gate sucht es bis zu drei Kontakt
 
 **Das Kameraboard dabei nicht mit der Hauptplatine verbinden.**
 
+**Am einfachsten im Browser:** [chrisrudi.github.io/PART_SPY](https://chrisrudi.github.io/PART_SPY/) in Chrome oder Edge öffnen, Buchse wählen, „Aufspielen“. Es muss nichts installiert werden. Mit einem echten Board ist das noch nicht ausprobiert.
+
+**Oder selbst übersetzen:**
+
 1. Arduino IDE und das Paket **esp32** installieren, wie beim [Vorversuch](../versuch/README.md#aufspielen).
 2. `firmware/partspy/partspy.ino` öffnen. Einstellungen: Board **ESP32S3 Dev Module**, PSRAM **OPI PSRAM**, Flash Size **16MB**, USB CDC On Boot **Enabled**.
 3. Hochladen.
 
 **Enabled** gilt für den USB-Anschluss der Hauptplatine und die Buchse „USB“ am Kameraboard. An der Buchse „UART“ oder „COM“ braucht es **Disabled**.
+
+**Neue Fassung auf die Seite legen:** beide Varianten mit arduino-cli übersetzen, dann `python veroeffentlichen.py ORDNER_USB ORDNER_UART`. Das Programm bricht ab, wenn der Compiler einen persönlichen Pfad hineingeschrieben hat.
 
 ## Verdrahten
 
