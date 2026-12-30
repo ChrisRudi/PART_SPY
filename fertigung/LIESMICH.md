@@ -54,10 +54,10 @@ Angebot am 30.12.2026 auf der [Angebotsseite](https://www.nextpcb.com/pcb-assemb
 | 12, 13, 14, 15, 16 | Auswahl Messwandler, Spannungsgeber, Portbausteine, Display; Übernahme der Schieberegister |
 | 17, 26 | Messwandler: fertig, Takt |
 | 18, 19 | schnelle Leitungen |
-| 20 | Daten für die LEDs, 5-V-Pegel |
+| 20 | Daten für die LEDs, vom ESP32 zur Hauptplatine |
 | 21, 22 | I²C: SDA und SCL |
 | 23 | Regelung der hohen Spannung |
-| 25 | Leuchtring |
+| 25 | Daten für den Leuchtring mit 5-V-Pegel. Sie kommen über `J4` und `J5` aus den Seitenlichtern |
 
 **Vor dem Einschalten mit dem Messgerät prüfen, wo am Adapter 5 V und Masse ankommen.** Je nach Kabel und Adapter ist die Zählung gespiegelt: Stift 1 liegt dann auf 30. 5 V und Masse träfen sich meist trotzdem richtig, die Signale nicht. Welcher GPIO wohin geht, steht in der [Pinliste](../PINLISTE.md), offen sind noch die Stifte 38 bis 40, 43, 44 und 48.
 
@@ -65,7 +65,7 @@ Angebot am 30.12.2026 auf der [Angebotsseite](https://www.nextpcb.com/pcb-assemb
 
 | Kabel | Nummer | Stück |
 |---|---|---|
-| Kamerakopf: 30-polig, 0,5 mm, 25 cm, Kontakte auf Gegenseiten | C2857739 | 1 |
+| Kamerakopf: 30-polig, 0,5 mm, 25 cm, Kontakte auf Gegenseiten. Für den Adapter im Säulenfuß genügen 10 cm, das lange passt auch | C2857739 | 1 |
 
 Mindestmenge ist 5 Stück, das sind Centbeträge. JLCPCB kann es nicht mitliefern, aber LCSC und JLCPCB bieten an, [beides zusammen zu verschicken](https://www.lcsc.com/faqs/ordering-quotation/combine-lcsc-jlcpcb-orders).
 

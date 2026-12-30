@@ -12,17 +12,20 @@ module pruef(n) if (weg==n) intersection() { children(0); children(1); }
 pruef("schalen") { hoch() { oben(); bolzen(); schirmmodul(); tastenhalter(); } unten(); }
 pruef("platine") { hoch() translate([platinenmitte-platine.x/2,-platine.y/2,unterkante]) difference() { cube([platine.x,platine.y,1.6]); for (q=platinenloch) translate([q.x-platinenmitte+platine.x/2,q.y+platine.y/2,-1]) cylinder(d=3.2,h=4,$fn=32); } unten(); }
 pruef("kopfplatte") { hoch() kopfplatte(); oben(); }     // der Hebelsockel kommt erst danach hinein
-pruef("saeule") { hoch() winkel(); oben(); }
-pruef("kopfdeckel") { translate([0,-s,0]) kopfdeckel(); winkel(); }
-pruef("kamerakopf") { tief() { kamerakopf(); kopfplatine(); } union() { kopfdeckel(); winkel(); } }
-pruef("kopfplatine") { hoch() kopfplatine(); kamerakopf(); }
+pruef("saeule") { hoch() saeule(); oben(); }
+pruef("adapter") { translate([0,s,0]) { adapterplatte(); adapterstecker(); } saeule(); }
+pruef("rueckwand") { translate([0,s,0]) rueckwand(); saeule(); }
+pruef("kopfdeckel") { translate([0,-s,0]) kopfdeckel(); saeule(); }
+pruef("kamerakopf") { translate([0,-max(0,s-9.5),-min(s,9.5)]) { kamerakopf(); schlitten(); kameraboard(); } union() { kopfdeckel(); saeule(); } }      // 9,5 mm nach unten, dann nach vorn
+pruef("schlitten") { hoch() { schlitten(); kameraboard(); boardteile(); } kamerakopf(); }
+pruef("kameraboard") { hoch() kameraboard(); schlitten(); }
 pruef("lichtring") { tief() ring(); kamerakopf(); }
 pruef("lichtsaeule") { kippen() { leuchten(); } union() { oben(); kopfplatte(); } }
-pruef("lichtplatine") { lichtplatine(s); leuchten(); }
+pruef("seitenstreifen") { seitenstreifen(s); leuchten(); }
 pruef("armdeckel") { hoch() armdeckel(); leuchten(); }
 pruef("tastenhalter") { schraeg_raus(taster) tastenhalter(); oben(); }
 pruef("taste") { schraeg_raus(taster) taste(); oben(); }
-pruef("ablage") { translate([0,s,0]) { ablage(); } union() { oben(); unten(); winkel(); } }
+pruef("ablage") { translate([0,s,0]) { ablage(); } union() { oben(); unten(); saeule(); rueckwand(); } }
 pruef("unterbau") { tief() unterbau(); unten(); }
 pruef("schublade") { translate([s,0,0]) { schublade(); kopfprobe(); } union() { unterbau(); unten(); } }
 pruef("smdkopf") { hoch() smdoben("gross"); union() { oben(); kopfplatte(); sockel(); hebelflach(); leuchten(); } }

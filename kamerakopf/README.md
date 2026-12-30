@@ -1,6 +1,6 @@
 # Kopfplatine
 
-**Wird vorerst nicht gebaut.** Seit 30.12.2026 kommt stattdessen ein gekauftes ESP32-S3-Kameraboard in den Kopf, das halbiert den Preis der Platinen, siehe [KOSTEN.md](../KOSTEN.md#echte-angebote-vom-30122026). Der Entwurf bleibt für eine größere Stückzahl erhalten.
+**Wird vorerst nicht gebaut.** Seit 30.12.2026 kommt stattdessen ein gekauftes ESP32-S3-Kameraboard in den Kopf, das halbiert den Preis der Platinen, siehe [KOSTEN.md](../KOSTEN.md#echte-angebote-vom-30122026). Der Entwurf bleibt für eine größere Stückzahl erhalten. Das [Gehäuse](../gehaeuse/README.md#kopf-mit-gekauftem-kameraboard) ist auf das gekaufte Board umgebaut, diese Platine passt dort nicht mehr hinein.
 
 Kleine Platine im Kamerakopf mit ESP32-S3, Kamera und Leuchtring. **Schaltplan und Leiterbahnen fertig, KiCad meldet keine Fehler. Nichts gebaut oder gemessen.**
 
@@ -36,7 +36,7 @@ Der Fokusmotor braucht eigenen Strom über Kontakt 23 und 24. Die Module sind ab
 | 23 = AF-GND, 24 = STROBE | GND | offen |
 | 23 und 24 = NC | offen | offen |
 
-Das Modul muss außerdem parallel angeschlossen sein („DVP“, nicht „MIPI“), und die Kontakte 1 bis 22 müssen wie im Schaltplan liegen. Gemessen ist noch nichts. Das [Gehäuse](../gehaeuse/README.md#kamerahöhe) hält 10 cm Abstand zum Bauteil. Ob das gekaufte Modul dort scharf wird, zeigt erst der [Versuch](../VERSUCH.md).
+Das Modul muss außerdem parallel angeschlossen sein („DVP“, nicht „MIPI“), und die Kontakte 1 bis 22 müssen wie im Schaltplan liegen. Gemessen ist noch nichts. Das [Gehäuse](../gehaeuse/README.md#kamerahöhe) hält mit der langen Säule 10 cm Abstand zum Bauteil. Ob das gekaufte Modul dort scharf wird, zeigt erst der [Versuch](../VERSUCH.md).
 
 ## Form und Licht
 

@@ -29,7 +29,9 @@ Stand 29.12.2026, Warenkorb bei AliExpress vor dem Bezahlen: 58,04 € und 10,36
 
 **Wenn die Teile da sind, zuerst prüfen:**
 
-- Kameraboard: Sind GPIO 21, 38, 39, 40, 43, 44 und 48 frei und herausgeführt? Umriss, Löcher und Lage der Kamera messen, danach wird der Kamerakopf im Gehäuse angepasst. Stimmen die Kamerapins mit dem ESP32-S3-EYE überein? Der Händler zeigt die Belegung nicht.
+- Kameraboard: Sind GPIO 21, 38, 39, 40, 43, 44 und 48 frei und herausgeführt? Umriss, Dicke, Lage des Kamerasteckers und Länge des Kamerakabels messen und [im Gehäusemodell eintragen](gehaeuse/README.md#wenn-das-board-anders-ist), erst dann den Schlitten drucken. Die Stiftleisten nicht einlöten. Stimmen die Kamerapins mit dem ESP32-S3-EYE überein? Der Händler zeigt die Belegung nicht.
+- LED-Streifen: Breite (angenommen 10 mm). Lässt er sich zwischen zwei LEDs zu einem Bogen biegen?
+- Adapter: Umriss (angenommen 42 × 27 mm) und Abstand der Stifte zur Kante
 - Hebelsockel: Höhe (angenommen 10 mm), Umriss und Lage des Hebels
 - Display: Umriss, Dicke und Lage des Bilds
 - Schraubenköpfe: geplant höchstens 5,5 mm, bei ISO 7380 sind bis 5,7 mm möglich
@@ -59,7 +61,7 @@ Wahrscheinlich vorhanden: Steckbrett, Kabel, USB-Kabel, 3D-Drucker, weiße LED.
 
 ## Autofokus oder nicht? Beide testen
 
-Autofokus-Module stellen oft erst ab [8 oder 15 cm](https://wiki.camthink.ai/docs/hardware-dev-resources/camera-module-ov5640/) scharf. Das Gehäuse ist deshalb auf 10 cm ausgelegt, eine [kürzere Säule](gehaeuse/README.md#kamerahöhe) für den OV2640 lässt sich drucken. Beim OV2640 lässt sich das Objektiv von Hand auf Nähe drehen, der Kleber muss dazu gelöst werden. Dann stimmt aber nur eine Höhe. Deshalb müssen alle Wechselköpfe das Bauteil auf dieselbe Höhe bringen.
+Autofokus-Module stellen oft erst ab [8 oder 15 cm](https://wiki.camthink.ai/docs/hardware-dev-resources/camera-module-ov5640/) scharf. Das Gehäuse hat jetzt die kurze Säule für den OV2640, für Autofokus lässt sich eine [längere](gehaeuse/README.md#kamerahöhe) mit 10 cm Abstand drucken. Beim OV2640 lässt sich das Objektiv von Hand auf Nähe drehen, der Kleber muss dazu gelöst werden. Dann stimmt aber nur eine Höhe. Deshalb müssen alle Wechselköpfe das Bauteil auf dieselbe Höhe bringen.
 
 Im SMD-Kopf liegen die Bauteile fast so hoch wie ein IC im Hebelsockel. Dafür kann eine fest eingestellte Kamera reichen. Ein Autofokus hilft vor allem bei hohen Teilen wie ESP-Modulen. Ob der gekaufte OV5640 bei 10 cm scharf wird und kleine Aufdrucke lesbar sind, entscheidet der Versuch.
 

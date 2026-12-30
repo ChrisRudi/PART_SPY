@@ -20,9 +20,20 @@ sockelsprung = 5;          // schwarzer Fuß springt zurück
 kopf = [-30, 10];           // Mitte des Wechselkopfs
 kopfmass = [82, 44];
 taster = [31, -42];        // Mitte der Taste, sitzt im Deckel und hängt an zwei Drähten
-abstand = 100;             // Linse bis Bauteil: Autofokus-Kameras werden oft erst ab 10 cm scharf. Fest eingestellte OV2640: 55, dann ändert sich nur das Teil "winkel"
+abstand = 55;              // Linse bis Bauteil. OV2640, von Hand scharf gestellt: 55. Autofokus-Kameras werden oft erst ab 10 cm scharf: 100, dann ändert sich nur das Teil "saeule"
 teilhoch = 9;              // so hoch darf ein Bauteil über den Sockel ragen, ein IC braucht 4
 linse = abstand+teilhoch;  // Linse über der Oberseite
+// Gekaufte Teile im Kopf. Wo "angenommen" steht: nachmessen, sobald das Teil da ist, und hier eintragen
+board = [50.7, 26.9, 1.6];     // ESP32-S3-Kameraboard: Länge und Breite aus dem Bild des Händlers, Dicke angenommen
+stecker_x = 25;                // angenommen: vom USB-Ende des Boards bis dorthin, wo das Kabel der Kamera aus dem Stecker kommt
+kamera = [8.5, 8.5, 4.2];      // angenommen: Gehäuse des Kameramoduls OV2640 ohne Objektiv
+linsentief = 7;                // angenommen: so weit sitzt die Auflage der Kamera über der Unterseite des Kopfs, die Linse knapp darunter
+kamera_x = -3; kameraweg = 3;  // Lage der Kamera neben der Mitte und wie weit sie sich beim Einbau nach beiden Seiten verschieben lässt
+schlittenweg = 0;              // Board längs versetzen: 0, -2, -4 (Zähne im Raster von 2 mm)
+adapter = [42, 27];            // angenommen, aus dem Bild des Händlers geschätzt: Adapter "FPC-30P 0.5MM" auf Stiftleiste 2 x 15
+stiftreihe = 4;                // angenommen: Mitte der Stiftleiste bis zur Kante
+streifen = [10, 33.3];         // Streifen SK6812 mit 30 LEDs je Meter: Breite angenommen, Abstand gerechnet
+streifen_r = 29.5;             // Mitte der LEDs im Ring
 // Zwei Messbuchsen in den Seitenwänden, auf Höhe der Sockelmitte: links Rot (Plus), rechts Schwarz (Minus). Drähte mit Ringösen führen zu J9 und J13
 buchsen = [[kopf.y,1,-1], [kopf.y,0,1]];    // y, 1 = rot (Plus) 0 = schwarz (Minus), Seite
 buchsenhoch = 24.3;
@@ -114,71 +125,144 @@ module schirmhalter() auf_schirm() { h=modul.x/2+.3;
     for (y=[-16,16]) translate([h,y,0]) rotate([0,0,0]) translate([0,-4,0]) rotate([-90,0,0]) linear_extrude(8) polygon([[.1,6.65],[-1.1,6.75],[-1.1,7.1],[.1,8.4]]);
     for (x=[-18,18],s=[-1,1]) translate([x-4,s>0?modul.y/2+.3:-modul.y/2-1.8,-5.5]) cube([8,1.5,5.5-wand+.4]); }
 module schirmmodul() auf_schirm() { translate([-modul.x/2,-modul.y/2,-6.5]) cube([modul.x,modul.y,4]); translate([-modul.x/2+2,-modul.y/2+4,-12.5]) cube([modul.x-4,modul.y-8,6.1]); }   // Platine mit Glas, darunter 6 mm für Stecker und Kabel an beliebiger Stelle. Dicke und Steckerhöhe angenommen
-// Kamerasäule: steckt mit einem Zapfen 18 mm tief im Deckel, oben sitzt der Kopf auf einem zweiten Zapfen. Beide rasten seitlich ein
-saeule_y = 51.7; zk = deck+linse; rk = 37;      // Mitte der Säule, Unterseite und Radius des Kamerakopfs
+// Kamerasäule: steckt mit einem Zapfen 18 mm tief im Deckel, oben sitzt der Kopf auf einem zweiten Zapfen. Beide rasten seitlich ein.
+// Im breiten Fuß steht der Adapter vom Flachkabel auf Stifte: Das Kabel kommt gerade von unten, die Drähte gehen gerade nach oben in den Kopf
+saeule_y = 51.7; zk = deck+linse-linsentief; rk = 40;      // Mitte des Zapfens, Unterseite und Radius des Kamerakopfs
 module federzapfen(b, d, l, t=1.5, f=2.8, haken=.75, rueck=.3) difference() {      // steht auf z=0, Spitze bei l. Haken an den Schmalseiten, 4 mm vor der Spitze
     union() { linear_extrude(l) square([b,d],center=true); for (s=[-1,1]) rotate(s>0?0:180) translate([b/2,0,l-4]) rotate([90,0,0]) linear_extrude(2*f,center=true) polygon([[-.1,0],[haken,rueck],[haken,.8],[-.1,3.6]]); }
     for (s=[-1,1]) rotate(s>0?0:180) { translate([b/2-t-1.2,-f-.8,4]) cube([1.2,2*f+1.6,l]); for (y=[-f-.8,f]) translate([b/2-t-1.2,y,4]) cube([t+3,.8,l]); } }
+flach = 38.4;              // hinten ist der Kopf abgeflacht, damit sich das Unterteil an der Säule vorbei nach unten abnehmen lässt
+vorne = kopf.y+flach+.2; rueckseite = 60.2; bauch = 36.6;      // Säule vorn und hinten (dort beginnt die Ablage), Fuß vorn
+fussbreit = adapter.x+5.2; fusshoehe = adapter.y+12;          // der Fuß richtet sich nach dem Adapter
+adapter_z = deck+8.5; adapter_y = bauch+2.4;                  // Unterkante und Vorderseite der Adapterplatine
+module schnitt(b, v, z, r=3.5) translate([kopf.x,0,z]) linear_extrude(.5) hull() { for (s=[-1,1]) { translate([s*(b/2-r),v+r]) circle(r=r); translate([s*(b/2-1),rueckseite-1]) circle(r=1); } }
 module winkel() difference() {
     union() {
-        hull() { translate([kopf.x,saeule_y,deck]) linear_extrude(.5) eck(35,14,4); translate([kopf.x,saeule_y,deck+9]) linear_extrude(.5) eck(29,12,3.5);  }
-        hull() { translate([kopf.x,saeule_y,deck+9]) linear_extrude(.5) eck(29,12,3.5); translate([kopf.x,saeule_y,zk+18]) linear_extrude(.5) eck(26,12,3.5); translate([kopf.x,saeule_y+1,zk+24]) linear_extrude(.5) eck(20,8,3); }
+        hull() { schnitt(fussbreit+1.6,bauch-.8,deck,5.8); schnitt(fussbreit,bauch,deck+2,5); }
+        hull() { schnitt(fussbreit,bauch,deck+2,5); schnitt(fussbreit,bauch,deck+fusshoehe-2,5); }
+        hull() { schnitt(fussbreit,bauch,deck+fusshoehe-2,5); schnitt(26,vorne,deck+fusshoehe+7.5); }
+        hull() { schnitt(26,vorne,deck+fusshoehe+7); schnitt(26,vorne,zk+24); schnitt(20,vorne+2,zk+30.5,3); }
         translate([kopf.x,saeule_y,deck+.01]) rotate([180,0,0]) federzapfen(24,9,18);
-        translate([kopf.x,kopf.y+37.6,zk+17.75]) rotate([90,0,0]) federzapfen(24,7.5,17);
-        translate([kopf.x-12,kopf.y+37,zk+14]) cube([24,9,7.5]);
+        translate([kopf.x,vorne+2,zk+23.75]) rotate([90,0,0]) federzapfen(24,7.5,17);
     }
-    translate([kopf.x-9,saeule_y-2.5,deck-30]) cube([18,5,30+linse+9.3]);                    // Flachkabel
-    translate([kopf.x-9,kopf.y+30,zk+6.2]) cube([18,16,3.1]);
-    difference() { translate([kopf.x-50,kopf.y,zk-.3]) cube([100,flach+.2,40]); translate([kopf.x-13.5,kopf.y,zk+13.9]) cube([27,50,7.7]); }
-    for (i=[1:10]) translate([kopf.x-(i%5==0?6:3.5),saeule_y-6.6,deck+10*i-.3]) cube([i%5==0?12:7,1.1,.6]);     // Teilung alle 10 mm
+    translate([kopf.x-9,saeule_y-2.5,deck-30]) cube([18,5,40]);                              // Flachkabel
+    hull() { translate([kopf.x-9,saeule_y-2.5,deck-.5]) cube([18,5,.1]); translate([kopf.x-9,adapter_y+1.8,deck+2.5]) cube([18,saeule_y+.7-adapter_y,.1]); }
+    kammer = adapter.x+.8;
+    translate([kopf.x-kammer/2,bauch+2.2,deck+2.4]) cube([kammer,30,fusshoehe-4.4]);        // Kammer des Adapters, hinten offen
+    translate([kopf.x-20,bauch+1,adapter_z+adapter.y-stiftreihe-4]) cube([40,3,8]);          // Platz für die Lötstellen der Stifte
+    hull() { translate([kopf.x-17,bauch+4,deck+fusshoehe-2.1]) cube([34,rueckseite-bauch-6,.1]); translate([kopf.x-10,vorne+2.4,deck+fusshoehe+7]) cube([20,6,.1]); }
+    translate([kopf.x-10,vorne+2.4,deck+fusshoehe+6.9]) cube([20,6,zk+15-deck-fusshoehe-6.9]);     // Drähte zum Kameraboard
+    translate([kopf.x-7,vorne-5,zk+8.5]) cube([14,10,6.5]);
+    for (s=[-1,1]) translate([kopf.x+s*(kammer/2+.4)-.6,rueckseite-6.6,deck+14]) cube([1.2,2.6,12]);      // hier rastet die Rückwand ein
+    for (i=[1:10]) if (deck+10*i<zk-4) if (i*10<fusshoehe-3 || i*10>fusshoehe+8) translate([kopf.x-(i%5==0?6:3.5),(i*10<fusshoehe-3?bauch:vorne)-.6,deck+10*i-.3]) cube([i%5==0?12:7,1.1,.6]);     // Teilung alle 10 mm
 }
-// Im Kopf liegt eine runde Platine (Ø 66) mit den Teilen nach unten: acht LEDs leuchten durch die Felder, die Kamera sitzt im Loch der Mitte.
-// Unterteil mit Platine, darüber der Deckel, der am Zapfen der Säule sitzt. Das Flachkabel kommt unter der Platine herein, dort liegt sein Stecker
-kopfloch = [[-21.2,21.2],[-21.2,-21.2],[0,-30]];     // wie in probe/platzieren.py, dort mit Blick auf die Teile, hier von oben gespiegelt
+module adapterhalter() difference() {     // zwei Absätze unten, zwei Nasen oben, gehören zur Säule
+    for (s=[-1,1]) translate([kopf.x+s*(adapter.x/2-3)-3.5,bauch+2,0]) { translate([0,0,deck+2]) cube([7,4.6,adapter_z-deck-2]); translate([s<0?0:5.2,0,adapter_z+adapter.y+.4]) cube([1.8,3.5,deck+fusshoehe-1.9-adapter_z-adapter.y-.4]); }
+    translate([kopf.x-50,adapter_y-.1,adapter_z]) cube([100,2,adapter.y]); }
+module saeule() { winkel(); adapterhalter(); }
+// Rückwand des Fußes: drückt mit zwei Leisten auf die Ecken des Adapters. Sie verschwindet hinter der Ablage, die Schlitze lassen Platz für die Drähte
+module rueckwand() { b=adapter.x+.4; k=min(1.4,b/2-19.2); difference() {
+        translate([kopf.x-b/2,rueckseite-1.2,deck+2.6]) cube([b,1.2,fusshoehe-4.8]);
+        for (z=[-3:3:3]) translate([kopf.x,rueckseite-3,adapter_z+adapter.y-stiftreihe+z]) rotate([-90,0,0]) hull() for (s=[-1,1]) translate([s*(b/2-6),0,0]) cylinder(d=1.8,h=5,$fn=24);
+        for (x=[-7.5,7.5]) translate([kopf.x+x,rueckseite-3,boden+41.5]) rotate([-90,0,0]) cylinder(d=4,h=5,$fn=24); }      // hier stehen zwei Schrauben der Ablage vor
+    for (s=[-1,1]) { translate([kopf.x+s*(b/2-k/2)-k/2,adapter_y+1.8,adapter_z+2]) cube([k,rueckseite-adapter_y-2.4,8]);
+        translate([kopf.x+s*(b/2-k/2)-k/2,adapter_y+1.8,adapter_z+adapter.y-4]) cube([k,rueckseite-adapter_y-2.4,3.5]);
+        translate([kopf.x+s*(b/2-.55)-.55,rueckseite-7,deck+15]) cube([1.1,6.5,10]); 
+        translate([kopf.x+s*b/2,rueckseite-4.2,deck+15]) mirror([s<0?1:0,0,0]) linear_extrude(10) polygon([[-.2,0],[.65,-.3],[.65,-.8],[-.2,-2.6]]); } }
+// Der Kopf von unten nach oben: Lichtring, Streifen mit acht LEDs, Kamera in der Mitte, Kameraboard mit den Teilen nach unten, Drähte, Deckel
 module an_kopf() translate([kopf.x,kopf.y,zk]) children();
-flach = 35.4;              // hinten ist der Kopf abgeflacht, damit sich das Unterteil an der Säule vorbei nach unten abnehmen lässt
 module abflachen() difference() { children(); translate([-50,flach,-5]) cube([100,20,60]); }
 module bogenstueck(r0, r1, w) rotate(-w/2) rotate_extrude(angle=w) translate([r0,0]) square([r1-r0,1]);
-kopfrast = [35,145,215,325];
+kopfrast = [35,145,215,325]; trenn = 17.5;       // Trennhöhe von Unterteil und Deckel, zugleich Mitte der USB-Buchsen
+streifen_z = 6.5; board_z = 19.2;                 // Unterseite des Streifens (dort sitzen die LEDs), Unterseite des Boards
+nutgrund = 4.8;
+module seitenschlitz() for (s=[0,180]) rotate(s) translate([30,-11.5,trenn-4.3]) rotate([90,0,90]) linear_extrude(20) translate([11.5,4.3]) eck(23,8.6,3);       // rechts die zwei USB-Buchsen, links dasselbe als Lüftung für die Antenne
 module kamerakopf() { an_kopf() { difference() {
-    union() { difference() { mirror([0,0,1]) translate([0,0,-11.5]) abflachen() mirror([0,0,0]) knopf(2*rk,11.5,3); translate([0,0,6]) cylinder(r=33.6,h=9); }
-        for (q=kopfloch) translate([-q.x,q.y,5]) { cylinder(d=5,h=4.5,$fn=32); cylinder(d=2.3,h=7,$fn=32); } }
-    for (i=[0:7]) translate([0,0,3]) rotate(i*45+2) rotate_extrude(angle=41) translate([21,0]) square([11,4]);
-    translate([0,0,-1]) rotate_extrude() translate([20.2,0]) square([13,4.8]);              // Nut für den Lichtring
-    for (i=[0:7]) rotate(i*45+22.5) translate([0,0,1.2]) scale([1,1,1.4]) bogenstueck(33,33.7,10);
-    translate([0,0,-1]) cylinder(d=12,h=12); translate([0,0,-.1]) cylinder(d1=22,d2=11,h=4);
-    translate([-9.2,30,6.2]) cube([18.4,12,9]);
-    for (w=kopfrast) rotate(w) translate([0,0,8]) difference() { scale([1,1,9]) bogenstueck(33,35.7,24); scale([1,1,9]) bogenstueck(33,34.9,20); }
+    union() {
+        difference() { translate([0,0,trenn]) mirror([0,0,1]) abflachen() knopf(2*rk,trenn,3); translate([0,0,streifen_z]) cylinder(r=36.6,h=20); }
+        cylinder(r=21.6,h=9);                                                                // Kragen: hält das Licht von der Kamera fern
+        for (x=[-1,1],y=[-1,1]) intersection() { translate([x*10.5-3.5,y*17.3-1.7,2]) cube([7,3.4,board_z-6.2]); cylinder(r=streifen_r-streifen.x/2-.4,h=40); }      // darauf liegt der Schlitten
+        for (x=[-1,1],y=[-1,1],i=[-1:1]) intersection() { translate([x*10.5+i*2,y*17.3-1.7,board_z-4.3]) keil_x(3.4); cylinder(r=streifen_r-streifen.x/2-.4,h=40); }
+        for (i=[0:7]) rotate(i*45) for (s=[-1,1]) let (r=streifen_r+s*streifen.x/2) { translate([s>0?r+.15:21,-2.5,streifen_z-1]) cube([s>0?36.9-r-.15:r-21.15,5,2.6]); translate([s>0?r-.7:r-1,-2.5,streifen_z+.7]) cube([1.7,5,.9]); }     // Nasen über dem Streifen
+    }
+    for (i=[0:7]) translate([0,0,3]) rotate(i*45-20) rotate_extrude(angle=40) translate([streifen_r-streifen.x/2+.8,0]) square([streifen.x-1.6,streifen_z-2.9]);      // Felder: der Streifen liegt innen und außen auf
+    translate([0,0,-1]) rotate_extrude() translate([22.9,0]) square([13.4,nutgrund+1]);              // Nut für den Lichtring
+    for (i=[0:7]) rotate(i*45+22.5) translate([0,0,1.2]) scale([1,1,1.4]) bogenstueck(36.1,37,10);
+    translate([0,0,-.1]) cylinder(r1=14,r2=9.6,h=5.1); translate([kamera_x,0,0]) { translate([-4.25,-4.25,4]) cube([8.5,8.5,20]); }
+    translate([-kameraweg-4.5+kamera_x,-4.6,linsentief+kamera.z-kamera.z]) cube([2*kameraweg+9,9.2,20]);     // Mulde: die Kamera lässt sich längs verschieben
+    translate([-40,-9,linsentief+2.2]) cube([80,18,20]);                              // Platz für das Kabel der Kamera
+    seitenschlitz();
+    translate([-7.4,30,8.2]) cube([14.8,12,20]);                                             // Drähte aus der Säule, nach oben offen
+    for (w=kopfrast) rotate(w) translate([0,0,8]) difference() { scale([1,1,15]) bogenstueck(36,38.7,24); scale([1,1,15]) bogenstueck(36,37.9,20); }
   }
-  for (w=kopfrast) rotate(w) { translate([0,0,7.8]) scale([1,1,11.6]) bogenstueck(33.6,34.9,20); rotate(-9) rotate_extrude(angle=18) polygon([[34.8,16.4],[35.55,16.6],[35.55,17.1],[34.8,19.4]]); } } }
+  for (w=kopfrast) rotate(w) { translate([0,0,13.7]) scale([1,1,11.6]) bogenstueck(36.6,37.9,20); rotate(-9) rotate_extrude(angle=18) polygon([[37.8,22.3],[38.55,22.5],[38.55,23],[37.8,25.3]]); } } }
+module keil_x(b) translate([0,b,0]) rotate([90,0,0]) linear_extrude(b) polygon([[-1,-.1],[0,.8],[1,-.1]]);
 module kopfdeckel() an_kopf() difference() {
-    union() { difference() { abflachen() translate([0,0,11.6]) knopf(2*rk,12.9,6); translate([0,0,10]) cylinder(r=35.1,h=9.6); translate([0,0,19.5]) cylinder(r1=35.1,r2=32,h=3); translate([0,0,24.1]) rotate_extrude() translate([24,0]) square([.8,1]); }
-        for (q=kopfloch) translate([-q.x,q.y,11.2]) cylinder(d=6,h=12.6,$fn=32);
-        intersection() { translate([-14.2,18,12]) cube([28.4,flach-18,11.5]); cylinder(r=rk-.5,h=40); } }
-    for (q=kopfloch) translate([-q.x,q.y,11]) cylinder(d=2.8,h=2.5,$fn=32);
-    translate([-12.15,19.9,13.85]) cube([24.3,30,7.8]);                                     // Zapfen der Säule
-    for (s=[-1,1]) translate([s*13.2-2,20.8,14.4]) cube([4,3.8,6.7]);
-    for (w=kopfrast) rotate(w) translate([0,0,16.1]) scale([1,1,2.6]) bogenstueck(34,40,20);        // hier rasten die Federn ein, sichtbar als Schlitz
+    union() { difference() { abflachen() translate([0,0,trenn+.1]) knopf(2*rk,12.9,6); translate([0,0,trenn-1]) cylinder(r=38.1,h=9.1); translate([0,0,trenn+8]) cylinder(r1=38.1,r2=35,h=3); translate([0,0,trenn+12.6]) rotate_extrude() translate([24,0]) square([.8,1]); }
+        for (x=[-1,1],y=[-1,1]) translate([x*10.5-3,y*17-1.2,board_z-1.45]) cube([6,2.4,trenn+13.1-board_z]);          // drückt den Schlitten auf seine Zähne
+        intersection() { translate([-14.2,21,trenn+.5]) cube([28.4,flach-21,11.5]); cylinder(r=rk-.5,h=40); } }
+    translate([-12.15,22.9,19.85]) cube([24.3,30,7.8]);                                     // Zapfen der Säule
+    for (s=[-1,1]) translate([s*13.2-2,23.8,20.4]) cube([4,3.8,6.7]);
+    for (w=kopfrast) rotate(w) translate([0,0,22]) scale([1,1,2.6]) bogenstueck(37,43,20);        // hier rasten die Federn ein, sichtbar als Schlitz
+    for (w=[0:15:345]) rotate(w) translate([13,0,20]) hull() { cylinder(d=1.6,h=20,$fn=20); translate([6.5,0,0]) cylinder(d=1.6,h=20,$fn=20); }       // warme Luft steigt hier hinaus
+    seitenschlitz();
 }
-module kopfplatine() an_kopf() translate([0,0,9.5]) difference() { cylinder(r=33,h=1.6); translate([-5,-5,-1]) cube([10,10,4]); for (q=kopfloch) translate([-q.x,q.y,-1]) cylinder(d=2.7,h=4,$fn=32); }
-// Auflicht: acht einzeln schaltbare Felder rund um die Linse, bis zum Rand des Kamerakopfs.
+// Schlitten: hält das Kameraboard an den Kanten. Nur dieses kleine Teil ist an das Board angepasst. Er liegt auf Zähnen im Raster von 2 mm und lässt sich so in Längsrichtung versetzen
+board_x = 33.2;            // hier endet das Board auf der Seite der USB-Buchsen, von der Mitte des Kopfs aus
+federort = [0, 21.5];
+module schlitten() an_kopf() translate([schlittenweg,0,0]) { l=board.x; b=board.y; sp=.2; difference() {
+    intersection() { union() {
+        for (s=[-1,1]) translate([board_x-l-1.6,s>0?b/2-.9:-b/2-1.5,board_z-2]) cube([l+3.2,2.4,3.6+board.z]);
+        translate([board_x-l-1.7,-b/2-1.5,board_z-2]) cube([1.5,b+3,3.6]);                    // Anschlag am Ende mit der Antenne
+        for (s=[-1,1]) translate([board_x+sp,s>0?11.8:-b/2-1.5,board_z-2]) cube([1.4,b/2+1.5-11.8,3.6]);      // Anschlag neben den USB-Buchsen
+        for (s=[-1,1]) translate([-15.5,s>0?b/2+.5:-19,board_z-4]) cube([31,19-b/2-.5,2.4]);
+        for (s=[-1,1]) translate([federort[1]-5.5,s>0?b/2-.9:-b/2-1.5,board_z-4]) cube([11,2.4,3]);
+        for (s=[-1,1]) translate([federort[1]-5.5,s>0?b/2+.5:-b/2-2.6,board_z-4]) cube([11,2.1,2.4]); }
+        cylinder(r=36.2,h=60); }
+    translate([board_x-l-sp,-b/2-sp,board_z]) cube([l+2*sp,b+2*sp,20]);
+    for (s=[-1,1],r=[-1,1],i=[0:8]) translate([r*(i*2+.5),s*17.3-3,board_z-4.2]) keil_x(6);
+    for (s=[-1,1],x=federort) translate([x-3.8,s>0?b/2-1.2:-b/2-2.1,board_z-2.8]) cube([7.6,3.3,20]); }      // Platz für die Federn
+    for (s=[-1,1],x=federort) translate([x-3,0,board_z]) mirror([0,s<0?1:0,0]) rotate([90,0,90]) linear_extrude(6) polygon([[b/2+.2,-3.2],[b/2+1.2,-3.2],[b/2+1.2,board.z+1.9],[b/2+.25,board.z+1.9],[b/2-.35,board.z+.75],[b/2-.35,board.z+.2],[b/2+.2,board.z+.1]]); }
+// Gekaufte Teile, nur zur Ansicht und zum Prüfen
+module kameraboard() an_kopf() translate([schlittenweg+board_x,0,board_z]) { translate([-board.x,-board.y/2,0]) difference() { cube([board.x,board.y,board.z]); for (i=[0:19],s=[0,1]) translate([1.2+2.54*i,s>0?board.y-.95:.95,-1]) cylinder(d=1,h=5,$fn=12); } }
+module boardteile() an_kopf() translate([schlittenweg+board_x,0,board_z]) { translate([-board.x+6,-9,-3.2]) cube([19.5,18,3.2]); for (s=[-1,1]) translate([-6.7,s*4.8-4.5,-3.3]) cube([7.4,9,3.3]); }
+module boardstecker() an_kopf() translate([schlittenweg+board_x,0,board_z]) translate([-stecker_x,-8,-2]) cube([4.5,16,2]);
+module kameramodul() an_kopf() translate([kamera_x,0,linsentief]) { translate([-kamera.x/2,-kamera.y/2,.1]) cube(kamera); translate([0,0,-2.4]) cylinder(d=7,h=3); 
+    m=schlittenweg+board_x-stecker_x-kamera_x; u=board_z-3.6-linsentief;      // das Kabel läuft unter dem Funkmodul zum Stecker
+    hull() { translate([4,-3.5,kamera.z-.2]) cube([.5,7,.2]); translate([5.2,-3.5,kamera.z+.6]) cube([.2,7,.2]); } hull() { translate([5.2,-3.5,kamera.z+.6]) cube([.2,7,.2]); translate([m-.15,-6,u-.2]) cube([.1,12,.2]); } translate([m-.15,-6,u-.2]) cube([.1,12,1.8]); }
+// Streifen mit acht LEDs: flach auf den Feldern, dazwischen ein Bogen nach oben, weil die LEDs am Streifen weiter auseinander sitzen als im Ring. So muss man nichts trennen und nichts löten
+flachstueck = 11;
+module bogen_stueck(t) { a=[streifen_r,flachstueck/2]; e=[streifen_r*cos(45)+flachstueck/2*sin(45),streifen_r*sin(45)-flachstueck/2*cos(45)]; q=a+(e-a)*t; translate([q.x,q.y,streifen_z+.1+bogenhoch*sin(180*t)]) rotate([0,0,45*t]) translate([-streifen.x/2,-.05,0]) cube([streifen.x,.1,.4]); }
+bogenhoch = 7.6;
+module ledstreifen() an_kopf() for (i=[0:7]) rotate(i*45) { translate([streifen_r-streifen.x/2,-flachstueck/2,streifen_z+.1]) cube([streifen.x,flachstueck,.4]); if (i<7) for (n=[0:9]) hull() { bogen_stueck(n/10); bogen_stueck((n+1)/10); } }
+module leds() an_kopf() for (i=[0:7]) rotate(i*45) translate([streifen_r-2.5,-2.5,streifen_z-1.6]) cube([5,5,1.7]);
+// Adapter: Platine, Stiftleiste mit aufgesteckten Drähten, Stecker unten
+module an_adapter() translate([kopf.x,adapter_y,adapter_z]) children();
+module adapterplatte() an_adapter() difference() { translate([-adapter.x/2,0,0]) cube([adapter.x,1.6,adapter.y]); for (s=[-1,1]) translate([s*(adapter.x/2-4.5),-1,8]) rotate([-90,0,0]) cylinder(d=3.2,h=4,$fn=24); }
+module adapterstecker() an_adapter() { translate([-19.05,1.6,adapter.y-stiftreihe-2.54]) cube([38.1,2.5,5.08]); translate([-11,1.6,3.5]) cube([22,2,5.5]); }
+module steckdraehte() an_adapter() { for (i=[0:14],r=[-1,1]) translate([-17.78+2.54*i,4.15,adapter.y-stiftreihe+r*1.27]) translate([-1.2,0,-1.2]) cube([2.4,14,2.4]); translate([-18,-1.4,adapter.y-stiftreihe-3]) cube([36,1.4,6]); }
+module kabelweg() { translate([0,0,0]) hull() { translate([kopf.x-8,saeule_y-.2,deck-20]) cube([16,.4,20]); } hull() { translate([kopf.x-8,saeule_y-.2,deck-.2]) cube([16,.4,.2]); translate([kopf.x-8,adapter_y+2.4,adapter_z+2.9]) cube([16,.4,.2]); }
+    translate([kopf.x-7,vorne+2.8,zk]) cube([14,5,14]); translate([kopf.x-6,kopf.y+24,zk+9]) cube([12,22.8,5]); 
+    hull() { translate([kopf.x-15,adapter_y+10,deck+fusshoehe-3]) cube([30,8,.1]); translate([kopf.x-8,vorne+2.8,deck+fusshoehe+7]) cube([16,5,.1]); } }
+// Auflicht: acht einzeln schaltbare Felder rund um die Linse, bis zum Rand des Kamerakopfs. Innen hohl, damit sich das Licht verteilt.
 // Zum Fotografieren weiß, danach als Signal: grün = in Ordnung, gelb = teilweise, rot = defekt
-module ring() an_kopf() difference() { union() { rotate_extrude() translate([20.4,.2]) square([12.6,3.4]);
-    for (i=[0:7]) rotate(i*45+22.5) translate([0,0,1.5]) scale([1,1,.8]) bogenstueck(32.9,33.45,6); }
-    for (i=[0:7]) { rotate(i*45+22.5) translate([0,0,-1]) scale([1,1,6]) bogenstueck(31.3,32,26); rotate(i*45) translate([20,-.4,1]) cube([14,.8,5]); } }      // Federn am Rand, Schlitze trennen die Felder
+module ring() an_kopf() difference() { union() { rotate_extrude() translate([23.1,.2]) square([12.9,3.4]);
+    for (i=[0:7]) rotate(i*45+22.5) translate([0,0,1.5]) scale([1,1,.8]) bogenstueck(35.9,36.45,6); }
+    for (i=[0:7]) { rotate(i*45+22.5) translate([0,0,-1]) scale([1,1,6]) bogenstueck(34.3,35,26); rotate(i*45+22.5) translate([22.7,-.4,1]) cube([14,.8,5]);      // Federn am Rand, Schlitze trennen die Felder
+        translate([0,0,1.6]) rotate(i*45-14) rotate_extrude(angle=28) translate([24.6,0]) square([8.6,5]); } }
 // Seitenlicht: vier Säulen, die LED sitzt 37 mm über Oberseite und Sockel. Tiefer werfen die Deckel des SMD-Kopfs Schatten auf ihre eigenen Bauteile:
 // (Höhen der Rechnung ab der früheren, 11 mm tieferen Oberseite) bei 16,7 mm kam bei keiner SMD-Bauform Licht an, bei 48 mm bei allen außer den kleinsten Chips (0603 bis 1210), für die das Ringlicht genügt.
-leuchtort = [for (x=[-1,1],y=[-1,1]) [kopf.x+x*49, kopf.y+2+y*15, 0]];
+leuchtort = [for (x=[-1,1],y=[0,1]) [kopf.x+x*49, kopf.y+17-y*streifen.y, 0]];
 lichthub = 20.3;           // so viel höher als dicht über dem Bauteil, die Oberseite liegt schon auf Sockelhöhe
-// Je Seite eine Säule mit Arm. Darin liegt eine gemeinsame Platine 8 x 35,2 mm mit zwei LEDs im Abstand 30 mm, sie schauen zum Bauteil.
-// Vorn bleibt der Platz für die Hand frei. Die LEDs sitzen 37 mm über der Oberseite. Das eine Kabel läuft am Boden des Arms nach hinten in die Säule.
-armhoch = 41.5; armunten = 30.8; armlang = 30; saeule = 13; hinterlicht = [for (l=leuchtort) if (l.y>kopf.y) l];
-module je_seite() for (l=hinterlicht) translate([l.x,l.y,deck]) rotate(l.x<kopf.x?0:180) translate([0,l.x<kopf.x?0:armlang,0]) { $kabel = l.x<kopf.x?-kabelort.y:kabelort.y-armlang; children(); }   // x zeigt zum Bauteil
+// Je Seite eine Säule mit Arm. Darin klebt ein Stück Streifen mit zwei LEDs im Abstand 33,3 mm schräg auf einem Keil, sie schauen zum Bauteil.
+// Vorn bleibt der Platz für die Hand frei. Die LEDs sitzen 37 mm über der Oberseite. Hinten ist der Streifen umgelegt, dort treffen seine Lötflächen auf die Drähte aus dem Schacht
+armhoch = 43; armunten = 30.8; armlang = streifen.y; saeule = 14; hinterlicht = [for (l=leuchtort) if (l.y>kopf.y) l];
+module je_seite() for (l=hinterlicht) translate([l.x,l.y,deck]) rotate(l.x<kopf.x?0:180) translate([0,l.x<kopf.x?0:armlang,0]) { $hinten = l.x<kopf.x; $keil = $hinten?-armlang-3:12-armlang; children(); }   // x zeigt zum Bauteil
 lichtneigung = 25;         // so weit schauen die LEDs nach unten. Genau zum Bauteil wären es 33
 module geneigt() je_seite() translate([0,0,37]) rotate([0,lichtneigung,0]) children();      // Ursprung in der LED-Mitte auf der Platine
 fusshoch = 7.5; fussort = [for (s=[-1,1], y=[15,28]) [kopf.x+s*53.5, kopf.y+y]];      // vorn ein fester Haken, hinten eine Feder: vorn einhaken, hinten eindrücken
-// Flachkabel 5 mm breit: Es geht gerade von der Hauptplatine nach oben und ohne Falte in den Stecker des Seitenlichts
-kabelort = [3, 8.8];       // so weit liegt der Schacht von der LED-Mitte entfernt: nach außen und nach vorn, wie KABEL_Y in probe/platzieren.py
+// Schacht für vier dünne Drähte von J4 und J5
+kabelort = [3, 8.8];       // so weit liegt der Schacht von der LED-Mitte entfernt: nach außen und nach vorn
 module kabelschlitz(i=0) for (l=hinterlicht) translate([l.x+(l.x<kopf.x?-1:1)*kabelort.x,l.y-kabelort.y]) square([3.2+2*i,6+2*i],center=true);
 module fuss() difference() { for (s=[-1,1]) hull() { for (q=[[6,9],[28,11]]) translate([kopf.x+s*53.5,kopf.y+q.x,deck]) knopf(q.y,fusshoch,1.5); translate([kopf.x+s*49,kopf.y+17,deck]) knopf(13,fusshoch,1.5); }
     for (q=fussort) if (q.y>kopf.y+20) translate([q.x-3.4,q.y-2,deck-1]) cube([6.8,3.9,fusshoch-.5]);
@@ -186,31 +270,34 @@ module fuss() difference() { for (s=[-1,1]) hull() { for (q=[[6,9],[28,11]]) tra
 module fusshaken() for (q=fussort) if (q.y>kopf.y+20) { translate([q.x-2.5,q.y-.6,deck-5.4]) cube([5,1.2,fusshoch+4.4]); translate([q.x,q.y,deck-wand]) keil(5, [[.5,-.1],[1.25,-.3],[1.25,-.7],[.5,-3]]); }
     else { translate([q.x-3,q.y-1,deck-wand-1.8]) cube([6,2,wand+2.3]); translate([q.x-3,q.y-3,deck-wand-1.8]) cube([6,2.5,1.65]); }
 module fussschlitze() for (q=fussort) if (q.y>kopf.y+20) translate([q.x-2.75,q.y-1.5,deck-9]) cube([5.5,2.25,20]); else translate([q.x-3.25,q.y-1.75,deck-9]) cube([6.5,3.75,20]);
-module halter() intersection() {       // zwei schräge Rippen hinter der Platine und ein Fuß darunter
-    je_seite() for (y=[-7,-25]) translate([-5.2,y,armunten+1]) cube([4.7,2,9.6]);
-    union() { geneigt() translate([-21.7,-60,-20]) cube([20,80,40]); je_seite() translate([-6,-60,armunten]) cube([5.5,80,2.55]); } }
+module halter() intersection() {       // schräger Keil hinter dem Streifen, unten eine Rinne für den Draht, der von vorn zurückläuft
+    difference() { je_seite() translate([-5.8,$keil,armunten+1]) cube([6.4,armlang-9,armhoch-armunten-1.6]); je_seite() translate([-6.2,-60,armunten+1.3]) cube([2.8,80,2.4]);
+        je_seite() for (y=[-10.5,-19.5]) translate([-7,$hinten?y-3.2:-armlang-y-3.2,armhoch-5.6]) cube([2.9,6.4,9]); }       // Platz für die Federn des Deckels
+    geneigt() translate([-20.5,-60,-20]) cube([20,80,40]); }
 module leuchten() { difference() { halter(); translate([0,0,deck]) linear_extrude(38) kabelschlitz(2.4); } leuchtkoerper(); fusshaken(); }
 module leuchtkoerper() difference() {
     union() { fuss();
     for (l=hinterlicht) translate([l.x,l.y,deck]) {
-        translate([0,0,-3]) hull() { cylinder(d=saeule,h=3+armhoch); translate([(l.x<kopf.x?-1:1)*kabelort.x,-kabelort.y-2,0]) cylinder(d=saeule-2*kabelort.x,h=3+armhoch); }
-        translate([0,0,armhoch]) rotate([180,0,0]) hull() { cylinder(d=13,h=armhoch-armunten); translate([0,armlang,0]) knopf(13,armhoch-armunten,1.4); } } }
+        translate([0,0,-3]) hull() { translate([0,1.5,0]) cylinder(d=saeule,h=3+armhoch); translate([(l.x<kopf.x?-1:1)*kabelort.x,-kabelort.y-2,0]) cylinder(d=saeule-2*kabelort.x,h=3+armhoch); }
+        translate([0,0,armhoch]) rotate([180,0,0]) hull() { translate([0,-1.5,0]) cylinder(d=saeule,h=armhoch-armunten); translate([0,armlang,0]) knopf(saeule,armhoch-armunten,1.4); } } }
     for (l=hinterlicht) translate([l.x,l.y,deck]) {
-        translate([0,0,armunten+1.4]) hull() { cylinder(d=10,h=30); translate([0,-armlang,0]) cylinder(d=10,h=30); } }
+        translate([0,0,armunten+1.4]) hull() { translate([0,1.5,0]) cylinder(d=saeule-3,h=30); translate([0,-armlang,0]) cylinder(d=saeule-3,h=30); } }
     geneigt() for (y=[0,-armlang]) translate([2.6,y-4,-2.3]) cube([9,8,4.6]);      // Fenster
     profil(0);
     translate([0,0,deck-4]) linear_extrude(40) kabelschlitz();
-    geneigt() translate([0,$kabel-5.6,-4]) cube([3.3,11.2,20]);              // Platz für den Stecker beim Einlegen
-    for (l=hinterlicht, y=[-10.5,-19.5]) translate([l.x+(l.x<kopf.x?-5.55:4.9),l.y+y-3,deck+armhoch-4.4]) cube([.65,6,1.5]);      // hier rastet der Deckel ein
+    for (l=hinterlicht, y=[-10.5,-19.5]) translate([l.x+(l.x<kopf.x?-6.05:5.4),l.y+y-3,deck+armhoch-4.4]) cube([.65,6,1.5]);      // hier rastet der Deckel ein
 }
 module armdeckel() for (l=hinterlicht) translate([l.x,l.y,deck+armhoch]) {
-    for (y=[-10.5,-19.5]) translate([0,y,0]) rotate(l.x<kopf.x?90:-90) { translate([-2.5,3.95,-4.9]) cube([5,.95,5]); keil(5, [[4.8,-2.95],[5.3,-3.15],[5.3,-3.6],[4.8,-4.9]]); }
-    hull() { knopf(13,2,1.4); translate([0,-armlang,0]) knopf(13,2,1.4); }
-    translate([l.x<kopf.x?2.2:-4.8,-24,-1.5]) cube([2.6,18,2]); }      // Leiste, hält die Platine oben an den Rippen
-module streiflicht() geneigt() for (y=[0,-armlang]) translate([4.4,y-3.9,-2.2]) cube([1,7.8,4.4]);
-// Seitenlicht-Platine mit zwei LEDs, dazwischen, nah an der Säule, der Stecker mit der Öffnung nach unten. Links und rechts spiegelbildlich
-module lichtplatine(raus=0) geneigt() translate([0,0,raus]) { translate([-1.6,-armlang-2.6,-4]) cube([1.6,armlang+5.2,8]);
-    for (y=[0,-armlang]) translate([0,y-2.5,-2.5]) cube([1.6,5,5]); translate([0,$kabel-4.7,-3.8]) cube([1.95,9.4,5.3]); }
+    for (y=[-10.5,-19.5]) translate([0,y,0]) rotate(l.x<kopf.x?90:-90) { translate([-2.5,4.45,-4.9]) cube([5,.95,5]); keil(5, [[5.3,-2.95],[5.8,-3.15],[5.8,-3.6],[5.3,-4.9]]); }
+    hull() { translate([0,1.5,0]) knopf(saeule,2,1.4); translate([0,-armlang,0]) knopf(saeule,2,1.4); }
+    translate([l.x<kopf.x?2.2:-4.8,-24,-1.5]) cube([2.6,18,2]); }      // Leiste, hält den Streifen oben am Keil
+module streiflicht() geneigt() for (y=[0,-armlang]) translate([4.9,y-3.9,-2.2]) cube([1,7.8,4.4]);
+// Streifen mit zwei LEDs, der Kleber hält ihn am Keil. Vorn knapp hinter der LED abgeschnitten, hinten an der Trennstelle, dieses Ende ist nach hinten umgelegt
+module seitenstreifen(raus=0) geneigt() translate([0,0,raus]) { h=$hinten?0:-armlang; v=$hinten?-armlang:0; e=$hinten?1:-1; b=streifen.x;
+    hull() for (y=[h+e*2.9,v-e*3.5]) translate([-.4,y-.05,-b/2]) cube([.4,.1,b]);
+    translate([-1.3,h+e*2.9,-b/2]) rotate([0,0,$hinten?0:180]) rotate_extrude(angle=180) translate([.9,0]) square([.4,b]);
+    hull() for (y=[h+e*2.9,h-e*6.5]) translate([-2.6,y-.05,-b/2]) cube([.4,.1,b]);
+    for (y=[0,-armlang]) translate([0,y-2.5,-2.5]) cube([1.6,5,5]); }
 // Rechteck: Wechselkopf
 // eben mit dem Deckel, nur um den Hebel eine Mulde. Links ein Ansatz, weil der umgelegte Hebel über die Platte hinausreicht
 mulde = [[-45.5,-13.2], [-22,2]]; muldentief = 8; fingerplatz = 9;   // neben dem Sockel reicht die Mulde bis hierher nach hinten: 17 mm neben dem Hebel für den Finger
@@ -235,7 +322,7 @@ module kopfplatte() translate([kopf.x,kopf.y,0]) { difference() {
     for (x=[-rastort,rastort],s=[0,180]) rotate(s) translate([x,0,0]) { translate([-5,20.2,deck-16]) cube([10,1.5,13.5]); keil(10, [[21.6,deck-12.1],[22.5,deck-12.9],[22.5,deck-13.4],[21.6,deck-15.8]]); } }
 module hebelflach(w=90) translate([kopf.x-25.4,kopf.y-10.3,deck-2.5]) rotate([0,-w,0]) { translate([-1,-.8,0]) cube([2,1.6,12]); translate([-1.6,-2.3,11]) cube([3.2,4.6,5]); }
 // nur zur Ansicht und zum Prüfen: SMD-Kopf im Sockel, Platine 2,5 mm über der Oberseite
-smdauf = false;
+smdauf = false; kopfda = true;      // ohne Kopf sieht man das Bauteil von oben
 module smdoben(n="gross") translate([kopf.x,kopf.y,deck+2.5]) { translate([0,0,1.6]) deckel(n); difference() { translate([-27,-22,0]) cube([54,44,1.6]); translate([-40,-13.6,-1]) cube([18.5,6.6,4]); }
     for (y=[-7.62,7.62]) translate([-20.32,y-1.27,-2.4]) cube([40.64,2.54,2.4]); for (x=[-23.5,23.5],y=[-18.5,18.5]) translate([x,y,-2.4]) cylinder(d=6.3,h=2.4,$fn=6); translate([0,19,-2.4]) cylinder(d=6.3,h=2.4,$fn=6); for (z=zapfen) translate([z.x,z.y,-4.4]) cylinder(d=3,h=4.4); }
 // Taste: Kappe mit Rand, darunter ein Halter mit einem üblichen Taster 6 x 6 x 5 mm. Der Halter rastet hinter vier Federn ein
@@ -379,8 +466,8 @@ module zug(p) for (i=[0:len(p)-2]) linie(p[i], p[i+1]);
 module passt() intersection() {   // muss leer sein: Platine samt Bauteilen, oben 8 mm und unten 3,5 mm hoch, gegen das Gehäuse
     difference() { translate([platinenmitte-platine.x/2,-platine.y/2,unterkante-3.5]) cube([platine.x,platine.y,13]); posten(8, 16, 1); for (q=stuetzen) translate([q.x,q.y,1]) cylinder(d=6.1,h=unterkante-1); usb(); } union() { oben(); unten(); } }
 
-if (teil=="alles") { color("#eceff1") oben(); color("#2b3036") { unten(); winkel(); kamerakopf(); kopfdeckel(); leuchten(); armdeckel(); schwarze(); schrift(); ablage(); } color("#0b0d10") schirmmodul();
-    color("#e8b10a") kopfplatte(); color("#c8261c") rote(); color("#1f4e9c") { taste(); sockel(); smdplatte(); } color("#e8b10a") { deckelgelb(); smdstifte(); } color("#1c1c1c") deckelschwarz(); color("#b8b8b8") { magnete(); ablageschrauben(); } ring(); streiflicht(); if (smdauf) { hebelflach(); color("#e8b10a") smdoben(); color("#1c1c1c") translate([kopf.x,kopf.y,deck+4.1]) deckelschrift("gross"); } else { hebel(); ic(); icpins(); } }
+if (teil=="alles") { color("#eceff1") oben(); color("#2b3036") { unten(); saeule(); rueckwand(); if (kopfda) { kamerakopf(); kopfdeckel(); } leuchten(); armdeckel(); schwarze(); schrift(); ablage(); } color("#0b0d10") schirmmodul();
+    color("#e8b10a") kopfplatte(); color("#c8261c") rote(); color("#1f4e9c") { taste(); sockel(); smdplatte(); } color("#e8b10a") { deckelgelb(); smdstifte(); } color("#1c1c1c") deckelschwarz(); color("#b8b8b8") { magnete(); ablageschrauben(); } streiflicht(); if (kopfda) { ring(); color("#e8b10a") schlitten(); color("#23272e") kameraboard(); color("#c9ccd0") boardteile(); color("#111") kameramodul(); } if (smdauf) { hebelflach(); color("#e8b10a") smdoben(); color("#1c1c1c") translate([kopf.x,kopf.y,deck+4.1]) deckelschrift("gross"); } else { hebel(); ic(); icpins(); } }
 if (teil=="alles" && fach) { color("#2b3036") { unterbau(); schublade(); } color("#e8b10a") psst(); if (kopfdrin) for (w=[["platte","#b98a4a"],["leisten","#191c20"],["stifte","#d9b13b"]]) color(w[1]) { picokopf(w[0]); espkopf(w[0]); } }
 if (teil=="unterbau") unterbau();
 if (teil=="schublade") schublade();
@@ -395,44 +482,59 @@ if (teil=="lehrenprobe") intersection() { kopfplatte(); translate([-80,-5,deck-1
 if (teil=="fachfrei") { intersection() { unterbau(); union() { unten(); oben(); platinenraum(); bolzen(); } } intersection() { schublade(); union() { unterbau(); unten(); } } intersection() { kopfprobe(); union() { schublade(); unterbau(); unten(); } } }   // muss leer sein
 if (teil=="lehrenfrei") {      // muss leer sein
     intersection() { union() { translate([lehrenmitte,bett[2]+.05,deck-lehrentief+.05]) { pruefling(5.2,5.2,4.2,1.27,11); pruefling(10.4,15.9,4.8,2.54,9); } translate([-72.5,-2.5,deck-muldentief+.1]) cube([10.5,20.5,7]); }     // in der Lehre, dazu der Platz für die Zange
-        union() { oben(); kopfplatte(); sockel(); leuchten(); winkel(); } }
-    intersection() { translate([kopf.x-16.51,kopf.y-5.8+lehrenweg+.35,deck+.05]) { pruefling(5.2,5.2,4.2,1.27,2.5); pruefling(10.4,15.9,4.8,2.54,2.5); } union() { oben(); kopfplatte(); sockel(); hebel(); leuchten(); winkel(); } }      // im Sockel, Beinchen in Kontakt 1 bis 3
-    intersection() { lehrenblock(); union() { leuchten(); bolzen(); winkel(); ablage(); platinenraum(); } } }
+        union() { oben(); kopfplatte(); sockel(); leuchten(); saeule(); } }
+    intersection() { translate([kopf.x-16.51,kopf.y-5.8+lehrenweg+.35,deck+.05]) { pruefling(5.2,5.2,4.2,1.27,2.5); pruefling(10.4,15.9,4.8,2.54,2.5); } union() { oben(); kopfplatte(); sockel(); hebel(); leuchten(); saeule(); } }      // im Sockel, Beinchen in Kontakt 1 bis 3
+    intersection() { lehrenblock(); union() { leuchten(); bolzen(); saeule(); ablage(); platinenraum(); } } }
 if (teil=="oben") oben();
 if (teil=="unten") unten();
-if (teil=="smdfrei") intersection() { union() { smdoben("gross"); smdoben("klein"); } union() { leuchten(); armdeckel(); oben(); kopfplatte(); hebelflach(); sockel(); winkel(); } }   // muss leer sein
+if (teil=="smdfrei") intersection() { union() { smdoben("gross"); smdoben("klein"); } union() { leuchten(); armdeckel(); oben(); kopfplatte(); hebelflach(); sockel(); saeule(); } }   // muss leer sein
 if (teil=="schwenkfrei") intersection() { for (w=[0:5:90]) hebelflach(w); union() { leuchten(); armdeckel(); oben(); kopfplatte(); } }   // muss leer sein
 if (teil=="griff") intersection() { translate([kopf.x-41,kopf.y-21,deck+2.5]) cube([82,60,28.2]); union() { leuchten(); armdeckel(); } }   // muss leer sein: Platz rund um den SMD-Kopf, je Seite 13 mm
 if (teil=="hebelfrei") intersection() { hebelflach(); union() { oben(); kopfplatte(); leuchten(); } }   // muss leer sein
 if (teil=="kopffrei") intersection() { union() { sockel(); hebel(); } union() { oben(); kopfplatte(); } }   // muss leer sein
 if (teil=="plattefrei") intersection() { kopfplatte(); union() { oben(); leuchten(); } }   // muss leer sein
 if (teil=="ablage") ablage();
-if (teil=="ablagefrei") intersection() { union() { deckelgelb(); deckelschwarz(); smdplatte(); smdstifte(); magnete(); } union() { ablage(); ablageschrauben(); oben(); winkel(); } }   // muss leer sein
-if (teil=="ablagepasst") intersection() { ablage(); union() { oben(); unten(); winkel(); usb(); } }   // muss leer sein
+if (teil=="ablagefrei") intersection() { union() { deckelgelb(); deckelschwarz(); smdplatte(); smdstifte(); magnete(); } union() { ablage(); ablageschrauben(); oben(); saeule(); } }   // muss leer sein
+if (teil=="ablagepasst") intersection() { ablage(); union() { oben(); unten(); saeule(); usb(); } }   // muss leer sein
 if (teil=="ablageschrauben") ablageschrauben();
 if (teil=="schirmpasst") intersection() { schirmmodul(); union() { oben(); unten(); bolzen(); leuchten(); kopfplatte(); taste(); translate([platinenmitte-platine.x/2,-platine.y/2,unterkante-3.5]) cube([platine.x,platine.y,13]); posten(6.5,40,auflage+.1); } }   // muss leer sein
-if (teil=="buchsenfrei") intersection() { bolzen(); union() { leuchten(); posten(6.5,40,auflage+.1); winkel(); kopfplatte(); schirmmodul(); for (l=hinterlicht) translate([l.x,l.y,deck-12]) cylinder(d=8.5,h=30); translate([platinenmitte-platine.x/2,-platine.y/2,unterkante-3.5]) cube([platine.x,platine.y,13]); } }   // muss leer sein
+if (teil=="buchsenfrei") intersection() { bolzen(); union() { leuchten(); posten(6.5,40,auflage+.1); saeule(); kopfplatte(); schirmmodul(); for (l=hinterlicht) translate([l.x,l.y,deck-12]) cylinder(d=8.5,h=30); translate([platinenmitte-platine.x/2,-platine.y/2,unterkante-3.5]) cube([platine.x,platine.y,13]); } }   // muss leer sein
 if (teil=="tastefrei") intersection() { taste(); union() { oben(); leuchten(); bolzen(); posten(6.5,40,auflage+.1); } }   // muss leer sein
-if (teil=="winkel") winkel();
+// Ansichten in den Kopf hinein: "offen" ohne Deckel und Säulenrückwand, "schnitt" in der Mitte durchgeschnitten
+module teil(c, s) if ($halb) difference() { color(c) children(); color(s) translate([kopf.x+1.27,-100,-50]) cube([200,300,300]); } else color(c) children();
+module inneres(deckel=true) { teil("#2b3036","#7d8894") saeule(); teil("#2b3036","#7d8894") kamerakopf(); if (deckel) { teil("#3a414a","#a3adb8") rueckwand(); teil("#3a414a","#a3adb8") kopfdeckel(); } teil("#e8b10a","#e8b10a") schlitten(); teil("#f5f5f5","#f5f5f5") ring(); teil("#1f7a45","#1f7a45") kameraboard(); teil("#c9ccd0","#c9ccd0") boardteile(); teil("#e9e2cf","#e9e2cf") boardstecker(); teil("#c26a1b","#c26a1b") kameramodul();
+    teil("#6a7686","#6a7686") ledstreifen(); teil("#fff","#fff") leds(); teil("#1f7a45","#1f7a45") adapterplatte(); teil("#8d959e","#8d959e") adapterstecker(); teil("#a33","#a33") steckdraehte(); }
+if (teil=="offen") { $halb=false; inneres(false); }
+if (teil=="schnitt") { $halb=true; inneres(); teil("#eceff1","#eceff1") oben(); teil("#d08a2a","#d08a2a") kabelbild(); teil("#1f4e9c","#1f4e9c") sockel(); teil("#e8b10a","#e8b10a") kopfplatte(); teil("#1f7a45","#1f7a45") translate([platinenmitte-platine.x/2,-platine.y/2,unterkante]) cube([platine.x,platine.y,1.6]); teil("#2b3036","#7d8894") unten(); teil("#2b3036","#a3adb8") ablage(); }
+module kabelbild() { translate([kopf.x-8,0,0]) rotate([90,0,90]) linear_extrude(16) { for (q=[[[45,9.5],[50,10.5]],[[50,10.5],[saeule_y,14]],[[saeule_y,14],[saeule_y,deck+1]],[[saeule_y,deck+1],[adapter_y+2.6,adapter_z+4]]]) hull() for (e=q) translate(e) circle(d=.5,$fn=12); } }
+if (teil=="saeule") saeule();
+if (teil=="rueckwand") rueckwand();
+if (teil=="schlitten") schlitten();
 if (teil=="kamerakopf") kamerakopf();
 if (teil=="ring") ring();
 if (teil=="leuchten") leuchten();
 if (teil=="armdeckel") armdeckel();
-if (teil=="armpasst") intersection() { armdeckel(); union() { leuchten(); lichtplatine(); kamerakopf(); } }   // muss leer sein
+if (teil=="armpasst") intersection() { armdeckel(); union() { leuchten(); seitenstreifen(); kamerakopf(); } }   // muss leer sein
 if (teil=="strahlfrei") intersection() { for (l=leuchtort) hull() { translate([l.x+(l.x<kopf.x?1.6:-1.6),l.y,deck+36.3]) sphere(d=2); translate([kopf.x,kopf.y,deck+8]) cube([12,10,.1],center=true); } union() { leuchten(); armdeckel(); hebelflach(); } }   // muss leer sein: Weg des Lichts zum Bauteil
 if (teil=="stuetzefrei") intersection() { translate([-79.3,-9.5,auflage+.1]) cube([6.6,12.8,16]); union() { kopfplatte(); bolzen(); hebelflach(); schirmmodul(); } }   // muss leer sein
 module platinenraum() translate([platinenmitte-platine.x/2,-platine.y/2,unterkante-3.5]) cube([platine.x,platine.y,13]);
-if (teil=="fussfrei") { intersection() { fuss(); union() { kopfplatte(); hebelflach(); winkel(); ablage(); taste(); oben(); } } intersection() { fusshaken(); union() { bolzen(); schirmmodul(); kopfplatte(); platinenraum(); oben(); } } }   // muss leer sein
+if (teil=="fussfrei") { intersection() { fuss(); union() { kopfplatte(); hebelflach(); saeule(); ablage(); taste(); oben(); } } intersection() { fusshaken(); union() { bolzen(); schirmmodul(); kopfplatte(); platinenraum(); oben(); } } }   // muss leer sein
 if (teil=="schalenfrei") intersection() { unten(); union() { oben(); bolzen(); schirmmodul(); } }   // muss leer sein
 if (teil=="federfrei") intersection() { union() { rastfeder(); rastleiste(); } union() { bolzen(); schirmmodul(); tastenhalter(); platinenraum(); } }   // muss leer sein
-if (teil=="saeulefrei") intersection() { winkel(); union() { oben(); unten(); kamerakopf(); kopfdeckel(); kopfplatine(); platinenraum(); ablage(); ablageschrauben(); } }   // muss leer sein
-if (teil=="kopfpasst") intersection() { kamerakopf(); union() { kopfdeckel(); ring(); kopfplatine(); } }   // muss leer sein
+if (teil=="saeulefrei") intersection() { union() { saeule(); rueckwand(); } union() { oben(); unten(); kamerakopf(); kopfdeckel(); schlitten(); kameraboard(); ledstreifen(); platinenraum(); ablage(); ablageschrauben(); kopfplatte(); leuchten(); armdeckel(); } }   // muss leer sein
+if (teil=="kopfpasst") { intersection() { kamerakopf(); union() { kopfdeckel(); ring(); } } intersection() { schlitten(); union() { kamerakopf(); kopfdeckel(); ring(); } } }   // muss leer sein
+if (teil=="kaufteile") intersection() { union() { kameraboard(); boardteile(); boardstecker(); kameramodul(); ledstreifen(); leds(); } union() { kamerakopf(); kopfdeckel(); ring(); schlitten(); saeule(); } }   // muss leer sein: Kameraboard, Kamera und Streifen im Kopf
+if (teil=="kaufteile2") { intersection() { ledstreifen(); union() { kameraboard(); boardteile(); boardstecker(); kameramodul(); } } intersection() { kameramodul(); union() { boardteile(); kameraboard(); } } }   // muss leer sein: untereinander
+if (teil=="adapterfrei") intersection() { union() { adapterplatte(); adapterstecker(); steckdraehte(); } union() { saeule(); rueckwand(); ablage(); ablageschrauben(); oben(); } }   // muss leer sein
+if (teil=="kabelfrei") intersection() { kabelweg(); union() { saeule(); rueckwand(); oben(); kamerakopf(); kopfdeckel(); schlitten(); kameraboard(); adapterplatte(); ledstreifen(); } }   // muss leer sein: Flachkabel und Drähte
+if (teil=="usbfrei") intersection() { for (s=[-1,1]) an_kopf() translate([board_x+.8,s*4.8,trenn]) rotate([90,0,90]) linear_extrude(30) eck(12.4,7,2); union() { kamerakopf(); kopfdeckel(); schlitten(); leuchten(); } }   // muss leer sein: Stecker 12,4 x 7 mm
+if (teil=="blickfrei") intersection() { hull() { an_kopf() translate([kamera_x,0,linsentief-.6]) cylinder(d=4,h=.1); translate([kopf.x+kamera_x,kopf.y,deck+4]) cube([64,48,.1],center=true); } union() { kamerakopf(); ring(); leuchten(); armdeckel(); saeule(); } }   // muss leer sein: Bild der Kamera, 64 x 48 mm
 if (teil=="tastepasst") intersection() { union() { tastenhalter(); taster6(); } union() { oben(); taste(); unten(); platinenraum(); schirmmodul(); } }   // muss leer sein
 if (teil=="kopfdeckel") kopfdeckel();
 if (teil=="tastenhalter") tastenhalter();
 if (teil=="taster6") taster6();
 if (teil=="summer") summer();
-if (teil=="summerfrei") { intersection() { summer(); oben(); } intersection() { an_summer() translate([0,0,-3]) cylinder(d=17,h=summermass.y+summerluft+2.9); union() { unten(); platinenraum(); bolzen(); leuchten(); winkel(); kopfplatte(); schirmmodul(); posten(6.5,40,auflage+.1); fusshaken(); } } }   // muss leer sein
+if (teil=="summerfrei") { intersection() { summer(); oben(); } intersection() { an_summer() translate([0,0,-3]) cylinder(d=17,h=summermass.y+summerluft+2.9); union() { unten(); platinenraum(); bolzen(); leuchten(); saeule(); kopfplatte(); schirmmodul(); posten(6.5,40,auflage+.1); fusshaken(); } } }   // muss leer sein
 if (teil=="schirmmodul") schirmmodul();
 if (teil=="deckelgelb") deckelgelb();
 if (teil=="deckelschwarz") deckelschwarz();
@@ -443,9 +545,18 @@ if (teil=="handfrei") intersection() { union() { leuchten(); armdeckel(); } tran
 if (teil=="streiflicht") streiflicht();
 if (teil=="kopfplatte") kopfplatte();
 if (teil=="taste") taste();
+if (teil=="kameraboard") kameraboard();
+if (teil=="boardteile") { boardteile(); boardstecker(); }
+if (teil=="kameramodul") kameramodul();
+if (teil=="ledstreifen") ledstreifen();
+if (teil=="leds") leds();
+if (teil=="adapterplatte") adapterplatte();
+if (teil=="adapterstecker") adapterstecker();
+if (teil=="steckdraehte") steckdraehte();
+if (teil=="seitenstreifen") seitenstreifen();
 if (teil=="schrift") schrift();
 if (teil=="bolzen") bolzen();
-if (teil=="lichtpasst") intersection() { union() { lichtplatine(); kopfplatine(); } union() { leuchten(); streiflicht(); kamerakopf(); winkel(); ring(); kopfdeckel(); } }   // muss leer sein
+if (teil=="lichtpasst") intersection() { seitenstreifen(); union() { leuchten(); streiflicht(); armdeckel(); } }   // muss leer sein
 if (teil=="bolzenpasst") intersection() { bolzen(); union() { oben(); unten(); kopfplatte(); taste(); } }   // muss leer sein
 if (teil=="sockel") sockel();
 if (teil=="hebel") hebel();

@@ -15,9 +15,9 @@ Ab Schritt 13 läuft der **geplante Prüfablauf** als Animation: Taste, Licht ei
 | **Gelbes** Rechteck | Hier kommt das Bauteil hin: Platz für den Wechselkopf |
 | **Blauer** Kreis | Start |
 | **Rot und schwarz** | zwei Buchsen für Prüfspitzen in den Seitenwänden: links Rot, rechts Schwarz |
-| Runder Kopf | Kamera, 109 mm über der Oberseite, also mindestens 100 mm über dem Bauteil (Annahme bis zum [Vorversuch](../VERSUCH.md)) |
-| Leuchtring | acht einzeln schaltbare Felder: Licht zum Fotografieren und Signal. Er sitzt auf der runden [Kopfplatine](../kamerakopf/README.md) |
-| Zwei schwarze Säulen mit Armen | vier Seitenlichter 37 mm über der Oberseite, innen je eine [kleine Platine](../seitenlicht/README.md) |
+| Runder Kopf | Kamera und [gekauftes Kameraboard](#kopf-mit-gekauftem-kameraboard). Die Linse sitzt 64 mm über der Oberseite, also 60 mm über einem IC (Annahme bis zum [Vorversuch](../VERSUCH.md)) |
+| Leuchtring | acht einzeln schaltbare Felder: Licht zum Fotografieren und Signal. Dahinter liegt ein Stück [LED-Streifen](#licht-aus-dem-streifen) |
+| Zwei schwarze Säulen mit Armen | vier Seitenlichter 37 mm über der Oberseite, innen je ein Stück [LED-Streifen](#licht-aus-dem-streifen) |
 | Schräge vor dem Sockel | 2,8-Zoll-Display für QR-Code, danach Messwert und Ergebnis |
 
 ## Rastfedern und eine einzige Schraube
@@ -33,7 +33,9 @@ Alles rastet mit Federn aus Kunststoff ein. Die einzige Schraube im ganzen Gerä
 | Summer | 12 × 9,5 mm, vier Federn hinten rechts im Oberteil |
 | Gelbe Platte | vier Federn, lässt sich herausziehen |
 | Kamerasäule | Zapfen 18 mm tief, rastet seitlich ein. Lösen von innen |
-| Kamerakopf | Deckel auf Zapfen, Unterteil mit vier Federn. Lösen: Stift in die seitlichen Schlitze |
+| Rückwand im Fuß der Säule | zwei Federn, sie hält den Adapter |
+| Kamerakopf | Deckel auf Zapfen, Unterteil mit vier Federn. Lösen: Stift in die seitlichen Schlitze, Unterteil 10 mm nach unten, dann nach vorn |
+| Kameraboard | vier Federn an einem kleinen Schlitten, der Deckel drückt den Schlitten auf seine Zähne |
 | Lichtsäulen | vorn fester Haken, hinten Feder |
 | Ablage | vier der acht Stahlschrauben |
 | Buchsen | eigene Mutter, liegt bei |
@@ -96,7 +98,7 @@ Unter dem Gerät sitzt ein flacher Unterbau mit einer Schublade: links der Pico-
 - **Teile:** `unterbau` und `schublade`, gedruckt ohne Stützen. Der Schriftzug `psst` in Gelb per Farbwechsel.
 - **Befestigung:** vier Rasthaken greifen durch den Boden des Geräts. Lösen: Schublade herausziehen, Haken innen nach außen drücken. Erst danach kommt man an die Schlitze zum Öffnen des Gehäuses.
 - **In der 3D-Ansicht:** Schritt 19 bis 21, die Biegelehre in Schritt 22.
-- **Höhe:** 23 mm mehr, mit Kamera 192 mm. Ohne Unterbau geht das Gerät genauso.
+- **Höhe:** 23 mm mehr, mit Kamera 146 mm. Ohne Unterbau geht das Gerät genauso.
 - **Angenommen:** Beide Köpfe sind 62 × 46 mm groß. Sie sind noch nicht gebaut (`boardkopf`, `stiftlang`).
 
 ## Biegelehre neben dem Sockel
@@ -137,30 +139,91 @@ Bauteil und Anzeige liegen im selben Blick: unten das Display, direkt dahinter u
 
 Das Gehäuse ist 165 × 131 mm groß. Die Hauptplatine ist dafür rechts bei x = 44,5 mm abgetrennt, die Taste hängt an zwei Drähten. Die [Bestelldateien](../fertigung/LIESMICH.md) enthalten das.
 
-## Seitenlicht an zwei Säulen
+## Kopf mit gekauftem Kameraboard
 
-Vorn stehen keine Säulen im Weg. Die hinteren tragen je einen Arm, darin sitzen zwei LEDs. Säule und Arm sind zusammen 43,5 mm hoch. **Unter dem Arm sind knapp 31 mm frei**, zwischen den Säulen 85 mm. Neben der aufgesteckten SMD-Platte bleiben links und rechts je 13 mm.
+![Schnitt durch die Mitte: unten die Hauptplatine, das Flachkabel geht durch den Zapfen in den Adapter im Fuß, oben im Kopf Lichtring, Streifen, Kamera und Board](../bilder/gehaeuse-schnitt.png)
+
+Bis zum 30.12.2026 passte das Gehäuse nur zur eigenen runden [Kopfplatine](../kamerakopf/README.md) und zu den eigenen [Seitenlichtern](../seitenlicht/README.md). Beides wird vorerst gekauft statt gebaut, deshalb sind Kopf, Säule und Lichtarme neu.
+
+Von unten nach oben liegen im Kopf:
+
+1. weißer Lichtring mit acht Feldern
+2. Streifen mit acht LEDs
+3. in der Mitte die Kamera, durch einen Kragen vom Licht getrennt
+4. das Kameraboard, Teile nach unten, im gelben Schlitten
+5. Luft für die Drähte, darüber der Deckel mit Lüftungsschlitzen
+
+![Kopf ohne Deckel von hinten: Kameraboard im gelben Schlitten, darunter die Bögen des LED-Streifens](../bilder/gehaeuse-kopf-innen.png)
+
+- **USB:** Die Öffnung rechts im Kopf reicht für beide Buchsen des Boards, Stecker bis 12,4 × 7 mm. So lässt sich ein Programm aufspielen, ohne etwas zu öffnen. Es passt immer nur ein Stecker, die Buchsen liegen zu eng. Links sitzt die gleiche Öffnung vor der Antenne.
+- **Wärme:** Luft kommt durch die zwei Öffnungen und um die Linse herein und geht oben durch die Schlitze hinaus. Wie warm es wird, ist nicht gemessen.
+- **Schärfe:** Das Objektiv ist von unten erreichbar und lässt sich mit einer Pinzette drehen.
+- **Kamera:** Sie sitzt in einer Mulde, lässt sich 3 mm nach links und rechts schieben und wird mit einem Tropfen Heißkleber gehalten. Sie sitzt 3 mm links der Mitte, weil ihr Kabel kurz ist.
+
+### Wenn das Board anders ist
+
+Das Board ist bestellt und noch nicht da. Nur der **Schlitten** richtet sich nach ihm, das kleinste Teil im Kopf. Er hat Zähne im Raster von 2 mm und lässt sich nach links versetzen. Zuerst messen, dann oben im Modell eintragen:
+
+| Maß im Modell | Wert | Herkunft |
+|---|---|---|
+| `board` Länge und Breite | 50,7 × 26,9 mm | Bild im [Angebot](https://de.aliexpress.com/item/1005012751443516.html) |
+| `board` Dicke | 1,6 mm | **angenommen** |
+| `stecker_x`, Kamerastecker ab USB-Ende | 25 mm | **aus dem Bild geschätzt** |
+| `kamera` ohne Objektiv | 8,5 × 8,5 × 4,2 mm | **angenommen**, übliches OV2640-Modul |
+| Kabel der Kamera | rund 10 mm frei, geht unter dem Funkmodul durch | **angenommen**. Käme es zur USB-Seite heraus, passt die Lage nicht |
+| `adapter` | 42 × 27 mm | **aus dem Bild geschätzt**, der Händler nennt kein Maß |
+| `stiftreihe`, Mitte der Stifte bis zur Kante | 4 mm | **aus dem Bild geschätzt** |
+| `streifen` Breite | 10 mm | **angenommen**, üblich für diese Art. 12 mm passen in den Ring, aber nicht in die Arme |
+| `streifen` Abstand der LEDs | 33,3 mm | gerechnet, 30 LEDs auf 1 m |
+
+Das Board hat keine Löcher, deshalb halten es Federn an den Kanten. Die Stiftleisten liegen lose bei: **nicht einlöten**, sondern die Drähte direkt in die Löcher löten. Mit Stiftleisten passt es nicht in den Schlitten.
+
+## Adapter im Fuß der Säule
+
+Der [Adapter](../fertigung/LIESMICH.md#verbindung-zum-kameraboard) vom Flachkabel auf Stifte steht aufrecht im breiten Fuß der Kamerasäule. Dort ist Platz für 14 mm lange Steckhülsen.
+
+**Warum dort?** Im Kopf würde er ihn rund 18 mm höher machen. Unten im Gehäuse müssten alle Drähte einzeln durch die ganze Säule. Im Fuß kommt das Flachkabel gerade von unten aus `J2`, und nur etwa 8 bis 10 cm Drähte gehen nach oben. Kurz ist wichtig, weil 8 MHz darüber laufen. Den Masse-Draht neben die Taktdrähte legen.
+
+- **Flachkabel:** Der Weg von `J2` zum Adapter ist nur rund 5 cm lang. Das vorgesehene Kabel hat 25 cm, der Rest liegt als flache Schlaufe hinten im Gerät. Ein Kabel mit 10 cm genügt, wieder 30-polig, 0,5 mm, Kontakte auf Gegenseiten.
+- **Zugang:** Ablage abschrauben, Rückwand des Fußes herausziehen.
+
+## Licht aus dem Streifen
+
+Alle zwölf LEDs kommen vom gekauften [Streifen SK6812](https://de.aliexpress.com/item/1005009607361396.html).
+
+**Ring:** ein Stück mit acht LEDs, **nicht zerschneiden**. Jede LED liegt flach auf ihrem Feld unter zwei Nasen. Weil die LEDs am Streifen 33 mm auseinander sitzen und im Ring nur 23 mm, steht dazwischen ein kleiner Bogen nach oben. Ist der Streifen dafür zu steif, an den Trennstellen schneiden und mit kurzen Drähten verbinden. Die erste LED sitzt rechts, dann geht es von oben gesehen gegen den Uhrzeigersinn.
+
+**Seitenlicht:** je Seite ein Stück mit zwei LEDs. Vorn stehen keine Säulen im Weg, die hinteren tragen je einen Arm. Säule und Arm sind zusammen 45 mm hoch. **Unter dem Arm sind knapp 31 mm frei**, zwischen den Säulen 84 mm.
 
 ![SMD-Kopf aufgesteckt, Hebel umgelegt in der Mulde, Kamera ausgeblendet](../bilder/gehaeuse-neu-smd.png)
 
-Alle vier LEDs sitzen 37 mm über der Oberseite. Die Platinen stehen um 25° geneigt im Arm, die LEDs schauen also nach unten zum Bauteil (`lichtneigung`).
+- **Lage:** Die LEDs sitzen 37 mm über der Oberseite. Der Streifen klebt auf einem um 25° geneigten Keil, die LEDs schauen also nach unten zum Bauteil (`lichtneigung`).
+- **Zuschneiden:** hinten an der Trennstelle, vorn 3 bis 4 mm nach der zweiten LED. Das hintere Ende wird umgelegt, dort treffen die Lötflächen auf die Drähte.
+- **Drähte:** vier dünne je Seite, höchstens 1,4 mm dick. Sie kommen von den leeren Plätzen `J4` und `J5` auf der Hauptplatine und gehen durch einen Schlitz in der Säule nach oben. Der Draht für die Daten zurück läuft in einer Rinne am Boden des Arms und wird vorn an den Ausgang der zweiten LED gelötet.
 
-- **Eine Platine je Seite:** 8 × 35,2 mm mit zwei LEDs im Abstand 30 mm, nah an der Säule der Stecker, siehe [Seitenlicht](../seitenlicht/README.md).
-- **Flachkabel:** 4-polig, 10 cm. Es geht in einem Schlitz gerade durch die Säule, ohne Falte. Der Weg ist rund 7,5 cm lang, der Rest liegt als Schlaufe unten im Gerät.
-- **Einbau:** Flachkabel unten an der Hauptplatine anstecken und durch den Schlitz im Oberteil führen. Säule darüber schieben, vorn einhaken, hinten eindrücken. Oben die Platine anstecken, schräg an die zwei Rippen im Arm lehnen, Deckel eindrücken.
+| Kontakt | `J4`, links | `J5`, rechts |
+|---|---|---|
+| 1 | +5 V | +5 V |
+| 2 | Daten hinein, hintere LED | Daten hinein, hintere LED |
+| 3 | Daten zurück, von der vorderen LED | Daten zurück, geht zu `J2` Stift 25 |
+| 4 | Masse | Masse |
+
+**Reihenfolge:** Das Signal geht vom Kameraboard (GPIO 48) auf `J2` Stift 20. Die Hauptplatine verstärkt es auf 5 V. Danach kommen links hinten, links vorn, rechts hinten, rechts vorn und über `J2` Stift 25 die acht LEDs im Ring. Die [Firmware](../firmware/README.md#verdrahten) ist darauf eingestellt.
 
 ## Kamerahöhe
 
-Autofokus-Kameras werden oft erst ab [10 cm](https://cdn-learn.adafruit.com/assets/assets/000/118/306/original/ov5640_datasheet.pdf) scharf. Im Modell gibt es dafür zwei Maße: `abstand` (Linse bis Bauteil) und `teilhoch` (so weit darf ein Bauteil über den Sockel ragen, 9 mm).
+Im Modell gibt es dafür zwei Maße: `abstand` (Linse bis Bauteil) und `teilhoch` (so weit darf ein Bauteil über den Sockel ragen, 9 mm). Autofokus-Kameras werden oft erst ab [10 cm](https://cdn-learn.adafruit.com/assets/assets/000/118/306/original/ov5640_datasheet.pdf) scharf.
 
 | Kamera | `abstand` | Linse bis IC im Sockel | Gerät hoch |
 |---|---|---|---|
-| OV5640 mit Autofokus (eingestellt) | 100 | 105 mm | 169 mm |
-| OV2640, von Hand scharf gestellt | 55 | 60 mm | 124 mm |
+| OV2640, von Hand scharf gestellt (eingestellt) | 55 | 60 mm | 123 mm |
+| OV5640 mit Autofokus | 100 | 105 mm | 168 mm |
 
-**Nur die Säule (Teil `winkel`) ist verschieden**, alle anderen Druckteile sind gleich. Die kurze Säule entsteht mit `openscad -D abstand=55 -D 'teil="winkel"' -o winkel-kurz.stl part_spy.scad`.
+**Nur die Säule (Teil `saeule`) ist verschieden**, alle anderen Druckteile sind gleich. Die lange Säule entsteht mit `openscad -D abstand=100 -D 'teil="saeule"' -o saeule-lang.stl part_spy.scad`.
 
-Weiter weg heißt kleiner im Bild: Bei 65° Bildwinkel sieht die Kamera aus 105 mm etwa 107 mm Breite. Das sind bei der OV5640 rund 24 Bildpunkte je Millimeter, bei der OV2640 nur 15 statt 26 bei der kurzen Säule. Kleine Aufdrucke liest die OV2640 deshalb besser mit der kurzen Säule.
+Weiter weg heißt kleiner im Bild: Bei 65° Bildwinkel hat die OV2640 mit der kurzen Säule rund 26 Bildpunkte je Millimeter, mit der langen nur 15. Kleine Aufdrucke liest sie deshalb mit der kurzen Säule besser.
+
+Unter dem Kopf sind 57 mm frei. Das reicht zum Einlegen von vorn, senkrecht von oben kommt man nicht mehr an den Sockel.
 
 ## Höhe von unten nach oben
 
@@ -209,9 +272,11 @@ Mit einer Autofokus-Kamera läuft die Schärfe im selben Durchgang mit. Zu prüf
 
 ## Geprüft, nur gerechnet
 
-- Grundkörper 165 × 131 mm, mit Ablage 153 mm tief, mit Kamera 169 mm hoch
-- Die Bauteile aller Platinen mit ihren Höhen aus KiCad stoßen nirgends an. Für die USB-C-Buchse fehlt KiCad das 3D-Modell, sie ist als Quader gerechnet
-- Alle Zapfen sitzen in den Löchern der Platinen
+- Grundkörper 165 × 131 mm, mit Ablage 153 mm tief, mit Kamera 123 mm hoch
+- **Hauptplatine:** Umriss, runde Kerbe und die vier Bohrungen aus der KiCad-Datei stimmen mit dem Modell überein. Alle Zapfen und Stützen liegen auf der Platine. `J2` liegt genau unter dem Schacht der Säule
+- Hauptplatine mit 8 mm Platz für Bauteile, Kameraboard, Kamera, Streifen, Adapter, Steckhülsen, Flachkabel, Drähte und USB-Stecker stoßen nirgends an, mit kurzer und mit langer Säule. Die gekauften Teile sind dabei Quader mit den Maßen von oben
+- Der Schlitten passt in allen drei Stellungen, der Fuß auch mit Adaptern von 40 × 26,3 und 44 × 30 mm
+- Das Bild der Kamera ist auf 64 × 48 mm frei, kein Arm steht im Weg
 - Jedes Teil lässt sich auf seinem Weg einbauen, unterwegs stoßen nur die Rastnasen an
 - Kopf und Deckel stehen in der Ablage, ohne irgendwo anzustoßen
 
@@ -219,8 +284,10 @@ Mit einer Autofokus-Kamera läuft die Schärfe im selben Durchgang mit. Zu prüf
 
 - **Probedruck.** Spiel und Kraft der Rastfedern sind gerechnet, nicht erprobt. Das größte Teil braucht ein Druckbett von mindestens 165 × 131 mm
 - **Vor dem Druck messen:** Displaymodul (Lage des Bilds, Dicke, Stecker) und Hebelsockel (Höhe, Umriss, Hebel). Beides ist teils angenommen
-- Die Kamerasäule ist 134 mm hoch: Beim Probedruck prüfen, ob die Kamera beim Drücken der Taste wackelt. Das Spiel im Zapfen wirkt oben rund siebenmal so stark
-- Die obere Schale liegt beim Drucken auf dem Kopf. Unter der Schräge und den Displayfedern braucht sie Stützen
+- **Kameraboard, Adapter und Streifen messen**, sobald sie da sind, siehe [Tabelle](#wenn-das-board-anders-ist). Vorher Schlitten, Säule und Arme nicht drucken
+- Ob der Streifen die Bögen im Ring mitmacht und die Felder gleichmäßig leuchten: Die LEDs sitzen nur wenige Millimeter hinter dem weißen Ring
+- Mit der langen Säule prüfen, ob die Kamera beim Drücken der Taste wackelt. Das Spiel im Zapfen wirkt oben mehrfach
+- Die obere Schale liegt beim Drucken auf dem Kopf. Unter der Schräge und den Displayfedern braucht sie Stützen. Die Säule braucht Stützen in der Kammer des Adapters und am oberen Zapfen
 - Die Buchsen kosten bei Reichelt 1,99 € je Stück (29.12.2026, Schwarz lagernd)
 - Das Datenblatt nennt für die Mutter am Bolzen einmal höchstens 0,3 Nm und einmal 1,0 Nm. Bis das geklärt ist, gilt 0,3 Nm
 - Der Platz für den Code auf ESP-Kopf und Pico-Kopf. Er muss sichtbar bleiben, wenn ein Board steckt

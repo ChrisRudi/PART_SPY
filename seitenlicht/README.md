@@ -1,6 +1,6 @@
 # Seitenlicht
 
-**Wird vorerst nicht gebaut.** Seit 30.12.2026 kommen stattdessen LEDs vom gekauften SK6812-Streifen in die Lichtarme, siehe [KOSTEN.md](../KOSTEN.md#echte-angebote-vom-30122026). Der Entwurf bleibt erhalten.
+**Wird vorerst nicht gebaut.** Seit 30.12.2026 kommen stattdessen LEDs vom gekauften SK6812-Streifen in die Lichtarme, siehe [KOSTEN.md](../KOSTEN.md#echte-angebote-vom-30122026). Der Entwurf bleibt erhalten. Die [Lichtarme](../gehaeuse/README.md#licht-aus-dem-streifen) sind auf den Streifen umgebaut, diese Platinen passen dort nicht mehr hinein.
 
 Schmale Platine für die zwei Lichtarme neben dem Bauteil, links und rechts spiegelbildlich, je zwei LEDs. **Schaltplan und Leiterbahnen fertig, KiCad meldet keine Fehler. Nichts gebaut oder gemessen.**
 
