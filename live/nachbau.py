@@ -30,42 +30,71 @@ def solve(edges, parts, known, guess):
     at = {n: i for i, n in enumerate(names)}
     v = {**{n: guess.get(n, 0.) for n in names}, **known}
 
-    def residual(v):
-        out = {n: 1e-10*v[n] for n in names}
+    n = len(names)
+    lines = [[0.]*n for _ in names]                  # Leitwerte der Widerstände, sie bleiben in jedem Schritt gleich
+    for a, b, r in edges:
+        for x, y in ((a, b), (b, a)):
+            if x in at:
+                lines[at[x]][at[x]] += 1/r
+                if y in at: lines[at[x]][at[y]] -= 1/r
+    for i in range(n):
+        lines[i][i] += 1e-10
+    past, first = [], {}                             # ab Schritt 40: Pendelt die Lösung im Kreis?
+    for step in range(300):
+        f = [1e-10*v[x] for x in names]
         for a, b, r in edges:
             i = (v[a]-v[b])/r
-            if a in at: out[a] += i
-            if b in at: out[b] -= i
+            if a in at: f[at[a]] += i
+            if b in at: f[at[b]] -= i
+        m = [row[:] for row in lines]
         for p in parts:
-            for n, i in p.flow(v).items():
-                if n in at: out[n] += i
-        return [out[n] for n in names]
-    for step in range(300):
-        f = residual(v)
-        n = len(names)
-        m = [[0.]*n+[-f[i]] for i in range(n)]
-        for j, name in enumerate(names):
-            old = v[name]
-            v[name] = old+1e-6
-            for i, g in enumerate(residual(v)):
-                m[i][j] = (g-f[i])/1e-6
-            v[name] = old
+            flow = p.flow(v)
+            for x, i in flow.items():
+                if x in at: f[at[x]] += i
+            for pin in getattr(p, 'feed', p.pins):      # Steigung: jedes Bein um 1 µV bewegen
+                if pin in at:
+                    old = v[pin]
+                    v[pin] = old+1e-6
+                    for x, i in p.flow(v).items():
+                        if x in at: m[at[x]][at[pin]] += (i-flow[x])/1e-6
+                    v[pin] = old
+            if hasattr(p, 'feed'):
+                for x, y, g in p.slope(v):
+                    if x in at and y in at: m[at[x]][at[y]] += g
+        for i in range(n):
+            m[i].append(-f[i])
         for c in range(n):                           # Gauß mit Zeilentausch
             p = max(range(c, n), key=lambda r: abs(m[r][c]))
             m[c], m[p] = m[p], m[c]
             if abs(m[c][c]) < 1e-18:
                 m[c][c] = 1e-18
-            for r in range(n):
-                if r != c and m[r][c]:
-                    k = m[r][c]/m[c][c]
-                    m[r] = [x-k*y for x, y in zip(m[r], m[c])]
-        move = [m[i][n]/m[i][i] for i in range(n)]
+            top = m[c]
+            used = [j for j in range(c+1, n+1) if top[j]]      # die meisten Plätze sind leer
+            for r in range(c+1, n):
+                row = m[r]
+                if row[c]:
+                    k = row[c]/top[c]
+                    for j in used:
+                        row[j] -= k*top[j]
+        move = [0.]*n
+        for i in reversed(range(n)):
+            row = m[i]
+            move[i] = (row[n]-sum(row[j]*move[j] for j in range(i+1, n) if row[j]))/row[i]
         big = max(map(abs, move), default=0)
         cut = min(1, (.15 if big > .5 else .5)/big) if big else 1
         for name, d in zip(names, move):
             v[name] += cut*d
         if big < 1e-7:
             break
+        if step >= 40:
+            now = [v[x] for x in names]
+            key = tuple(round(x, 9) for x in now)
+            if key in first:                         # ja: gleich zu dem Punkt springen, der nach 300 Schritten herauskäme
+                start = first[key]
+                v.update(zip(names, past[start+(299-40-start) % (step-40-start)]))
+                break
+            first[key] = step-40
+            past.append(now)
     return v
 
 
@@ -205,6 +234,27 @@ class Chip:
         self.pins = tuple(sorted(self.chip.pins))
         self.plus, self.minus = logik.contact(14, place), logik.contact(7, place)
         self.outs = {logik.contact(out, place): out for _, out in self.chip.gates}
+        self.feed, self.ins, self.seen = (self.plus, self.minus), [k for k in self.pins if k not in self.outs], {}
+
+    def levels(self, v):
+        """Pegel aller Ausgänge, gemerkt je Muster an den Eingängen"""
+        half = v[self.minus]+(v[self.plus]-v[self.minus])/2
+        ins = tuple(int(v[k] > half) for k in self.ins)
+        if ins not in self.seen:
+            self.seen[ins] = {k: self.chip.level(k, {self.plus: 1, self.minus: 0}, dict(zip(self.ins, ins)), 5) for k in self.outs}
+        return self.seen[ins]
+
+    def slope(self, v):
+        """Steigung an allen Beinen außer der Versorgung, direkt aus flow() abgelesen: (Strom an, Spannung an, Leitwert)"""
+        wake = 0 if self.chip.shorted(self.plus, self.minus) else min(1, max(0, v[self.plus]-v[self.minus]-1))
+        for k, level in self.levels(v).items():
+            yield k, k, wake/60
+            if level: yield self.plus, k, -wake/60
+            else: yield self.minus, k, -wake/60
+        for k in self.pins:
+            if k not in self.feed:
+                yield k, k, 2e-9
+                yield self.minus, k, -2e-9
 
     def flow(self, v):
         out = {k: 2e-9*(v[k]-v[self.minus]) for k in self.pins}
@@ -214,9 +264,7 @@ class Chip:
         else:
             wake = min(1, max(0, volt-1))            # allmählich, sonst findet die Rechnung keine Lösung
             out[self.plus] += 2e-3*wake
-            ins = {k: int(v[k]-v[self.minus] > volt/2) for k in self.pins if k not in self.outs}
-            for k in self.outs:
-                level = self.chip.level(k, {self.plus: 1, self.minus: 0}, ins, 5)
+            for k, level in self.levels(v).items():
                 i = (v[k]-v[self.minus]-(volt if level else 0))/60*wake
                 out[k] += i
                 if level: out[self.plus] -= i

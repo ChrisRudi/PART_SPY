@@ -54,6 +54,8 @@ Jeder Baustein soll für sich allein nützlich sein. Ein Ordner entsteht erst, w
 
 ## Ausprobieren
 
+**[Demo im Browser](https://chrisrudi.github.io/PART_SPY/demo/):** die Oberfläche mit berechneten Werten, ohne etwas zu installieren. Sie startet auf Englisch, **DE** schaltet um. Handys und die KI können dort nicht mitmachen, dafür braucht es das Programm am eigenen Rechner:
+
 Nötig ist nur [Python](https://www.python.org/downloads/) ab 3.9, sonst nichts.
 
 ```
@@ -104,6 +106,8 @@ Der genaue Plan steht im [Projektumfang](UMFANG.md). Was noch kommen könnte, sa
 Wie die echte Platine misst, steht in [firmware/README.md](firmware/README.md). Die Firmware lässt sich [im Browser aufspielen](https://chrisrudi.github.io/PART_SPY/). Ohne Hardware ausprobieren: `python start.py --nachbau`.
 
 Die englischen Texte stehen in `live/englisch.json`. Wer einen deutschen Text ändert, trägt ihn dort nach, sonst bleibt er deutsch.
+
+Nach Änderungen an der Oberfläche oder am Programm die Demo neu zusammenstellen: `python demo/bauen.py` im Ordner `live`.
 
 Tests: im Ordner `live` mit `python -m unittest`, der Decoder mit `node --test test_decoder.js`
 

@@ -227,6 +227,8 @@ Weiter weg heißt kleiner im Bild: Bei 65° Bildwinkel hat die OV2640 mit der ku
 
 Unter dem Kopf sind 57 mm frei. Das reicht zum Einlegen von vorn, senkrecht von oben kommt man nicht mehr an den Sockel.
 
+**Offen, SMD-Kopf:** Der Deckel ist 54 mm breit und liegt mit 57 mm Abstand näher an der Linse als ein IC im Sockel. Bei 65° Bildwinkel sieht die Kamera dort rund 58 × 43 mm. Weil sie 3 mm links der Mitte sitzt, endet das Bild rechts 26 mm neben der Mitte. Alle Bauteile sind im Bild, aber der rechte Code reicht mit seinem hellen Rand genau bis an die Kante, und das Programm braucht beide Codes. Vor dem Druck der Säule den Bildwinkel der gelieferten Kamera messen. Mit `abstand=60` sind rechts 2,5 mm mehr im Bild, dafür sind es rund 8 % weniger Bildpunkte je Millimeter.
+
 ## Höhe von unten nach oben
 
 | Schicht | mm |

@@ -53,6 +53,7 @@ const $=q=>document.getElementById(q), HELL='#e6eaed', DUNKEL='#343b43', GELB='#
 
 // Die Seite startet auf Englisch, der Knopf schaltet um. Deutsch bleibt die Vorlage, wort() übersetzt beim Anzeigen. # steht für eine Zahl. Neuer deutscher Text: hier nachtragen, was fehlt, sammelt window.FEHLT
 const EN={
+"<b>Die Software gibt es schon zum Ausprobieren:<\/b> <a href=\"../demo/\">Demo im Browser<\/a>, mit berechneten Werten und ohne Gerät.": "<b>You can already try the software:<\/b> <a href=\"../demo/\">demo in your browser<\/a>, with calculated values and no device needed.",
 "PART_SPY Zusammenbau und Prüfung": "PART_SPY assembly and test",
 "Alles rastet mit Kunststofffedern ein. Einzige Schraube: M3 × 6 aus Stahl, 13 Stück, weil daran die Magnete halten. Ab Schritt 13 folgt der geplante Prüfablauf als Animation, ab Schritt 19 die versteckte Schublade und die Biegelehre, ab Schritt 23 weitere geplante Funktionen mit simulierten Werten. Die Software dafür und die gezeigten Schärfewerte sind noch erfunden, die Chipdaten stammen aus dem Datenblatt von TI (SCLS181H).": "Everything snaps together with plastic clips. The only screw is M3 × 6, made of steel, 13 pieces, because the magnets hold on to them. From step 13 the planned test runs as an animation, from step 19 you see the hidden drawer and the bending jig, from step 23 further planned functions with simulated values. The software for this and the sharpness values shown are still made up, the chip data comes from the TI datasheet (SCLS181H).",
 "Gehäuse durchsichtig": "Transparent case",
@@ -352,7 +353,8 @@ const G={oben:{v:[0,0,105],s:5,a:.25,b:.9}, tasse:{v:[0,-80,-34],s:9,a:.55,b:.95
  smd:{v:[0,45,30],s:12,a:.5,b:.95}, smd2:{v:[0,45,30],s:12,a:.35,b:.8}, abl:{v:[0,45,0],s:11,a:0,b:.45}};
 const RAST='rastet mit Kunststofffedern ein';
 // Kasten über einem Schritt: Schrittnummer -> Text mit Link
-const VORHER={9:'<b>Zuerst die Firmware aufspielen,</b> solange das Kameraboard noch lose ist: per USB an den PC stecken und <a href="https://chrisrudi.github.io/PART_SPY/" target="_blank" rel="noopener">chrisrudi.github.io/PART_SPY</a> in Chrome oder Edge öffnen. Danach ausstecken und die Drähte vom Adapter anlöten.'};
+const VORHER={9:'<b>Zuerst die Firmware aufspielen,</b> solange das Kameraboard noch lose ist: per USB an den PC stecken und <a href="https://chrisrudi.github.io/PART_SPY/" target="_blank" rel="noopener">chrisrudi.github.io/PART_SPY</a> in Chrome oder Edge öffnen. Danach ausstecken und die Drähte vom Adapter anlöten.',
+ 13:'<b>Die Software gibt es schon zum Ausprobieren:</b> <a href="../demo/">Demo im Browser</a>, mit berechneten Werten und ohne Gerät.'};
 // Teil: Daten, Name, Befestigung, Farbe, Schritt, Anfang, Ende, Weg, Gruppe, Gehäuse?
 const T=[
  ['unten','Unterteil','Grundteil mit acht Rastfedern und vier Zapfen',DUNKEL,0,0,0,[0,0,0],0,1],
