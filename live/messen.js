@@ -10,7 +10,7 @@ const MESSEN = ['messen', 'Messen', 'Bauteil im Sockel mit dem Gerät messen', '
   ['verbunden', 'Verbindungen', {malen: () => messenSeite('verbunden', '<p>Zeigt, welche Kontakte direkt verbunden sind. Gut für Kabel, Brücken und den Kontakttest der Deckel.</p>', () => ({}))}],
   ['selbsttest', 'Selbsttest', {malen: () => messenSeite('selbsttest', '<p>Sockel ganz leer machen. Der Test prüft Nullpunkt, Referenz, alle 32 Kontakte und alle Schalter. Danach gleicht er die Messbereiche ab.</p>', () => ({}))}],
   ['kamera', 'Kamera', {malen: messenKamera}],
-  ['info', 'Info', {text: '<p><b>Version 0.1</b> misst Widerstand, Kondensator, Spule, Dioden, LED, Z-Diode, Transistor, MOSFET, JFET, empfindliche Thyristoren, Gleichrichter, Potentiometer und Logikchips.</p><p><b>Noch nicht mit dem Gerät:</b> USB-Tester, Module, Triac, Optokoppler. Den Aufdruck liest noch kein Programm selbst, nur eine KI oder ein Mensch vom Bild. Die Werkzeuge dafür zeigen weiter die Simulation.</p><p><b>Vor dem ersten Bauteil:</b> Selbsttest mit leerem Sockel.</p>'}]]];
+  ['info', 'Info', {text: '<p><b>Version 0.1</b> misst Widerstand, Kondensator, Spule, Dioden, LED, Z-Diode, Transistor, MOSFET, JFET, empfindliche Thyristoren, Gleichrichter, Potentiometer, Spannungsregler und Logikchips.</p><p><b>Noch nicht mit dem Gerät:</b> USB-Tester, Module, Triac, Optokoppler. Den Aufdruck liest noch kein Programm selbst, nur eine KI oder ein Mensch vom Bild. Die Werkzeuge dafür zeigen weiter die Simulation.</p><p><b>Vor dem ersten Bauteil:</b> Selbsttest mit leerem Sockel.</p>'}]]];
 const WARNUNG = '<p><b>Hohe Spannung.</b> Nach „Messen“ 30 Sekunden Zeit, um die Taste am Gerät zu drücken. Dabei nichts im Sockel berühren.</p>';
 const kontaktWahl = (id, name, pick, list = Array.from({length: 32}, (_, k) => k + 1)) => `<label>${name}<select id="k${id}">${options(Object.fromEntries(list.map(k => [k, 'Kontakt ' + k])), String(pick))}</select></label>`;
 const chipEcht = {typ: null, platz: null};
@@ -40,13 +40,23 @@ function messenZeigen() {                               // letztes Ergebnis, auc
   if (!box || !eigene() || tab[0] === 'kamera') return;
   $('pruefen').disabled = misst;
   const passt = m && (tab[0] === 'auto' || m.art === {zwei: 'zwei', logik: 'logik', hoch: sub?.[0] === 'regler' ? 'regler' : 'hoch', verbunden: 'verbunden', selbsttest: 'selbsttest'}[tab[0]]);
-  box.innerHTML = misst ? `<p>${tab[0] === 'hoch' ? 'Jetzt die Taste am Gerät drücken …' : 'Messe …'}</p>` : messFehler ? `${verdict('defekt', 'Nicht gemessen')}<p>${sicher(messFehler)}</p>` : passt ? echtHtml(m) : '<p class="leise">Noch nichts gemessen.</p>';
+  box.innerHTML = misst ? `<p>${tab[0] === 'hoch' ? 'Jetzt die Taste am Gerät drücken …' : 'Messe …'}</p>` : messFehler ? `${verdict('defekt', 'Nicht gemessen')}<p>${sicher(messFehler)}</p>` : passt ? echtHtml(m) + '<p><button class="knopf" id="pdf">Als PDF speichern</button></p>' : '<p class="leise">Noch nichts gemessen.</p>';
+  if ($('pdf')) $('pdf').onclick = () => alsPdf(m);
   $('messung').hidden = !(passt && m.kurve && !misst && !messFehler);
   if (!$('messung').hidden) { $('felder').innerHTML = '';    // die Tabelle steht schon oben
     $('bauteil').hidden = $('bereich').hidden = $('code').hidden = $('allein').hidden = true; $('merken').hidden = false; draw(); }
 }
+function alsPdf(m) {                                    // ein Blatt zum aktuellen Bauteil. Das PDF macht der Browser, gespeichert wird sonst nichts
+  const jetzt = new Date(), vorher = document.title, zeit = jetzt.toLocaleString('de', {dateStyle: 'medium', timeStyle: 'short'}), farbe = beinFarben(m);
+  $('papier').innerHTML = `<h1>PART_SPY</h1><p>${zeit}</p>${info.geraet.nachbau ? '<p><b>Nachgerechnet, kein echtes Bauteil</b></p>' : ''}${ergebnis(m)}${(m.charts || []).map(diagramm).join('')}${Object.keys(farbe).length ? socket(farbe) : ''}`;
+  uebersetze($('papier'));
+  document.title = `PART_SPY ${T(m.title)} ${jetzt.toLocaleDateString('sv')}`;      // so schlägt der Browser den Dateinamen vor
+  addEventListener('afterprint', () => { document.title = vorher; }, {once: true});
+  print();
+}
+const beinFarben = m => Object.fromEntries(Object.entries(m.pins || {}).map(([k, n]) => [k, [(m.bad || []).includes(+k) ? 'var(--rot)' : 'var(--blau)', typeof n === 'number' ? 'Pin ' + n : n]]));
 const echtHtml = m => {
-  const farbe = Object.fromEntries(Object.entries(m.pins || {}).map(([k, n]) => [k, [(m.bad || []).includes(+k) ? 'var(--rot)' : 'var(--blau)', typeof n === 'number' ? 'Pin ' + n : n]]));
+  const farbe = beinFarben(m);
   return `${ergebnis(m)}${m.kurve ? '' : (m.charts || []).map(diagramm).join('')}${Object.keys(farbe).length ? socket(farbe) : ''}`;
 };
 function messenLogik() {

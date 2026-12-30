@@ -4,7 +4,7 @@ Was die Oberfläche zeigt, soll das Gerät auch können. Und das Display soll so
 
 ## Das Ziel
 
-**Bauteil einlegen, Taste drücken, Ergebnis ablesen.** Handy und PC sind für alles, was mehr Platz oder mehr Tasten braucht. **Hauptziel ist das Gerät ohne PC.** Zwei- und dreibeinige Bauteile und den Selbsttest rechnet das Gerät selbst, den Rest noch der PC, [siehe Stand](README.md#ohne-pc). Lang drücken startet ohne PC den Selbsttest, mit PC zeigt es den QR-Code.
+**Bauteil einlegen, Taste drücken, Ergebnis ablesen.** Handy und PC sind für alles, was mehr Platz oder mehr Tasten braucht. **Hauptziel ist das Gerät ohne PC.** Es rechnet selbst, [siehe Stand](README.md#ohne-pc). Lang drücken startet ohne PC den Selbsttest, mit PC zeigt es den QR-Code.
 
 ## Display
 
@@ -47,9 +47,9 @@ Was die Oberfläche zeigt, soll das Gerät auch können. Und das Display soll so
 
 | Funktion | Warum | Wo |
 |---|---|---|
-| Logikchip prüfen | der Typ muss gewählt werden | PC, Handy, oder die KI schlägt ihn vor |
-| Bis 36 V | nur mit gewählten Kontakten, ausgelöst mit der Taste am Gerät | PC oder Handy |
-| Zwei Kontakte, Verbindungen, Selbsttest | eine Taste reicht für keine Auswahl | PC oder Handy |
+| Logikchip gegen einen bestimmten Typ prüfen | das Gerät findet den Typ am Verhalten, es weiß aber nicht, was aufgedruckt ist | PC, Handy, oder die KI schlägt ihn vor |
+| Diac, Varistor bis 36 V | bei 3 V leiten sie nicht, die Suche sieht den Sockel leer | PC oder Handy, Kontakte wählen |
+| Zwei Kontakte, Verbindungen | eine Taste reicht für keine Auswahl | PC oder Handy |
 
 ## Was die Oberfläche nur simuliert
 

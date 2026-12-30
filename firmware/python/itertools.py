@@ -1,5 +1,6 @@
-def permutations(items, count):
+def permutations(items, count=None):
     items = list(items)
+    count = len(items) if count is None else count
     if not count:
         yield ()
         return

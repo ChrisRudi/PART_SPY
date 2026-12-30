@@ -94,6 +94,9 @@ class Live:
 def cases():
     parts = {name: (make, AUTO) for name, make in nachbau.PARTS.items()}
     parts.update({
+        'Diode ohne Taste': (lambda: diode(1, 2), AUTO),
+        'Diode bis 36 V': (lambda: diode(2, 1), AUTO),
+        '74LS10 von selbst': (lambda: Chip('74LS10', next(p for p in range(10) if messplatz.logik.fits('74LS10', p))), AUTO),
         'JFET': (lambda: Jfet(3, 4, 5), AUTO),
         'Schottky': (lambda: diode(3, 4, 2e-7, 1.05), AUTO),
         'Z-Diode 2,4 V': (lambda: diode(1, 2, breakdown=2.4), AUTO),
@@ -135,7 +138,7 @@ def record(name, make, wish, english):
     b, script, live = nachbau.Nachbau(part), [], Live()
     englisch.an = english
     place = messplatz.Platz(recorder(b, script), live)
-    if wish['art'] in ('hoch', 'regler'):
+    if name != 'Diode ohne Taste':
         b.press()
     try:
         place.run(wish)
@@ -159,8 +162,14 @@ class Same(unittest.TestCase):
                 raise AssertionError(r.stdout[-3000:]+r.stderr[-3000:])
             return json.loads((Path(tmp)/'antworten.json').read_text(encoding='utf-8'))
 
-    def test_same_as_on_the_pc(self):
-        both = [record(f"{name}{' (en)' if en else ''}", make, wish, en) for name, (make, wish) in cases().items() for en in (False, True)]
+    def test_same_in_german(self):
+        self.compare(False)
+
+    def test_same_in_english(self):
+        self.compare(True)
+
+    def compare(self, en):
+        both = [record(name, make, wish, en) for name, (make, wish) in cases().items()]
         with ThreadPoolExecutor(4) as pool:
             got = list(pool.map(lambda k: self.play(both[k::4], programm.files()), range(4)))
         for k in range(4):

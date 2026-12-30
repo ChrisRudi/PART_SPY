@@ -62,14 +62,14 @@ class Chip:
                 return int(self.rule(seen))
 
 
-def measure(device, kind, place):
+def measure(device, kind, place, volt=None):
     """Wahrheitstabelle jedes Gatters: [{Eingänge: Ausgang}]"""
-    _, gates, volt = TYPES[kind]
+    _, gates, usual = TYPES[kind]
     plus, minus = contact(14, place), contact(7, place)
     device.off()
     try:
         device.precheck(plus, minus)
-        device.supply(plus, minus, volt)
+        device.supply(plus, minus, volt or usual)
         tables, idle = [], {contact(p, place): 0 for ins, _ in gates for p in ins}
         for ins, out in gates:
             table = {}
@@ -110,21 +110,62 @@ def alike(kind, tables):
     return [k for k, (rule, gates, _) in TYPES.items() if gates is TYPES[kind][1] and rule != TYPES[kind][0] and all(got == int(RULES[rule](b)) for t in tables for b, got in t.items())]
 
 
+# ---- Typ finden, ohne dass ihn jemand wählt ----
+def seat(used, ways):
+    """Wo steckt ein Chip mit 14 Beinen? (Platz, verkehrt herum?) aus den Wegen der Suche. An der Masse beginnt zu jedem Bein eine Schutzdiode, an Plus nicht"""
+    best = None
+    for place in PLACES:
+        if set(used) <= {contact(p, place) for p in range(1, 15)}:
+            starts = [sum((contact(p, place), k) in ways for k in used) for p in (7, 14)]
+            if max(starts) >= .8*(len(used)-1) and (best is None or max(starts) > best[0]):
+                best = max(starts), place, starts[1] > starts[0]
+    return best and best[1:]
+
+
+def powered(place):
+    return contact(14, place) in geraet.PLUS and contact(7, place) in geraet.MINUS
+
+
+def layout(outs):
+    """Gatter, deren Ausgänge zu den gefundenen passen. Ein toter Ausgang darf fehlen"""
+    found = [(len(gates)-len(outs), n, gates) for n, (_, gates, _) in enumerate(TYPES.values()) if set(outs) <= {out for _, out in gates}]
+    missing, _, gates = min(found, key=lambda x: x[:2]) if found else (9, 0, None)
+    return gates if missing < 2 else None
+
+
+def closest(gates, tables):
+    """(falsche Gatter, Typen), die am besten zur Messung passen"""
+    wrong = {rule: sum(any(got != int(RULES[rule](b)) for b, got in t.items()) for t in tables) for rule, g, _ in TYPES.values() if g is gates}
+    rule = min(sorted(wrong), key=lambda r: wrong[r])
+    return wrong[rule], [k for k, (r, g, _) in TYPES.items() if g is gates and r == rule]
+
+
+def move(place, good):
+    """Titel und Zeile, wenn der Chip an dieser Stelle nicht versorgt werden kann"""
+    step = min((p-place for p in good), key=abs)
+    return dict(signal='teil', title=f"Bitte {abs(step)} {'Loch' if abs(step) == 1 else 'Löcher'} nach {'rechts' if step > 0 else 'links'} stecken", rows=[('Versorgung', 'teil', 'an dieser Stelle nicht möglich, es wurde nichts eingeschaltet')])
+
+
 def check(kind, sample, place, device=None):
     """Wirft KeyError bei unbekannten Namen. device: das echte Gerät, sonst ein simuliertes mit diesem Chip"""
     place = int(place)
     if kind not in TYPES or sample not in SAMPLES or place not in PLACES:
         raise KeyError(kind)
-    pins = {contact(p, place): p for p in range(1, 15)}
-    base = dict(name=kind, simulated=device is None, pins=pins, gatter=(TYPES[kind][0], len(TYPES[kind][1][0][0])), power=[contact(14, place), contact(7, place)], bad=[], rows=[])
+    base = blank(kind, place, device is None)
     if not fits(kind, place):
-        good = [p for p in PLACES if fits(kind, p)]
-        step = min((p-place for p in good), key=abs)
-        return dict(base, signal='teil', title=f"Bitte {abs(step)} {'Loch' if abs(step) == 1 else 'Löcher'} nach {'rechts' if step > 0 else 'links'} stecken", rows=[('Versorgung', 'teil', 'an dieser Stelle nicht möglich, es wurde nichts eingeschaltet')])
+        return dict(base, **move(place, [p for p in PLACES if fits(kind, p)]))
     try:
         tables = measure(device or geraet.Device(Chip(kind, place, sample)), kind, place)
     except geraet.Refused as e:
         return dict(base, signal='defekt', title='Chip defekt', rows=[('Vorprüfung', 'defekt', str(e))], bad=base['power'])
+    return verdict(base, kind, place, tables)
+
+
+def blank(kind, place, simulated):
+    return dict(name=kind, simulated=simulated, pins={contact(p, place): p for p in range(1, 15)}, gatter=(TYPES[kind][0], len(TYPES[kind][1][0][0])), power=[contact(14, place), contact(7, place)], bad=[], rows=[])
+
+
+def verdict(base, kind, place, tables):
     rows, bad = judge(kind, tables)
     if not bad:
         return dict(base, signal='ok', title='Chip in Ordnung', rows=rows, kurz=[('Typ', 'ok', kind), ('Gatter', 'ok', f'{len(rows)} × {TYPES[kind][0]}')])

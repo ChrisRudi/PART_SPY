@@ -57,7 +57,7 @@ html[lang=en] .nurde,html:not([lang=en]) .nuren{display:none!important}
 .stimmen dd{position:relative;display:flex;justify-content:flex-end;overflow:hidden}.stimmen i{position:absolute;inset:0 auto 0 0;background:var(--blau);opacity:.3}.stimmen b{position:relative}
 #vorschlag{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin:0 0 .8rem;padding:.8rem 1rem;border:2px solid var(--gelb)}#vorschlag span{flex:1 1 240px}#raetsel{margin-bottom:.8rem}
 .qr img{width:200px;border-radius:8px;background:#fff}#papier{display:none}
-@media print{body{background:#fff;color:#000}header,main{display:none}#papier{display:block}}
+@media print{:root,:root[data-design=dunkel]{--tinte:#14213d;--leise:#4b5a73;--grund:#fff;--papier:#fff;--feld:#f4f7fb;--linie:#c3cedf;--blau:#2a64d6;--aufblau:#fff;--raster:#e3e8f0;--gruen:#0b6b4f;--gelb:#8a5a00;--rot:#b3261e;color-scheme:light}*{print-color-adjust:exact}.diagramm,.sockel,.blatt{break-inside:avoid}body{background:#fff;color:#000}header,main{display:none}#papier{display:block}}
 .befehl{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}.befehl code{flex:1 1 260px;padding:.6rem .8rem;border:1px solid var(--linie);border-radius:8px;background:var(--feld)}code{overflow-wrap:anywhere}th code{white-space:nowrap}
 @media(max-width:600px){main{padding:.6rem}#karten{grid-template-columns:1fr}#stand{font-size:.8rem}dl{grid-template-columns:1fr}dt{margin-bottom:-4px}}
 .diagramm{margin:1rem 0}.diagramm figcaption{font-weight:600}.diagramm svg{width:100%;max-width:760px;display:block}.diagramm path{fill:none;stroke:var(--raster)}.diagramm .null{stroke:var(--tinte)}.diagramm polyline{fill:none;stroke:var(--kupfer);stroke-width:2.5;stroke-linejoin:round}

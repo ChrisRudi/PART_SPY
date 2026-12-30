@@ -222,9 +222,14 @@ class Regler:
         e, m, a = self.pins
         u = v[e]-v[m]
         want = u-.3 if self.broken else min(self.volt, max(0, u-self.gap))
-        own = self.own*min(1, max(0, u)/3)
-        i = (v[a]-v[m]-want)/10
-        return {e: own-min(0, i), m: -own-max(0, i), a: i}
+        own = self.own*min(1, max(0, u-1.2)/2)
+        i = min(0., (v[a]-v[m]-want)/10) if want else 0.      # der Ausgang liefert Strom, nimmt aber keinen auf
+        out = {e: own-min(0, i), m: -own-max(0, i), a: i}
+        for p, k in ((m, e), (m, a), (a, e)):        # Dioden im Chip: von der Masse zu beiden Seiten, vom Ausgang zum Eingang
+            d = 1e-12*(grow((v[p]-v[k])/VT)-1)
+            out[p] += d
+            out[k] -= d
+        return out
 
 
 class Chip:

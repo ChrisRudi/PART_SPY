@@ -319,9 +319,9 @@ class Tester:
                         return self.show_mosfet(g, p, m, -1)
                     if len(ways) == 1 and self.latch(g, m, p):
                         return plain('ok', 'Thyristor', [('IGT', 'ok', '< 0,4 mA'), bauteile.NO_MAINS], {p: 'Gate', m: 'Kathode', g: 'Anode'})
-            return self.show_two(a, b)
+            return self.blocking(self.show_two(a, b))
         if len(used) == 3:
-            return self.show_three(used, ways)
+            return self.show_regulator(used, ways) or self.show_three(used, ways)
         if len(used) == 4 and len(ways) == 5:
             volt = {}
             for p, m in sorted(ways):
@@ -332,7 +332,7 @@ class Tester:
             r = bauteile.judge_bridge(dict(ways=volt))
             return dict(r, pins={**{k: '~' for k in used}, **{k: '+' for k in out-into}, **{k: '−' for k in into-out}})
         if len(used) >= 8 and len(ways) > .7*len(used)*(len(used)-1):      # über die Schutzdioden leitet bei einem Chip fast jedes Bein zu jedem
-            return plain('teil', 'Vermutlich ein Chip', [('Beine', 'normal', str(len(used))), ('Zum Prüfen', 'normal', 'Typ am Handy oder PC wählen')])
+            return dict(self.chip(used, ways), charts=[])
         pairs = sorted({tuple(sorted(w)) for w in ways})
         return plain('teil', f'{len(used)} Beine leiten, Art nicht erkannt', [('Leitet', 'normal', ', '.join(f'{a} – {b}' for a, b in pairs[:12])+(' …' if len(pairs) > 12 else '')), ('Logikchip?', 'normal', 'dafür den Reiter „Logikchip“ nehmen')])
 
@@ -389,7 +389,120 @@ class Tester:
         """Dasselbe Urteil wie in logik.check(), aber mit dem echten Gerät"""
         return logik.check(kind, 'gut', place, Rig(self))
 
+    def outputs(self, place, volt):
+        """Welche Beine sind Ausgänge? Sie halten dagegen, wenn 100 kΩ nach unten oder 10 kΩ nach oben ziehen. Eingänge folgen. So treibt nie jemand gegen einen Ausgang"""
+        plus, minus, outs = logik.contact(14, place), logik.contact(7, place), set()
+        power = dict(plus={plus}, minus={minus}, volt=33 if volt == 3.3 else 50, wahl=SITE['C'])
+        try:
+            for _ in range(2):                       # offene Eingänge können schwanken, darum zweimal
+                for pin in range(1, 14):
+                    if pin == 7 or pin in outs:
+                        continue
+                    k = logik.contact(pin, place)
+                    self.put(**dict(power, b=k, c=k, bereich=3))
+                    self.ask('dac 0 -1')
+                    if self.look('C', count=4)[0] > 2:
+                        outs.add(pin)
+                        continue
+                    self.put(**dict(power, d=k, c=k))
+                    self.ask('dac 0 3300')
+                    if self.look('C', count=4)[0] < .8:
+                        outs.add(pin)
+            return outs
+        finally:
+            self.off()
+
+    def chip(self, used, ways):
+        """Logikchip mit 14 Beinen: Lage, Ausgänge und Verknüpfung finden, dann prüfen"""
+        plain = lambda title, rows, signal='teil': dict(signal=signal, title=title, rows=rows, pins={k: 'leitet' for k in used})
+        place, turned = logik.seat(used, ways) or (None, False)
+        if place is None:
+            return plain('Chip nicht erkannt', [('Beine', 'normal', str(len(used)))])
+        if turned:
+            return plain('Bitte Chip umdrehen', [('Versorgung', 'teil', 'Der Chip steckt verkehrt herum, es wurde nichts eingeschaltet')])
+        if not logik.powered(place):
+            return dict(plain('', []), **logik.move(place, [p for p in logik.PLACES if logik.powered(p)]))
+        best, outs = None, set()
+        try:
+            for volt in (3.3, 5):                    # 74LS und 40xx brauchen 5 V
+                outs = self.outputs(place, volt)
+                gates = logik.layout(outs) if outs else None
+                if not gates:
+                    continue
+                kind = next(k for k, t in logik.TYPES.items() if t[1] is gates)
+                if not logik.fits(kind, place):
+                    return dict(plain('', []), **logik.move(place, [p for p in logik.PLACES if logik.fits(kind, p)]))
+                tables = logik.measure(Rig(self), kind, place, volt)
+                wrong, kinds = logik.closest(gates, tables)
+                if best is None or wrong < best[0]:
+                    best = wrong, kinds, tables
+                if not wrong:
+                    break
+        except (Trouble, geraet.Refused) as e:
+            if 'Kurzschluss' not in str(e):
+                raise
+            return dict(plain('Chip defekt', [('Vorprüfung', 'defekt', str(e))], 'defekt'), pins={logik.contact(p, place): p for p in range(1, 15)}, bad=[logik.contact(14, place), logik.contact(7, place)])
+        if best is None or best[0]*2 > len(best[2]):
+            return plain('Chip nicht erkannt', [('Beine', 'normal', str(len(used))), ('Ausgänge', 'normal', ', '.join(f'Pin {p}' for p in sorted(outs)) or 'keine gefunden')])
+        _, kinds, tables = best
+        r = logik.verdict(logik.blank(kinds[0], place, False), kinds[0], place, tables)
+        like = [('Verhält sich wie', 'ok', ' oder '.join(kinds))]
+        return dict(r, rows=like+r['rows'], kurz=like+[x for x in r['kurz'] if x[0] != 'Typ'])
+
     # ---- Bis 36 V, nur mit der Taste am Gerät ----
+    def blocking(self, r):
+        """Diode: Sperrspannung oder Zenerspannung dazu messen, wenn die Kathode in Kontakt 1 bis 4 steckt. Nicht bei LED und Schottky, sie halten oft weniger aus"""
+        if r['title'] != 'Diode':
+            return r
+        by = {n: k for k, n in r['pins'].items()}
+        if by['Kathode'] not in geraet.HIGH:
+            return dict(r, rows=r['rows']+[('Hinweis', 'normal', 'Mit der Kathode in Kontakt 1 bis 4 misst es auch die Sperrspannung')])
+        try:
+            self.put(hv=by['Kathode'], b=by['Anode'], bereich=1, wahl=SITE['MESS_B'])
+        except Trouble as e:
+            return self.without(r, e)
+        got = self.ask('hv 5000 35000 250 5 150 0')
+        half = len(r['points'])//2                   # je Hälfte eine Richtung, zuerst hinauf, dann hinunter
+        through = max((r['points'][:half//2+1], r['points'][half:half+half//2+1]), key=lambda ps: max(abs(i) for _, i in ps))
+        forward = [(abs(u), abs(i)) for u, i in through]
+        back = [(0., 0.)]+[(round(u/1e3-w/1e6, 3), i/1e3 if i > 20 else 0.) for u, i, w in zip(got['u'], got['i'], got['w'])]
+        seen = bauteile.judge_high(dict(forward=forward, back=back))
+        if seen['title'] == 'Z-Diode':
+            return dict(seen, pins=r['pins'])
+        return dict(r, rows=r['rows']+[('UR', 'ok', f'> {int(max(u for u, _ in back))} V')])
+
+    def without(self, r, e):
+        """Am PC gestartet, ohne Taste am Gerät: Das Ergebnis gilt, nur ohne den Teil mit hoher Spannung"""
+        if 'Taste' not in str(e):
+            raise e
+        return dict(r, rows=r['rows']+[('Hinweis', 'normal', 'Für die Messung bis 36 V mit der Taste am Gerät starten')])
+
+    def show_regulator(self, used, ways):
+        """Sieht es aus wie ein Spannungsregler? Dioden von der Masse zu Eingang und Ausgang und vom Ausgang zum Eingang. Dann in Stufen hinauf, None = keiner"""
+        if not set(used) <= geraet.HIGH:
+            return None
+        drop = {}
+        for p, m in sorted(ways):
+            self.put(a=p, b=m, bereich=2)
+            (va, vb), = self.series([(3000, -1)], ((p, 'C'), (m, 'C')))
+            drop[p, m] = va-vb
+        self.off()
+        leads = lambda p, m, most: drop.get((p, m), 9) < min(most, drop.get((m, p), 9)-.3)
+        way = next((w for w in permutations(used) if w[1] in geraet.MINUS and leads(w[1], w[0], 1) and leads(w[1], w[2], 1) and leads(w[2], w[0], 2)), None)
+        if not way:
+            return None
+        guess = dict(signal='teil', title='Vermutlich ein Spannungsregler', rows=[], charts=[], pins=dict(zip(way, ('Eingang', 'Masse', 'Ausgang'))))
+        for most in (6, 7.5, 35):                    # kleine Regler vertragen am Eingang nicht viel: aufhören, sobald der Ausgang steht
+            try:
+                r = self.regulator(*way, most)
+            except Trouble as e:
+                return self.without(guess, e)
+            if r['charts'][0]['lines'][0]['points'][-1][1] < .5:
+                return None
+            if r['signal'] != 'defekt':
+                break
+        return r
+
     def high(self, one, two):
         """Beide Richtungen. Leitet es schon bei 4 V, bleibt die hohe Spannung in dieser Richtung aus"""
         if one not in geraet.HIGH or not 1 <= two <= 32 or one == two:
@@ -413,17 +526,18 @@ class Tester:
             r = dict(r, rows=r['rows']+[('Hinweis', 'normal', 'Andere Richtung '+ f'nur bis 4 V geprüft, weil Kontakt {two} keine hohe Spannung kann')])
         return dict(r, pins={one: 'Bein 1', two: 'Bein 2'})
 
-    def regulator(self, into, mass, out):
+    def regulator(self, into, mass, out, most=35):
         if into not in geraet.HIGH or out not in geraet.HIGH or mass not in geraet.MINUS or len({into, mass, out}) < 3:
             raise Trouble('Eingang und Ausgang in Kontakt 1 bis 4, Masse in Kontakt 2 oder 3')
         self.begin()
         try:
             self.put(hv=into, minus={mass}, wahl=10+out)
-            r = self.ask('hv 5000 35000 250 20 500 1')
+            r = self.ask(f'hv 5000 {round(most*1e3)} 250 20 500 1')
         finally:
             self.off()
         points = [(round(u/1e3, 3), round(max(0, w/1e6*TEILER), 3)) for u, w in zip(r['u'], r['w'])]
-        steady = len(points) > 12 and points[-1][1] > .5 and abs(points[-1][1]-points[-12][1]) < .1
+        far = 12 if most > 10 else 5                 # Schritte zu 0,25 V, so lange muss der Ausgang gleich bleiben
+        steady = len(points) >= far and points[-1][1] > .5 and abs(points[-1][1]-points[-far][1]) < .1
         return dict(bauteile.judge_regulator(dict(points=points, steady=steady, own=max(0, r['i'][-1]/1e3))), pins={into: 'Eingang', mass: 'Masse', out: 'Ausgang'})
 
     # ---- Kontakte ----

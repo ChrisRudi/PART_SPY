@@ -46,10 +46,9 @@ Beine findet das Gerät selbst. Ein isoliertes Gate sucht es bis zu drei Kontakt
 | Messprogramme laufen in MicroPython, gleiche Befehle und gleiche Displayseiten wie am PC | fertig, [`test_programm.py`](test_programm.py) prüft alle Bauteile des Nachbaus in beiden Sprachen |
 | MicroPython in die Firmware einbauen | übersetzt, **noch auf keinem Board gelaufen** |
 | Speicher und Tempo prüfen: Start, Wechselstrommessung, Stapel | offen, braucht das Board |
-| Ergebnisse, die das Gerät allein gemessen hat, später am PC zeigen | offen |
-| 36 V ohne PC: Kontakte am Gerät wählen | offen |
-| Logikchips ohne PC: Typ finden statt wählen | offen |
-| Oberfläche kommt über WLAN vom Gerät selbst, für PC und Handy | offen |
+| Logikchips mit 14 Beinen: Lage und Typ finden, dann prüfen | fertig, mit dem Nachbau getestet |
+| Sperrspannung, Z-Diode und Spannungsregler im normalen Ablauf bis 36 V | fertig, mit dem Nachbau getestet |
+| Oberfläche kommt über WLAN vom Gerät selbst, für PC und Handy, so viele zugleich wie der Prozessor schafft | offen |
 | Aufdruck lesen | offen, braucht zuerst echte Fotos |
 
 | Datei | Aufgabe |

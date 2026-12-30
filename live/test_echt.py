@@ -131,11 +131,60 @@ class Chips(Case):
             self.assertEqual((r['title'], r['simulated']), ('Chip in Ordnung', False), kind)
             self.assertTrue(board.quiet)
 
+    def test_chip_faults_without_a_choice(self):
+        for sample, title in (('ausgang', 'Fehler an Pin 11'), ('eingang', 'Fehler an Pin 12'), ('kurz', 'Chip defekt')):
+            t, board = tester(Chip('74HC00', 2, sample))
+            self.assertEqual(t.auto()['title'], title)
+            self.assertTrue(board.quiet)
+
+    def test_chip_in_the_wrong_place(self):
+        ways = lambda chip, plus, minus: {(minus, k) for k in chip}|{(k, plus) for k in chip}
+        pins = [logik.contact(p, 2) for p in range(1, 15)]
+        t, board = tester()
+        r = t.chip(sorted(pins), {w for w in ways(pins, logik.contact(7, 2), logik.contact(14, 2)) if w[0] != w[1]})
+        self.assertEqual(r['title'], 'Bitte Chip umdrehen')
+        place = next(p for p in logik.PLACES if not logik.powered(p))
+        pins = [logik.contact(p, place) for p in range(1, 15)]
+        r = t.chip(sorted(pins), {w for w in ways(pins, logik.contact(14, place), logik.contact(7, place)) if w[0] != w[1]})
+        self.assertIn('stecken', r['title'])
+        self.assertFalse([x for x in board.log if 'volt' in x])      # in beiden Fällen blieb die Versorgung aus
+
     def test_faults(self):
         for sample, title in (('ausgang', 'Fehler an Pin'), ('kurz', 'Chip defekt'), ('falsch', 'Falsch beschriftet')):
             t, board = tester(Chip('74HC00', 2, sample))
             self.assertTrue(t.logic('74HC00', 2)['title'].startswith(title), sample)
             self.assertTrue(board.quiet)
+
+
+class Find0(Case):
+    part = 0
+
+    def test_type_is_found(self):
+        """Ohne Auswahl: Jeder Typ wird an seinem Verhalten erkannt, und nie treibt das Gerät gegen einen Ausgang"""
+        for kind, (_, gates, _) in list(logik.TYPES.items())[self.part::3]:
+            place = next(p for p in logik.PLACES if logik.fits(kind, p))
+            t, board = tester(Chip(kind, place))
+            r = t.auto()
+            self.assertEqual(r['title'], 'Chip in Ordnung', kind)
+            self.assertIn(kind, r['rows'][0][2].split(' oder '))
+            outs, line = {logik.contact(out, place) for _, out in gates}, {}
+            for text in board.log:
+                if text.startswith('stelle'):
+                    line = dict(x.split('=') for x in text.split()[1:])
+                    driven = {k for name in ('dig', 'plus', 'minus') for k in range(1, 33) if int(line.get(name, '0'), 16) >> k-1 & 1}
+                    weak = {int(line.get(name, 0)) for name in 'abd'} if line.get('bereich') != '3' else set()
+                    self.assertFalse(outs & driven, (kind, text))
+                    if 'dig' in line:                # beim Prüfen auch nicht über die Messleitungen
+                        self.assertFalse(outs & weak, (kind, text))
+            self.assertTrue(board.quiet)
+
+
+class Find1(Find0):
+    part = 1
+
+
+class Find2(Find0):
+    part = 2
 
 
 class High(Case):
@@ -148,6 +197,33 @@ class High(Case):
         r = t.high(1, 2)
         self.assertEqual(r['title'], 'Z-Diode')
         self.assertTrue(board.quiet)
+
+    def test_happens_by_itself(self):
+        """Passt das Bauteil, misst die Taste gleich bis 36 V mit"""
+        def auto(part, press=True):
+            t, board = tester(part)
+            if press:
+                board.press()
+            r = t.auto()
+            self.assertTrue(board.quiet)
+            return r, any('hv=' in x for x in board.log if x.startswith('stelle')), board
+        for a, k in ((1, 2), (2, 1)):
+            self.assertEqual(auto(diode(a, k, breakdown=11.6))[0]['title'], 'Z-Diode')
+            self.assertRegex(auto(diode(a, k))[0]['rows'][-1][2], '^> 3[45] V$')
+        r, _, _ = auto(diode(1, 2), press=False)       # ohne Taste bleibt es beim normalen Ergebnis
+        self.assertEqual((r['title'], r['rows'][-1][0]), ('Diode', 'Hinweis'))
+        for part in (diode(1, 2, 1e-18, 1.9), diode(1, 2, 2e-7, 1.05), Transistor(2, 1, 3), Viele(widerstand(1, 2, 300), widerstand(2, 3, 700)), Viele(diode(2, 1), diode(1, 3))):
+            self.assertFalse(auto(part)[1])           # LED, Schottky, Transistor, Poti, zwei Dioden: nie
+
+    def test_regulator_by_itself(self):
+        for pins in ((1, 2, 3), (3, 2, 1), (4, 3, 2)):
+            for volt, most in ((3.3, 6), (5., 35), (12., 35)):
+                t, board = tester(Regler(*pins, volt, 1.1 if volt < 4 else 2))
+                board.press()
+                r = t.auto()
+                self.assertEqual((r['title'], r['pins'][pins[0]]), (f"Spannungsregler {echt.de(volt, 1).replace(',0', '')} V", 'Eingang'))
+                self.assertLessEqual(max(int(x.split()[2]) for x in board.log if x.startswith('hv ')), most*1000)
+                self.assertTrue(board.quiet)
 
     def test_wrong_contacts(self):
         t, board = tester()
@@ -185,7 +261,7 @@ class Device(Case):
     def test_chip_is_not_a_transistor(self):
         for kind in ('74HC00', '4069'):
             r = tester(Chip(kind, 2))[0].auto()
-            self.assertEqual((r['signal'], r['title'], len(r['pins'])), ('teil', 'Vermutlich ein Chip', 14), r)
+            self.assertEqual((r['signal'], r['title'], len(r['pins'])), ('ok', 'Chip in Ordnung', 14), r)
 
     def test_joined(self):
         r = tester(Viele(widerstand(1, 28, .1), widerstand(28, 30, .1), widerstand(2, 27, .1), diode(5, 6)))[0].joined()
