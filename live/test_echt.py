@@ -149,6 +149,22 @@ class TwoLegs(Case):
         self.assertEqual(self.auto(widerstand(5, 9, .1))['title'], 'Durchgang')
 
 
+class Quick(unittest.TestCase):
+    """Nachgestellt werden nur Punkte, die noch nicht stimmen. Sonst dauert ein Transistor am Gerät fast zehn Sekunden"""
+
+    def test_transistor_does_not_dawdle(self):
+        for sign, most, title in ((1, 800, 'Transistor NPN'), (-1, 1200, 'Transistor PNP')):
+            t, board = tester(Transistor(6, 5, 7, 280, sign))
+            self.assertEqual(t.auto()['title'], title)
+            self.assertLess(sum(x.count(',')-x.split()[4].count(',')+1 for x in board.log if x.startswith('folge')), most, title)
+
+    def test_high_gain_has_all_curves(self):
+        for sign in (1, -1):
+            t, _ = tester(Transistor(10, 9, 11, 800, sign))
+            field = t.bipolar(10, 9, 11, sign)
+            self.assertGreaterEqual(len(field), 12)
+
+
 class Edges(Case):
     """Ränder, an denen die Suche einmal falsch lag, siehe Messbericht"""
     def auto(self, part):
@@ -173,11 +189,16 @@ class Edges(Case):
             self.assertLess(abs(r['result']['value']/4.7e6-1), .05)
 
     def test_gain(self):
+        """Nach dem Selbsttest: Bei 1 µA in die Basis zählt schon der Versatz der Steuerleitung von 1,5 mV"""
         for gain in (10, 20, 1000, 1500, 3000, 6000):
-            with self.subTest(gain):
-                r = self.auto(Transistor(5, 6, 7, gain=gain))
-                self.assertEqual((r['title'], r['pins'][5], r['pins'][6]), ('Transistor NPN', 'Basis', 'Kollektor'))
-                self.assertLess(abs(float(dict(row[::2] for row in r['rows'])['hFE'].split()[0])/gain-1), .1)
+            for sign, (b, c, e) in ((1, (5, 6, 7)), (-1, (5, 6, 7)), (1, (10, 9, 11))):
+                with self.subTest(gain=gain, sign=sign, base=b):
+                    t, board = tester()
+                    t.selftest()
+                    board.part = Transistor(b, c, e, gain, sign)
+                    r = t.auto()
+                    self.assertEqual((r['title'], r['pins'][b], r['pins'][c]), ('Transistor NPN' if sign > 0 else 'Transistor PNP', 'Basis', 'Kollektor'))
+                    self.assertLess(abs(float(dict(row[::2] for row in r['rows'])['hFE'].split()[0])/gain-1), .1)
         self.assertEqual(self.auto(Transistor(5, 6, 7, gain=5))['title'], 'Transistor NPN, verstärkt kaum')
         self.assertIn('Doppeldiode', self.auto(Viele(diode(5, 6), diode(5, 7)))['title'])
 

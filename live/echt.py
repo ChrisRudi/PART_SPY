@@ -235,21 +235,36 @@ class Tester:
             self.off()
 
     # ---- Drei Beine ----
-    def three(self, a, b, d, points, area=1, passes=0, want=None, solid=False):
+    def three(self, a, b, d, points, area=1, passes=0, want=None, solid=False, near=.5):
         """Leitung A an a, Rückweg an b, Steuerung über 10 kΩ an d. Je Punkt (Va, Vb, Vd, I durch b in mA, I in d in mA, eingestellte Spannung in mV).
-        want(Leitung A in mV, Punkt) -> Spannung in mV an DAC_B; damit wird passes-mal nachgestellt.
+        want(Leitung A in mV, Punkt) -> Spannung in mV an DAC_B; damit wird höchstens passes-mal nachgestellt,
+        bis sich ein Punkt um weniger als near mV ändert.
         solid: b liegt fest auf Masse, wenn der Kontakt das kann. Dann hebt sich dort nichts, und der Strom kommt vom Vorwiderstand an A"""
         solid = solid and b in geraet.MINUS
         self.put(a=a, d=d, minus={b}) if solid else self.put(a=a, b=b, d=d, bereich=area, wahl=SITE['MESS_B'])
-        points = list(points)
+        points, places = list(points), ((a, 'C'), (b, 'C'), (d, 'C'), (0, 'DAC_B'), *([(0, 'KRAFT'), (0, 'MESS_A')] if solid else [(0, 'MESS_B')]))
+        out, todo, was = [None]*len(points), list(range(len(points))), {}
         for turn in range(passes+1):
-            got = self.series(points, ((a, 'C'), (b, 'C'), (d, 'C'), (0, 'DAC_B'), *([(0, 'KRAFT'), (0, 'MESS_A')] if solid else [(0, 'MESS_B')])), wait=600)
-            if solid:
-                got = [(va, vb, vd, given, (push-at)/self.ohm[0]*self.ohm[area]) for va, vb, vd, given, push, at in got]
-            # Steuerstrom aus zwei Messungen am selben Kanal: 1 µA sind nur 10 mV, dafür ist der eingestellte Wert zu ungenau
-            out = [(va, vb, vd, w/self.ohm[area]*1e3, (given-self.gap-vd)/BASE*1e3 if g >= 0 else 0., g) for (va, vb, vd, given, w), (_, g) in zip(got, points)]
+            for k, (va, vb, vd, given, *w) in zip(todo, self.series([points[k] for k in todo], places, wait=600)):
+                w = (w[0]-w[1])/self.ohm[0]*self.ohm[area] if solid else w[0]
+                g = points[k][1]
+                # Steuerstrom aus zwei Messungen am selben Kanal: 1 µA sind nur 10 mV, dafür ist der eingestellte Wert zu ungenau
+                out[k] = va, vb, vd, w/self.ohm[area]*1e3, (given-self.gap-vd)/BASE*1e3 if g >= 0 else 0., g
             if turn < passes:
-                points = [(v, min(TOP, max(0, want(v, p)))) for (v, _), p in zip(points, out)]
+                new = {}
+                for k in todo:
+                    v, g = points[k]
+                    step = want(v, out[k])-g
+                    at, before = was.get(k, (g, 0))
+                    was[k] = g, step
+                    if step*before < 0:              # übers Ziel geschossen: Das Ziel liegt zwischen den letzten zwei Einstellungen
+                        step *= (at-g)/(step-before)
+                    new[k] = min(TOP, max(0, g+step))
+                todo = [k for k in todo if abs(new[k]-points[k][1]) >= near]      # die anderen stimmen schon
+                if not todo:
+                    break
+                for k in todo:
+                    points[k] = points[k][0], new[k]
         return out
 
     def part(self, contacts, ways):
@@ -287,13 +302,19 @@ class Tester:
         """Kennlinienfeld in der Form von quelle.transistor()"""
         a, b = (collector, emitter) if sign > 0 else (emitter, collector)
         steps = [0, 100, 200, 300, 400, 550, 700, 900, 1200, 1600, 2000, 2500, 3000, 3500, TOP]
-        field, solid = [], sign > 0 and emitter in geraet.MINUS
+        field, solid, last, before = [], sign > 0 and emitter in geraet.MINUS, {}, 0
         for ib in quelle.BASE:
             push = ib*BASE/1e6*1e3                   # mV am Vorwiderstand der Basis
+            near, passes = min(1.5, max(.5, push/20)), 9 if ib <= 1 else 4      # unter 0,5 mV stellt der Spannungsgeber nichts. Kleine Ströme brauchen länger, bis sie stimmen
             start = [(v, 700+push if sign > 0 else max(0, v-700-push)) for v in steps]
-            got = self.three(a, b, base, start, passes=4, want=steer(sign*ib/1e3), solid=solid)
+            guess = lambda area: [(v, min(TOP, max(0, last[area, v]+sign*(push-before)))) if (area, v) in last else (v, w) for v, w in start]      # weiter von der vorigen Kurve, das spart Zeit
+            got = self.three(a, b, base, guess(1), passes=passes, want=steer(sign*ib/1e3), solid=solid, near=near)
+            last = {(1, v): p[5] for v, p in zip(steps, got)}
             if not solid:                            # mit größerem Rückweg entstehen die Punkte bei kleiner Spannung
-                got += self.three(a, b, base, start[4:], 2, passes=4, want=steer(sign*ib/1e3))
+                more = self.three(a, b, base, guess(2)[4:], 2, passes=passes, want=steer(sign*ib/1e3), near=near)
+                last.update({(2, v): p[5] for v, p in zip(steps[4:], more)})
+                got += more
+            before = push
             curve = []
             for va, vb, vd, i, own, _ in sorted(got, key=lambda p: p[0]-p[1]):
                 if abs(abs(own)*1e3-ib) > .1*ib+.1:  # Steuerstrom nicht erreicht, etwa bei zu kleiner Spannung
