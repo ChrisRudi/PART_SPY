@@ -135,7 +135,7 @@ class Tester:
         else:
             c = -1/(w*z.imag)
             r = dict(kind='kondensator', title='Kondensator', value=c, fields=[['C', number(c, 'F')+f' bei {freq} Hz'], *([['ESR', number(z.real, 'Ω')]] if z.real > .05*abs(z.imag) else [])])
-        return dict(result=r, points=points, area=area)
+        return dict(result=r, points=points, area=area, freq=freq)
 
     def sweep(self, a, b, area, steps=16):
         """Gleichstrom langsam von 0 bis 4,1 V und zurück, danach umgepolt. (V, mA) in der Reihenfolge einer Periode"""
@@ -166,7 +166,7 @@ class Tester:
             floor = max(abs(p[1]) for p in points)
             if floor < 5e-4:
                 points = [(u, 0.) for u, _ in points]
-            return dict(result=auswertung.two_pins(points, 1), points=points, area=area)
+            return dict(result=auswertung.two_pins(points, 1), points=points, area=area, freq=1)
         finally:
             self.off()
 
@@ -294,14 +294,15 @@ class Tester:
         return sorted(near, key=lambda k: min(abs(k-u) for u in used))
 
     # ---- Automatisch ----
-    def auto(self):
+    def auto(self, area=None):
+        """area: Messbereich, falls es ein Zweipol ist. None = selbst wählen"""
         self.begin()
         try:
-            return self._auto()
+            return self._auto(area)
         finally:
             self.off()
 
-    def _auto(self):
+    def _auto(self, area):
         ways = self.scan()
         used = sorted({k for w in ways for k in w})
         plain = lambda signal, title, rows, pins=None: dict(signal=signal, title=title, rows=rows, charts=[], pins=pins or {k: 'leitet' for k in used})
@@ -319,7 +320,7 @@ class Tester:
                         return self.show_mosfet(g, p, m, -1)
                     if len(ways) == 1 and self.latch(g, m, p):
                         return plain('ok', 'Thyristor', [('IGT', 'ok', '< 0,4 mA'), bauteile.NO_MAINS], {p: 'Gate', m: 'Kathode', g: 'Anode'})
-            return self.blocking(self.show_two(a, b))
+            return self.blocking(self.show_two(a, b, area))
         if len(used) == 3:
             return self.show_regulator(used, ways) or self.show_three(used, ways)
         if len(used) == 4 and len(ways) == 5:
@@ -345,7 +346,7 @@ class Tester:
             plus = a if max(m['points'], key=lambda p: abs(p[1]))[1] > 0 else b
             names = {plus: 'Anode', a+b-plus: 'Kathode'}
             r = dict(r, fields=[f for f in r['fields'] if f[0] != 'Richtung'])
-        return dict(signal=signal, title=r['title'], rows=[(n, signal, t) for n, t in r['fields']], charts=[bauteile.chart('Strom über Spannung', ('U', 'V'), ('I', 'mA'), {'': m['points']})], pins=names, result=r, points=m['points'], area=m['area'])
+        return dict(signal=signal, title=r['title'], rows=[(n, signal, t) for n, t in r['fields']], charts=[bauteile.chart('Strom über Spannung', ('U', 'V'), ('I', 'mA'), {'': m['points']})], pins=names, result=r, points=m['points'], area=m['area'], freq=m['freq'])
 
     def show_mosfet(self, g, d, s, sign):
         m = self.mosfet(g, d, s, sign)

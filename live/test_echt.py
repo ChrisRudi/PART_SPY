@@ -14,6 +14,7 @@ import display
 import echt
 import geraet
 import kennwerte
+import ki
 import logik
 import messplatz
 import nachbau
@@ -427,7 +428,7 @@ class Server(unittest.TestCase):
 
     def test_ai_and_language(self):
         self.until(lambda: self.platz.kind == 'bereit')
-        self.live.tell(wish=dict(tool='chip_pruefen', typ='74HC00'))
+        self.live.propose(tool='chip_pruefen', typ='74HC00')
         self.until(lambda: '74HC00 prüfen?' in self.board.screen)
         try:
             self.assertEqual(self.post('/sprache', englisch=True)[0], 200)
@@ -438,6 +439,119 @@ class Server(unittest.TestCase):
             self.until(lambda: 'Hallo' in self.board.screen)
         finally:
             messplatz.englisch.an = False
+
+    def tool(self, name, **given):
+        r = ki.answer(dict(jsonrpc='2.0', id=1, method='tools/call', params=dict(name=name, arguments=given)), self.live)['result']
+        return r['content'][0]['text'] if r['isError'] else json.loads(r['content'][0]['text'])
+
+    def offered(self, text):
+        """Warten, bis der Vorschlag am Display steht und lang genug zu lesen war"""
+        self.until(lambda: self.platz.offer and text in self.board.screen)
+        self.platz.offer = self.platz.offer[0], self.platz.offer[1]-messplatz.HURRY
+
+    def ready(self):
+        self.until(lambda: self.platz.kind == 'bereit' and self.platz.there)
+        self.live.allowed.update(dict.fromkeys(ki.GROUPS, True))
+
+    def test_ai_proposal_runs_once(self):
+        self.ready()
+        self.post('/einlegen', teil='Widerstand 4,7 kΩ an 5 und 9')
+        self.assertTrue(self.tool('messen', messbereich='100 kΩ')['vorgeschlagen'])
+        self.offered('Messen?')
+        self.board.press()
+        self.until(lambda: self.live.state.get('messung'))
+        now = self.tool('status')
+        self.assertEqual((now['range'], now['result']['kind'], now['vorschlag']), ('100 kΩ', 'widerstand', None))
+        self.assertEqual(self.tool('verlauf', anzahl=1)['messungen'][0]['nr'], now['nr'])
+        self.assertIsNone(self.live.take(self.live.asked))      # ein Vorschlag gilt einmal
+        self.tool('chip_pruefen', typ='74HC00')
+        self.offered('74HC00')
+        self.board.press()
+        self.until(lambda: self.live.state['messung']['art'] == 'logik')
+
+    def test_only_what_the_display_shows(self):
+        """Die KI tauscht den Vorschlag aus, während jemand drückt: Gemessen wird nichts, erst nach neuem Drücken"""
+        self.ready()
+        self.live.propose(tool='chip_pruefen', typ='74HC00')
+        self.offered('74HC00')
+        with self.platz.lock:                        # genau zwischen zwei Durchgängen
+            self.live.propose(tool='chip_pruefen', typ='74HC04')
+            self.board.press()
+        self.until(lambda: '74HC04' in self.board.screen)
+        self.board.press()                           # zu schnell, das galt noch dem alten Bild
+        self.until(lambda: not self.board.event)
+        with self.platz.lock:
+            self.assertIn('74HC04', self.board.screen)
+        self.assertNotIn('messung', self.live.state)
+        self.tool('vorschlag_loeschen')
+        self.until(lambda: self.platz.kind == 'bereit')
+        self.live.propose(tool='chip_pruefen', typ='74HC04')
+        self.offered('74HC04')
+        self.platz.offer = self.platz.offer[0], self.platz.offer[1]-messplatz.OFFER
+        self.until(lambda: 'wish' not in self.live.state)      # abgelaufen
+        self.assertNotIn('messung', self.live.state)
+
+    def test_long_press_is_never_a_yes(self):
+        self.ready()
+        self.platz.code = None                       # ohne WLAN startet langes Drücken gleich den Selbsttest
+        self.live.propose(tool='chip_pruefen', typ='74HC00')
+        self.offered('74HC00')
+        self.board.part = None
+        self.board.press('lang')
+        self.until(lambda: self.live.state.get('messung'))
+        self.assertEqual(self.live.state['messung']['art'], 'selbsttest')
+
+    def test_ai_sees_no_old_result(self):
+        """Misslungen oder ohne Kurve: Alle Werkzeuge sagen dasselbe"""
+        self.ready()
+        self.post('/einlegen', teil='Diode an 7 und 11')
+        self.post('/messen', art='auto')
+        self.assertTrue(self.tool('kennlinie')['points'])
+        self.post('/einlegen', teil='Logikchip 74HC00 ab Kontakt 3')
+        self.post('/messen', art='logik', typ='74HC00', platz=2)
+        self.assertNotIn('points', self.tool('kennlinie'))
+        self.platz.tester.auto = lambda area: (_ for _ in ()).throw(echt.Trouble('Kontaktfehler'))
+        self.assertEqual(self.post('/messen', art='auto')[0], 409)
+        status, curve, last = self.tool('status'), self.tool('kennlinie'), self.tool('verlauf', anzahl=1)['messungen'][0]
+        self.assertEqual({x['nr'] for x in (status, curve, last)}, {status['nr']})
+        self.assertEqual({x['result']['kind'] for x in (status, curve, last)}, {'fehler'})
+        self.assertNotIn('points', curve)
+
+    def test_compare_needs_the_same_conditions(self):
+        self.ready()
+        def nr(teil, **wish):
+            self.post('/einlegen', teil=teil)
+            self.assertEqual(self.post('/messen', **wish)[0], 200)
+            return self.tool('status')['nr']
+        one = nr('Diode an 7 und 11', art='zwei', a=7, b=11, bereich=1)
+        same, other, turned = (nr('Diode an 7 und 11', art='zwei', a=a, b=b, bereich=r) for a, b, r in ((7, 11, 1), (7, 11, 2), (11, 7, 1)))
+        self.assertEqual([self.tool('vergleichen', muster=one, pruefling=x)['title'] for x in (same, other, turned)], ['Gut', 'Nicht direkt vergleichbar', 'Nicht direkt vergleichbar'])
+
+    def test_ai_photo(self):
+        self.ready()
+        self.assertFalse(self.platz.photo(ki=True)[:4] != b'\x89PNG')
+        self.assertTrue(any('Foto für die KI' in x for x in self.board.log))
+        self.assertIn('Bauteil einlegen', self.board.screen)
+        with self.platz.lock:                        # beschäftigt: verständliche Antwort statt Absturz
+            self.assertIn('beschäftigt', self.tool('foto'))
+        self.live.allowed['kamera'] = False
+        self.assertIn('Nicht freigegeben', self.tool('foto'))
+
+    def test_old_press_starts_no_high_voltage(self):
+        self.ready()
+        self.post('/einlegen', teil='Z-Diode 12 V an 1 und 2')
+        messplatz.WAIT, real = 1, messplatz.WAIT
+        try:
+            with self.platz.lock:
+                t = threading.Thread(target=lambda: self.post('/messen', art='hoch', a=1, b=2))
+                t.start()
+                time.sleep(.3)
+                self.board.press()
+                self.platz.stop.set()                # die Schleife soll den Druck nicht vorher abholen
+            t.join(20)
+        finally:
+            messplatz.WAIT = real
+        self.assertFalse(any('hv=' in x for x in self.board.log))
 
     def test_high_voltage_waits_for_the_button(self):
         self.post('/einlegen', teil='Z-Diode 12 V an 1 und 2')

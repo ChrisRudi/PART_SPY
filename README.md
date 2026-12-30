@@ -49,7 +49,7 @@ Das Projekt fängt gerade an. **Bisher gibt es Software, aber noch keine gebaute
 | **[eye](eye/)** | erkennt Bauteile mit einem USB-Mikroskop | läuft als Chrome-Erweiterung, noch nicht mit allen Bauteilarten getestet |
 | **[gehaeuse](gehaeuse/)** | zum Einrasten, für den 3D-Drucker, mit [Zusammenbau in 3D](https://chrisrudi.github.io/PART_SPY/zusammenbau/) | Entwurf 4, noch nicht gedruckt |
 | **[koepfe/smd](koepfe/smd/)** | drückt SMD-Bauteile mit einem Deckel auf die Platine | Platine und Druckteile gezeichnet, noch nicht gebaut |
-| **MCP** | Ein KI-Assistent liest die Messungen mit und schlägt neue vor, gestartet wird mit der Taste. Anleitung unter **Gerät → KI (MCP)** | läuft mit simulierten Werten, nur vom selben Rechner |
+| **MCP** | Ein KI-Assistent liest die Messungen mit und schlägt neue vor, gestartet wird mit der Taste, und nur das, was am Display steht. Einschalten unter **Gerät → KI (MCP)**, nach jedem Start ist alles aus | läuft mit simulierten Werten, nur vom selben Rechner |
 
 Jeder Baustein soll für sich allein nützlich sein. Ein Ordner entsteht erst, wenn etwas darin funktioniert.
 
@@ -76,7 +76,7 @@ Ohne `--wlan` läuft alles nur auf dem eigenen Rechner. Freigeben geht auch spä
 
 **Klappt es im Schul-WLAN nicht?** Viele Schulnetze trennen die Geräte voneinander. Dann hilft ein eigener Router oder der Hotspot des Rechners.
 
-Zuschauer können nichts verstellen. Es gibt keine Anmeldung, keine Namen, keine Cookies, und es wird nichts gespeichert. Nur am Lehrerrechner merkt sich der Browser Sprache, Hell oder Dunkel und die Favoriten.
+Zuschauer können nichts verstellen. Wer den Code vom Gerät eingibt, bedient wie am Rechner, höchstens sechs Stunden. **Gerät → WLAN** meldet alle ab. Es gibt keine Anmeldung, keine Namen, keine Cookies, und es wird nichts gespeichert. Nur am Lehrerrechner merkt sich der Browser Sprache, Hell oder Dunkel und die Favoriten.
 
 Unterrichtsblatt: [Kennlinien erraten](unterricht/kennlinien.md)
 

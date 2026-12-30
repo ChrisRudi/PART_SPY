@@ -153,6 +153,11 @@ class Entry(unittest.TestCase):
         self.assertIsNone(a.enter(code))
         token = a.enter(a.new_code())
         self.assertTrue(a.allows(token) and not a.allows(token+'x') and not a.allows('ä'))
+        now[0] += zugang.SESSION+1                   # nach einem Schultag ist Schluss
+        self.assertFalse(a.allows(token))
+        token = a.enter(a.new_code())
+        a.out()
+        self.assertFalse(a.allows(token))
 
 
 class Head(unittest.TestCase):
@@ -429,6 +434,7 @@ class Server(unittest.TestCase):
         for word in ('zener', 'Z-Diode 2'):              # die Lösung darf nirgends stehen, nur in der Auswahl
             self.assertNotIn(word, hidden.replace('"zener": "Z-Diode"', ''))
         self.assertIsNone(json.loads(hidden)['result'])
+        self.ask('/ki', dict.fromkeys(ki.GROUPS, True)).close()
         self.assertIsNone(json.loads(self.mcp('tools/call', dict(name='status'))['result']['content'][0]['text'])['result'])
         for who, choice in (('handy-0001', 'led'), ('handy-0002', 'zener'), ('handy-0001', 'zener'), ('handy-0003', 'diode')):
             self.ask('/vote', dict(id=who, choice=choice), **away).close()
@@ -473,31 +479,28 @@ class Server(unittest.TestCase):
         self.assertEqual(self.mcp('initialize', dict(protocolVersion='2025-06-18'))['result']['protocolVersion'], '2025-06-18')
         self.assertEqual(self.mcp('initialize', dict(protocolVersion='1999'))['result']['protocolVersion'], ki.VERSIONS[0])
         self.assertEqual({t['name'] for t in self.mcp('tools/list')['result']['tools']}, set(ki.TOOLS))
+        for name in ki.TOOLS:                        # nach dem Start ist nichts freigegeben
+            self.assertTrue(self.mcp('tools/call', dict(name=name, arguments=dict(typ='74HC00') if name == 'chip_pruefen' else dict(text='x') if name == 'anzeigen' else dict(muster=1, pruefling=1) if name == 'vergleichen' else {}))['result']['isError'], name)
+        self.assertEqual(self.code('/ki', dict(werte=True), Host='192.168.0.5:8088'), 403)
+        self.assertEqual(self.code('/ki', dict(werte=True)), 400)
+        self.ask('/ki', dict.fromkeys(ki.GROUPS, True)).close()
         self.ask('/set', dict(part='diode', range='1k')).close()
         read = lambda name, **a: json.loads(self.mcp('tools/call', dict(name=name, arguments=a))['result']['content'][0]['text'])
         self.assertEqual((read('status')['result']['kind'], read('status')['simulated']), ('diode', True))
         self.assertTrue(read('kennlinie')['points'])
         self.assertEqual(len(read('verlauf', anzahl=1)['messungen']), 1)
         self.assertTrue(self.mcp('tools/call', dict(name='verlauf', arguments=dict(anzahl=0)))['result']['isError'])
-        # Die KI schlägt vor, die Taste startet
-        before = read('status')['nr'], len(read('verlauf')['messungen'])
-        self.assertTrue(read('messen', vorwiderstand='10k')['vorgeschlagen'])
-        self.assertEqual((read('status')['range'], len(read('verlauf')['messungen'])), ('1k', before[1]))
-        self.assertEqual(self.code('/taste', dict(part='led_rot'), Host='192.168.0.5:8088'), 403)
-        self.ask('/taste', dict(part='led_rot')).close()
         now = read('status')
-        self.assertEqual((now['range'], now['result']['kind'], now['vorschlag']), ('10k', 'led', None))
-        self.assertEqual(self.code('/taste', dict(part='led_rot')), 400)      # ein Vorschlag gilt einmal
-        read('chip_pruefen', typ='74HC00')
-        self.ask('/taste', dict(part='diode')).close()
-        last = read('verlauf', anzahl=2)['messungen']
-        self.assertEqual((last[0]['name'], last[0]['result']['title']), ('74HC00', 'Chip in Ordnung'))
+        self.assertTrue(self.mcp('tools/call', dict(name='messen'))['result']['isError'])      # ohne Gerät gibt es nichts vorzuschlagen
         self.assertEqual(read('vergleichen', muster=now['nr'], pruefling=now['nr'])['title'], 'Gut')
+        self.ask('/set', dict(part='diode', range='10k')).close()      # dieselbe Diode, anderer Bereich: kein Urteil
+        other = read('vergleichen', muster=now['nr'], pruefling=read('status')['nr'])
+        self.assertEqual((other['title'], other['simulated']), ('Nicht direkt vergleichbar', True))
         self.assertTrue(read('anzeigen', text='Bitte Chip drehen')['angezeigt'])
         self.assertEqual(read('erkennen', aufdruck='SN74HC00N')['aufdruck']['types'], ['74HC00'])
         photo = self.mcp('tools/call', dict(name='foto'))['result']['content'][1]
         self.assertEqual((photo['mimeType'], photo['data'][:8]), ('image/png', 'iVBORw0K'))
-        for name, args in (('messen', dict(vorwiderstand='1')), ('chip_pruefen', {}), ('anzeigen', dict(text='x'*61)), ('verlauf', dict(anzahl=True)), ('status', dict(x=1)), ('vergleichen', dict(muster=1, pruefling=99999))):
+        for name, args in (('messen', dict(messbereich='1')), ('chip_pruefen', {}), ('anzeigen', dict(text='x'*61)), ('verlauf', dict(anzahl=True)), ('status', dict(x=1)), ('vergleichen', dict(muster=1, pruefling=99999))):
             self.assertTrue(self.mcp('tools/call', dict(name=name, arguments=args))['result']['isError'], name)
         for name in (*ki.PLANNED, 'x', ['x']):               # Geplantes und Unbekanntes tut nichts
             self.assertIn('error', self.mcp('tools/call', dict(name=name)))

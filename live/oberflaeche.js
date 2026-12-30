@@ -160,7 +160,7 @@ function diagramm(c) {                                  // Linien mit Beschriftu
 function vorschlag(state) {                             // die KI möchte etwas; auslösen kann nur die Taste
   const w = state.wish, g = state.gelesen, box = $('vorschlag'); box.hidden = !w && !g;
   if (g && !w) box.innerHTML = gelesenHtml(g);
-  if (w) { box.innerHTML = `<span><b>Die KI schlägt vor:</b> ${w.tool === 'messen' ? 'Bauteil messen, Vorwiderstand ' + w.vorwiderstand + 'Ω' : w.typ + ' prüfen'}. Zum Starten die Taste am Gerät drücken.</span> <button class="knopf" id="hin">Zur Taste</button> <button class="knopf" id="weg">Ablehnen</button>`; $('hin').onclick = () => waehleAnsicht('geraet'); $('weg').onclick = () => post('/wunsch', {}); }
+  if (w) { box.innerHTML = `<span><b>Die KI schlägt vor:</b> ${w.tool === 'messen' ? 'Bauteil messen, Messbereich ' + w.messbereich : w.typ + ' prüfen'}. Zum Starten die Taste am Gerät drücken.</span> <button class="knopf" id="hin">Zur Taste</button> <button class="knopf" id="weg">Ablehnen</button>`; $('hin').onclick = () => waehleAnsicht('geraet'); $('weg').onclick = () => post('/wunsch', {}); }
 }
 function afterShow(state) {                             // aus kennlinie.js, nach jeder neuen Messung
   if (!info) return;
@@ -250,7 +250,8 @@ function kiZugang() {
   const url = `http://localhost:${location.port || 80}/mcp`, line = `claude mcp add --transport http part-spy ${url}`;
   const rows = [...Object.entries(info.mcp).map(([k, t]) => [`<code>${k}</code>`, 'ok', t]), ...Object.entries(info.mcp_planned).map(([k, t]) => [`<code>${k}</code>`, 'normal', `<span class="schild">geplant</span> ${t}`])];
   $('inhalt').innerHTML = `<p>Über MCP liest ein KI-Assistent wie Claude deine Messungen mit, erklärt sie und schlägt die nächste vor.</p><h2>Verbinden</h2><p>In Claude Code einmal im Terminal eingeben:</p><p class="befehl"><code>${line}</code><button class="knopf" id="kopieren">Kopieren</button></p><p>Andere Programme: MCP-Server vom Typ HTTP mit der Adresse <code>${url}</code></p>
-<h2>Was die KI kann</h2>${table(rows)}<h2>Grenzen</h2><ul><li>Die KI darf lesen, Messungen vorschlagen und kurze Texte anzeigen. Starten kann nur die Taste am Gerät.</li><li>Der Zugang geht nur von diesem Rechner aus, auch wenn das WLAN freigegeben ist.</li><li>Fragst du die KI, gehen die Messwerte an ihren Anbieter. Namen von Schülern kennt PART_SPY nicht.</li></ul>`;
+<h2>Was die KI darf</h2><p>${Object.entries(info.ki_gruppen).map(([k, t]) => `<label class="haken"><input type="checkbox" data-ki="${k}"${info.ki_darf[k] ? ' checked' : ''}> ${t}</label>`).join('')}</p><p class="leise">Gilt bis zum Beenden des Programms. Danach ist alles wieder aus.</p><h2>Was die KI kann</h2>${table(rows)}<h2>Grenzen</h2><ul><li>Die KI darf lesen, Messungen vorschlagen und kurze Texte anzeigen. Starten kann nur die Taste am Gerät.</li><li>Der Zugang geht nur von diesem Rechner aus, auch wenn das WLAN freigegeben ist.</li><li>Fragst du die KI, gehen die Messwerte an ihren Anbieter, mit Freigabe auch das Kamerabild. Vorher Hände und Namensschilder aus dem Bild nehmen. Namen von Schülern kennt PART_SPY nicht.</li></ul>`;
+  for (const b of document.querySelectorAll('[data-ki]')) b.onchange = async () => { const darf = Object.fromEntries([...document.querySelectorAll('[data-ki]')].map(x => [x.dataset.ki, x.checked])); if ((await post('/ki', darf)).ok) info.ki_darf = darf; else b.checked = !b.checked; };
   $('kopieren').onclick = async e => { try { await navigator.clipboard.writeText(line); e.target.textContent = 'Kopiert'; } catch { e.target.textContent = 'Bitte von Hand markieren'; } };
 }
 

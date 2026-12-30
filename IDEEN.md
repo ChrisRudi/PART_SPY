@@ -68,6 +68,24 @@ Der Assistent schreibt das Programm, das Gerät lädt es nach Tastendruck und **
 - **Hörbare Kennlinie:** Der Ton steigt mit dem Strom. Hilft auch, wenn jemand schlecht sieht.
 - **Kurven-Duell:** Welche Gruppe findet in der Restekiste das Teil, das am besten zur vorgegebenen Kurve passt?
 
+### Challenge: Vorschlag für ein Klassenspiel
+
+Ausbau der Blackbox, noch nicht programmiert. Das Gerät misst ein echtes Bauteil, behält das Ergebnis für sich und stellt daraus die Frage. Die Klasse antwortet am Handy.
+
+**Eine Runde:** Bauteil verdeckt einlegen, Taste drücken, raten lassen, Taste drücken, Auflösung. Die Lehrkraft braucht nur die eine Taste.
+
+| Teil | Erste Version |
+|---|---|
+| Fragen | Welche Bauteilart? Wie groß ist der Wert? Beides folgt direkt aus der Messung, ohne Fragensammlung. Ist die Messung unklar, gibt es keine Frage |
+| Hinweise | Jeder holt sie selbst am Handy: Zahl der Beine, leitende Richtungen, Durchlassspannung, Kennlinie. Jeder Hinweis kostet Punkte |
+| Punkte | Richtig 1000, je Hinweis weniger. Kein Bonus für Schnelligkeit, sonst wird geraten statt überlegt |
+| Teams | Es zählt der Durchschnitt, damit ungleich große Teams fair sind. Eine Rangliste einzelner Schüler gibt es nicht |
+| Auflösung | Messwerte, Kennlinie, Schaltzeichen, Beine und wie die Klasse geantwortet hat |
+
+- **Die Lösung bleibt geheim:** Bis zur Auflösung darf sie weder am Display noch in `/live`, im Verlauf oder über MCP stehen.
+- **Ohne Namen:** nur Team und Zufallsnummer, nach der Stunde ist alles weg.
+- **Später:** Beine zuordnen, defekt oder in Ordnung, „Welche Messung brauchst du?“, ein blickdichter Deckel für den Sockel.
+
 ## Für Werkstatt und Reparatur
 
 - **Unbekannter Logikchip:** ohne lesbaren Aufdruck alle bekannten Wahrheitstabellen durchprobieren und den Typ erraten. Erst, wenn Plus und Minus sicher gefunden sind.

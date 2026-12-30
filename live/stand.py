@@ -40,7 +40,7 @@ class Stand:
     def publish(self, base=None, keep=False):
         with self.news:
             self.number += 1
-            old = {k: v for k, v in self.state.items() if k not in OUTSIDE} if base is None else dict(dict(simulated=True), **base, time=self.clock())
+            old = {k: v for k, v in self.state.items() if k not in OUTSIDE} if base is None else dict(dict(simulated=True), **base, time=self.clock(), messung_nr=self.number)
             self.state = dict(old, nr=self.number, **self.extra)
             if keep:
                 self.remember(self.state)
@@ -53,11 +53,11 @@ class Stand:
         self.publish()
 
     def measured(self, r):
-        """Ergebnis vom echten Gerät an alle: als Kurve, wenn es eine gibt, sonst nur mit Tabelle und Diagrammen"""
+        """Ergebnis vom echten Gerät an alle, auch ein misslungenes. Ohne eigene Kurve bleibt sie leer, die vorige gehört zu einem anderen Bauteil"""
         points, field = r.pop('points', None), r.pop('field', None)
         seen = r.pop('result', None) or dict(kind='bauteil', title=r['title'], fields=[[a, c] for a, _, c in r['rows']])
         with self.news:
-            self.extra = {k: v for k, v in self.extra.items() if k not in ('quiz', 'note', 'gelesen')}
+            self.extra = {k: v for k, v in self.extra.items() if k not in ('quiz', 'note', 'gelesen', 'wish')}      # ein Vorschlag galt für das vorige Bauteil
             self.runs += 1
             self.extra['messung'] = dict(schaltzeichen.give(r), kurve=bool(points or field), lauf=self.runs)
         base = dict(part='gemessen', name=r['title'], simulated=r['simulated'], result=seen)
@@ -66,10 +66,8 @@ class Stand:
             self.point = [self.point[0] if self.point[0] in shown else shown[len(shown)//2], self.point[1]]
             return self.publish(dict(base, range='', points=[], field=field, shown=shown, point=self.point), keep=True)
         if points:
-            return self.publish(dict(base, range=auswertung.number(echt.OHM[r['area']], 'Ω'), points=points), keep=True)
-        with self.news:
-            self.remember(dict(base, nr=self.number+1, time=self.clock()))
-        self.publish()
+            return self.publish(dict(base, range=auswertung.number(echt.OHM[r['area']], 'Ω'), freq=r['freq'], points=points), keep=True)
+        self.publish(dict(base, range='', points=[]), keep=True)
 
     def move(self, point):
         """Arbeitspunkt in einem gemessenen Feld"""

@@ -143,6 +143,8 @@ def record(name, make, wish, english):
     place = messplatz.Platz(recorder(b, script), live)
     if name != 'Diode ohne Taste':
         b.press()
+    forget = place.forget
+    place.forget = lambda: (forget(), b.press())      # hohe Spannung: gedrückt wird erst, wenn es am Display steht
     try:
         place.run(wish)
         want = dict(ergebnis=result(live.last))

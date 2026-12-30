@@ -23,6 +23,7 @@ def code():
 
 live, sent = start.Live(), 0
 live.platz = messplatz.connect(live, None, code, True)
+live.platz.forget = lambda: None                      # die Taste kommt hier immer vor der Messung, siehe arbeiter.js
 Handler = start.handler(live, Place())
 
 

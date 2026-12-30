@@ -20,6 +20,7 @@ import board  # noqa: E402
 
 COLOUR = {'ok': '003000', 'teil': '302000', 'defekt': '300000'}
 WAIT = 30                                            # Sekunden, so lange wartet eine Messung mit hoher Spannung auf die Taste
+OFFER, HURRY = 120, 1                                 # Sekunden: so lange steht ein Vorschlag der KI am Display; wer schneller drückt, hat noch das Bild davor gemeint
 
 
 class Platz:
@@ -28,7 +29,8 @@ class Platz:
         self.do, self.live, self.code, self.sample = do, live, code, sample
         self.tester = echt.Tester(self.ask, store)
         self.lock, self.pressed, self.stop = threading.Lock(), threading.Event(), threading.Event()
-        self.waiting, self.clear, self.checked = False, None, None
+        self.waiting, self.clear, self.checked, self.there = False, None, None, False      # there: Das Gerät antwortet
+        self.offer = None                            # (Nummer, Zeit) des Vorschlags, der gerade wirklich am Display steht
         self.kind, self.make, self.leaves, self.leaf, self.turn, self.until = '', None, [], 0, 0, 0      # was am Display steht, siehe show()
         self.told, self.redraw, self.tell_view = (None, None, None), False, None
         self.view = dict(nr=0, zeigt=[], licht=[0, 0, '000000'], wartet=False)      # dasselbe für die Geräteansicht der Oberfläche
@@ -62,10 +64,16 @@ class Platz:
 
     # ---- Display ----
     def show(self, kind, make):
-        """make() -> Seiten, siehe display.py. Bleibt aufgehoben, damit eine andere Sprache gleich wirkt"""
-        self.kind, self.make = kind, make
+        """make() -> Seiten, siehe display.py. Bleibt aufgehoben, damit eine andere Sprache gleich wirkt. True, wenn es am Display steht"""
+        self.kind, self.make, self.offer = kind, make, None
         self.leaves, self.leaf, self.turn = make(), 0, time.monotonic()+display.SECONDS
-        self.quiet(*self.leaves[0])
+        return self.quiet(*self.leaves[0])
+
+    def again(self):
+        """Dieselbe Seite noch einmal"""
+        offer = self.offer
+        if self.show(self.kind, self.make):
+            self.offer = offer
 
     def show_ready(self):
         how = 'zweimal lang drücken' if self.code else 'lang drücken'
@@ -76,17 +84,24 @@ class Platz:
         """Was gleich passiert, bei hoher Spannung mit den Kontakten in Rot"""
         name, _, high = self.job(wish)
         marks = {wish[x]: f'Bein {i+1}' for i, x in enumerate('abc') if wish.get(x)}
-        self.show('warten', lambda: [display.text_page('teil' if button else 'normal', name, ['Taste drücken startet.', '', 'Nichts berühren!'] if button else 'Bitte nichts berühren.', marks, marks if high else ())])
+        return self.show('warten', lambda: [display.text_page('teil' if button else 'normal', name, ['Taste drücken startet.', '', 'Nichts berühren!'] if button else 'Bitte nichts berühren.', marks, marks if high else ())])
 
     def news(self):
         """Seite umblättern, Vorschlag oder Nachricht der KI und den gelesenen Aufdruck zeigen, alten QR-Code wegnehmen"""
-        now, extra = time.monotonic(), self.live.extra
+        now = time.monotonic()
+        if self.offer and now > self.offer[1]+OFFER:
+            self.live.take(self.offer[0])
+        extra = self.live.extra
         wish, note, read = told = extra.get('wish'), extra.get('note'), extra.get('gelesen')
         if told != self.told:
             self.told = told
             if wish:
                 name = 'Messen?' if wish['tool'] == 'messen' else f"{wish['typ']} prüfen?"
-                return self.show('ki', lambda: [display.text_page('normal', name, ['Die KI schlägt es vor.', '', 'Taste drücken startet.'])])
+                if self.show('ki', lambda: [display.text_page('normal', name, ['Die KI schlägt es vor.', '', 'Taste drücken startet.'])]):
+                    self.offer = wish['id'], time.monotonic()
+                else:
+                    self.told = None, None, None     # gleich noch einmal versuchen
+                return
             if note and self.kind != 'qr':
                 return self.show('ki', lambda: [display.text_page('normal', 'Text von der KI', note)])
             if read and self.kind != 'qr':
@@ -94,11 +109,12 @@ class Platz:
             if self.kind == 'ki':
                 return self.show_ready()
         if self.kind == 'qr' and (now > self.until or self.live.access.code is None):
+            self.told = None, None, None             # was inzwischen kam, steht gleich danach da
             return self.show_ready()
         if self.redraw and self.make:
             self.redraw = False
             self.tell_language()
-            return self.show(self.kind, self.make)
+            return self.again()
         if len(self.leaves) > 1 and now > self.turn:
             self.leaf, self.turn = (self.leaf+1) % len(self.leaves), now+display.SECONDS
             self.quiet(*self.leaves[self.leaf])
@@ -111,11 +127,13 @@ class Platz:
         self.quiet('sprache '+('en' if englisch.an else 'de'))
 
     def quiet(self, *texts):                         # Display und Licht sind nie ein Grund, eine Messung zu verlieren
+        good = True
         for text in texts:
             try:
                 self.ask(text)
             except echt.Trouble:
-                pass
+                good = False
+        return good
 
     # ---- Aufträge ----
     def job(self, w):
@@ -128,7 +146,10 @@ class Platz:
                 raise ValueError(name)
             return k
         if kind == 'auto':
-            return 'Messe …', t.auto, False
+            area = w.get('bereich')
+            if area not in (None, 1, 2, 3):
+                raise ValueError('Bereich')
+            return 'Messe …', lambda: t.auto(area), False
         if kind == 'zwei':
             a, b, area = contact('a'), contact('b'), w.get('bereich')
             if a == b or area not in (None, 1, 2, 3):
@@ -158,7 +179,9 @@ class Platz:
             raise echt.Trouble('Das Gerät ist gerade beschäftigt')
         try:
             if high:
-                self.announce(wish, True)
+                if not self.announce(wish, True):
+                    raise echt.Trouble('Das Display antwortet nicht, deshalb keine hohe Spannung')
+                self.forget()
                 self.pressed.clear()
                 self.waiting = True
                 self.look(dict(self.view, wartet=True))
@@ -177,6 +200,8 @@ class Platz:
                 self.show('ergebnis', lambda: display.pages(dict(signal='defekt', title='Nicht gemessen', rows=[('Grund', '', why)])))
                 self.quiet('licht 255 0 '+COLOUR['defekt'])
                 self.clear = time.monotonic()+8
+                rows = [('Grund', 'defekt', why)]
+                self.live.measured(dict(signal='defekt', title='Nicht gemessen', rows=rows, charts=[], pins={}, art=wish['art'], taste=button, simulated=bool(self.sample), result=dict(kind='fehler', title='Nicht gemessen', fields=[['Grund', why]])))
                 raise echt.Trouble(str(e)) from None
             if wish['art'] == 'selbsttest':
                 self.checked = r['signal']
@@ -193,10 +218,13 @@ class Platz:
         self.live.measured(r)
         return r
 
-    def photo(self, big=False, mask=0xFF, white=80):
+    def photo(self, big=False, mask=0xFF, white=80, ki=False):
         if not self.lock.acquire(timeout=5):
             raise echt.Trouble('Das Gerät ist gerade beschäftigt')
+        before = self.kind, self.make, self.offer
         try:
+            if ki and not self.show('ki', lambda: [display.text_page('normal', 'Foto für die KI', ['Die KI bekommt gerade', 'ein Bild vom Sockel.'])]):
+                raise echt.Trouble('Das Display antwortet nicht, deshalb kein Foto')
             self.ask(f'licht {mask} {white}')
             try:
                 return self.do('foto '+('gross' if big else 'klein'))[1]
@@ -205,9 +233,16 @@ class Platz:
             finally:
                 self.quiet('licht 0 0')
         finally:
+            if ki and before[1]:
+                self.kind, self.make, self.offer = before
+                self.again()
             self.lock.release()
 
     # ---- Taste ----
+    def forget(self):
+        """Ein Tastendruck von vorhin galt noch nicht der hohen Spannung"""
+        self.ask('taste')
+
     def poll(self):
         """Fragt die Taste ab; nur mit gesperrtem Gerät aufrufen"""
         what = self.ask('taste').get('taste')
@@ -248,6 +283,12 @@ class Platz:
                 self.show_code()
             else:
                 started = bool(what)
+            job = dict(art='auto' if what == 'kurz' else 'selbsttest')      # langes Drücken ist nie ein Ja zum Vorschlag
+            if started and what == 'kurz' and self.offer:      # ausgeführt wird nur genau das, was am Display steht
+                wish = self.live.take(self.offer[0]) if time.monotonic() > self.offer[1]+HURRY else None
+                if wish:
+                    job = self.wished(wish)
+                started = bool(wish)
             if not started:
                 self.news()
         except echt.Trouble:
@@ -255,17 +296,17 @@ class Platz:
         finally:
             self.lock.release()
         if started:
-            wish = self.live.extra.get('wish') or {}
-            job = dict(art='auto' if what == 'kurz' else 'selbsttest')
-            if wish.get('tool') == 'chip_pruefen':
-                job = dict(art='logik', typ=wish['typ'], platz=next(p for p in logik.PLACES if logik.fits(wish['typ'], p)))
-            if wish:
-                self.live.tell(wish=None)
             try:
                 self.run(job, True)
-            except echt.Trouble as e:
-                self.live.measured(dict(signal='defekt', title='Nicht gemessen', rows=[('Grund', 'defekt', str(e))], charts=[], pins={}, art=job['art'], taste=True, simulated=bool(self.sample)))
+            except echt.Trouble:                     # steht schon am Display und im Stand
+                pass
         return True
+
+    def wished(self, wish):
+        """Auftrag zum Vorschlag der KI"""
+        if wish['tool'] == 'messen':
+            return dict(art='auto', bereich=wish['bereich'])
+        return dict(art='logik', typ=wish['typ'], platz=next(p for p in logik.PLACES if logik.fits(wish['typ'], p)))
 
     def loop(self):
         there = False
@@ -275,7 +316,9 @@ class Platz:
                 self.told = (None, None, None)
                 self.tell_language()
                 self.show_ready()
-            there = now
+            if there and not now and self.live.extra.get('wish'):      # Verbindung weg: Danach kann ein anderes Bauteil im Sockel liegen
+                self.live.tell(wish=None)
+            there = self.there = now
             self.stop.wait(.25 if now else 2)
 
     def start(self):

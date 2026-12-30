@@ -61,6 +61,7 @@ class Live(stand.Stand):
         self.viewers = 0
         self.history = deque(maxlen=50)              # neueste zuerst, für die KI
         self.access = zugang.Access()
+        self.asked, self.allowed = 0, dict.fromkeys(ki.GROUPS, False)      # Nummer des letzten Vorschlags; was die KI darf, nach jedem Start nichts
         self.mounted, self.secret, self.votes = (1, 'gut'), None, {}      # simulierter Kopf; Blackbox: Teil und Stimmen
         self.platz = None                            # das echte Gerät, siehe messplatz.py
         self.set('diode', '1k')
@@ -115,20 +116,23 @@ class Live(stand.Stand):
         return self.state.get('part') == 'gemessen'
 
     # ---- Vorschlag der KI, ausgelöst mit der Taste ----
-    def press(self, part):
-        """Taste gedrückt: Vorschlag ausführen. part liegt (simuliert) im Sockel"""
-        wish = self.extra.get('wish')
-        if not wish or self.platz:                   # am echten Gerät zählt nur die echte Taste
-            raise ValueError('kein Vorschlag')
-        if wish['tool'] == 'messen':
-            self.extra.pop('wish')
-            return self.set(part, wish['vorwiderstand'])
-        kind = wish['typ']
-        r = logik.check(kind, 'gut', next(p for p in logik.PLACES if logik.fits(kind, p)))
-        self.extra.pop('wish')
+    def propose(self, **wish):
+        """Jeder Vorschlag bekommt eine eigene Nummer. Die Taste gilt nur für die Nummer, die am Display steht, siehe messplatz.py"""
         with self.news:
-            self.history.appendleft(dict(nr=self.number+1, time=self.clock(), name=kind, simulated=True, result=dict(kind='logikchip', title=r['title'], fields=[[a, c] for a, _, c in r['rows']])))
-        self.tell(note=f"{kind}: {r['title']}")
+            self.asked += 1
+            wish['id'] = self.asked
+        self.tell(wish=wish)
+        return wish['id']
+
+    def take(self, number):
+        """Vorschlag herausnehmen, höchstens einmal. None, wenn es ihn nicht mehr gibt"""
+        with self.news:
+            wish = self.extra.get('wish')
+            if not wish or wish['id'] != number:
+                return None
+            self.extra = {k: v for k, v in self.extra.items() if k != 'wish'}
+        self.publish()
+        return wish
 
     # ---- Blackbox: Die Klasse sieht nur die Kurve und rät ----
     def ask_class(self, part):
@@ -230,7 +234,7 @@ def handler(live, place):
                                                   kinds=getattr(quelle, 'KIND', {}), more=bauteile.info(), groups=bauteile.GROUPS, cables={k: v[0] for k, v in usb.CABLES.items()}, supplies={k: v[0] for k, v in usb.SUPPLIES.items()},
                                                   samples=logik.SAMPLES,
                                                   heads=kopf.HEADS, all_heads=HEADS, modules=module.INFO, surfaces=licht.SURFACES, tries=licht.TRIES, spread={k: v[0] for k, v in muster.SPREAD.items()}, selftests=selbsttest.SAMPLES, choices=CHOICES, legs={k: [v, beine.ORDERS[k]] for k, v in beine.KINDS.items()}, pictures=kopf.SAMPLES,
-                                                  mcp={k: v[0] for k, v in ki.TOOLS.items()}, mcp_planned=ki.PLANNED)))
+                                                  mcp={k: v[0] for k, v in ki.TOOLS.items()}, mcp_planned=ki.PLANNED, ki_gruppen=ki.GROUPS, ki_darf=live.allowed)))
             parts = [unquote(p) for p in self.path.split('/')[1:]]
             tool = TOOLS.get(parts[0])
             if tool and not self.may():              # am echten Gerät schaltet das etwas ein
@@ -331,8 +335,8 @@ def handler(live, place):
                 jobs['/sprache'] = lambda w: live.platz.speak(w['englisch'] is True)
             if live.platz and live.platz.sample:     # Nachbau: Bauteil einlegen und Taste drücken
                 jobs.update({'/einlegen': lambda w: setattr(live.platz.sample, 'part', nachbau.PARTS[w['teil']]()), '/nachbautaste': lambda w: live.platz.sample.press('lang' if w.get('lang') else 'kurz')})
-            if self.teacher():                       # Taste und WLAN gibt es nur am Gerät selbst
-                jobs.update({'/taste': lambda w: live.press(w['part']), '/wlan': lambda w: place.switch(w['on'] is True, type(self))})
+            if self.teacher():                       # nur an diesem Rechner
+                jobs.update({'/ki': lambda w: live.allowed.update({k: w[k] is True for k in ki.GROUPS}), '/abmelden': lambda w: access.out(), '/wlan': lambda w: place.switch(w['on'] is True, type(self))})
             if self.path in jobs and self.may():
                 try:
                     jobs[self.path](json.loads(body))
