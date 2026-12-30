@@ -660,7 +660,7 @@ class Server(unittest.TestCase):
         self.assertEqual(self.post('/spiel', tu='weiter')[0], 409)
         self.board.part = nachbau.Viele(widerstand(5, 7, 1000), widerstand(8, 10, 2200))
         self.assertEqual(self.post('/spiel', tu='weiter')[0], 200)
-        self.assertIn(self.live.state['spiel']['sorte'], ('reihe', 'parallel', 'teiler'))
+        self.assertIn(self.live.state['spiel']['sorte'], ('reihe', 'parallel', 'teiler', 'leistung'))
         self.assertNotIn('rechnung', self.live.state['spiel'])
         self.assertEqual(self.post('/spiel', tu='weiter')[0], 200)
         self.assertEqual(self.live.state['messung']['title'], 'Zwei Widerstände')

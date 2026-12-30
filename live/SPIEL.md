@@ -22,6 +22,8 @@ Passt die Messung nicht zur Auswahl, gibt es keine Frage, sondern die Bitte um e
 
 Ohne Gerät legt „Zufallsbauteil einlegen und fragen“ ein nachgerechnetes Teil ein, das auch die Lehrkraft nicht kennt.
 
+**Woran die Klasse erkennt, wo sie steht:** Nach dem Tippen steht am Handy „Antwort gespeichert“, vorher „Du hast noch nicht geantwortet“. Nach dem Auflösen steht „Runde 3 ist fertig“, am Schluss „Challenge beendet“ mit dem Stand der Teams. Die Lehrkraft sieht, wenn alle geantwortet haben. Die Zahl der Runden bestimmt sie selbst.
+
 ## Drei Auswahlen
 
 | Auswahl | Was darf hinein | Aufgaben |

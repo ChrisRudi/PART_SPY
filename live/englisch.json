@@ -1388,7 +1388,6 @@
 "Das Gerät misst ein verdecktes Bauteil.": "The device is measuring a hidden part.",
 "Hinweis holen, kostet # Punkte": "Get a hint, costs # points",
 "Richtig bringt dir jetzt # Punkte.": "A correct answer now earns # points.",
-"# von # haben geantwortet. Du kannst deine Wahl ändern.": "# of # have answered. You can change your choice.",
 "Richtig, # Punkte": "Correct, # points",
 "Diesmal nicht": "Not this time",
 "Kennlinie": "Curve",
@@ -1489,5 +1488,13 @@
 "Simulation, im Gerät liegt ein Vorwiderstand von # kΩ davor": "Simulation, with a # kΩ series resistor inside the device",
 "Kondensator # pF": "Capacitor # pF",
 "Kondensator # mF": "Capacitor # mF",
-"Spule # H": "Inductor # H"
+"Spule # H": "Inductor # H",
+"Challenge beendet": "Challenge finished",
+"Danke fürs Mitspielen.": "Thanks for playing.",
+"Antwort gespeichert": "Answer saved",
+"Du bist fertig. Warte, bis aufgelöst wird. Bis dahin kannst du deine Wahl noch ändern.": "You are done. Wait for the reveal. Until then you can still change your choice.",
+"Du hast noch nicht geantwortet.": "You have not answered yet.",
+"Du hast nicht geantwortet": "You did not answer",
+"Runde # ist fertig. Gleich kommt die nächste Frage.": "Round # is finished. The next question is coming soon.",
+"Alle haben geantwortet, du kannst auflösen": "Everyone has answered, you can reveal"
 }
